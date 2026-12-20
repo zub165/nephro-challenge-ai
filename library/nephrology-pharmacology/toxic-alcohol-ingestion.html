@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toxic Alcohol Ingestion — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#991b1b; /* Deep Red theme for Toxicology/Emergency */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fee2e2; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#7f1d1d); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(153,27,27,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fecaca;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Toxic Alcohol Ingestion</h1>
+      <p>Double Gap: High Anion Gap + High Osmolal Gap</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>22-year-old man with a history of alcohol abuse, stuporous, and a possible suicide attempt. Labs show severe metabolic acidosis (pH 7.22, HCO3 10), markedly elevated anion gap (35), and high measured osmolality (335). Ethanol is undetected.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Anion Gap 35</span>
+      <span class="lab-chip abn">Osmol Gap 43</span>
+      <span class="lab-chip abn">pH 7.22</span>
+      <span class="lab-chip abn">Ethanol Negative</span>
+      <span class="lab-chip">Suicide Attempt</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Toxic Alcohol Ingestion: The Double Gap
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        High Osmolal Gap (Parent Alcohol) + High Anion Gap (Acidic Metabolites)
+      </text>
+
+      <!-- Left: Metabolism & Antidote -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fee2e2" stroke="#991b1b" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#7f1d1d">Pathway &amp; Antidote</text>
+        
+        <!-- Toxin -->
+        <rect x="70" y="70" width="160" height="34" rx="8" fill="#fef2f2" stroke="#991b1b" stroke-width="2"/>
+        <text x="150" y="92" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#7f1d1d">Toxic Alcohol</text>
+        
+        <line x1="150" y1="104" x2="150" y2="126" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- ADH -->
+        <text x="170" y="140" text-anchor="start" font-family="Arial" font-size="12" font-weight="700" fill="#dc2626">ADH</text>
+        
+        <!-- Toxic Acid -->
+        <rect x="60" y="156" width="180" height="34" rx="8" fill="#fecaca" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="178" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Toxic Acid Metabolites</text>
+
+        <!-- Fomepizole Block -->
+        <rect x="50" y="230" width="200" height="50" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="250" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#075985">Fomepizole</text>
+        <text x="150" y="268" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Blocks ADH</text>
+        
+        <line x1="150" y1="230" x2="150" y2="200" stroke="#0284c7" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow)"/>
+        
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Prevents formation of</text>
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">toxic acids</text>
+      </g>
+
+      <!-- Middle: The Double Gap -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#92400e">The "Double Gap"</text>
+        
+        <!-- Anion Gap -->
+        <rect x="40" y="70" width="220" height="70" rx="8" fill="#fff" stroke="#d97706" stroke-width="2"/>
+        <text x="150" y="90" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#92400e">Anion Gap = 35 (High)</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Na - (Cl + HCO3)</text>
+        <text x="150" y="130" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">140 - (95 + 10) = 35</text>
+
+        <!-- Osmolal Gap -->
+        <rect x="40" y="160" width="220" height="70" rx="8" fill="#fff" stroke="#d97706" stroke-width="2"/>
+        <text x="150" y="180" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#92400e">Osmolal Gap = 43 (High)</text>
+        <text x="150" y="200" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Measured - Calculated</text>
+        <text x="150" y="220" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">335 - 292 = 43</text>
+
+        <text x="150" y="280" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#dc2626">Ethanol is Negative</text>
+        <text x="150" y="305" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Rules out ethanol as the</text>
+        <text x="150" y="325" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">cause of the osmolar gap</text>
+      </g>
+
+      <!-- Right: Clinical Clues -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e293b">Clinical Clues</text>
+        
+        <rect x="40" y="70" width="220" height="50" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Stupor / Altered MS</text>
+        <text x="150" y="113" text-anchor="middle" font-family="Arial" font-size="12" fill="#dc2626">Toxic alcohol ingestion</text>
+
+        <rect x="40" y="140" width="220" height="50" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="165" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Suicide Threat</text>
+        <text x="150" y="183" text-anchor="middle" font-family="Arial" font-size="12" fill="#dc2626">Intentional overdose</text>
+
+        <rect x="40" y="210" width="220" height="50" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="235" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Ethanol Abuse History</text>
+        <text x="150" y="253" text-anchor="middle" font-family="Arial" font-size="12" fill="#dc2626">Risk factor for toxic alcohol</text>
+
+        <rect x="40" y="280" width="220" height="50" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="305" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Ethanol Undetectable</text>
+        <text x="150" y="323" text-anchor="middle" font-family="Arial" font-size="12" fill="#dc2626">Confirms toxic alcohol</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#fee2e2" stroke="#991b1b" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#7f1d1d">Correct Answer: A and C (Elevated Osmolal Gap &amp; Fomepizole Indicated)</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Empiric fomepizole is indicated for suspected toxic alcohol ingestion.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">Toxic Alcohol</span></div>
+        <div class="row"><span class="k">Anion Gap</span><span class="v" id="iVal2">35 (High)</span></div>
+        <div class="row"><span class="k">Osmolal Gap</span><span class="v" id="iVal3">43 (High)</span></div>
+        <div class="row"><span class="k">Treatment</span><span class="v" id="iVal4">Fomepizole</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Features</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which regarding these findings is TRUE?</p>
+      <ul>
+        <li><strong>Patient:</strong> 22M with history of alcohol abuse, stuporous, possible suicide attempt.</li>
+        <li><strong>Labs:</strong> pH 7.22, HCO3 10, Anion Gap = 35 (140 - [95+10]). Measured Osm = 335. Calculated Osm = 292. Osmolal Gap = 43. Ethanol negative.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. The osmolar gap is elevated</li>
+            <li>B. The anion gap is normal</li>
+            <li>C. Empiric treatment with Fomepizole is indicated</li>
+            <li>D. A and C</li>
+            <li>E. All of the above</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option D — A and C (The osmolar gap is elevated and empiric fomepizole is indicated).</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: DIFFERENTIAL -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>D. A and C</h5>
+        <p><strong>Correct.</strong> The patient has a classic "double gap": an elevated osmolal gap (from the parent alcohol) and an elevated anion gap (from acidic metabolites). Empiric fomepizole is indicated to prevent further metabolism to toxic acids.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. The osmolar gap is elevated (True, but incomplete)</h5>
+        <p>While true, this option alone doesn't cover the necessary treatment. The calculated osmolal gap is 43 (335 - 292), confirming the presence of an unmeasured osmole like a toxic alcohol.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. The anion gap is normal</h5>
+        <p>False. The anion gap is 140 - (95 + 10) = 35, which is markedly elevated (normal ~12).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Empiric treatment with Fomepizole is indicated (True, but incomplete)</h5>
+        <p>While true, this option alone doesn't acknowledge the laboratory confirmation of the double gap. Fomepizole should be given if toxic alcohol ingestion is suspected, even before levels return.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. All of the above</h5>
+        <p>False, because option B (normal anion gap) is incorrect.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 3: FEATURES -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Key features of Toxic Alcohol Ingestion</p>
+      <ul>
+        <li><strong>The Osmolal Gap:</strong> Calculated as Measured Osm - Calculated Osm. A gap > 10 suggests an unmeasured osmole (e.g., toxic alcohol, ethanol, isopropanol, mannitol).</li>
+        <li><strong>The Anion Gap:</strong> As the parent alcohol is metabolized to acidic metabolites (e.g., formic acid, oxalic acid, glycolic acid), a high anion gap metabolic acidosis develops.</li>
+        <li><strong>Timing:</strong> The osmolal gap peaks early (when the parent alcohol is present), while the anion gap peaks later (as metabolites accumulate).</li>
+        <li><strong>Treatment:</strong> Fomepizole (or ethanol) competitively inhibits alcohol dehydrogenase (ADH), preventing the formation of toxic metabolites. Hemodialysis may be needed for severe cases.</li>
+        <li><strong>Ethanol Co-ingestion:</strong> Ethanol also binds ADH and can delay toxicity. However, if a toxic alcohol is suspected, fomepizole should still be given because it is a much stronger inhibitor.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Double Gap = Toxic Alcohol."</strong></li>
+        <li><strong>"Fomepizole = Blocks ADH."</strong></li>
+        <li><strong>"Ethanol negative + High Osm gap = Toxic Alcohol."</strong></li>
+        <li><strong>"When in doubt, give Fomepizole."</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>The "Double Gap" Concept:</strong> The ABIM frequently tests the presence of both a high osmolal gap and a high anion gap in toxic alcohol ingestions. The osmolal gap is elevated due to the parent alcohol, and the anion gap is elevated due to the acidic metabolites.</li>
+        <li><strong>Timing of the Gaps:</strong> Early after ingestion, the osmolal gap is high, but the anion gap may be normal. Later, as the alcohol is metabolized, the osmolal gap falls and the anion gap rises. In this vignette, both are elevated, indicating a relatively advanced stage of toxicity.</li>
+        <li><strong>Fomepizole vs. Ethanol:</strong> Historically, ethanol was used to block ADH. However, fomepizole is now preferred because it is easier to dose, has fewer side effects, and is a much stronger inhibitor of ADH. Even if ethanol is co-ingested, fomepizole should still be given.</li>
+        <li><strong>Clinical Context:</strong> The vignette mentions a suicide attempt and alcohol abuse history. These are classic risk factors for toxic alcohol ingestion, especially when the patient has unexplained severe metabolic acidosis.</li>
+        <li><strong>Calculations to Master:</strong> Be prepared to calculate the anion gap (Na - [Cl + HCO3]) and the osmolal gap (Measured Osm - [2Na + Glucose/18 + BUN/2.8]).</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p>The combination of a <strong>high osmolal gap</strong> and a <strong>high anion gap metabolic acidosis</strong> is classic for <strong>toxic alcohol ingestion</strong>. Do not wait for toxicology results to start <strong>fomepizole</strong>, which blocks alcohol dehydrogenase and prevents the formation of toxic metabolites.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the calculated anion gap in a patient with Na 140, Cl 95, and HCO3 10?',
+    opts: [
+      { text: '35', correct: true, explain: 'Anion Gap = Na - (Cl + HCO3) = 140 - (95 + 10) = 35. This is markedly elevated.' },
+      { text: '15', correct: false, explain: 'Miscalculation.' },
+      { text: '12', correct: false, explain: 'This is the normal anion gap.' }
+    ]
+  },
+  {
+    prompt: '2. Why is fomepizole indicated in this patient?',
+    opts: [
+      { text: 'It inhibits alcohol dehydrogenase, preventing the formation of toxic metabolites.', correct: true, explain: 'Fomepizole is a potent inhibitor of ADH, blocking the conversion of toxic alcohols into their acidic metabolites.' },
+      { text: 'It directly neutralizes the toxic alcohol in the blood.', correct: false, explain: 'It works by inhibiting metabolism, not by binding the toxin.' },
+      { text: 'It increases renal excretion of the toxin.', correct: false, explain: 'This is not its primary mechanism.' }
+    ]
+  },
+  {
+    prompt: '3. A patient has a high osmolal gap but a normal anion gap. What is the most likely explanation?',
+    opts: [
+      { text: 'Early toxic alcohol ingestion before metabolism has occurred', correct: true, explain: 'Early on, the parent alcohol raises the osmolal gap. As it is metabolized, the anion gap rises.' },
+      { text: 'Late toxic alcohol ingestion', correct: false, explain: 'Late ingestion would show a high anion gap and a falling osmolal gap.' },
+      { text: 'Isopropyl alcohol ingestion', correct: false, explain: 'Isopropanol causes an osmolal gap but typically a normal anion gap (ketosis without acidosis).' }
+    ]
+  },
+  {
+    prompt: '4. Which of the following is TRUE regarding ethanol co-ingestion with methanol?',
+    opts: [
+      { text: 'It delays toxicity but does not replace fomepizole therapy.', correct: true, explain: 'Ethanol competes for ADH, delaying toxic metabolite formation. However, fomepizole is still the preferred treatment.' },
+      { text: 'It completely prevents toxicity and no treatment is needed.', correct: false, explain: 'Ethanol only delays toxicity; the toxic alcohol can still be metabolized once ethanol levels fall.' },
+      { text: 'It increases the toxicity of methanol.', correct: false, explain: 'It delays toxicity.' }
+    ]
+  },
+  {
+    prompt: '5. Which toxic alcohol is associated with oxalate crystals in the urine?',
+    opts: [
+      { text: 'Ethylene glycol', correct: true, explain: 'Ethylene glycol is metabolized to oxalic acid, which precipitates with calcium to form oxalate crystals.' },
+      { text: 'Methanol', correct: false, explain: 'Metabolized to formic acid, which causes visual loss and putamen necrosis.' },
+      { text: 'Isopropanol', correct: false, explain: 'Metabolized to acetone, causing ketosis without acidosis.' }
+    ]
+  },
+  {
+    prompt: '6. What is the classic clinical presentation of methanol toxicity?',
+    opts: [
+      { text: 'Visual disturbances and putamen necrosis', correct: true, explain: 'Formic acid specifically targets the optic nerve and basal ganglia.' },
+      { text: 'Oxalate crystals and acute kidney injury', correct: false, explain: 'Seen in ethylene glycol toxicity.' },
+      { text: 'Hemorrhagic gastritis and ketosis', correct: false, explain: 'Seen in isopropyl alcohol toxicity.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tumor-Induced Osteomalacia — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b45309; /* Amber theme for Bone & Mineral Metabolism */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fffbeb; border-color:#fde68a; color:#78350f;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fef3c7; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#fffbeb;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.amber { border-left-color: var(--accent); background: #fffbeb; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#fffbeb,#fef3c7);
+    border:1px solid #fcd34d; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#78350f;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#78350f; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#78350f); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(180,83,9,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fcd34d;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Tumor-Induced Osteomalacia (TIO)</h1>
+      <p>FGF23 excess · Hypophosphatemia · Why calcitriol is NOT elevated</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>65-year-old woman with a <strong>17-year history</strong> of musculoskeletal pain, pelvic-girdle weakness, spontaneous fractures, and difficulty walking. She became bedridden. Persistent <strong>hypophosphatemia (1–2 mg/dL)</strong> for 17 years; <strong>serum calcium consistently normal</strong>. <strong>Indium-111 octreotide scintigraphy</strong> showed pathologic uptake in the left groin. Resection revealed a <strong>hemangiopericytoma</strong>. Which does <strong>NOT</strong> characterize tumor-induced osteomalacia?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Phos 1–2</span>
+      <span class="lab-chip abn">Ca normal</span>
+      <span class="lab-chip abn">Octreotide avid</span>
+      <span class="lab-chip abn">17 years</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="boneGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fde68a"/>
+          <stop offset="100%" stop-color="#b45309"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        FGF23 Excess: The Pathophysiology of TIO
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Tumor → FGF23 → renal phosphate wasting → hypophosphatemia → defective bone mineralization
+      </text>
+
+      <!-- ============ PANEL 1: FGF23 MECHANISM ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fffbeb" stroke="#b45309" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#78350f">The FGF23 Mechanism</text>
+
+        <!-- Tumor -->
+        <rect x="56" y="46" width="228" height="52" rx="9" fill="#ffffff" stroke="#f59e0b" stroke-width="1.8"/>
+        <text x="170" y="66" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#78350f">Mesenchymal tumor</text>
+        <text x="170" y="84" text-anchor="middle" font-family="Arial" font-size="10" fill="#92400e">Hemangiopericytoma · PMTM4 gene</text>
+
+        <line x1="170" y1="100" x2="170" y2="118" stroke="#b45309" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+
+        <!-- FGF23 -->
+        <rect x="56" y="124" width="228" height="46" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="2.2"/>
+        <text x="170" y="144" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#78350f">↑ FGF23</text>
+        <text x="170" y="162" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#92400e">Fibroblast growth factor 23</text>
+
+        <!-- Kidney -->
+        <line x1="170" y1="170" x2="170" y2="188" stroke="#b45309" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+        <rect x="36" y="194" width="130" height="64" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+        <text x="101" y="214" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#1e293b">Proximal tubule</text>
+        <text x="101" y="232" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#475569">↓ NaPi-IIa</text>
+        <text x="101" y="248" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">↓ Phosphate reabsorption</text>
+
+        <!-- 1alpha -->
+        <rect x="176" y="194" width="130" height="64" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+        <text x="241" y="214" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#1e293b">↓ 1α-hydroxylase</text>
+        <text x="241" y="232" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#475569">Less conversion</text>
+        <text x="241" y="248" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">↓ Calcitriol (1,25)</text>
+
+        <line x1="170" y1="264" x2="170" y2="284" stroke="#b45309" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+
+        <!-- Consequences -->
+        <rect x="36" y="290" width="270" height="56" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="170" y="312" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">Hypophosphatemia</text>
+        <text x="170" y="330" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Urinary phosphate wasting (hyperphosphaturia)</text>
+
+        <line x1="170" y1="346" x2="170" y2="364" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Bone -->
+        <rect x="36" y="370" width="270" height="48" rx="9" fill="#fef3c7" stroke="#b45309" stroke-width="2.2"/>
+        <text x="170" y="390" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#78350f">Defective mineralization</text>
+        <text x="170" y="407" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#92400e">Osteomalacia · fractures · weakness</text>
+      </g>
+
+      <!-- ============ PANEL 2: EXPECTED LABS ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e293b">Expected Lab Profile in TIO</text>
+
+        <!-- Phos -->
+        <rect x="22" y="48" width="296" height="50" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="38" y="68" font-family="Arial" font-size="12" font-weight="800" fill="#166534">Phosphate ↓</text>
+        <text x="38" y="86" font-family="Arial" font-size="10" fill="#15803d">1–2 mg/dL · renal phosphate wasting</text>
+        <text x="290" y="82" text-anchor="end" font-family="Arial" font-size="12" font-weight="800" fill="#16a34a">YES</text>
+
+        <!-- Calcium -->
+        <rect x="22" y="106" width="296" height="50" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="38" y="126" font-family="Arial" font-size="12" font-weight="800" fill="#166534">Calcium — normal</text>
+        <text x="38" y="144" font-family="Arial" font-size="10" fill="#15803d">Normocalcemia · no hypercalcemia</text>
+        <text x="290" y="140" text-anchor="end" font-family="Arial" font-size="12" font-weight="800" fill="#16a34a">YES</text>
+
+        <!-- 25(OH)D -->
+        <rect x="22" y="164" width="296" height="50" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="38" y="184" font-family="Arial" font-size="12" font-weight="800" fill="#166534">25(OH)D — normal</text>
+        <text x="38" y="202" font-family="Arial" font-size="10" fill="#15803d">Vitamin D stores are not the problem</text>
+        <text x="290" y="198" text-anchor="end" font-family="Arial" font-size="12" font-weight="800" fill="#16a34a">YES</text>
+
+        <!-- FGF23 -->
+        <rect x="22" y="222" width="296" height="50" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="38" y="242" font-family="Arial" font-size="12" font-weight="800" fill="#166534">FGF23 — elevated</text>
+        <text x="38" y="260" font-family="Arial" font-size="10" fill="#15803d">The culprit hormone</text>
+        <text x="290" y="256" text-anchor="end" font-family="Arial" font-size="12" font-weight="800" fill="#16a34a">YES</text>
+
+        <!-- Calcitriol -->
+        <rect x="22" y="280" width="296" height="66" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.6"/>
+        <text x="38" y="300" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">Calcitriol (1,25) — LOW</text>
+        <text x="38" y="318" font-family="Arial" font-size="10" fill="#7f1d1d">Inappropriately low for the hypophosphatemia</text>
+        <text x="38" y="334" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">NOT elevated — this is the answer</text>
+
+        <!-- note -->
+        <rect x="22" y="356" width="296" height="52" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
+        <text x="170" y="376" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#334155">Why? FGF23 suppresses 1α-hydroxylase</text>
+        <text x="170" y="394" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#475569">Despite low phosphate, calcitriol stays low</text>
+      </g>
+
+      <!-- ============ PANEL 3: THE QUESTION ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Which Does NOT Characterize TIO?</text>
+
+        <!-- A -->
+        <rect x="18" y="48" width="304" height="60" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="32" y="68" font-family="Arial" font-size="12" font-weight="800" fill="#166534">A. Hypophosphatemia + normocalcemia</text>
+        <text x="32" y="86" font-family="Arial" font-size="10" fill="#15803d">Characteristic — not the answer</text>
+        <text x="32" y="102" font-family="Arial" font-size="10" font-weight="800" fill="#16a34a">✓ CHARACTERIZES TIO</text>
+
+        <!-- B -->
+        <rect x="18" y="116" width="304" height="60" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="32" y="136" font-family="Arial" font-size="12" font-weight="800" fill="#166534">B. Elevated FGF23</text>
+        <text x="32" y="154" font-family="Arial" font-size="10" fill="#15803d">The pathogenic hormone</text>
+        <text x="32" y="170" font-family="Arial" font-size="10" font-weight="800" fill="#16a34a">✓ CHARACTERIZES TIO</text>
+
+        <!-- C -->
+        <rect x="18" y="184" width="304" height="60" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="32" y="204" font-family="Arial" font-size="12" font-weight="800" fill="#166534">C. Normal 25(OH)D</text>
+        <text x="32" y="222" font-family="Arial" font-size="10" fill="#15803d">Vitamin D stores are adequate</text>
+        <text x="32" y="238" font-family="Arial" font-size="10" font-weight="800" fill="#16a34a">✓ CHARACTERIZES TIO</text>
+
+        <!-- D -->
+        <rect x="18" y="252" width="304" height="96" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.8"/>
+        <text x="32" y="274" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">D. Elevated calcitriol</text>
+        <text x="32" y="292" font-family="Arial" font-size="10" fill="#7f1d1d">Calcitriol is suppressed by FGF23</text>
+        <text x="32" y="308" font-family="Arial" font-size="10" fill="#7f1d1d">It is NOT elevated in TIO</text>
+        <text x="32" y="330" font-family="Arial" font-size="11" font-weight="800" fill="#b91c1c">✘ CORRECT ANSWER — does NOT characterize TIO</text>
+
+        <!-- note -->
+        <rect x="18" y="360" width="304" height="54" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.6"/>
+        <text x="170" y="380" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#991b1b">The word “NOT” is the key</text>
+        <text x="170" y="398" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Three options characterize TIO; one does not</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#78350f">
+        Correct Answer: D — Elevated Calcitriol Does NOT Characterize TIO
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        TIO is characterized by hypophosphatemia, normocalcemia, elevated FGF23, and normal 25(OH)D. Calcitriol is suppressed, not elevated.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        FGF23 suppresses 1α-hydroxylase, so 1,25(OH)₂D remains inappropriately low despite low phosphate.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#b45309" opacity="0.9">Board trap: the “NOT” in the question — three options are true, one is false.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">TIO Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Key hormone</span><span class="v">FGF23 ↑</span></div>
+        <div class="row"><span class="k">Phosphate</span><span class="v">Low</span></div>
+        <div class="row"><span class="k">Calcium</span><span class="v">Normal</span></div>
+        <div class="row"><span class="k">25(OH)D</span><span class="v">Normal</span></div>
+        <div class="row"><span class="k">Calcitriol</span><span class="v">Low/inappropriate</span></div>
+        <div class="row"><span class="k">Tumor</span><span class="v">Mesenchymal</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 FGF23 Mechanism</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧪 Lab Profile</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which does NOT characterize tumor-induced osteomalacia?</p>
+      <ul>
+        <li><strong>A. Hypophosphatemia and normocalcemia</strong> — true of TIO.</li>
+        <li><strong>B. Elevated FGF23 levels</strong> — true; FGF23 is the pathogenic hormone.</li>
+        <li><strong>C. Normal 25(OH)D levels</strong> — true; vitamin D stores are adequate.</li>
+        <li><strong>D. Elevated calcitriol levels</strong> — <strong>not true.</strong> Calcitriol is suppressed by FGF23 and is inappropriately low in TIO. This is the correct answer.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why D is the answer</h5>
+        <p>The question asks which does <strong>NOT</strong> characterize TIO. Three options are true; only <strong>elevated calcitriol</strong> is false. In TIO, FGF23 suppresses renal <strong>1α-hydroxylase</strong>, so calcitriol (1,25(OH)₂D) remains low despite the hypophosphatemia. This is a key distinguishing feature from other causes of hypophosphatemia, where calcitriol is often appropriately elevated.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: FGF23 MECHANISM -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">How a small tumor causes widespread bone disease</p>
+
+      <div class="diff-card amber">
+        <h5>1. The tumor produces FGF23</h5>
+        <p>TIO is usually caused by a <strong>benign mesenchymal tumor</strong> — hemangiopericytoma, phosphaturic mesenchymal tumor, or osteoblastoma. These tumors overexpress <strong>FGF23</strong>, a hormone that regulates phosphate and vitamin D metabolism.</p>
+      </div>
+
+      <div class="diff-card amber">
+        <h5>2. FGF23 causes renal phosphate wasting</h5>
+        <p>FGF23 binds to FGFR1/Klotho receptors in the proximal tubule and <strong>downregulates NaPi-IIa cotransporters</strong>. This reduces phosphate reabsorption, causing <strong>hyperphosphaturia</strong> and <strong>hypophosphatemia</strong>.</p>
+      </div>
+
+      <div class="diff-card amber">
+        <h5>3. FGF23 suppresses 1α-hydroxylase</h5>
+        <p>FGF23 also <strong>inhibits 1α-hydroxylase</strong> in the proximal tubule, reducing conversion of 25(OH)D to the active hormone <strong>1,25(OH)₂D (calcitriol)</strong>. This is why calcitriol is <strong>low or inappropriately normal</strong> in TIO — even though the hypophosphatemia would normally stimulate its production.</p>
+      </div>
+
+      <div class="diff-card amber">
+        <h5>4. Chronic hypophosphatemia causes osteomalacia</h5>
+        <p>Phosphate is essential for bone mineralization. Chronic deficiency leads to <strong>defective mineralization</strong> — osteomalacia — with bone pain, proximal muscle weakness, and spontaneous fractures. Alkaline phosphatase is typically elevated.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Treatment</h5>
+        <p><strong>Surgical resection</strong> of the tumor is curative. If the tumor cannot be found or resected, treatment includes <strong>phosphate supplementation</strong> and <strong>calcitriol</strong> (active vitamin D). Octreotide scintigraphy (as used here) helps localize the tumor because these tumors express somatostatin receptors.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Other causes of hypophosphatemic osteomalacia</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Condition</th><th>Mechanism</th><th>Calcitriol</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Tumor-induced osteomalacia</td>
+            <td class="hl">FGF23 excess</td>
+            <td class="hl"><strong>Low</strong></td>
+          </tr>
+          <tr>
+            <td>X-linked hypophosphatemia (XLH)</td>
+            <td>PHEX mutation → FGF23 excess</td>
+            <td>Low/normal</td>
+          </tr>
+          <tr>
+            <td>Autosomal dominant hypophosphatemic rickets</td>
+            <td>FGF23 mutation (resistant to cleavage)</td>
+            <td>Low/normal</td>
+          </tr>
+          <tr>
+            <td>Nutritional vitamin D deficiency</td>
+            <td>Low 25(OH)D → low calcitriol</td>
+            <td>Low</td>
+          </tr>
+          <tr>
+            <td>Primary hyperparathyroidism</td>
+            <td>PTH → phosphaturia</td>
+            <td>High</td>
+          </tr>
+          <tr>
+            <td>Fanconi syndrome</td>
+            <td>Proximal tubular dysfunction</td>
+            <td>Variable</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>The unifying concept: FGF23 excess</h5>
+        <p>TIO, XLH, and ADHR all share <strong>FGF23 excess</strong> as the mechanism. They cause hypophosphatemia, inappropriately low calcitriol, and osteomalacia/rickets. Recognizing this shared pathway helps you predict the lab profile even when the underlying cause differs.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>Why not primary hyperparathyroidism?</h5>
+        <p>Primary hyperparathyroidism causes <strong>hypercalcemia</strong>, not normocalcemia, and calcitriol is typically <strong>elevated</strong>. This patient has consistently normal calcium, making hyperparathyroidism unlikely.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: LAB PROFILE -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">The characteristic labs of TIO</p>
+
+      <div class="diff-card amber">
+        <h5>1. Hypophosphatemia</h5>
+        <p>Phosphate is typically <strong>1–2 mg/dL</strong> (normal ~2.5–4.5 mg/dL). This is due to renal phosphate wasting from FGF23.</p>
+      </div>
+
+      <div class="diff-card amber">
+        <h5>2. Normocalcemia</h5>
+        <p>Calcium is <strong>normal</strong>. Unlike primary hyperparathyroidism, TIO does not cause hypercalcemia.</p>
+      </div>
+
+      <div class="diff-card amber">
+        <h5>3. Elevated FGF23</h5>
+        <p>FGF23 is the pathogenic hormone and is <strong>elevated</strong> in TIO.</p>
+      </div>
+
+      <div class="diff-card amber">
+        <h5>4. Normal 25(OH)D</h5>
+        <p>Vitamin D stores are <strong>normal</strong> — this is not a nutritional deficiency state.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>5. Low calcitriol — the key finding</h5>
+        <p>Calcitriol (1,25(OH)₂D) is <strong>low or inappropriately normal</strong> because FGF23 suppresses 1α-hydroxylase. This is the finding that distinguishes TIO from other causes of hypophosphatemia where calcitriol is often elevated. The question asks which does <strong>NOT</strong> characterize TIO — the answer is <strong>elevated calcitriol</strong>.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>6. Elevated alkaline phosphatase</h5>
+        <p>ALP is typically elevated due to increased bone turnover from osteomalacia.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE “NOT”</span>
+        <h5>Reading the question as “which DOES characterize TIO”</h5>
+        <p>The question asks which does <strong>NOT</strong> characterize TIO. Three options are true; one is false. If you skim and pick the first true statement, you will get it wrong. Always underline or mentally bold the word “NOT” when it appears in a board question.</p>
+        <div class="reframe"><strong>Beat it:</strong> Read the lead-in carefully. When it contains a negative word, re-read it before committing to an answer.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · EXPECTING HIGH CALCITRIOL</span>
+        <h5>“Low phosphate should raise calcitriol”</h5>
+        <p>In most causes of hypophosphatemia, low phosphate stimulates 1α-hydroxylase and raises calcitriol. In TIO, <strong>FGF23 overrides this</strong> and suppresses 1α-hydroxylase, so calcitriol stays low. The normal physiologic response does not occur.</p>
+        <div class="reframe"><strong>Beat it:</strong> FGF23 suppresses calcitriol regardless of the phosphate level. In TIO, calcitriol is low, not high.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE LONG HISTORY</span>
+        <h5>“17 years of symptoms — this must be something else”</h5>
+        <p>The 17-year history is unusual but real: TIO is often diagnosed late because the tumor is small and hard to find. The long duration does not change the diagnosis. The indium-111 octreotide scan was the key to localization.</p>
+        <div class="reframe"><strong>Beat it:</strong> TIO can smolder for years. The biochemical profile (hypophosphatemia + normocalcemia + high FGF23) is what makes the diagnosis.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · THE TUMOR TYPE</span>
+        <h5>“Hemangiopericytoma — is that a TIO tumor?”</h5>
+        <p>Hemangiopericytoma is one of several <strong>mesenchymal tumors</strong> associated with TIO. Others include phosphaturic mesenchymal tumor and osteoblastoma. The tumor type is consistent with the diagnosis — do not let it distract you.</p>
+        <div class="reframe"><strong>Beat it:</strong> Small mesenchymal tumors are the classic cause of TIO. Hemangiopericytoma fits.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE NORMAL CALCIUM</span>
+        <h5>“Normal calcium — maybe this isn't a parathyroid or bone problem”</h5>
+        <p>Normocalcemia is characteristic of TIO and helps distinguish it from primary hyperparathyroidism and hypercalcemia of malignancy. Do not let the normal calcium steer you away from the diagnosis.</p>
+        <div class="reframe"><strong>Beat it:</strong> TIO causes hypophosphatemia with normocalcemia. That combination should prompt FGF23 measurement.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE OCTREOTIDE SCAN</span>
+        <h5>“Octreotide scan — isn't that for neuroendocrine tumors?”</h5>
+        <p>Octreotide scintigraphy is used in TIO because these mesenchymal tumors express <strong>somatostatin receptors</strong>. The scan helps localize the tumor when it is small and difficult to find. This is a useful clinical pearl, not a distractor.</p>
+        <div class="reframe"><strong>Beat it:</strong> Octreotide positivity in a patient with hypophosphatemic osteomalacia supports the diagnosis of a mesenchymal tumor causing TIO.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Read the “NOT” correctly</strong> — the question asks which is false, not which is true.</li>
+          <li><strong>Know the TIO lab profile</strong>: hypophosphatemia, normocalcemia, elevated FGF23, normal 25(OH)D, low calcitriol.</li>
+          <li><strong>Understand that FGF23 suppresses 1α-hydroxylase</strong>, so calcitriol is low despite hypophosphatemia.</li>
+          <li><strong>Recognize the clinical picture</strong>: chronic bone pain, proximal weakness, spontaneous fractures, osteomalacia.</li>
+          <li><strong>Know that TIO is caused by small mesenchymal tumors</strong> that overexpress FGF23.</li>
+          <li><strong>Know the localization strategy</strong>: octreotide scintigraphy for somatostatin receptor–positive tumors.</li>
+          <li><strong>Know the treatment</strong>: surgical resection is curative; phosphate and calcitriol if unresectable.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card amber" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions that ask “which does NOT…” test both knowledge and attention. The medical content here is the FGF23–phosphate–calcitriol axis. The test-taking skill is catching the negative wording before you answer. Three options are true; one is false. Know which is which, and read the question twice.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“FGF23 wastes phosphate and starves calcitriol.”</strong></li>
+        <li><strong>“TIO: low phosphate, normal calcium, low calcitriol.”</strong></li>
+        <li><strong>“High phosphate should raise calcitriol — unless FGF23 is in charge.”</strong></li>
+        <li><strong>“Small tumor, big effect.”</strong> Mesenchymal tumors cause systemic disease.</li>
+        <li><strong>“Octreotide lights up the tumor.”</strong> Somatostatin receptors help localize it.</li>
+        <li><strong>“Resection is curative.”</strong> Find the tumor, remove it, cure the disease.</li>
+        <li><strong>“Read the NOT.”</strong> Three true, one false.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Tumor-induced osteomalacia</strong> is caused by small mesenchymal tumors that overexpress <strong>FGF23</strong>, producing <strong>hypophosphatemia with normocalcemia</strong>. FGF23 suppresses renal <strong>1α-hydroxylase</strong>, so <strong>calcitriol is low or inappropriately normal</strong> — it is <strong>NOT elevated</strong>. This is the option that does not characterize TIO. 25(OH)D is normal, reflecting adequate vitamin D stores. Resection of the tumor is curative.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which finding does NOT characterize tumor-induced osteomalacia?',
+    opts: [
+      { text: 'Elevated calcitriol levels', correct: true, explain: 'FGF23 suppresses 1α-hydroxylase, so calcitriol is low or inappropriately normal — not elevated.' },
+      { text: 'Hypophosphatemia', correct: false, explain: 'Hypophosphatemia is characteristic of TIO.' },
+      { text: 'Elevated FGF23', correct: false, explain: 'FGF23 is elevated and is the pathogenic hormone in TIO.' }
+    ]
+  },
+  {
+    prompt: '2. What is the mechanism of hypophosphatemia in TIO?',
+    opts: [
+      { text: 'FGF23 reduces renal tubular phosphate reabsorption', correct: true, explain: 'FGF23 downregulates NaPi-IIa cotransporters, causing renal phosphate wasting.' },
+      { text: 'Decreased intestinal phosphate absorption', correct: false, explain: 'The primary mechanism is renal wasting, not intestinal malabsorption.' },
+      { text: 'Increased bone resorption', correct: false, explain: 'Bone resorption is not the primary cause of hypophosphatemia in TIO.' }
+    ]
+  },
+  {
+    prompt: '3. Why is calcitriol low in TIO despite hypophosphatemia?',
+    opts: [
+      { text: 'FGF23 suppresses 1α-hydroxylase in the proximal tubule', correct: true, explain: 'FGF23 directly inhibits the enzyme that converts 25(OH)D to calcitriol.' },
+      { text: 'Low phosphate directly suppresses 1α-hydroxylase', correct: false, explain: 'Low phosphate normally stimulates 1α-hydroxylase; FGF23 overrides this.' },
+      { text: 'PTH is suppressed', correct: false, explain: 'PTH is suppressed, but the main driver is FGF23.' }
+    ]
+  },
+  {
+    prompt: '4. What is the typical calcium level in TIO?',
+    opts: [
+      { text: 'Normal', correct: true, explain: 'TIO characteristically causes normocalcemia with hypophosphatemia.' },
+      { text: 'Elevated', correct: false, explain: 'Hypercalcemia is not typical of TIO.' },
+      { text: 'Low', correct: false, explain: 'Hypocalcemia is not typical of TIO.' }
+    ]
+  },
+  {
+    prompt: '5. What type of tumor most commonly causes TIO?',
+    opts: [
+      { text: 'Small benign mesenchymal tumors', correct: true, explain: 'Hemangiopericytoma, phosphaturic mesenchymal tumor, and osteoblastoma are classic.' },
+      { text: 'Metastatic carcinoma', correct: false, explain: 'Metastatic carcinoma causes hypercalcemia of malignancy, not TIO.' },
+      { text: 'Parathyroid adenoma', correct: false, explain: 'Parathyroid adenoma causes primary hyperparathyroidism, not TIO.' }
+    ]
+  },
+  {
+    prompt: '6. What is the definitive treatment for TIO?',
+    opts: [
+      { text: 'Surgical resection of the tumor', correct: true, explain: 'Resection is curative. If unresectable, phosphate and calcitriol supplementation are used.' },
+      { text: 'Calcium supplementation alone', correct: false, explain: 'Calcium alone does not correct the phosphate wasting.' },
+      { text: 'Parathyroidectomy', correct: false, explain: 'This is for primary hyperparathyroidism, not TIO.' }
+    ]
+  },
+  {
+    prompt: '7. Which imaging modality helped localize the tumor in this patient?',
+    opts: [
+      { text: 'Indium-111 octreotide scintigraphy', correct: true, explain: 'Mesenchymal tumors in TIO express somatostatin receptors and are octreotide avid.' },
+      { text: 'Bone scan', correct: false, explain: 'Bone scan can show fractures but does not localize the tumor.' },
+      { text: 'Parathyroid ultrasound', correct: false, explain: 'This would evaluate the parathyroid glands, not a mesenchymal tumor.' }
+    ]
+  },
+  {
+    prompt: '8. Which board trap is most likely to make a test-taker answer incorrectly here?',
+    opts: [
+      { text: 'Missing the word “NOT” in the question stem', correct: true, explain: 'The question asks which does NOT characterize TIO. Three options are true; one is false.' },
+      { text: 'Noticing the hypophosphatemia', correct: false, explain: 'Hypophosphatemia is a true feature of TIO.' },
+      { text: 'Noticing the normal calcium', correct: false, explain: 'Normocalcemia is a true feature of TIO.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMML Blast Crisis: AKI — Board Review</title>
+<style>
+  /* ============================================================
+     HEMATOLOGY / NEPHROLOGY TEMPLATE — Indigo theme
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#4338ca; /* Indigo-700 */
+    --accent-soft:#e0e7ff;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;
+    justify-content:space-between;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55; max-width:720px;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:var(--accent-soft); transition:background .2s ease;
+    touch-action:none;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer; flex-shrink:0;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px;
+    margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.note  { border-left-color: var(--accent); background: #eef2ff; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ILLUSTRATION TAB */
+  .illustration-grid { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+  .ill-box { flex: 1; min-width: 280px; border-radius: 16px; padding: 24px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+  .ill-box.red { border: 3px solid #dc2626; background: #fef2f2; }
+  .ill-box.green { border: 3px solid #16a34a; background: #f0fdf4; }
+  .ill-box h3 { margin: 0 0 10px 0; font-size: 1.15rem; }
+  .ill-box.red h3 { color: #991b1b; }
+  .ill-box.green h3 { color: #166534; }
+  .ill-box svg { width: 100%; height: auto; max-height: 170px; margin: 10px 0; }
+  .ill-text { font-size: 0.9rem; line-height: 1.5; }
+  .ill-box.red .ill-text { color: #991b1b; }
+  .ill-box.green .ill-text { color: #166534; }
+  .ill-text strong { display: block; font-weight: 800; margin-bottom: 4px; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#1e1b4b); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(67,56,202,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0; line-height:1;}
+  .alert > div:last-child{min-width:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#c7d2fe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+  .q.answered .opt{pointer-events:none;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#a5b4fc;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>AMML Blast Crisis: Why the Kidneys Fail</h1>
+      <p>Acute Myelomonocytic Leukemia · Rapidly Rising Creatinine</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>19-year-old woman with <strong>easy bruising, bleeding gums, anorexia, nausea, weakness</strong>. Hypertrophic bleeding gums, diffuse lymphadenopathy, splenomegaly. Bone marrow: <strong>AMML in blast crisis</strong>. Given IV fluids + allopurinol before chemotherapy. Day 7: creatinine rises to <strong>5.3</strong>; kidneys are <strong>15 cm bilaterally</strong> with no hydronephrosis.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">WBC 98,000</span>
+      <span class="lab-chip abn">Cr 5.3</span>
+      <span class="lab-chip abn">Phos 6.8</span>
+      <span class="lab-chip">Urine pH 7.5</span>
+      <span class="lab-chip">UA:Cr 0.8</span>
+      <span class="lab-chip abn">Kidneys 15 cm</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <text x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Sudden Kidney Failure in AMML: Sorting the Four Suspects
+      </text>
+      <text x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Big kidneys + no obstruction + still-high blast count = cells, not crystals
+      </text>
+
+      <!-- LEFT: THE ANSWER -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="19" font-weight="800" fill="#166534">1. The Answer</text>
+
+        <rect x="20" y="60" width="260" height="76" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="86" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Leukemic infiltration</text>
+        <text x="150" y="106" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">of the renal interstitium</text>
+        <text x="150" y="126" text-anchor="middle" font-family="Arial" font-size="12" fill="#94a3b8">(AMML is tissue-invasive)</text>
+
+        <rect x="20" y="152" width="260" height="80" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="150" y="176" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Ultrasound</text>
+        <text x="150" y="196" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Both kidneys 15 cm</text>
+        <text x="150" y="216" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">No hydronephrosis</text>
+
+        <text x="150" y="268" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Blasts crowd the tubules →</text>
+        <text x="150" y="290" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">the kidney swells and</text>
+        <text x="150" y="312" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">stops filtering.</text>
+
+        <text x="150" y="352" text-anchor="middle" font-family="Arial" font-size="12" fill="#94a3b8">AKI developed in days,</text>
+        <text x="150" y="372" text-anchor="middle" font-family="Arial" font-size="12" fill="#94a3b8">not weeks.</text>
+      </g>
+
+      <!-- MIDDLE: WHAT IS RULED OUT -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="19" font-weight="800" fill="#991b1b">2. What Is Ruled Out</text>
+
+        <rect x="20" y="60" width="260" height="82" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="84" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Uric acid nephropathy</text>
+        <text x="150" y="104" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">UA:Cr 0.8 (not &gt; 1)</text>
+        <text x="150" y="122" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Urine pH 7.5 · few crystals</text>
+
+        <rect x="20" y="152" width="260" height="72" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="176" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Calcium phosphate</text>
+        <text x="150" y="196" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Ca × Phos ≈ 60</text>
+        <text x="150" y="214" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Too low to deposit</text>
+
+        <rect x="20" y="234" width="260" height="72" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="258" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Acute interstitial nephritis</text>
+        <text x="150" y="278" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">No drug, fever, rash, or</text>
+        <text x="150" y="296" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">eosinophilia · too rapid</text>
+
+        <text x="150" y="352" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">None of these explain</text>
+        <text x="150" y="374" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">15-cm kidneys.</text>
+      </g>
+
+      <!-- RIGHT: WHY IT FITS -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#e0e7ff" stroke="#4338ca" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="19" font-weight="800" fill="#3730a3">3. Why It Fits</text>
+
+        <text x="26" y="80" font-family="Arial" font-size="13" fill="#475569">• AMML is tissue-invasive</text>
+        <text x="26" y="108" font-family="Arial" font-size="13" fill="#475569">• WBC 98,000 — still active</text>
+        <text x="26" y="136" font-family="Arial" font-size="13" fill="#475569">• Kidneys 15 cm, bilaterally</text>
+        <text x="26" y="164" font-family="Arial" font-size="13" fill="#475569">• No hydronephrosis</text>
+        <text x="26" y="192" font-family="Arial" font-size="13" fill="#475569">• No stones or cysts</text>
+        <text x="26" y="220" font-family="Arial" font-size="13" fill="#475569">• AKI appeared in days</text>
+        <text x="26" y="248" font-family="Arial" font-size="13" fill="#475569">• Gums + nodes + spleen =</text>
+        <text x="40" y="270" font-family="Arial" font-size="13" fill="#475569">infiltrative disease</text>
+
+        <rect x="20" y="296" width="260" height="72" rx="6" fill="#fff" stroke="#4338ca" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#3730a3">Same disease, new organ</text>
+        <text x="150" y="342" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">The blasts that swell the</text>
+        <text x="150" y="358" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">spleen also swell the kidney.</text>
+      </g>
+
+      <!-- ANSWER BAR -->
+      <rect x="150" y="640" width="900" height="80" rx="12" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e1b4b">Correct Answer: Leukemic infiltration of the renal interstitium</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="15" fill="#475569">Bilateral 15-cm kidneys without obstruction in active AMML — think cells, not crystals.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Case Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v">AMML in blast crisis</span></div>
+        <div class="row"><span class="k">Creatinine</span><span class="v">1.3 → 5.3 mg/dL</span></div>
+        <div class="row"><span class="k">Kidneys</span><span class="v">15 cm each, no obstruction</span></div>
+        <div class="row"><span class="k">Urine UA:Cr</span><span class="v">0.8 (low)</span></div>
+        <div class="row"><span class="k">Urine pH</span><span class="v">7.5 (alkaline)</span></div>
+        <div class="row"><span class="k">Most likely cause</span><span class="v">Leukemic infiltration</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab-ill', event)">🖼️ Illustration</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">What is the MOST likely cause of AKI in this patient?</p>
+      <ul>
+        <li><strong>Patient:</strong> 19-year-old woman, AMML in blast crisis. Hypertrophic bleeding gums, diffuse lymphadenopathy, splenomegaly.</li>
+        <li><strong>Day 0 labs:</strong> WBC 280,000; Hgb 7.5; platelets 95,000; BUN 38; Cr 1.3; Ca 8.6; Phos 3.5; uric acid 7.0.</li>
+        <li><strong>Day 7 labs:</strong> WBC 98,000; BUN 71; Cr 5.3; K 5.3; HCO₃ 12; Ca 8.8; Phos 6.8; uric acid 7.5.</li>
+        <li><strong>Urine:</strong> SG 1.012, pH 7.5, few needle-shaped crystals. Urine uric acid:creatinine ratio <strong>0.8</strong>.</li>
+        <li><strong>Ultrasound:</strong> 15-cm kidneys bilaterally, no hydronephrosis, cysts, or stones.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Acute uric acid nephropathy</li>
+            <li>B. Leukemic infiltration of renal interstitium</li>
+            <li>C. Acute calcium phosphate deposition</li>
+            <li>D. Acute interstitial nephritis (AIN)</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option B — leukemic infiltration of the renal interstitium.</li>
+      </ul>
+    </div>
+
+    <!-- ILLUSTRATION TAB -->
+    <div class="inner-content" id="tab-ill">
+      <p class="tagline">Two kidneys, two very different explanations</p>
+
+      <div class="illustration-grid">
+
+        <!-- Left Box: Leukemic infiltration -->
+        <div class="ill-box green">
+          <h3>Leukemic infiltration ✔</h3>
+
+          <svg viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left kidney (enlarged, bean shape) -->
+            <path d="M70 30 C40 30 25 55 25 80 C25 110 40 135 70 135
+                     C88 135 95 118 95 82 C95 46 88 30 70 30 Z"
+                  fill="#bbf7d0" stroke="#15803d" stroke-width="2.5"/>
+            <!-- Right kidney -->
+            <path d="M230 30 C260 30 275 55 275 80 C275 110 260 135 230 135
+                     C212 135 205 118 205 82 C205 46 212 30 230 30 Z"
+                  fill="#bbf7d0" stroke="#15803d" stroke-width="2.5"/>
+
+            <!-- Blast cells packed inside -->
+            <circle cx="52" cy="55" r="7" fill="#4338ca" opacity=".85"/>
+            <circle cx="70" cy="70" r="7" fill="#4338ca" opacity=".85"/>
+            <circle cx="48" cy="88" r="7" fill="#4338ca" opacity=".85"/>
+            <circle cx="68" cy="102" r="7" fill="#4338ca" opacity=".85"/>
+            <circle cx="55" cy="118" r="7" fill="#4338ca" opacity=".85"/>
+
+            <circle cx="248" cy="55" r="7" fill="#4338ca" opacity=".85"/>
+            <circle cx="230" cy="70" r="7" fill="#4338ca" opacity=".85"/>
+            <circle cx="252" cy="88" r="7" fill="#4338ca" opacity=".85"/>
+            <circle cx="232" cy="102" r="7" fill="#4338ca" opacity=".85"/>
+            <circle cx="245" cy="118" r="7" fill="#4338ca" opacity=".85"/>
+
+            <!-- Size callout -->
+            <line x1="25" y1="150" x2="95" y2="150" stroke="#15803d" stroke-width="2"/>
+            <text x="60" y="12" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#166534">15 cm</text>
+            <text x="150" y="155" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">Blasts (blue) crowd the interstitium</text>
+          </svg>
+
+          <div class="ill-text">
+            <strong>Cells fill the space between tubules</strong>
+            Kidneys swell to 15 cm, no hydronephrosis — the classic look
+          </div>
+        </div>
+
+        <!-- Right Box: Uric acid nephropathy -->
+        <div class="ill-box red">
+          <h3>Uric acid nephropathy ✘</h3>
+
+          <svg viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg">
+            <!-- Tubule -->
+            <rect x="25" y="45" width="250" height="70" rx="35" fill="#fecaca" stroke="#b91c1c" stroke-width="2.5"/>
+
+            <!-- Dilute, alkaline flow -->
+            <line x1="50" y1="80" x2="215" y2="80" stroke="#0284c7" stroke-width="4" stroke-dasharray="8 6"/>
+            <polygon points="215,72 240,80 215,88" fill="#0284c7"/>
+
+            <!-- Only a few crystals (few) -->
+            <rect x="90" y="60" width="12" height="5" rx="2" fill="#475569" transform="rotate(20 96 62)"/>
+            <rect x="165" y="88" width="12" height="5" rx="2" fill="#475569" transform="rotate(-15 171 90)"/>
+
+            <text x="150" y="30" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">Urine pH 7.5 · UA:Cr 0.8</text>
+            <text x="150" y="140" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">Alkaline urine keeps uric acid dissolved</text>
+          </svg>
+
+          <div class="ill-text">
+            <strong>Not enough crystals to block the tubules</strong>
+            Only a few crystals, low ratio, alkaline pH — this does not fit
+          </div>
+        </div>
+
+      </div>
+      <p style="font-size:0.75rem; color:#64748b; margin-top:20px;">Schematic only, not to scale.</p>
+    </div>
+
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The "Big Kidneys, Big Blasts" Rule</p>
+      <ul>
+        <li><strong>The Setup:</strong> A 19-year-old with leukemia develops sudden kidney failure a week into treatment. What is causing it?</li>
+        <li><strong>The Intuition Trap:</strong> She has a high white count and got allopurinol, so the reflex answer is <em>uric acid nephropathy</em> from tumor lysis. It is wrong here — her urine uric acid/creatinine ratio is only <strong>0.8</strong>, her urine is <strong>alkaline (pH 7.5)</strong>, and only a few crystals are seen.</li>
+        <li><strong>The Answer:</strong> <strong>Leukemic infiltration of the renal interstitium.</strong> AMML is a <em>tissue-invasive</em> leukemia. The same blast cells that make her gums swell, her lymph nodes enlarge, and her spleen grow are also packing the space between her kidney tubules.</li>
+        <li><strong>The Clue on Ultrasound:</strong> Both kidneys are <strong>15 cm</strong> — much larger than normal — and there is <strong>no hydronephrosis</strong>. Swollen kidneys without obstruction point to something <em>inside</em> the tissue, not a blockage.</li>
+        <li><strong>Why the others fail:</strong> Calcium phosphate needs a much higher calcium × phosphate product. AIN needs an offending drug, fever, rash, or eosinophilia and usually takes longer.</li>
+        <li><strong>The Bottom Line:</strong> In active leukemia, <strong>enlarged kidneys + fast AKI + no obstruction = infiltration until proven otherwise</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>B. Leukemic infiltration of renal interstitium</h5>
+        <p><strong>Correct.</strong> AMML is tissue-invasive; the peripheral blast count remains high despite chemotherapy, and ultrasound shows bilaterally enlarged kidneys without hydronephrosis — the hallmark of infiltrative renal disease.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Acute uric acid nephropathy</h5>
+        <p>Incorrect. It requires a high urine uric acid:creatinine ratio (typically &gt; 1), acidic urine, and abundant urate crystals. Here the ratio is <strong>0.8</strong>, the urine pH is <strong>7.5</strong> (alkaline, which keeps uric acid dissolved), and only <strong>few crystals</strong> are present. Her uric acid is only mildly elevated.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Acute calcium phosphate deposition</h5>
+        <p>Incorrect. Calcium–phosphate deposition requires a substantially elevated calcium × phosphate product. Here 8.8 × 6.8 ≈ <strong>60</strong>, which is below the threshold usually needed for metastatic calcification.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Acute interstitial nephritis (AIN)</h5>
+        <p>Incorrect. AIN is a hypersensitivity reaction — usually to a drug — and classically presents with fever, rash, eosinophilia, and pyuria. None are present, and the AKI developed far too rapidly.</p>
+      </div>
+    </div>
+
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Big kidneys, big blasts."</strong></li>
+        <li><strong>"Leukemia loves the kidney the way it loves the gums."</strong></li>
+        <li><strong>"No obstruction + huge kidneys = infiltration."</strong></li>
+        <li><strong>"Uric acid needs acid urine and a ratio above one."</strong></li>
+        <li><strong>"Ca × Phos under 70 — no calcium in the kidney."</strong></li>
+        <li><strong>"AIN needs a drug, a fever, and a rash — not just a fast creatinine."</strong></li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>Bilateral nephromegaly without hydronephrosis</strong> in a patient with active leukemia strongly suggests <strong>leukemic infiltration</strong> of the kidney.</li>
+        <li><strong>AMML (FAB M4) and M5</strong> are the tissue-invasive monocytic leukemias — think <strong>gingival hypertrophy</strong>, skin infiltration, lymphadenopathy, and organomegaly.</li>
+        <li><strong>Acute uric acid nephropathy:</strong> urine uric acid:creatinine ratio &gt; 1, acidic urine, abundant crystals. Alkaline urine <em>protects</em> against urate precipitation.</li>
+        <li><strong>Calcium–phosphate deposition:</strong> requires a high calcium × phosphate product; not seen here.</li>
+        <li><strong>AIN:</strong> drug exposure, fever, rash, eosinophilia, sterile pyuria, white cell casts.</li>
+        <li><strong>Allopurinol prophylaxis</strong> lowers urate production but does <em>not</em> prevent leukemic infiltration.</li>
+        <li><strong>Renal biopsy</strong> is the confirmatory test if the diagnosis remains unclear.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Pathology &amp; Management</p>
+
+      <div class="diff-card note">
+        <h5>🧬 Why AMML Invades Tissue</h5>
+        <p>Acute myelomonocytic leukemia has a <strong>monocytic component</strong>. Monocytic blasts express adhesion molecules and matrix-degrading enzymes that let them leave the marrow and infiltrate extramedullary sites — gums, skin, lymph nodes, spleen, liver, and kidneys. This is why <strong>gingival hypertrophy</strong> is such a classic clue and why organ infiltration is expected rather than surprising.</p>
+      </div>
+
+      <div class="diff-card note">
+        <h5>🩺 How Infiltration Causes AKI</h5>
+        <p>Sheets of blasts expand the renal interstitium, compressing peritubular capillaries and tubules. That causes ischemia, tubular obstruction, and a rising creatinine — often with only modest proteinuria. The kidneys enlarge symmetrically, and because the problem is inside the parenchyma, there is <strong>no hydronephrosis</strong>.</p>
+      </div>
+
+      <div class="diff-card note">
+        <h5>🔬 Tumor Lysis Syndrome — Present but Not the Culprit</h5>
+        <p>She does have mild TLS features: phosphate 6.8, potassium 5.3, bicarbonate 12, mildly raised uric acid. But TLS-related AKI from urate would require the urate ratio and crystal burden to be much higher. Treat the TLS — but the <em>explanation</em> for the AKI here is infiltration.</p>
+      </div>
+
+      <div class="diff-card note">
+        <h5>💊 Management Sequence</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>Treat the underlying leukemia</strong> — induction chemotherapy is the definitive therapy for infiltrative AKI.</li>
+          <li><strong>Vigorous IV hydration</strong> and monitoring for tumor lysis.</li>
+          <li><strong>Allopurinol</strong> (or rasburicase if uric acid is very high) for urate prophylaxis.</li>
+          <li><strong>Avoid nephrotoxins</strong> and adjust drug doses for the reduced GFR.</li>
+          <li><strong>Dialysis</strong> if uremia, hyperkalemia, or volume overload develops.</li>
+          <li><strong>Renal biopsy</strong> if the cause of AKI remains uncertain.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>⚠️ Other Renal Threats in Leukemia</h5>
+        <p>Beyond infiltration: <strong>tumor lysis syndrome</strong> (urate, phosphate, potassium, calcium), <strong>lysozymuria</strong> in monocytic leukemia causing tubular injury, <strong>glomerulopathies</strong>, <strong>drug nephrotoxicity</strong> (aminoglycosides, amphotericin, contrast, NSAIDs), and <strong>sepsis-related AKI</strong>. Always keep a broad differential in a patient with a high blast count.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Bilaterally enlarged kidneys without hydronephrosis</strong> in a patient with active leukemia = <strong>leukemic infiltration of the renal interstitium</strong>. Uric acid nephropathy is ruled out by the <strong>low urine uric acid:creatinine ratio</strong>, <strong>alkaline urine</strong>, and <strong>few crystals</strong>; calcium phosphate needs a much higher Ca × P product; AIN needs a drug trigger and a slower course.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the MOST likely cause of AKI in this patient?',
+    opts: [
+      { text: 'Leukemic infiltration of the renal interstitium', correct: true,  explain: 'AMML is tissue-invasive; both kidneys are 15 cm with no hydronephrosis — the hallmark of infiltration.' },
+      { text: 'Acute uric acid nephropathy',                     correct: false, explain: 'Urine UA:Cr is only 0.8, urine pH is 7.5, and crystals are few.' },
+      { text: 'Acute interstitial nephritis',                    correct: false, explain: 'No drug trigger, fever, rash, or eosinophilia — and the course is far too rapid.' }
+    ]
+  },
+  {
+    prompt: '2. Which finding would have supported acute uric acid nephropathy instead?',
+    opts: [
+      { text: 'Urine uric acid:creatinine ratio greater than 1', correct: true,  explain: 'A ratio > 1 (with acidic urine and abundant crystals) fits acute urate nephropathy.' },
+      { text: 'Urine pH of 7.5',                                 correct: false, explain: 'Alkaline urine keeps uric acid dissolved — it argues AGAINST urate precipitation.' },
+      { text: 'Bilaterally enlarged kidneys',                    correct: false, explain: 'Enlargement without obstruction points toward infiltration.' }
+    ]
+  },
+  {
+    prompt: '3. Why is acute calcium phosphate deposition unlikely here?',
+    opts: [
+      { text: 'The calcium × phosphate product is too low',  correct: true,  explain: 'Ca × Phos ≈ 8.8 × 6.8 ≈ 60 — below the threshold usually needed for deposition.' },
+      { text: 'Serum phosphate is too low',                  correct: false, explain: 'Phosphate is actually elevated at 6.8 mg/dL.' },
+      { text: 'Serum calcium is too high',                   correct: false, explain: 'Calcium is normal to low-normal (8.8 mg/dL).' }
+    ]
+  },
+  {
+    prompt: '4. Which feature of this leukemia explains the hypertrophic bleeding gums?',
+    opts: [
+      { text: 'The monocytic component of AMML infiltrates tissue', correct: true,  explain: 'Monocytic leukemias (M4/M5) classically cause gingival hypertrophy from tissue infiltration.' },
+      { text: 'Thrombocytopenia alone',                              correct: false, explain: 'Low platelets cause bleeding, but not gum hypertrophy.' },
+      { text: 'Hyperuricemia',                                       correct: false, explain: 'Uric acid does not cause gum overgrowth.' }
+    ]
+  },
+  {
+    prompt: '5. What does bilateral nephromegaly WITHOUT hydronephrosis suggest?',
+    opts: [
+      { text: 'An infiltrative process inside the kidney tissue', correct: true,  explain: 'Obstruction would dilate the collecting system. No hydronephrosis means the problem is parenchymal.' },
+      { text: 'Bilateral ureteral stones',                        correct: false, explain: 'That would produce hydronephrosis.' },
+      { text: 'A bladder outlet obstruction',                     correct: false, explain: 'That would also cause bilateral hydronephrosis.' }
+    ]
+  },
+  {
+    prompt: '6. Why is acute interstitial nephritis (AIN) an unlikely explanation here?',
+    opts: [
+      { text: 'No offending drug, fever, rash, or eosinophilia — and the AKI is too rapid', correct: true,  explain: 'AIN is a hypersensitivity reaction with a characteristic but often absent triad; the tempo here is far too fast.' },
+      { text: 'AIN never raises creatinine',                                                correct: false, explain: 'AIN commonly causes AKI — the problem here is the clinical picture.' },
+      { text: 'AIN always causes hydronephrosis',                                           correct: false, explain: 'AIN does not obstruct the collecting system.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER QUIZ
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, q, idx);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+function answerWithFeedback(btn, q, idx) {
+  const box = btn.closest('.q');
+  if (box.classList.contains('answered')) return;
+  box.classList.add('answered');
+
+  const buttons = box.querySelectorAll('.opt');
+
+  // Always mark the correct option
+  buttons.forEach((b, i) => {
+    if (q.opts[i].correct) b.classList.add('correct');
+  });
+
+  const isCorrect = q.opts[idx].correct;
+  if (!isCorrect) btn.classList.add('wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  const label = isCorrect ? '✔ Correct.' : '✘ Incorrect.';
+  explain.innerHTML =
+    `<strong class="${isCorrect ? 'correct' : 'wrong'}">${label}</strong> ${q.opts[idx].explain}`;
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function setInnerTab(tabId, event) {
+  document.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+/* ============================================================
+   FLOATING PANEL
+   ============================================================ */
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  document.getElementById('infoPanel').classList.toggle('collapsed', panelCollapsed);
+  document.getElementById('toggleBtn').textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+const infoPanel    = document.getElementById('infoPanel');
+const dragHandle   = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false, hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+  e.preventDefault();
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top  = (rect.top  - parentRect.top)  + 'px';
+  infoPanel.classList.add('dragging');
+
+  try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  if (!hasDragged) return;
+
+  const parentRect = diagramStage.getBoundingClientRect();
+  let newLeft = e.clientX - offsetX - parentRect.left;
+  let newTop  = e.clientY - offsetY - parentRect.top;
+
+  newLeft = Math.max(0, Math.min(newLeft, parentRect.width  - infoPanel.offsetWidth));
+  newTop  = Math.max(0, Math.min(newTop,  parentRect.height - infoPanel.offsetHeight));
+
+  infoPanel.style.left = newLeft + 'px';
+  infoPanel.style.top  = newTop  + 'px';
+});
+
+function endDrag(e) {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+}
+dragHandle.addEventListener('pointerup', endDrag);
+dragHandle.addEventListener('pointercancel', endDrag);
+
+renderQuiz();
+</script>
+</body>
+</html>

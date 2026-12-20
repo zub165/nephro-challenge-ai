@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long-Term Outcomes of AIN — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#475569; /* Slate/Gray theme for prognosis */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#f1f5f9; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#1e293b); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(71,85,105,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#cbd5e1;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Long-Term Outcomes of AIN</h1>
+      <p>Prognosis, Recovery Rates, and Risk of CKD</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>Patient with biopsy-proven AIN due to piperacillin/tazobactam. Creatinine peaked at 3.9, dropped to 1.9 after 10 days of steroids, and remains at 1.9 at 21 days. Which statement is TRUE?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Peak Cr 3.9</span>
+      <span class="lab-chip">Cr 1.9 at Discharge</span>
+      <span class="lab-chip">Steroid Therapy</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Outcomes of Drug-Induced AIN
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Recovery is not always complete
+      </text>
+
+      <!-- Chart Area -->
+      <g transform="translate(150, 150)">
+        <!-- Background Bar -->
+        <rect x="0" y="0" width="900" height="80" rx="10" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+        
+        <!-- Full Recovery Segment (approx 45%) -->
+        <rect x="0" y="0" width="405" height="80" rx="10" fill="#10b981"/>
+        <rect x="395" y="0" width="10" height="80" fill="#10b981"/>
+        <text x="202" y="45" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#fff">Full Recovery</text>
+        <text x="202" y="65" text-anchor="middle" font-family="Arial" font-size="14" fill="#d1fae5">(~45%)</text>
+
+        <!-- CKD Segment (up to 50%) -->
+        <rect x="405" y="0" width="450" height="80" fill="#f59e0b"/>
+        <text x="630" y="45" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#fff">Develop CKD</text>
+        <text x="630" y="65" text-anchor="middle" font-family="Arial" font-size="14" fill="#fef3c7">(Up to 50%)</text>
+
+        <!-- Dialysis Segment (>5%) -->
+        <rect x="855" y="0" width="45" height="80" rx="10" fill="#dc2626"/>
+        <rect x="855" y="0" width="10" height="80" fill="#dc2626"/>
+        <text x="877" y="35" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#fff">ESKD</text>
+        <text x="877" y="50" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#fff">&gt;5%</text>
+
+        <!-- Legend / Annotations -->
+        <line x1="630" y1="100" x2="630" y2="140" stroke="#f59e0b" stroke-width="3"/>
+        <text x="630" y="160" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#b45309">Even with steroids, many develop CKD</text>
+
+        <line x1="877" y1="100" x2="877" y2="200" stroke="#dc2626" stroke-width="3"/>
+        <text x="877" y="220" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">Dialysis =</text>
+        <text x="877" y="240" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">Unlikely to recover</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="580" width="800" height="100" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+      <text x="600" y="620" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e293b">True Statement: Those requiring dialysis are unlikely to recover.</text>
+      <text x="600" y="650" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">&gt;5% require dialysis. Up to 50% develop CKD.</text>
+      <text x="600" y="670" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Steroids do not guarantee full recovery or prevent CKD.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Prognosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Require Dialysis</span><span class="v" id="iVal1">&gt;5%</span></div>
+        <div class="row"><span class="k">Develop CKD</span><span class="v" id="iVal2">Up to 50%</span></div>
+        <div class="row"><span class="k">Dialysis Prognosis</span><span class="v" id="iVal3">Unlikely to recover</span></div>
+        <div class="row"><span class="k">Steroids Role</span><span class="v" id="iVal4">Unclear if they prevent CKD</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">🧬 <span id="innerTabLabel1">Mechanism</span></button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🎯 <span id="innerTabLabel2">Board Focus</span></button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🧠 <span id="innerTabLabel3">Memory Hook</span></button>
+    </div>
+    
+    <div class="inner-content active" id="tab1">
+      <p class="tagline" id="panel1-tagline">Why AIN causes long-term damage</p>
+      <ul id="panel1-list">
+        <li>Even after the offending drug is removed and steroids are given, the initial inflammatory insult can cause permanent scarring.</li>
+        <li>This scarring leads to <strong>interstitial fibrosis and tubular atrophy</strong>, which manifests as Chronic Kidney Disease (CKD).</li>
+        <li>Severe cases can cause acute cortical necrosis or irreversible tubular damage, requiring dialysis (ESKD).</li>
+      </ul>
+    </div>
+    
+    <div class="inner-content" id="tab2">
+      <p class="tagline" id="panel2-tagline">What the board is testing</p>
+      <ul id="panel2-list">
+        <li>Do you know the approximate rates of long-term complications? (Up to 50% CKD, >5% dialysis).</li>
+        <li>Do you know that steroids <strong>do not definitively prevent</strong> CKD or ESKD?</li>
+        <li>Do you know the prognosis of a patient who requires dialysis? (Unlikely to recover).</li>
+      </ul>
+    </div>
+    
+    <div class="inner-content" id="tab3">
+      <p class="tagline" id="panel3-tagline">How to remember this</p>
+      <ul id="tab3-list">
+        <li><strong>"5% go on dialysis, 50% get CKD."</strong></li>
+        <li><strong>"Dialysis = Dead end."</strong> (If they need it for AIN, they likely won't recover renal function).</li>
+        <li>Steroids help speed up recovery in the short term, but don't necessarily change the long-term fibrotic outcome.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p>Drug-induced AIN is not always fully reversible. <strong>Up to 50%</strong> of patients develop CKD, and <strong>>5%</strong> require dialysis. Patients who require dialysis are <strong>unlikely to recover</strong> renal function. Steroids may improve the speed of recovery but their role in preventing long-term CKD is unclear.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What percentage of patients with drug-induced AIN will require dialysis (ESKD)?',
+    opts: [
+      { text: '>5%', correct: true, explain: 'Approximately >5% of patients with AIN will progress to requiring dialysis.' },
+      { text: '<1%', correct: false, explain: 'This is an underestimate; the rate is >5%.' },
+      { text: '25%', correct: false, explain: 'This is too high for the dialysis requirement rate.' }
+    ]
+  },
+  {
+    prompt: '2. What percentage of patients with AIN will develop Chronic Kidney Disease (CKD)?',
+    opts: [
+      { text: 'Up to 50%', correct: true, explain: 'Most published series show that as many as 50% of patients develop CKD after an episode of AIN.' },
+      { text: '10%', correct: false, explain: 'This is an underestimate.' },
+      { text: '90%', correct: false, explain: 'This is an overestimate.' }
+    ]
+  },
+  {
+    prompt: '3. If a patient with AIN requires dialysis, what is their likelihood of renal recovery?',
+    opts: [
+      { text: 'Unlikely to recover', correct: true, explain: 'Patients with AIN who require dialysis are unlikely to recover renal function.' },
+      { text: 'Highly likely to recover', correct: false, explain: 'The need for dialysis indicates severe, likely irreversible damage.' },
+      { text: 'Guaranteed to recover if steroids are continued', correct: false, explain: 'Steroids do not guarantee recovery in these severe cases.' }
+    ]
+  },
+  {
+    prompt: '4. Do steroids definitively prevent the development of CKD in AIN?',
+    opts: [
+      { text: 'No, their effect on preventing CKD is unclear.', correct: true, explain: 'While steroids may speed up short-term recovery, it is unclear if they prevent long-term CKD.' },
+      { text: 'Yes, steroids prevent all long-term damage.', correct: false, explain: 'Steroids do not guarantee a full recovery.' },
+      { text: 'Yes, if started within 24 hours.', correct: false, explain: 'Early steroids improve recovery odds, but do not definitively prevent CKD.' }
+    ]
+  },
+  {
+    prompt: '5. A patient with AIN has a serum creatinine that drops from 3.9 to 1.9 mg/dL after steroid therapy. What does this indicate?',
+    opts: [
+      { text: 'The patient has recovered some renal function, but may still have CKD.', correct: true, explain: 'A drop in creatinine indicates partial recovery, but a baseline of 1.9 may still represent CKD depending on the patient\'s baseline.' },
+      { text: 'The patient is completely cured.', correct: false, explain: 'They may have residual CKD. A peak of 3.9 dropping to 1.9 suggests incomplete recovery.' },
+      { text: 'The steroid therapy was unnecessary.', correct: false, explain: 'Steroids likely contributed to the recovery.' }
+    ]
+  },
+  {
+    prompt: '6. Why is drug-induced AIN not always completely reversible?',
+    opts: [
+      { text: 'The inflammation can lead to irreversible interstitial fibrosis and tubular atrophy.', correct: true, explain: 'Scarring of the interstitium prevents full recovery of renal function.' },
+      { text: 'The drug permanently alters the DNA of kidney cells.', correct: false, explain: 'AIN is an inflammatory, not a mutagenic, process.' },
+      { text: 'Steroids cause permanent kidney damage.', correct: false, explain: 'Steroids are given to prevent damage, not cause it.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

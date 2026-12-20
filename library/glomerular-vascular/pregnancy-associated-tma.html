@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pregnancy-Associated TMA — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#db2777; /* Pink theme for pregnancy/OB */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fdf2f8; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#831843); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(219,39,119,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fbcfe8;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Pregnancy-Associated TMA</h1>
+      <p>Differentiating HELLP, TTP, and Atypical HUS</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>29-year-old woman 72 hours postpartum with preeclampsia/HELLP. Worsening AKI (Cr 5.1), platelets 48k, hemolysis (LDH 1650, schistocytes), normal LFTs, ADAMTS13 68%.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Cr 5.1</span>
+      <span class="lab-chip abn">Plt 48k</span>
+      <span class="lab-chip abn">Schistocytes</span>
+      <span class="lab-chip abn">ADAMTS13 68%</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Diagnostic Algorithm for TMA in Pregnancy
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Postpartum worsening + Normal ADAMTS13 = Atypical HUS
+      </text>
+
+      <!-- Left: TMA Presentation -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fdf2f8" stroke="#db2777" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#831843">TMA Triad</text>
+        
+        <circle cx="50" cy="100" r="10" fill="#db2777"/>
+        <text x="75" y="105" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Thrombocytopenia</text>
+        
+        <circle cx="50" cy="160" r="10" fill="#db2777"/>
+        <text x="75" y="165" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Hemolytic Anemia</text>
+        
+        <circle cx="50" cy="220" r="10" fill="#db2777"/>
+        <text x="75" y="225" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Organ Injury</text>
+        <text x="75" y="245" font-family="Arial" font-size="14" fill="#64748b">(AKI)</text>
+      </g>
+
+      <!-- Middle: Differential Algorithm -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#334155">Workup</text>
+        
+        <!-- HELLP -->
+        <rect x="50" y="80" width="200" height="60" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="105" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">HELLP</text>
+        <text x="150" y="125" text-anchor="middle" font-family="Arial" font-size="12" fill="#dc2626">(Elevated LFTs)</text>
+
+        <!-- TTP -->
+        <rect x="50" y="160" width="200" height="60" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="185" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">TTP</text>
+        <text x="150" y="205" text-anchor="middle" font-family="Arial" font-size="12" fill="#dc2626">(ADAMTS13 &lt; 10%)</text>
+
+        <!-- aHUS -->
+        <rect x="50" y="240" width="200" height="60" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="265" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">Atypical HUS</text>
+        <text x="150" y="285" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#16a34a">(Complement Mediated)</text>
+
+        <text x="150" y="340" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Patient has normal LFTs and</text>
+        <text x="150" y="360" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">ADAMTS13 = 68%</text>
+      </g>
+
+      <!-- Right: Treatment -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#ecfdf5" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#065f46">Treatment</text>
+        
+        <rect x="60" y="80" width="180" height="80" rx="10" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">Eculizumab /</text>
+        <text x="150" y="140" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">Ravulizumab</text>
+
+        <text x="150" y="200" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#475569">(C5 Complement Inhibitor)</text>
+        
+        <text x="150" y="250" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">⚠️ Vaccinate against</text>
+        <text x="150" y="270" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#dc2626">Neisseria meningitidis</text>
+        <text x="150" y="290" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">(or prophylactic antibiotics)</text>
+
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Do not wait for genetic testing</text>
+      </g>
+
+      <!-- Arrows -->
+      <line x1="400" y1="350" x2="450" y2="350" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+      <line x1="750" y1="350" x2="800" y2="350" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#831843">Correct Answer: Complement C5 inhibition</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Pregnancy-triggered aHUS requires eculizumab or ravulizumab.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">Atypical HUS</span></div>
+        <div class="row"><span class="k">Trigger</span><span class="v" id="iVal2">Pregnancy</span></div>
+        <div class="row"><span class="k">ADAMTS13</span><span class="v" id="iVal3">&gt; 10% (Normal)</span></div>
+        <div class="row"><span class="k">Treatment</span><span class="v" id="iVal4">Eculizumab</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Features</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the most appropriate next step in management?</p>
+      <ul>
+        <li><strong>Patient:</strong> 29F, 48h post-cesarean delivery for preeclampsia/HELLP. Worsening AKI.</li>
+        <li><strong>Labs:</strong> Platelets 48k, Schistocytes, LDH 1650, Haptoglobin undetectable. Normal PT/INR and fibrinogen. AST/ALT normal. ADAMTS13 68%. Shiga toxin negative.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Continue observation alone</li>
+            <li>B. Initiate daily plasma exchange</li>
+            <li>C. Administer high-dose glucocorticoids alone</li>
+            <li>D. Initiate complement C5 inhibition with eculizumab or ravulizumab after appropriate infection-prevention measures</li>
+            <li>E. Start therapeutic anticoagulation</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option D.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: DIFFERENTIAL -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>D. Initiate complement C5 inhibition with eculizumab or ravulizumab...</h5>
+        <p><strong>Correct.</strong> This is atypical HUS (aHUS) triggered by pregnancy. It is complement-mediated. Eculizumab or ravulizumab is the first-line therapy.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Continue observation alone</h5>
+        <p>HELLP should improve postpartum. Worsening TMA 72h postpartum with normal LFTs points to a different diagnosis (aHUS), which requires urgent treatment.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Initiate daily plasma exchange (PLEX)</h5>
+        <p>PLEX is the treatment for TTP. This patient has an ADAMTS13 level of 68% (normal > 10%), ruling out TTP.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Administer high-dose glucocorticoids alone</h5>
+        <p>Glucocorticoids are not the primary treatment for aHUS. Complement inhibition is required.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Start therapeutic anticoagulation</h5>
+        <p>The primary pathology is endothelial complement activation, not a primary hypercoagulable state. Anticoagulation is not the treatment for aHUS.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 3: FEATURES -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Pregnancy-Associated TMA</p>
+      <ul>
+        <li><strong>Preeclampsia/HELLP:</strong> Usually resolves after delivery (within 3-7 days).</li>
+        <li><strong>TTP:</strong> Severe ADAMTS13 deficiency (<10%). Treat with PLEX.</li>
+        <li><strong>Atypical HUS:</strong> Complement dysregulation. Can be triggered by pregnancy. Normal ADAMTS13. Treat with eculizumab/ravulizumab.</li>
+        <li><strong>When to suspect aHUS:</strong> Worsening TMA postpartum, normal liver enzymes, normal ADAMTS13.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"If it gets worse AFTER delivery, it's aHUS."</strong></li>
+        <li><strong>"ADAMTS13 > 10% = Not TTP."</strong></li>
+        <li><strong>"Eculizumab for aHUS."</strong> Vaccinate for meningococcus first!</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p>Postpartum worsening of TMA (thrombocytopenia, hemolysis, AKI) with normal liver enzymes and normal ADAMTS13 levels strongly suggests <strong>complement-mediated atypical HUS (aHUS)</strong>. First-line treatment is <strong>complement C5 inhibition</strong> (eculizumab or ravulizumab) after appropriate meningococcal vaccination/prophylaxis.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which diagnosis is most likely in a patient with worsening TMA postpartum, normal ADAMTS13, and normal liver enzymes?',
+    opts: [
+      { text: 'Atypical HUS', correct: true, explain: 'Worsening TMA after delivery with normal ADAMTS13 and LFTs points to complement-mediated aHUS.' },
+      { text: 'TTP', correct: false, explain: 'TTP has ADAMTS13 < 10%.' },
+      { text: 'HELLP syndrome', correct: false, explain: 'HELLP typically resolves after delivery and has elevated LFTs.' }
+    ]
+  },
+  {
+    prompt: '2. What is the first-line treatment for atypical HUS?',
+    opts: [
+      { text: 'Eculizumab or ravulizumab', correct: true, explain: 'Complement C5 inhibitors are the standard treatment for aHUS.' },
+      { text: 'Plasma exchange', correct: false, explain: 'This is for TTP.' },
+      { text: 'Glucocorticoids', correct: false, explain: 'Not the primary treatment.' }
+    ]
+  },
+  {
+    prompt: '3. Why is ADAMTS13 important in the workup of TMA?',
+    opts: [
+      { text: 'It helps distinguish TTP (ADAMTS13 < 10%) from other TMAs.', correct: true, explain: 'ADAMTS13 is the key diagnostic test for TTP.' },
+      { text: 'It is high in aHUS.', correct: false, explain: 'It is typically normal in aHUS.' },
+      { text: 'It is a marker of hemolysis.', correct: false, explain: 'It is a specific enzyme marker for TTP.' }
+    ]
+  },
+  {
+    prompt: '4. A pregnant patient is found to have a platelet count of 50,000, LDH 1000, and elevated AST/ALT. What is the most likely diagnosis?',
+    opts: [
+      { text: 'HELLP syndrome', correct: true, explain: 'HELLP is characterized by hemolysis, elevated liver enzymes, and low platelets.' },
+      { text: 'Atypical HUS', correct: false, explain: 'Usually has normal liver enzymes.' },
+      { text: 'TTP', correct: false, explain: 'Can occur in pregnancy, but typically lacks elevated LFTs.' }
+    ]
+  },
+  {
+    prompt: '5. Why should eculizumab be started urgently in aHUS?',
+    opts: [
+      { text: 'To prevent irreversible kidney damage and progression to ESKD.', correct: true, explain: 'Prompt C5 inhibition halts the complement cascade and can reverse TMA.' },
+      { text: 'To treat the underlying hypertension.', correct: false, explain: 'It does not directly treat hypertension.' },
+      { text: 'To prevent TTP from developing.', correct: false, explain: 'They are separate disorders.' }
+    ]
+  },
+  {
+    prompt: '6. What important precaution must be taken before starting eculizumab?',
+    opts: [
+      { text: 'Vaccinate against Neisseria meningitidis or provide prophylactic antibiotics.', correct: true, explain: 'C5 inhibition increases susceptibility to meningococcal infections.' },
+      { text: 'Start anticoagulation.', correct: false, explain: 'Not required prior to eculizumab.' },
+      { text: 'Give plasma exchange first.', correct: false, explain: 'PLEX is not required before eculizumab in aHUS.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

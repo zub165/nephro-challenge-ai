@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primary Hyperoxaluria Type 1 — Board Review</title>
+<!--
+  ============================================================================
+  HOW TO REUSE THIS TEMPLATE
+  ============================================================================
+  1. Edit ONLY the CONFIG object at the bottom of this file.
+  2. Everything else renders automatically.
+  3. Diagram text does not wrap — keep each line <= ~32 characters.
+  4. Re-skin with --accent in :root.
+  5. QUIZ BEHAVIOR:
+     - Click any option → ALL options lock.
+     - The CORRECT option ALWAYS turns green with its explanation shown below it.
+     - If you picked WRONG, your choice turns red with its explanation shown below it.
+  ============================================================================
+-->
+<style>
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:320px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none; touch-action:none;
+    background:#ccfbf1; transition:background .2s ease; outline-offset:2px;}
+  .info-header:active { cursor:grabbing; }
+  .info-header:focus-visible{ outline:2px solid var(--accent); }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between; align-items: flex-start;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0; max-width:45%;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; flex:1; padding-left:8px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit;
+    display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+  .inner-content table{border-collapse:collapse; width:100%; font-size:.82rem;
+    margin:8px 0 12px; color:#334155;}
+  .inner-content th{background:#f1f5f9; text-align:left; padding:8px 10px;
+    border:1px solid var(--line); font-weight:800; color:#0f172a;}
+  .inner-content td{padding:8px 10px; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz-head{display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .quiz-head h3{margin:0; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .reset-btn{background:#f8fafc; border:1px solid var(--line); color:var(--muted);
+    font:inherit; font-size:.78rem; font-weight:700; padding:6px 12px;
+    border-radius:8px; cursor:pointer;}
+  .reset-btn:hover{background:#e2e8f0; color:var(--ink);}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q > p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px;}
+  .opt-wrap{display:flex; flex-direction:column;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;
+    width:100%;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+  .opt.locked{cursor:default;}
+  .opt.locked:not(.correct):not(.wrong):hover{border-color:var(--line);}
+
+  .opt-explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin:6px 0 4px;}
+  .opt-explain.show{display:block; animation:fade .25s ease;}
+  .opt-explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .opt-explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .opt-explain strong.correct{color:#166534;}
+  .opt-explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top" id="hdr"></header>
+  <div class="case-strip" id="caseStrip"></div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" id="diagramSvg" preserveAspectRatio="xMidYMid meet"
+         xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle" tabindex="0" role="button"
+           aria-expanded="true" aria-controls="infoBody"
+           title="Drag to move · Click to collapse">
+        <h4 id="infoTitle"></h4>
+        <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody"></div>
+    </div>
+  </section>
+
+  <div class="unified-panel">
+    <div class="inner-tabs" id="tabBar" role="tablist"></div>
+    <div id="tabPanels"></div>
+  </div>
+
+  <div id="alertMount"></div>
+
+  <section class="quiz">
+    <div class="quiz-head">
+      <h3 id="quizTitle"></h3>
+      <button class="reset-btn" id="resetQuiz" type="button">↺ Reset answers</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer" id="footer"></footer>
+</div>
+
+<script>
+/* ============================================================================
+   ██  CONFIG — EDIT EVERYTHING HERE  ██
+   ============================================================================ */
+const CONFIG = {
+
+  header: {
+    title:    'Primary Hyperoxaluria Type 1',
+    subtitle: 'Childhood Stones, Nephrocalcinosis & the AGXT Defect',
+    badge:    'Educational Gift'
+  },
+
+  vignette: {
+    title: 'Clinical Vignette',
+    text:  '24-year-old man with recurrent calcium oxalate nephrolithiasis since age 8, multiple urologic procedures, and progressive CKD (eGFR 26). His younger brother also developed childhood kidney stones. No history of IBD, intestinal surgery, or excessive vitamin C. Urine oxalate 115 mg/day, urine calcium 140 mg/day, urine citrate 180 mg/day, urine pH 5.8. Ultrasound shows bilateral medullary nephrocalcinosis and multiple calculi. Genetic testing: biallelic pathogenic variants in AGXT. What is the most appropriate disease-specific treatment to reduce endogenous oxalate production?'
+  },
+  chips: [
+    { text: 'eGFR 26',           abn: true  },
+    { text: 'Urine oxalate 115', abn: true  },
+    { text: 'Nephrocalcinosis',  abn: true  },
+    { text: 'AGXT biallelic',    abn: true  },
+    { text: 'Brother affected',  abn: true  },
+    { text: 'No IBD/surgery',    abn: false }
+  ],
+
+  /* ---- DIAGRAM (auto-laid-out SVG; lines do not wrap) ---------------- */
+  diagram: {
+    title:    'PH1: Where Oxalate Comes From & How to Stop It',
+    subtitle: 'AGXT defect → glyoxylate builds up → oxalate overproduced',
+    columns: [
+      {
+        tone: 'bad',
+        title: '1. The Defect',
+        boxes: [
+          { lines: ['Biallelic AGXT', 'Pathogenic Variants'] }
+        ],
+        notes: ['AGT enzyme is defective.', 'Glyoxylate accumulates', 'in hepatocytes and is', 'shunted to oxalate.'],
+        highlight: 'Defective AGT'
+      },
+      {
+        tone: 'info',
+        title: '2. The Downstream Enemy',
+        boxes: [
+          { lines: ['Glycolate Oxidase (GO)'] },
+          { lines: ['Produces Glyoxylate', '→ Oxalate'] }
+        ],
+        notes: ['GO is the enzyme upstream.', 'Silence it → less glyoxylate', '→ less oxalate, regardless', 'of the AGXT variant.'],
+        highlight: 'GO Is the Target'
+      },
+      {
+        tone: 'good',
+        title: '3. The Answer: D',
+        boxes: [
+          { lines: ['Lumasiran'] },
+          { lines: ['siRNA → Silences GO mRNA'] }
+        ],
+        notes: ['65% reduction in urinary', 'oxalate at 6 months in', 'ILLUMINATE-A. Less stone', 'events, stabilized nephrocalcinosis.'],
+        highlight: 'Disease-Specific Therapy'
+      }
+    ],
+    banner: {
+      title: 'Correct Answer: D — Lumasiran',
+      sub:   'siRNA targeting glycolate oxidase mRNA in hepatocytes, independent of the specific AGXT variant.'
+    }
+  },
+
+  panel: {
+    title: 'Answer at a Glance',
+    rows: [
+      { k: 'Best answer',     v: 'D — Lumasiran' },
+      { k: 'Mechanism',       v: 'siRNA silences GO mRNA' },
+      { k: 'Effect',          v: '↓ 65% urinary oxalate' },
+      { k: 'A (Allopurinol)', v: 'Uric acid pathway — not PH1' },
+      { k: 'B (Acetazolamide)', v: 'Alkalinizes, no oxalate effect' },
+      { k: 'C (Cinacalcet)',  v: 'PTH — no role in PH1' },
+      { k: 'E (K-citrate)',   v: 'Supportive only' }
+    ]
+  },
+
+  /* ---- TEACHING TABS (first tab is active) ---------------------------- */
+  tabs: [
+    { label: '📋 The Question', html: `
+      <p class="tagline">What is the most appropriate disease-specific treatment to reduce endogenous oxalate production?</p>
+      <ul>
+        <li><strong>Why this is PH1:</strong>
+          <ul>
+            <li>Childhood-onset calcium oxalate stones</li>
+            <li>Bilateral medullary nephrocalcinosis</li>
+            <li>Progressive CKD at a young age</li>
+            <li>Affected sibling (autosomal recessive)</li>
+            <li><strong>Biallelic pathogenic AGXT variants</strong></li>
+          </ul>
+        </li>
+        <li><strong>Why not secondary hyperoxaluria:</strong> There is <strong>no IBD, no intestinal surgery, and no excessive vitamin C</strong>. Enteric hyperoxaluria is ruled out.</li>
+        <li><strong>Why urine calcium is not high:</strong> Urine calcium is <strong>140 mg/day</strong> — normal. This confirms that oxalate, not calcium, is the driver. The stones are calcium oxalate because oxalate is abundant.</li>
+        <li><strong>The therapeutic logic:</strong> In PH1, the AGT enzyme is defective. Rather than trying to fix the enzyme (impossible with small molecules), the strategy is to <strong>silence the enzyme immediately upstream (glycolate oxidase)</strong>, cutting off the glyoxylate supply.</li>
+        <li><strong>Correct Answer:</strong> Option D — <strong>lumasiran</strong>.</li>
+      </ul>` },
+
+    { label: '🗣️ Simple English', html: `
+      <p class="tagline">"Turn Off the Enzyme Before the Broken One"</p>
+      <ul>
+        <li><strong>The defect:</strong> AGT normally converts glyoxylate to glycine. If AGT is broken, glyoxylate piles up and gets converted to <strong>oxalate</strong> instead. Oxalate binds calcium, forms crystals, and wrecks the kidneys.</li>
+        <li><strong>The clever solution:</strong> You cannot repair the broken AGT enzyme. But you <em>can</em> turn off the enzyme that makes the glyoxylate in the first place — <strong>glycolate oxidase (GO)</strong>. Less glyoxylate → less oxalate.</li>
+        <li><strong>How lumasiran does it:</strong> It is a <strong>small interfering RNA (siRNA)</strong> that gets taken up by liver cells and causes degradation of the mRNA for glycolate oxidase. Less mRNA → less GO protein → less glyoxylate → less oxalate.</li>
+        <li><strong>Why this works regardless of the mutation:</strong> The treatment does not depend on which AGXT variant the patient has — it works upstream of the defect.</li>
+        <li><strong>The evidence:</strong> The ILLUMINATE-A trial showed a <strong>65% reduction in 24-hour urinary oxalate</strong> compared with placebo, with an effect seen as early as month 1. About 84% of treated patients reached urinary oxalate at or below <strong>1.5× the upper limit of normal</strong>.</li>
+        <li><strong>Why the others fail:</strong>
+          <ul>
+            <li><strong>Allopurinol</strong> — blocks xanthine oxidase; relevant to uric acid stones, not the glyoxylate pathway.</li>
+            <li><strong>Acetazolamide</strong> — alkalinizes urine; may reduce calcium oxalate crystallization but does not reduce oxalate production.</li>
+            <li><strong>Cinacalcet</strong> — suppresses PTH; no role in PH1.</li>
+            <li><strong>Potassium citrate</strong> — supportive only; it inhibits crystallization but does not fix the enzyme defect or reduce oxalate synthesis.</li>
+          </ul>
+        </li>
+      </ul>` },
+
+    { label: '⚖️ Differential', html: `
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>D. Lumasiran (inhibits hepatic glycolate oxidase via RNA interference)</h5>
+        <p><strong>Correct.</strong> Lumasiran is a <strong>small interfering RNA (siRNA)</strong> delivered to hepatocytes. It promotes degradation of <strong>glycolate oxidase mRNA</strong>, reducing glyoxylate substrate for oxalate production. In ILLUMINATE-A, it reduced 24-hour urinary oxalate by <strong>65%</strong> relative to placebo, with 84% of patients reaching urinary oxalate ≤1.5× ULN. Its efficacy is <strong>independent of the specific AGXT variant</strong>.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Allopurinol</h5>
+        <p><strong>Incorrect.</strong> Allopurinol inhibits <strong>xanthine oxidase</strong>, which matters for <strong>uric acid</strong> stones — not the AGT/glyoxylate/oxalate pathway that drives PH1.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Acetazolamide</h5>
+        <p><strong>Incorrect.</strong> Acetazolamide is a carbonic anhydrase inhibitor that alkalinizes urine, but it <strong>does not reduce oxalate production</strong>. It is not disease-modifying in PH1.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Cinacalcet</h5>
+        <p><strong>Incorrect.</strong> Cinacalcet is a calcimimetic used in secondary hyperparathyroidism. It has no role in reducing oxalate production or treating PH1.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Potassium citrate as the sole disease-modifying therapy</h5>
+        <p><strong>Incorrect.</strong> Potassium citrate is a <strong>supportive</strong> measure — it raises urine citrate and inhibits calcium oxalate crystallization. It does <strong>not correct the underlying AGXT defect</strong> or reduce endogenous oxalate synthesis. It can be used adjunctively but is not the disease-specific therapy.</p>
+      </div>` },
+
+    { label: '🧠 Memory Hook', html: `
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"AGXT broken? Silence the enzyme that feeds it."</strong></li>
+        <li><strong>"Lumasiran = siRNA for glycolate oxidase = less oxalate."</strong></li>
+        <li><strong>"65% oxalate reduction in ILLUMINATE-A."</strong></li>
+        <li><strong>"Allopurinol is for uric acid. Acetazolamide is for alkalinization. Cinacalcet is for PTH."</strong></li>
+        <li><strong>"Potassium citrate supports — it doesn't cure the enzyme."</strong></li>
+        <li><strong>"Childhood stones + nephrocalcinosis + affected sibling + AGXT = PH1."</strong></li>
+        <li><strong>"Liver transplant is the only curative option when lumasiran isn't enough."</strong></li>
+      </ul>` },
+
+    { label: '🎯 Board Focus', html: `
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>Diagnosis:</strong> <strong>Primary hyperoxaluria type 1</strong> — biallelic <em>AGXT</em> variants, childhood calcium oxalate stones, bilateral nephrocalcinosis, affected sibling.</li>
+        <li><strong>Why it is not enteric hyperoxaluria:</strong> No IBD, no intestinal surgery, no excessive vitamin C intake. Urine calcium is <strong>normal</strong> — oxalate is the driver.</li>
+        <li><strong>The disease-specific therapy:</strong> <strong>Lumasiran</strong> — an <strong>siRNA</strong> targeting <strong>glycolate oxidase</strong> in hepatocytes, reducing the glyoxylate substrate that drives oxalate production.</li>
+        <li><strong>The evidence:</strong> <strong>ILLUMINATE-A</strong> showed a <strong>65% reduction in 24-hour urinary oxalate</strong> with 84% of patients reaching ≤1.5× ULN, plus stabilization of nephrocalcinosis and fewer stone events.</li>
+        <li><strong>Why the wrong answers fail:</strong>
+          <ul>
+            <li><strong>Allopurinol</strong> — xanthine oxidase pathway, relevant to uric acid stones.</li>
+            <li><strong>Acetazolamide</strong> — alkalinization only, no oxalate reduction.</li>
+            <li><strong>Cinacalcet</strong> — PTH suppression, no role in PH1.</li>
+            <li><strong>Potassium citrate</strong> — supportive, does not fix the enzyme defect.</li>
+          </ul>
+        </li>
+        <li><strong>Caveat worth knowing:</strong> Experience with lumasiran is limited in <strong>advanced CKD, dialysis, and transplant</strong> (studied in ILLUMINATE-C). This patient's eGFR of 26 makes coordination with a metabolic team important, and <strong>liver transplantation remains the only curative option</strong> because it restores normal AGT activity.</li>
+        <li><strong>Test-taking heuristic:</strong> When a question asks for a <em>disease-specific</em> therapy, look for an agent that targets the actual metabolic pathway — not supportive measures or agents borrowed from other stone diseases.</li>
+      </ul>` },
+
+    { label: '📖 Deep Dive', html: `
+      <p class="tagline">Pathophysiology, genetics, and the treatment pipeline</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 The AGXT Pathway</h5>
+        <p><strong>AGT</strong> (alanine:glyoxylate aminotransferase), encoded by <em>AGXT</em> on chromosome 2, is a hepatic peroxisomal enzyme that converts <strong>glyoxylate to glycine</strong>. When AGT is deficient, glyoxylate accumulates and is instead oxidized by <strong>lactate dehydrogenase</strong> to <strong>oxalate</strong>. Oxalate has no useful metabolic fate in humans and is excreted renally — where it binds calcium and forms insoluble crystals in the tubules, causing stones and nephrocalcinosis. Over time, the ongoing crystal burden leads to progressive CKD.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💉 How Lumasiran Works</h5>
+        <p>Lumasiran is a <strong>small interfering RNA</strong> formulated with a hepatocyte-targeting ligand (GalNAc). It enters liver cells via the asialoglycoprotein receptor, where it loads into the RNA-induced silencing complex and degrades <strong>glycolate oxidase mRNA</strong>. With GO depleted, less glyoxylate is produced — and therefore less oxalate. Because the mechanism is upstream of AGT, it is <strong>independent of the specific AGXT variant</strong> the patient carries, and it works in all PH1 genotypes.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>📊 The Evidence</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>ILLUMINATE-A (phase 3):</strong> Lumasiran reduced 24-hour urinary oxalate by <strong>65.4%</strong> relative to placebo at 6 months, with effect at month 1; <strong>84%</strong> reached ≤1.5× ULN. Also fewer stone events and stabilized nephrocalcinosis.</li>
+          <li><strong>ILLUMINATE-B:</strong> Extended efficacy to infants and children under 6.</li>
+          <li><strong>ILLUMINATE-C:</strong> Ongoing study in advanced CKD/dialysis, addressing this patient's territory (eGFR 26).</li>
+          <li><strong>Approval:</strong> FDA- and EMA-approved for PH1 across all ages.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Complementary & Alternative Therapies</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>High fluid intake</strong> — reduces supersaturation; essential supportive therapy.</li>
+          <li><strong>Potassium citrate</strong> — raises urine citrate and pH; supportive, not disease-modifying.</li>
+          <li><strong>Pyridoxine (vitamin B6)</strong> — cofactor for AGT; may help a subset of PH1 patients with specific <em>AGXT</em> variants (typically Gly170Arg), reducing oxalate by up to 30%.</li>
+          <li><strong>Liver transplantation</strong> — curative because it restores normal AGT activity. Reserved for patients with ESRD or failure of other therapies.</li>
+          <li><strong>Combined liver-kidney transplant</strong> — often needed when CKD is advanced.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>⚠️ Why This Patient's eGFR Matters</h5>
+        <p>At an eGFR of 26 mL/min/1.73 m², this patient sits at the boundary of where lumasiran data are strongest. Treatment is appropriate, but two things should happen: (1) <strong>coordinate with a metabolic/genetics team</strong> familiar with PH1, and (2) <strong>counsel about the eventual need for liver transplantation</strong> if kidney failure progresses, since only liver transplantation definitively restores normal oxalate production. In some cases, combined liver-kidney transplantation is planned once the patient reaches ESKD.</p>
+      </div>` }
+  ],
+
+  alert: {
+    icon: '💡',
+    title: 'Key Teaching Point',
+    html: '<strong>Primary hyperoxaluria type 1</strong> (biallelic <em>AGXT</em> variants) causes childhood calcium oxalate stones, nephrocalcinosis, and CKD. The disease-specific therapy is <strong>lumasiran</strong>, an <strong>siRNA</strong> that silences <strong>glycolate oxidase</strong> in hepatocytes — cutting off the glyoxylate supply and reducing oxalate by ~65% (ILLUMINATE-A). <strong>Allopurinol</strong> (uric acid pathway), <strong>acetazolamide</strong> (alkalinization only), <strong>cinacalcet</strong> (PTH), and <strong>potassium citrate</strong> (supportive) do not address the underlying defect.'
+  },
+
+  quizTitle: '✅ Quick Check (8 Questions)',
+
+  quiz: [
+    {
+      prompt: '1. What is the most appropriate disease-specific therapy to reduce endogenous oxalate production in this patient?',
+      opts: [
+        { text: 'Lumasiran', correct: true,  explain: 'Lumasiran is an siRNA that silences glycolate oxidase mRNA in hepatocytes, reducing glyoxylate substrate and oxalate production.' },
+        { text: 'Allopurinol', correct: false, explain: 'Allopurinol inhibits xanthine oxidase, which is relevant to uric acid stones — not the AGXT/glyoxylate pathway of PH1.' },
+        { text: 'Potassium citrate', correct: false, explain: 'Potassium citrate is supportive — it inhibits crystallization but does not reduce oxalate production or fix the enzyme defect.' }
+      ]
+    },
+    {
+      prompt: '2. What is the mechanism of action of lumasiran?',
+      opts: [
+        { text: 'siRNA that degrades glycolate oxidase mRNA in hepatocytes', correct: true,  explain: 'Lumasiran silences GO mRNA, reducing the glyoxylate substrate for oxalate production — upstream of the defective AGT step.' },
+        { text: 'Small molecule that directly repairs the AGXT mutation',   correct: false, explain: 'No therapy repairs the mutation. Lumasiran works by silencing the enzyme upstream.' },
+        { text: 'Monoclonal antibody that binds circulating oxalate',       correct: false, explain: 'Lumasiran is an siRNA, not an antibody.' }
+      ]
+    },
+    {
+      prompt: '3. Why does this patient have primary rather than secondary (enteric) hyperoxaluria?',
+      opts: [
+        { text: 'No IBD, no intestinal surgery, no excess vitamin C — and biallelic AGXT variants', correct: true,  explain: 'The absence of secondary causes plus the genetic finding confirms PH1.' },
+        { text: 'He has a history of inflammatory bowel disease',                                  correct: false, explain: 'The vignette explicitly states no IBD.' },
+        { text: 'His urine calcium is elevated, which excludes secondary hyperoxaluria',          correct: false, explain: 'His urine calcium is normal (140 mg/day) — the driver is oxalate, not calcium.' }
+      ]
+    },
+    {
+      prompt: '4. What did the ILLUMINATE-A trial show about lumasiran?',
+      opts: [
+        { text: '65% reduction in 24-hour urinary oxalate, with 84% reaching ≤1.5× ULN', correct: true,  explain: 'The phase 3 trial showed a 65.4% reduction with effect seen by month 1; 84% reached ≤1.5× ULN.' },
+        { text: 'Complete elimination of urinary oxalate',                                correct: false, explain: 'Oxalate decreased ~65%, not to zero.' },
+        { text: 'No effect on stone events or nephrocalcinosis',                          correct: false, explain: 'The trial also showed fewer stone events and stabilization of nephrocalcinosis.' }
+      ]
+    },
+    {
+      prompt: '5. Why is allopurinol inappropriate for this patient?',
+      opts: [
+        { text: 'It inhibits xanthine oxidase, which matters for uric acid stones, not the AGT/glyoxylate pathway', correct: true,  explain: 'Allopurinol targets a different pathway and does not reduce oxalate production in PH1.' },
+        { text: 'It is contraindicated in CKD stage 4',                                                              correct: false, explain: 'It can be used with dose adjustment, but the primary reason it fails here is mechanism.' },
+        { text: 'It causes nephrocalcinosis',                                                                        correct: false, explain: 'That is not its adverse effect profile in this context.' }
+      ]
+    },
+    {
+      prompt: '6. Why is potassium citrate not considered disease-modifying in PH1?',
+      opts: [
+        { text: 'It inhibits crystallization but does not correct the AGXT defect or reduce oxalate production', correct: true,  explain: 'It is a supportive measure that raises urine citrate and pH; the underlying enzyme defect remains.' },
+        { text: 'It worsens hyperoxaluria',                                                                     correct: false, explain: 'It does not worsen hyperoxaluria; it is simply insufficient as monotherapy.' },
+        { text: 'It is contraindicated in all CKD patients',                                                    correct: false, explain: 'It is used in CKD with monitoring, but it is not curative.' }
+      ]
+    },
+    {
+      prompt: '7. What is the only curative intervention for PH1?',
+      opts: [
+        { text: 'Liver transplantation',   correct: true,  explain: 'Liver transplantation restores normal AGT enzyme activity and is the only definitive cure for PH1.' },
+        { text: 'Kidney transplantation alone', correct: false, explain: 'Kidney transplant replaces the failed organ but does not correct the hepatic enzyme defect; oxalate production continues.' },
+        { text: 'Long-term hemodialysis',  correct: false, explain: 'Dialysis manages ESKD but does not cure PH1 — oxalate continues to overproduce.' }
+      ]
+    },
+    {
+      prompt: '8. Which additional therapy may benefit a subset of PH1 patients with specific AGXT variants?',
+      opts: [
+        { text: 'Pyridoxine (vitamin B6)', correct: true,  explain: 'Pyridoxine is a cofactor for AGT; some patients with specific variants (e.g., Gly170Arg) respond with up to 30% oxalate reduction.' },
+        { text: 'Cinacalcet',              correct: false, explain: 'Cinacalcet targets PTH and has no role in PH1.' },
+        { text: 'Acetazolamide',           correct: false, explain: 'Acetazolamide alkalinizes urine but does not reduce oxalate production.' }
+      ]
+    }
+  ],
+
+  footer: '<strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice'
+};
+
+/* ============================================================================
+   RENDERERS — no need to edit below this line
+   ============================================================================ */
+const C = CONFIG;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+document.getElementById('hdr').innerHTML =
+  `<div><h1>${C.header.title}</h1><p>${C.header.subtitle}</p></div>
+   <div class="badge">${C.header.badge}</div>`;
+
+document.getElementById('caseStrip').innerHTML =
+  `<div><h2>${C.vignette.title}</h2><p>${C.vignette.text}</p></div>
+   <div class="labs">${C.chips.map(c =>
+     `<span class="lab-chip${c.abn ? ' abn' : ''}">${c.text}</span>`).join('')}</div>`;
+
+document.getElementById('infoTitle').textContent = C.panel.title;
+document.getElementById('infoBody').innerHTML = C.panel.rows.map(r =>
+  `<div class="row"><span class="k">${r.k}</span><span class="v">${r.v}</span></div>`).join('');
+
+(function renderTabs() {
+  const bar = document.getElementById('tabBar');
+  const panels = document.getElementById('tabPanels');
+
+  C.tabs.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'inner-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = t.label;
+    btn.id = 'tab-' + i;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(i === 0));
+    btn.setAttribute('aria-controls', 'panel-' + i);
+    btn.addEventListener('click', () => selectTab(i));
+    bar.appendChild(btn);
+
+    const panel = document.createElement('div');
+    panel.className = 'inner-content' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + i;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'tab-' + i);
+    panel.innerHTML = t.html;
+    panels.appendChild(panel);
+  });
+
+  function selectTab(idx) {
+    bar.querySelectorAll('.inner-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+      b.setAttribute('aria-selected', String(i === idx));
+    });
+    panels.querySelectorAll('.inner-content').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+    });
+  }
+  window.selectTab = selectTab;
+})();
+
+document.getElementById('alertMount').innerHTML =
+  `<div class="alert">
+     <div class="icon">${C.alert.icon}</div>
+     <div class="txt"><h3>${C.alert.title}</h3><p>${C.alert.html}</p></div>
+   </div>`;
+
+document.getElementById('quizTitle').innerHTML = C.quizTitle;
+
+/* ============================================================================
+   QUIZ RENDERER — per-option explanations
+   ============================================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  C.quiz.forEach((q, qIndex) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const prompt = document.createElement('p');
+    prompt.textContent = q.prompt;
+    qDiv.appendChild(prompt);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, optIndex) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'opt-wrap';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.dataset.qIndex = qIndex;
+      btn.dataset.optIndex = optIndex;
+      btn.addEventListener('click', () => handleAnswer(qDiv, q, optIndex));
+      wrap.appendChild(btn);
+
+      const exp = document.createElement('div');
+      exp.className = 'opt-explain';
+      exp.dataset.qIndex = qIndex;
+      exp.dataset.optIndex = optIndex;
+      wrap.appendChild(exp);
+
+      optsDiv.appendChild(wrap);
+    });
+
+    qDiv.appendChild(optsDiv);
+    container.appendChild(qDiv);
+  });
+}
+
+/* ============================================================================
+   ANSWER HANDLER — correct always green + explanation; chosen wrong red + explanation
+   ============================================================================ */
+function handleAnswer(qEl, q, chosenIdx) {
+  if (qEl.dataset.answered) return;
+  qEl.dataset.answered = '1';
+
+  const btns = [...qEl.querySelectorAll('.opt')];
+  const exps = [...qEl.querySelectorAll('.opt-explain')];
+  const correctIdx = q.opts.findIndex(o => o.correct);
+
+  btns.forEach((btn, i) => {
+    btn.classList.add('locked');
+
+    if (i === correctIdx) {
+      btn.classList.add('correct');
+      if (exps[i]) {
+        exps[i].className = 'opt-explain show correct-explain';
+        exps[i].innerHTML = `<strong class="correct">✔ Correct answer.</strong> ${q.opts[i].explain}`;
+      }
+    }
+
+    if (i === chosenIdx && i !== correctIdx) {
+      btn.classList.add('wrong');
+      if (exps[i]) {
+        exps[i].className = 'opt-explain show wrong-explain';
+        exps[i].innerHTML = `<strong class="wrong">✘ Your answer — incorrect.</strong> ${q.opts[i].explain}`;
+      }
+    }
+  });
+}
+
+document.getElementById('resetQuiz').addEventListener('click', renderQuiz);
+renderQuiz();
+
+document.getElementById('footer').innerHTML = C.footer;
+
+/* ---------- diagram (auto-layout SVG) ---------- */
+const TONES = {
+  good: { fill: '#dcfce7', stroke: '#16a34a', ink: '#166534' },
+  bad:  { fill: '#fef2f2', stroke: '#dc2626', ink: '#991b1b' },
+  info: { fill: '#e0f2fe', stroke: '#0284c7', ink: '#075985' }
+};
+const BODY_INK = '#475569';
+
+function svg(tag, attrs = {}, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+function renderDiagram(D) {
+  const root = document.getElementById('diagramSvg');
+  root.innerHTML = '';
+  if (!D || !D.columns || !D.columns.length) return;
+
+  const W = 1200, MARGIN = 100, GAP = 50, COL_Y = 150;
+  const n = D.columns.length;
+  const colW = (W - MARGIN * 2 - GAP * (n - 1)) / n;
+
+  const layouts = D.columns.map(col => {
+    const items = [];
+    let y = 70;
+
+    (col.boxes || []).forEach(b => {
+      const lines = b.lines || [];
+      const hgt = 40 + (lines.length - 1) * 22;
+      items.push({ kind: 'box', y, hgt, lines });
+      y += hgt + 15;
+    });
+
+    if (col.notes && col.notes.length) {
+      y += 10;
+      col.notes.forEach(t => { items.push({ kind: 'text', y, text: t }); y += 25; });
+    }
+
+    if (col.highlight) {
+      y += 18;
+      items.push({ kind: 'highlight', y, text: col.highlight });
+      y += 8;
+    }
+    return { items, bottom: y };
+  });
+
+  const colH = Math.max(400, ...layouts.map(l => l.bottom + 15));
+
+  root.appendChild(svg('text', { x: W / 2, y: 50, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 24, 'font-weight': 800, fill: '#0f172a' }, D.title));
+  root.appendChild(svg('text', { x: W / 2, y: 80, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 16, fill: '#64748b' }, D.subtitle));
+
+  D.columns.forEach((col, i) => {
+    const x = MARGIN + i * (colW + GAP);
+    const tone = TONES[col.tone] || TONES.info;
+    const g = svg('g', { transform: `translate(${x},${COL_Y})` });
+
+    g.appendChild(svg('rect', { x: 0, y: 0, width: colW, height: colH, rx: 16,
+      fill: tone.fill, stroke: tone.stroke, 'stroke-width': 3 }));
+    g.appendChild(svg('text', { x: colW / 2, y: 40, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: tone.ink }, col.title));
+
+    layouts[i].items.forEach(it => {
+      if (it.kind === 'box') {
+        g.appendChild(svg('rect', { x: 20, y: it.y, width: colW - 40, height: it.hgt,
+          rx: 6, fill: '#fff', stroke: tone.stroke, 'stroke-width': 2 }));
+        it.lines.forEach((ln, j) => {
+          const bold = j === 0;
+          g.appendChild(svg('text', {
+            x: colW / 2, y: it.y + 26 + j * 22, 'text-anchor': 'middle',
+            'font-family': 'Arial', 'font-size': bold ? 14 : 12,
+            'font-weight': bold ? 700 : 400,
+            fill: bold ? tone.ink : BODY_INK
+          }, ln));
+        });
+      } else if (it.kind === 'text') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, fill: BODY_INK }, it.text));
+      } else if (it.kind === 'highlight') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, 'font-weight': 800,
+          fill: col.highlightColor || '#16a34a' }, it.text));
+      }
+    });
+
+    root.appendChild(g);
+  });
+
+  let H = COL_Y + colH + 20;
+  if (D.banner) {
+    const bH = 80;
+    const bW = Math.min(800, W - 200);
+    const bY = COL_Y + colH + 50;
+    root.appendChild(svg('rect', { x: (W - bW) / 2, y: bY, width: bW, height: bH,
+      rx: 12, fill: '#ccfbf1', stroke: '#0d9488', 'stroke-width': 2 }));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 35, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: '#115e59' }, D.banner.title));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 60, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 16, fill: BODY_INK }, D.banner.sub));
+    H = bY + bH + 40;
+  }
+
+  root.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+renderDiagram(C.diagram);
+
+/* ============================================================================
+   DRAGGABLE PANEL — pointer events, no drift
+   ============================================================================ */
+(function initDrag() {
+  const panel  = document.getElementById('infoPanel');
+  const handle = document.getElementById('dragHandle');
+  const toggle = document.getElementById('toggleBtn');
+  const stage  = document.getElementById('diagramStage');
+
+  let dragging = false, moved = false;
+  let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+  function setToggleLabel() {
+    const collapsed = panel.classList.contains('collapsed');
+    toggle.textContent = collapsed ? '▼ Show' : '▲ Hide';
+    handle.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function togglePanel() {
+    panel.classList.toggle('collapsed');
+    setToggleLabel();
+  }
+
+  toggle.addEventListener('click', e => { e.stopPropagation(); togglePanel(); });
+
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('.toggle-btn')) return;
+
+    const sr = stage.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    startLeft = pr.left - (sr.left + stage.clientLeft);
+    startTop  = pr.top  - (sr.top  + stage.clientTop);
+
+    panel.style.right = 'auto';
+    panel.style.left  = startLeft + 'px';
+    panel.style.top   = startTop + 'px';
+
+    startX = e.clientX; startY = e.clientY;
+    dragging = true; moved = false;
+
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+    handle.focus({ preventScroll: true });
+  });
+
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!moved && Math.hypot(dx, dy) > 3) moved = true;
+    if (!moved) return;
+
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+
+    panel.style.left = Math.min(maxL, Math.max(0, startLeft + dx)) + 'px';
+    panel.style.top  = Math.min(maxT, Math.max(0, startTop  + dy)) + 'px';
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    if (!moved) togglePanel();
+  }
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', () => {
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  });
+
+  handle.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePanel();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (panel.style.left === '') return;
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+    panel.style.left = Math.min(parseFloat(panel.style.left), maxL) + 'px';
+    panel.style.top  = Math.min(parseFloat(panel.style.top),  maxT) + 'px';
+  });
+
+  setToggleLabel();
+})();
+</script>
+</body>
+</html>

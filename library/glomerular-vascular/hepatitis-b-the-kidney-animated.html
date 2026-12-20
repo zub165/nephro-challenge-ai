@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hepatitis B & the Kidney — Animated</title>
+<style>
+  :root{
+    --bg:#080e1a; --card:#111b2e; --text:#e6eefc; --muted:#93a4c0;
+    --outside:#fbbf24; --inside:#c084fc; --accent:#5eead4;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:radial-gradient(circle at 50% -10%, #17305c, #080e1a 55%);
+    color:var(--text); line-height:1.5;
+  }
+  main{max-width:1080px;margin:0 auto;padding:22px}
+  h1{font-size:clamp(1.5rem,3.6vw,2.3rem);margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 18px;font-size:.98rem}
+  .card{
+    background:rgba(17,27,46,.85); border:1px solid rgba(148,163,184,.18);
+    border-radius:18px; padding:16px; box-shadow:0 16px 44px rgba(0,0,0,.35);
+  }
+  .stage{border-radius:16px;overflow:hidden;border:1px solid #1e2b45;background:#0b1424}
+  svg{display:block;width:100%;height:auto}
+
+  .controls{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
+  button{
+    cursor:pointer;border:1px solid #2c3d5c;background:#152139;color:#dbe6f7;
+    padding:9px 14px;border-radius:999px;font:inherit;font-size:.9rem;transition:.18s;
+  }
+  button:hover{background:#1e2f4d;border-color:var(--accent);transform:translateY(-1px)}
+  button.active{background:#1e3a5f;border-color:var(--accent);color:#fff;box-shadow:0 0 0 2px rgba(94,234,212,.18)}
+
+  .result{
+    margin-top:14px;padding:16px;border-radius:14px;background:#0b1424;
+    border-left:4px solid var(--accent);min-height:130px;transition:.3s;
+  }
+  .result h2{margin:0 0 8px;font-size:1.08rem}
+  .result p{margin:.35rem 0}
+  .tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.76rem;font-weight:700;margin:2px 4px 6px 0;letter-spacing:.02em}
+  .t-out{background:rgba(251,191,36,.15);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}
+  .t-in{background:rgba(192,132,252,.15);color:#d8b4fe;border:1px solid rgba(192,132,252,.4)}
+  .t-none{background:rgba(94,234,212,.13);color:#5eead4;border:1px solid rgba(94,234,212,.35)}
+  .t-nephrotic{background:rgba(52,211,153,.13);color:#6ee7b7;border:1px solid rgba(52,211,153,.35)}
+  .t-nephritic{background:rgba(251,113,133,.13);color:#fda4af;border:1px solid rgba(251,113,133,.35)}
+  .muted{color:var(--muted);font-size:.9rem}
+
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.88rem}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid #1e2b45}
+  th{color:#9fb3d1;font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+  td:first-child{font-weight:700}
+
+  .glow-in{animation:glowIn 1.4s ease-out}
+  @keyframes glowIn{0%{filter:drop-shadow(0 0 0 rgba(192,132,252,0))}30%{filter:drop-shadow(0 0 14px rgba(192,132,252,.95))}100%{filter:drop-shadow(0 0 0 rgba(192,132,252,0))}}
+  .glow-out{animation:glowOut 1.4s ease-out}
+  @keyframes glowOut{0%{filter:drop-shadow(0 0 0 rgba(251,191,36,0))}30%{filter:drop-shadow(0 0 14px rgba(251,191,36,.95))}100%{filter:drop-shadow(0 0 0 rgba(251,191,36,0))}}
+
+  .zone-active{animation:zonePulse 1.6s ease-in-out infinite}
+  @keyframes zonePulse{0%,100%{opacity:.18}50%{opacity:.55}}
+
+  .drift{animation:drift linear infinite}
+  @keyframes drift{from{transform:translateX(-40px)}to{transform:translateX(940px)}}
+
+  .pop{animation:pop .45s cubic-bezier(.34,1.6,.64,1) both}
+  @keyframes pop{from{transform:scale(.1);opacity:0}to{transform:scale(1);opacity:1}}
+
+  .floatUp{animation:floatUp 2.6s ease-in infinite}
+  @keyframes floatUp{0%{transform:translateY(0);opacity:0}20%{opacity:.95}100%{transform:translateY(90px);opacity:0}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Hepatitis B &amp; the Kidney</h1>
+  <p class="sub">Same virus. Two very different diseases — decided by <strong>where</strong> the immune complexes land.</p>
+
+  <div class="card">
+    <div class="stage">
+      <svg id="scene" viewBox="0 0 900 470" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="bloodGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6b0f1a"/>
+            <stop offset="100%" stop-color="#b91c1c"/>
+          </linearGradient>
+          <linearGradient id="gbmGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7c8899"/>
+            <stop offset="50%" stop-color="#95a3b5"/>
+            <stop offset="100%" stop-color="#6b7787"/>
+          </linearGradient>
+          <linearGradient id="urineGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#123456"/>
+            <stop offset="100%" stop-color="#0d2540"/>
+          </linearGradient>
+        </defs>
+
+        <!-- URINE SPACE -->
+        <rect x="0" y="366" width="900" height="104" fill="url(#urineGrad)"/>
+
+        <!-- PODOCYTE BODY -->
+        <rect x="0" y="324" width="900" height="42" fill="#0e7490"/>
+        <!-- FOOT PROCESSES (filled by JS) -->
+        <g id="footProcesses"></g>
+
+        <!-- SUBEPITHELIAL ZONE -->
+        <rect x="0" y="240" width="900" height="36" fill="#1b2537"/>
+        <rect id="zoneSubepi" x="0" y="240" width="900" height="36" fill="#fbbf24" opacity="0"/>
+
+        <!-- GBM -->
+        <rect x="0" y="166" width="900" height="74" fill="url(#gbmGrad)"/>
+
+        <!-- SUBENDOTHELIAL ZONE -->
+        <rect x="0" y="130" width="900" height="36" fill="#1b2537"/>
+        <rect id="zoneSubendo" x="0" y="130" width="900" height="36" fill="#c084fc" opacity="0"/>
+
+        <!-- ENDOTHELIUM -->
+        <rect x="0" y="95" width="900" height="35" fill="#9f1239"/>
+        <rect x="0" y="95" width="900" height="35" fill="none" stroke="#be123c" stroke-width="1"/>
+
+        <!-- BLOOD LUMEN -->
+        <rect x="0" y="0" width="900" height="95" fill="url(#bloodGrad)"/>
+
+        <!-- FLOW DOTS (JS) -->
+        <g id="flowDots"></g>
+
+        <!-- EFFECTS LAYER -->
+        <g id="fx"></g>
+
+        <!-- DEPOSITS LAYER -->
+        <g id="particles"></g>
+
+        <!-- LABELS -->
+        <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" font-weight="700">
+          <text x="16" y="52" fill="#ffd9d9">BLOOD (capillary lumen)</text>
+          <text x="16" y="117" fill="#ffd0d8">Endothelial cell</text>
+          <text x="16" y="153" fill="#e9d5ff">SUBENDOTHELIAL space — INSIDE</text>
+          <text x="16" y="209" fill="#1f2937" font-size="14">Glomerular basement membrane (GBM)</text>
+          <text x="16" y="263" fill="#fde68a">SUBEPITHELIAL space — OUTSIDE</text>
+          <text x="16" y="300" fill="#cffafe" font-size="12">Podocyte foot processes</text>
+          <text x="16" y="350" fill="#a5f3fc">Podocyte</text>
+          <text x="16" y="392" fill="#93c5fd">URINE (filtrate)</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="controls" id="controls">
+      <button data-mode="hbv-mn" class="active">Hepatitis B → Membranous (OUTSIDE)</button>
+      <button data-mode="hbv-mpgn">Hepatitis B → MPGN (INSIDE)</button>
+      <button data-mode="hcv-mpgn">Hepatitis C → MPGN (INSIDE)</button>
+      <button data-mode="hiv-hivan">HIV → HIVAN (no deposits)</button>
+      <button data-mode="hiv-hivick">HIV → HIVICK (full-house)</button>
+      <button data-mode="reset">↺ Reset</button>
+    </div>
+
+    <div class="result" id="result">
+      <h2>Pick a disease above ☝️</h2>
+      <p class="muted">Watch where the immune complexes land, and what happens next.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2 style="margin-top:0">Quick comparison</h2>
+    <table>
+      <thead>
+        <tr><th>Virus</th><th>Classic kidney disease</th><th>Deposit location</th><th>Syndrome</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color:#fcd34d">Hepatitis B</td>
+          <td>Membranous nephropathy</td>
+          <td>Subepithelial (OUTSIDE)</td>
+          <td>Nephrotic</td>
+        </tr>
+        <tr>
+          <td style="color:#d8b4fe">Hepatitis B</td>
+          <td>MPGN</td>
+          <td>Subendothelial (INSIDE)</td>
+          <td>Nephritic</td>
+        </tr>
+        <tr>
+          <td style="color:#d8b4fe">Hepatitis C</td>
+          <td>MPGN (cryoglobulinemic)</td>
+          <td>Subendothelial (INSIDE)</td>
+          <td>Nephritic</td>
+        </tr>
+        <tr>
+          <td style="color:#5eead4">HIV</td>
+          <td>HIVAN (collapsing FSGS)</td>
+          <td>No deposits — podocyte injury</td>
+          <td>Nephrotic</td>
+        </tr>
+        <tr>
+          <td style="color:#5eead4">HIV</td>
+          <td>HIVICK</td>
+          <td>Subendothelial + mesangial ("full house")</td>
+          <td>Variable</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted" style="margin-top:14px">
+      <strong>Memory hook:</strong> OUTSIDE = quiet = protein leak. INSIDE = loud = inflammation. Hepatitis B can do BOTH — that's why it's the tricky one.
+    </p>
+  </div>
+</main>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const scene        = document.getElementById("scene");
+const particles    = document.getElementById("particles");
+const fx           = document.getElementById("fx");
+const zoneSubendo  = document.getElementById("zoneSubendo");
+const zoneSubepi   = document.getElementById("zoneSubepi");
+const resultBox    = document.getElementById("result");
+const footProcesses= document.getElementById("footProcesses");
+const flowDots     = document.getElementById("flowDots");
+
+/* ---------- build podocyte foot processes ---------- */
+function buildFootProcesses() {
+  footProcesses.innerHTML = "";
+  for (let x = 8; x < 890; x += 28) {
+    const r = document.createElementNS(NS, "rect");
+    r.setAttribute("x", x);
+    r.setAttribute("y", 278);
+    r.setAttribute("width", 16);
+    r.setAttribute("height", 48);
+    r.setAttribute("rx", 6);
+    r.setAttribute("fill", "#0891b2");
+    r.setAttribute("class", "foot");
+    footProcesses.appendChild(r);
+  }
+}
+
+/* ---------- blood / urine flow dots ---------- */
+function buildFlowDots() {
+  flowDots.innerHTML = "";
+  for (let i = 0; i < 14; i++) {
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", 0);
+    c.setAttribute("cy", 18 + Math.random() * 60);
+    c.setAttribute("r", 2 + Math.random() * 2.5);
+    c.setAttribute("fill", "#ffffff");
+    c.setAttribute("opacity", 0.16 + Math.random() * 0.18);
+    c.setAttribute("class", "drift");
+    c.style.animationDuration = (6 + Math.random() * 6) + "s";
+    c.style.animationDelay = (-Math.random() * 10) + "s";
+    flowDots.appendChild(c);
+  }
+}
+
+/* ---------- helpers ---------- */
+function clearAll() {
+  particles.innerHTML = "";
+  fx.innerHTML = "";
+  zoneSubendo.setAttribute("opacity", "0");
+  zoneSubepi.setAttribute("opacity", "0");
+  zoneSubendo.classList.remove("zone-active");
+  zoneSubepi.classList.remove("zone-active");
+  document.querySelectorAll(".foot").forEach(f => {
+    f.setAttribute("height", 48);
+    f.setAttribute("fill", "#0891b2");
+  });
+}
+
+function activateZone(which) {
+  const z = which === "inside" ? zoneSubendo : zoneSubepi;
+  z.setAttribute("opacity", "0.35");
+  z.classList.add("zone-active");
+}
+
+/* Drop a complex from the blood into the target zone */
+function dropComplex(startX, kind, delay) {
+  const targetY = kind === "inside" ? 148 : 258;
+  const color   = kind === "inside" ? "#c084fc" : "#fbbf24";
+
+  const g = document.createElementNS(NS, "g");
+  const c = document.createElementNS(NS, "circle");
+  c.setAttribute("r", "9");
+  c.setAttribute("fill", color);
+  c.setAttribute("stroke", "#ffffff");
+  c.setAttribute("stroke-width", "1.4");
+  c.setAttribute("stroke-opacity", "0.65");
+  g.appendChild(c);
+
+  g.style.transform = `translate(${startX}px, 30px)`;
+  g.style.transition = "transform 900ms cubic-bezier(.5,0,.6,1), opacity 300ms";
+  g.style.opacity = "0";
+  particles.appendChild(g);
+
+  setTimeout(() => {
+    g.style.opacity = "1";
+    requestAnimationFrame(() => {
+      g.style.transform = `translate(${startX}px, ${targetY}px)`;
+    });
+  }, delay);
+
+  setTimeout(() => {
+    g.remove();
+    const shape = document.createElementNS(NS, "ellipse");
+    shape.setAttribute("cx", startX);
+    shape.setAttribute("cy", targetY);
+    if (kind === "inside") {
+      // "wire loop" — elongated blob along the capillary wall
+      shape.setAttribute("rx", 34);
+      shape.setAttribute("ry", 9);
+      shape.setAttribute("fill", "#c084fc");
+      shape.setAttribute("stroke", "#f3e8ff");
+      shape.setAttribute("stroke-width", "1.4");
+    } else {
+      // "hump" — dome-shaped blob
+      shape.setAttribute("rx", 13);
+      shape.setAttribute("ry", 12);
+      shape.setAttribute("fill", "#fbbf24");
+      shape.setAttribute("stroke", "#fffbeb");
+      shape.setAttribute("stroke-width", "1.4");
+    }
+    shape.style.transformBox = "fill-box";
+    shape.style.transformOrigin = "center";
+    shape.classList.add("pop");
+    shape.classList.add(kind === "inside" ? "glow-in" : "glow-out");
+    particles.appendChild(shape);
+  }, delay + 920);
+}
+
+/* Inflammatory cells rush in (the "loud" nephritic reaction) */
+function sendNeutrophils() {
+  const positions = [180, 300, 430, 560, 690, 790];
+  positions.forEach((px, i) => {
+    setTimeout(() => {
+      const g = document.createElementNS(NS, "g");
+      const body = document.createElementNS(NS, "circle");
+      body.setAttribute("r", "11");
+      body.setAttribute("fill", "#f8fafc");
+      body.setAttribute("stroke", "#38bdf8");
+      body.setAttribute("stroke-width", "2");
+      g.appendChild(body);
+      // lobed nucleus
+      [[-3, -2], [3, -2], [0, 3]].forEach(([dx, dy]) => {
+        const n = document.createElementNS(NS, "circle");
+        n.setAttribute("cx", dx);
+        n.setAttribute("cy", dy);
+        n.setAttribute("r", "3");
+        n.setAttribute("fill", "#7c3aed");
+        n.setAttribute("opacity", "0.75");
+        g.appendChild(n);
+      });
+
+      g.style.transform = `translate(${px}px, 40px)`;
+      g.style.transition = "transform 850ms cubic-bezier(.3,1.3,.5,1)";
+      g.style.opacity = "0";
+      fx.appendChild(g);
+
+      requestAnimationFrame(() => {
+        g.style.opacity = "1";
+        g.style.transform = `translate(${px}px, 112px)`;
+      });
+    }, 1200 + i * 90);
+  });
+}
+
+/* Protein leaks out (the "quiet" nephrotic consequence) */
+function leakProtein() {
+  const spots = [140, 250, 360, 470, 580, 690, 800];
+  spots.forEach((px, i) => {
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", px);
+    c.setAttribute("cy", 300);
+    c.setAttribute("r", 5);
+    c.setAttribute("fill", "#fde68a");
+    c.setAttribute("opacity", "0.9");
+    c.setAttribute("class", "floatUp");
+    c.style.animationDelay = (i * 0.28) + "s";
+    fx.appendChild(c);
+  });
+}
+
+/* Podocyte effacement for HIVAN */
+function effacePodocytes() {
+  document.querySelectorAll(".foot").forEach((f, i) => {
+    setTimeout(() => {
+      f.setAttribute("height", 8);
+      f.setAttribute("fill", "#155e75");
+    }, i * 18);
+  });
+}
+
+/* ---------- main runner ---------- */
+function run(mode) {
+  clearAll();
+
+  const xs = [120, 220, 330, 440, 550, 660, 770, 850];
+
+  if (mode === "hbv-mn") {
+    activateZone("outside");
+    xs.forEach((x, i) => dropComplex(x, "outside", i * 110));
+    setTimeout(leakProtein, 1500);
+    resultBox.innerHTML = `
+      <span class="tag t-out">SUBEPITHELIAL · OUTSIDE</span>
+      <span class="tag t-nephrotic">NEPHROTIC</span>
+      <h2>Hepatitis B → Membranous Nephropathy</h2>
+      <p>HBV antigens + antibodies form immune complexes that get stuck on the <strong>outside</strong> of the GBM, under the podocytes.</p>
+      <p>The blood can't reach them → <strong>no inflammation</strong> → the podocytes just get damaged → <strong>protein leaks into the urine</strong>.</p>
+      <p class="muted">On EM: small subepithelial deposits. On urine: heavy proteinuria. This is the classic, most common HBV kidney lesion.</p>`;
+  }
+
+  if (mode === "hbv-mpgn") {
+    activateZone("inside");
+    xs.forEach((x, i) => dropComplex(x, "inside", i * 110));
+    setTimeout(sendNeutrophils, 300);
+    resultBox.innerHTML = `
+      <span class="tag t-in">SUBENDOTHELIAL · INSIDE</span>
+      <span class="tag t-nephritic">NEPHRITIC</span>
+      <h2>Hepatitis B → MPGN (the "inside" one)</h2>
+      <p>This is the answer to your question. HBV can also drop immune complexes on the <strong>inside</strong> of the capillary wall — in the subendothelial space.</p>
+      <p>Blood cells <strong>can</strong> reach these deposits → inflammation, neutrophils, complement consumption → <strong>low C3 and C4</strong>.</p>
+      <p class="muted">On EM: large subendothelial deposits ("wire loops"). On urine: hematuria, RBC casts, rising creatinine. This is a <strong>nephritic</strong> picture, not nephrotic.</p>`;
+  }
+
+  if (mode === "hcv-mpgn") {
+    activateZone("inside");
+    xs.forEach((x, i) => dropComplex(x, "inside", i * 110));
+    setTimeout(sendNeutrophils, 300);
+    resultBox.innerHTML = `
+      <span class="tag t-in">SUBENDOTHELIAL · INSIDE</span>
+      <span class="tag t-nephritic">NEPHRITIC</span>
+      <h2>Hepatitis C → MPGN (cryoglobulinemic)</h2>
+      <p>HCV is the <strong>classic</strong> "inside" virus. It drives cryoglobulin formation, and those complexes lodge in the subendothelial space.</p>
+      <p>Same location as HBV-MPGN — but HCV is far more famous for it. Low C4 (often with low C3) is typical.</p>
+      <p class="muted">Think: HCV + low C4 + hematuria + cryoglobulins = MPGN.</p>`;
+  }
+
+  if (mode === "hiv-hivan") {
+    resultBox.innerHTML = `
+      <span class="tag t-none">NO DEPOSITS</span>
+      <span class="tag t-nephrotic">NEPHROTIC</span>
+      <h2>HIV → HIVAN (collapsing FSGS)</h2>
+      <p>No immune complexes at all. HIV directly infects and injures the <strong>podocytes</strong>.</p>
+      <p>Watch the foot processes flatten and disappear — that's <strong>podocyte effacement</strong>. Heavy proteinuria follows.</p>
+      <p class="muted">On biopsy: collapsing glomerulosclerosis, "fluffy" podocytes, no immune deposits. Complement levels are normal.</p>`;
+    setTimeout(effacePodocytes, 200);
+    setTimeout(leakProtein, 1400);
+  }
+
+  if (mode === "hiv-hivick") {
+    activateZone("inside");
+    xs.forEach((x, i) => dropComplex(x, "inside", i * 110));
+    setTimeout(() => xs.forEach((x, i) => dropComplex(x, "outside", 600 + i * 110)), 500);
+    resultBox.innerHTML = `
+      <span class="tag t-in">SUBENDOTHELIAL</span>
+      <span class="tag t-out">+ SUBEPITHELIAL</span>
+      <h2>HIV → HIVICK (HIV immune-complex kidney disease)</h2>
+      <p>Unlike HIVAN, this one <strong>does</strong> have deposits — and they're everywhere: subendothelial, subepithelial, and mesangial.</p>
+      <p>It looks "lupus-like" on biopsy with a <strong>full house</strong> of immunoglobulins and complement.</p>
+      <p class="muted">So HIV can do both: no deposits (HIVAN) or lots of deposits (HIVICK).</p>`;
+  }
+}
+
+/* ---------- buttons ---------- */
+document.getElementById("controls").addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+
+  document.querySelectorAll("#controls button").forEach(b => b.classList.remove("active"));
+
+  const mode = btn.dataset.mode;
+
+  if (mode === "reset") {
+    clearAll();
+    document.getElementById("result").innerHTML =
+      `<h2>Reset ✓</h2><p class="muted">Pick a disease above to watch it again.</p>`;
+    return;
+  }
+
+  btn.classList.add("active");
+  run(mode);
+});
+
+/* ---------- init ---------- */
+buildFootProcesses();
+buildFlowDots();
+run("hbv-mn");
+</script>
+</body>
+</html>

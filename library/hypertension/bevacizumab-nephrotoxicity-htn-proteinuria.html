@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bevacizumab Nephrotoxicity: HTN + Proteinuria — Board Review</title>
+<style>
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0f766e; --accent-soft:#ccfbf1; --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;
+    justify-content:space-between;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55; max-width:760px;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:285px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:var(--accent-soft); transition:background .2s ease;
+    touch-action:none;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer; flex-shrink:0;}
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:160px; line-height:1.35;}
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px;}
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px;
+    margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.note  { border-left-color: var(--accent); background: #f0fdfa; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+  .illustration-grid { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+  .ill-box { flex: 1; min-width: 280px; border-radius: 16px; padding: 24px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+  .ill-box.red { border: 3px solid #dc2626; background: #fef2f2; }
+  .ill-box.green { border: 3px solid #16a34a; background: #f0fdf4; }
+  .ill-box h3 { margin: 0 0 10px 0; font-size: 1.15rem; }
+  .ill-box.red h3 { color: #991b1b; }
+  .ill-box.green h3 { color: #166534; }
+  .ill-box svg { width: 100%; height: auto; max-height: 180px; margin: 10px 0; }
+  .ill-text { font-size: 0.9rem; line-height: 1.5; }
+  .ill-box.red .ill-text { color: #991b1b; }
+  .ill-box.green .ill-text { color: #166534; }
+  .ill-text strong { display: block; font-weight: 800; margin-bottom: 4px; }
+  .alert{background:linear-gradient(135deg,var(--accent),#134e4a); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(15,118,110,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0; line-height:1;}
+  .alert > div:last-child{min-width:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+  .q.answered .opt{pointer-events:none;}
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#5eead4;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>Bevacizumab: Hypertension + Proteinuria</h1>
+      <p>VEGF Inhibition and Glomerular Endothelial Injury</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>59-year-old man with <strong>non-small cell lung cancer</strong>, GERD, and osteoarthritis presents with <strong>new pedal edema, hypertension, and proteinuria</strong>. Medications: pantoprazole, calcium carbonate, <strong>indomethacin</strong>, cephalexin, and weekly <strong>bevacizumab</strong> (anti-VEGF monoclonal antibody). BP <strong>180/105</strong>. Exam: 2+ pedal edema, no rash. Creatinine <strong>1.0 → 1.3</strong>; urinalysis 2+ protein only; spot urine protein:creatinine ratio <strong>1.9</strong>.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">BP 180/105</span>
+      <span class="lab-chip abn">Cr 1.0 → 1.3</span>
+      <span class="lab-chip abn">Protein 2+</span>
+      <span class="lab-chip abn">UPCR 1.9</span>
+      <span class="lab-chip">No rash</span>
+      <span class="lab-chip">Bevacizumab</span>
+    </div>
+  </div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+      <text x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">New Hypertension + Proteinuria on Cancer Therapy</text>
+      <text x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">VEGF is needed for healthy glomerular endothelium — blocking it injures the kidney</text>
+
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="19" font-weight="800" fill="#166534">1. The Answer</text>
+        <rect x="20" y="62" width="260" height="88" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Arial" font-size="15" font-weight="700" fill="#166534">Bevacizumab</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Anti-VEGF monoclonal antibody</text>
+        <text x="150" y="132" text-anchor="middle" font-family="Arial" font-size="12" fill="#94a3b8">Weekly · NSCLC</text>
+        <rect x="20" y="168" width="260" height="86" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="150" y="194" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Mechanism</text>
+        <text x="150" y="216" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">↓ VEGF → ↓ nitric oxide, ↑ endothelin</text>
+        <text x="150" y="236" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Glomerular endothelial injury</text>
+        <text x="150" y="284" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">→ severe hypertension</text>
+        <text x="150" y="306" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">→ proteinuria</text>
+        <text x="150" y="328" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">→ mild AKI</text>
+        <text x="150" y="366" text-anchor="middle" font-family="Arial" font-size="12" fill="#94a3b8">No rash, no fever, no eosinophilia</text>
+      </g>
+
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="19" font-weight="800" fill="#991b1b">2. Indomethacin</text>
+        <rect x="20" y="64" width="260" height="96" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="90" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Can cause AKI</text>
+        <text x="150" y="112" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Hemodynamic AKI</text>
+        <text x="150" y="132" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">AIN · ATN</text>
+        <text x="150" y="152" text-anchor="middle" font-family="Arial" font-size="12" fill="#94a3b8">Possible contributor</text>
+        <rect x="20" y="176" width="260" height="92" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="202" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">But does it explain this?</text>
+        <text x="150" y="224" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Proteinuria possible (minimal change,</text>
+        <text x="150" y="244" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">membranous) — but severe HTN?</text>
+        <text x="150" y="264" text-anchor="middle" font-family="Arial" font-size="12" fill="#94a3b8">Less fitting than anti-VEGF effect</text>
+        <text x="150" y="316" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">NSAIDs blunt prostaglandin-mediated</text>
+        <text x="150" y="338" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">afferent dilation — but the striking</text>
+        <text x="150" y="360" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">HTN points elsewhere.</text>
+      </g>
+
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="19" font-weight="800" fill="#075985">3. Pantoprazole &amp; Cephalexin</text>
+        <rect x="20" y="64" width="260" height="84" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="90" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#075985">Drug-induced AIN</text>
+        <text x="150" y="112" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Classic: fever, rash, eosinophilia</text>
+        <text x="150" y="132" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Sterile pyuria, WBC casts</text>
+        <text x="150" y="176" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">This patient:</text>
+        <text x="150" y="200" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">• No rash</text>
+        <text x="150" y="222" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">• No fever reported</text>
+        <text x="150" y="244" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">• No eosinophilia reported</text>
+        <text x="150" y="266" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">• Urinalysis: only protein</text>
+        <rect x="20" y="300" width="260" height="70" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="150" y="326" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#075985">AIN does not cause</text>
+        <text x="150" y="348" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">severe hypertension like this.</text>
+      </g>
+
+      <rect x="150" y="640" width="900" height="80" rx="12" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#134e4a">Correct Answer: Bevacizumab</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="15" fill="#475569">Anti-VEGF therapy → hypertension, proteinuria, glomerular endothelial injury.</text>
+    </svg>
+
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Case Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Cancer</span><span class="v">NSCLC</span></div>
+        <div class="row"><span class="k">Key drug</span><span class="v">Bevacizumab (anti-VEGF)</span></div>
+        <div class="row"><span class="k">BP</span><span class="v">180/105 mm Hg</span></div>
+        <div class="row"><span class="k">Creatinine</span><span class="v">1.0 → 1.3 mg/dL</span></div>
+        <div class="row"><span class="k">Urine protein</span><span class="v">2+ · UPCR 1.9</span></div>
+        <div class="row"><span class="k">Most likely cause</span><span class="v">Bevacizumab</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab-ill', event)">🖼️ Illustration</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">What is the MOST likely cause of the clinical presentation in this patient?</p>
+      <ul>
+        <li><strong>Patient:</strong> 59-year-old man with NSCLC, GERD, and osteoarthritis. New pedal edema, hypertension, and proteinuria.</li>
+        <li><strong>Medications:</strong> Pantoprazole, calcium carbonate, indomethacin, cephalexin, and weekly bevacizumab (anti-VEGF monoclonal antibody).</li>
+        <li><strong>Exam:</strong> BP 180/105 mm Hg; 2+ pedal edema; no skin rash.</li>
+        <li><strong>Labs:</strong> Creatinine 1.0 → 1.3 mg/dL; urinalysis 2+ protein with no other abnormalities; spot urine protein:creatinine ratio 1.9.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Indomethacin</li>
+            <li>B. Pantoprazole</li>
+            <li>C. Bevacizumab</li>
+            <li>D. Cephalexin</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option C — bevacizumab.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab-ill">
+      <p class="tagline">Healthy VEGF signaling vs. bevacizumab blockade</p>
+      <div class="illustration-grid">
+        <div class="ill-box green">
+          <h3>Normal VEGF signaling ✔</h3>
+          <svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 85 C70 35 120 30 150 60 C180 90 210 85 260 60" fill="none" stroke="#15803d" stroke-width="3"/>
+            <path d="M40 105 C70 145 120 150 150 120 C180 90 210 105 260 130" fill="none" stroke="#15803d" stroke-width="3"/>
+            <ellipse cx="90" cy="60" rx="16" ry="9" fill="#bbf7d0" stroke="#15803d" stroke-width="1.5"/>
+            <ellipse cx="150" cy="72" rx="16" ry="9" fill="#bbf7d0" stroke="#15803d" stroke-width="1.5"/>
+            <ellipse cx="210" cy="72" rx="16" ry="9" fill="#bbf7d0" stroke="#15803d" stroke-width="1.5"/>
+            <circle cx="120" cy="42" r="5" fill="#0f766e"/>
+            <circle cx="175" cy="46" r="5" fill="#0f766e"/>
+            <circle cx="235" cy="52" r="5" fill="#0f766e"/>
+            <text x="150" y="18" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#166534">VEGF present</text>
+            <text x="150" y="158" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">NO → vasodilation · healthy endothelium</text>
+          </svg>
+          <div class="ill-text"><strong>VEGF keeps glomerular endothelium healthy</strong>Nitric oxide is produced, vessels relax, and the filtration barrier stays intact.</div>
+        </div>
+        <div class="ill-box red">
+          <h3>Bevacizumab blockade ✘</h3>
+          <svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 85 C70 35 120 30 150 60 C180 90 210 85 260 60" fill="none" stroke="#b91c1c" stroke-width="3" stroke-dasharray="6 5"/>
+            <path d="M40 105 C70 145 120 150 150 120 C180 90 210 105 260 130" fill="none" stroke="#b91c1c" stroke-width="3" stroke-dasharray="6 5"/>
+            <ellipse cx="90" cy="60" rx="16" ry="9" fill="#fecaca" stroke="#b91c1c" stroke-width="1.5"/>
+            <ellipse cx="150" cy="72" rx="16" ry="9" fill="#fecaca" stroke="#b91c1c" stroke-width="1.5"/>
+            <ellipse cx="210" cy="72" rx="16" ry="9" fill="#fecaca" stroke="#b91c1c" stroke-width="1.5"/>
+            <text x="120" y="42" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#991b1b">Y</text>
+            <text x="175" y="46" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#991b1b">Y</text>
+            <text x="235" y="52" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#991b1b">Y</text>
+            <circle cx="125" cy="92" r="3" fill="#b91c1c"/>
+            <circle cx="140" cy="98" r="3" fill="#b91c1c"/>
+            <circle cx="160" cy="96" r="3" fill="#b91c1c"/>
+            <circle cx="178" cy="100" r="3" fill="#b91c1c"/>
+            <text x="150" y="18" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">VEGF blocked</text>
+            <text x="150" y="158" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">↑ endothelin · ↓ NO · protein leak</text>
+          </svg>
+          <div class="ill-text"><strong>Blocking VEGF injures the glomerulus</strong>Endotheliosis, hypertension, and proteinuria develop.</div>
+        </div>
+      </div>
+      <p style="font-size:0.75rem; color:#64748b; margin-top:20px;">Schematic only, not to scale.</p>
+    </div>
+
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The "Anti-VEGF = High BP + Protein Leak" Rule</p>
+      <ul>
+        <li><strong>The Setup:</strong> A man on chemotherapy develops new high blood pressure, swollen legs, and protein in the urine. Which medicine is responsible?</li>
+        <li><strong>The Intuition Trap:</strong> He takes indomethacin, an NSAID, so you might blame that. NSAIDs can cause kidney injury, but they do <em>not</em> typically cause severe hypertension like 180/105 or this pattern of proteinuria.</li>
+        <li><strong>The Answer:</strong> <strong>Bevacizumab</strong>, a monoclonal antibody that blocks <strong>VEGF</strong> (vascular endothelial growth factor).</li>
+        <li><strong>Why VEGF matters:</strong> VEGF is needed to keep blood vessel lining — including the glomerular endothelium — healthy. It helps make <strong>nitric oxide</strong> (which relaxes vessels) and limits <strong>endothelin</strong> (which constricts them). Block VEGF and you get vasoconstriction → <strong>hypertension</strong>.</li>
+        <li><strong>Why protein leaks:</strong> VEGF blockade injures the glomerular endothelium (endotheliosis), so protein escapes into the urine → <strong>proteinuria</strong> and mild AKI.</li>
+        <li><strong>Why not pantoprazole or cephalexin:</strong> Both can cause <strong>acute interstitial nephritis</strong>, which usually comes with fever, rash, eosinophilia, or pyuria — not severe hypertension and isolated proteinuria.</li>
+        <li><strong>The Bottom Line:</strong> <strong>Anti-VEGF therapy → hypertension + proteinuria + glomerular endothelial injury.</strong></li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+      <div class="diff-card right">
+        <h5>C. Bevacizumab</h5>
+        <p><strong>Correct.</strong> Bevacizumab binds VEGF, causing endothelial dysfunction with decreased nitric oxide and increased endothelin (→ hypertension) and glomerular endothelial injury/endotheliosis (→ proteinuria and mild AKI). The absence of rash or eosinophilia fits this drug effect rather than AIN.</p>
+      </div>
+      <div class="diff-card wrong">
+        <h5>A. Indomethacin</h5>
+        <p>Incorrect as the <em>most likely</em> cause. NSAIDs can cause hemodynamic AKI, AIN, or ATN, and may be associated with proteinuria (minimal change or membranous), but they do not classically produce severe new hypertension like 180/105. It may be a contributor, not the primary explanation.</p>
+      </div>
+      <div class="diff-card wrong">
+        <h5>B. Pantoprazole</h5>
+        <p>Incorrect. Proton pump inhibitors can cause drug-induced AIN, but AIN typically presents with fever, rash, eosinophilia, sterile pyuria, and WBC casts — and does not cause severe hypertension.</p>
+      </div>
+      <div class="diff-card wrong">
+        <h5>D. Cephalexin</h5>
+        <p>Incorrect. Cephalosporins can cause AIN, but again the classic features (fever, rash, eosinophilia) are absent, and AIN does not explain the striking hypertension.</p>
+      </div>
+    </div>
+
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Anti-VEGF = high BP + leaky kidney."</strong></li>
+        <li><strong>"VEGF keeps the glomerulus happy — block it and the kidney gets angry."</strong></li>
+        <li><strong>"Bevacizumab: BP up, protein out."</strong></li>
+        <li><strong>"AIN needs a fever, a rash, and an eosinophil."</strong></li>
+        <li><strong>"NSAIDs hurt kidneys, but they do not usually cause malignant hypertension."</strong></li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>Bevacizumab and other VEGF inhibitors</strong> (sunitinib, sorafenib, pazopanib, axitinib) cause <strong>hypertension</strong> and <strong>proteinuria</strong>.</li>
+        <li><strong>Mechanism:</strong> VEGF blockade → decreased nitric oxide, increased endothelin → vasoconstriction and hypertension; glomerular endothelial injury/endotheliosis → proteinuria.</li>
+        <li><strong>Renal pathology:</strong> Thrombotic microangiopathy-like lesions and glomerular endotheliosis may be seen.</li>
+        <li><strong>Monitor</strong> blood pressure and urine protein in patients on anti-VEGF therapy.</li>
+        <li><strong>Drug-induced AIN</strong> (PPIs, cephalosporins, NSAIDs) classically causes fever, rash, eosinophilia, sterile pyuria, and WBC casts — not severe hypertension.</li>
+        <li><strong>NSAID nephrotoxicity:</strong> hemodynamic AKI, AIN, ATN, and occasionally minimal change or membranous proteinuria.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Pharmacology &amp; Management</p>
+      <div class="diff-card note">
+        <h5>🧬 VEGF Biology</h5>
+        <p>VEGF is produced by podocytes and acts on glomerular endothelial cells. It maintains endothelial fenestrations, promotes nitric oxide synthase activity, and suppresses endothelin-1. When VEGF is blocked, endothelial cells become swollen and lose their normal fenestrations — a lesion called <strong>glomerular endotheliosis</strong> — and the filtration barrier leaks protein.</p>
+      </div>
+      <div class="diff-card note">
+        <h5>🩺 Clinical Spectrum of Anti-VEGF Renal Toxicity</h5>
+        <p>Patients may develop new or worsening hypertension, proteinuria (often subnephrotic to nephrotic range), and mild to moderate AKI. Severe cases can show thrombotic microangiopathy on biopsy. Hypertension is the most common adverse effect and can occur in a large fraction of treated patients.</p>
+      </div>
+      <div class="diff-card note">
+        <h5>💊 Management</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>Monitor BP</strong> before and during each cycle; treat with ACE inhibitors, ARBs, or calcium channel blockers.</li>
+          <li><strong>Monitor urine protein</strong>; hold or discontinue bevacizumab for severe proteinuria or nephrotic syndrome.</li>
+          <li><strong>Assess other nephrotoxins</strong> — NSAIDs should generally be avoided in CKD or with anti-VEGF therapy.</li>
+          <li><strong>Renal biopsy</strong> if the cause is unclear or if thrombotic microangiopathy is suspected.</li>
+        </ul>
+      </div>
+      <div class="diff-card note">
+        <h5>⚠️ Why Not AIN?</h5>
+        <p>Drug-induced AIN is a hypersensitivity reaction. The classic triad is fever, rash, and eosinophilia, though all three are often absent. Urinalysis typically shows sterile pyuria and WBC casts. Severe hypertension and isolated heavy proteinuria are not typical, which is why pantoprazole and cephalexin are less likely here.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Bevacizumab (anti-VEGF)</strong> causes <strong>hypertension, proteinuria, and mild AKI</strong> through endothelial dysfunction and glomerular endotheliosis. The absence of fever, rash, or eosinophilia makes drug-induced AIN (pantoprazole, cephalexin) unlikely, and NSAIDs (indomethacin) do not typically cause severe new hypertension.</p>
+    </div>
+  </div>
+
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+</div>
+
+<script>
+const quizData = [
+  { prompt: '1. What is the MOST likely cause of this patient’s hypertension and proteinuria?',
+    opts: [
+      { text: 'Bevacizumab', correct: true, explain: 'Anti-VEGF therapy causes hypertension and proteinuria through endothelial dysfunction and glomerular endotheliosis.' },
+      { text: 'Indomethacin', correct: false, explain: 'NSAIDs can cause AKI, but severe new hypertension and this proteinuria pattern fit anti-VEGF therapy better.' },
+      { text: 'Pantoprazole', correct: false, explain: 'PPIs can cause AIN, which does not typically cause severe hypertension.' }
+    ]},
+  { prompt: '2. Which mechanism best explains bevacizumab-induced hypertension?',
+    opts: [
+      { text: 'Decreased nitric oxide and increased endothelin', correct: true, explain: 'VEGF blockade reduces NO-mediated vasodilation and raises endothelin-mediated vasoconstriction.' },
+      { text: 'Increased renal sodium retention from aldosterone', correct: false, explain: 'The primary mechanism is endothelial dysfunction, not mineralocorticoid excess.' },
+      { text: 'Direct activation of the sympathetic nervous system', correct: false, explain: 'Sympathetic activation is not the main mechanism of anti-VEGF hypertension.' }
+    ]},
+  { prompt: '3. What glomerular lesion is associated with VEGF blockade?',
+    opts: [
+      { text: 'Glomerular endotheliosis', correct: true, explain: 'VEGF is needed for glomerular endothelial health; blockade causes endotheliosis and protein leak.' },
+      { text: 'Crescentic glomerulonephritis', correct: false, explain: 'This is an autoimmune/vasculitic lesion, not typical of bevacizumab.' },
+      { text: 'Minimal change disease', correct: false, explain: 'Minimal change is more associated with NSAIDs than with bevacizumab.' }
+    ]},
+  { prompt: '4. Which finding would most support drug-induced acute interstitial nephritis instead?',
+    opts: [
+      { text: 'Fever, rash, and eosinophilia', correct: true, explain: 'This is the classic hypersensitivity triad of AIN, often with sterile pyuria and WBC casts.' },
+      { text: 'Severe hypertension and proteinuria', correct: false, explain: 'This fits anti-VEGF therapy, not AIN.' },
+      { text: 'Bilateral enlarged kidneys without obstruction', correct: false, explain: 'This suggests infiltration, not AIN.' }
+    ]},
+  { prompt: '5. Why is indomethacin less likely to be the primary cause here?',
+    opts: [
+      { text: 'NSAIDs do not typically cause severe new hypertension like 180/105', correct: true, explain: 'NSAIDs can cause AKI and even proteinuria, but the striking hypertension points to anti-VEGF therapy.' },
+      { text: 'Indomethacin never affects the kidney', correct: false, explain: 'NSAIDs absolutely can cause kidney injury.' },
+      { text: 'Indomethacin always causes nephrotic syndrome', correct: false, explain: 'That is not true; proteinuria is an uncommon complication.' }
+    ]},
+  { prompt: '6. Which class of drugs shares bevacizumab’s risk of hypertension and proteinuria?',
+    opts: [
+      { text: 'VEGF receptor tyrosine kinase inhibitors (e.g., sunitinib)', correct: true, explain: 'All VEGF-pathway inhibitors can cause hypertension and proteinuria.' },
+      { text: 'Proton pump inhibitors', correct: false, explain: 'PPIs are associated with AIN, not anti-VEGF renal effects.' },
+      { text: 'First-generation cephalosporins', correct: false, explain: 'Cephalosporins can cause AIN, not the VEGF-inhibition syndrome.' }
+    ]}
+];
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, q, idx);
+      optsDiv.appendChild(btn);
+    });
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+    container.appendChild(qDiv);
+  });
+}
+
+function answerWithFeedback(btn, q, idx) {
+  const box = btn.closest('.q');
+  if (box.classList.contains('answered')) return;
+  box.classList.add('answered');
+  const buttons = box.querySelectorAll('.opt');
+  buttons.forEach((b, i) => { if (q.opts[i].correct) b.classList.add('correct'); });
+  const isCorrect = q.opts[idx].correct;
+  if (!isCorrect) btn.classList.add('wrong');
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  const label = isCorrect ? '✔ Correct.' : '✘ Incorrect.';
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${label}</strong> ${q.opts[idx].explain}`;
+}
+
+function setInnerTab(tabId, event) {
+  document.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  document.getElementById('infoPanel').classList.toggle('collapsed', panelCollapsed);
+  document.getElementById('toggleBtn').textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+let isDragging = false, hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+  e.preventDefault();
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX; startY = e.clientY;
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  infoPanel.classList.add('dragging');
+  try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) hasDragged = true;
+  if (!hasDragged) return;
+  const parentRect = diagramStage.getBoundingClientRect();
+  let newLeft = e.clientX - offsetX - parentRect.left;
+  let newTop = e.clientY - offsetY - parentRect.top;
+  newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+  newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+  infoPanel.style.left = newLeft + 'px';
+  infoPanel.style.top = newTop + 'px';
+});
+
+function endDrag(e) {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+}
+dragHandle.addEventListener('pointerup', endDrag);
+dragHandle.addEventListener('pointercancel', endDrag);
+
+renderQuiz();
+</script>
+</body>
+</html>

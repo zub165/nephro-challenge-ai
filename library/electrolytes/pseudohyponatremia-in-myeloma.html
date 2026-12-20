@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pseudohyponatremia in Myeloma — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#7c3aed; /* Violet theme for Hematology/Nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ede9fe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#5b21b6); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(124,58,237,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#ddd6fe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Pseudohyponatremia in Multiple Myeloma</h1>
+      <p>The Lab Artifact Caused by Paraproteins</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>A patient with multiple myeloma is found to have a low serum sodium concentration. Which test would BEST demonstrate that this is a case of pseudohyponatremia?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Multiple Myeloma</span>
+      <span class="lab-chip abn">Low Serum Na</span>
+      <span class="lab-chip">High Paraproteins</span>
+      <span class="lab-chip">Pseudohyponatremia</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <text x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Pseudohyponatremia: The Volume Displacement Effect
+      </text>
+      <text x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Excess paraproteins displace plasma water, fooling the indirect ISE
+      </text>
+
+      <!-- Left: Normal Plasma -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f1f5f9" stroke="#64748b" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0f172a">Normal Plasma</text>
+
+        <!-- Beaker -->
+        <rect x="80" y="70" width="140" height="180" rx="10" fill="#fff" stroke="#64748b" stroke-width="2"/>
+        <rect x="80" y="100" width="140" height="150" fill="#bae6fd"/>
+        <text x="150" y="180" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">92% Water</text>
+
+        <!-- Proteins -->
+        <circle cx="100" cy="110" r="5" fill="#fcd34d"/>
+        <circle cx="130" cy="120" r="5" fill="#fcd34d"/>
+        <circle cx="160" cy="105" r="5" fill="#fcd34d"/>
+
+        <text x="150" y="290" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Normal amount of water.</text>
+        <text x="150" y="315" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Sodium is measured correctly.</text>
+
+        <text x="150" y="360" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#16a34a">Na = 140</text>
+      </g>
+
+      <!-- Middle: Myeloma Plasma -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#92400e">Myeloma Plasma</text>
+
+        <!-- Beaker -->
+        <rect x="80" y="70" width="140" height="180" rx="10" fill="#fff" stroke="#d97706" stroke-width="2"/>
+        <rect x="80" y="130" width="140" height="120" fill="#bae6fd"/>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">80% Water</text>
+
+        <!-- Paraproteins (Huge) -->
+        <circle cx="100" cy="90" r="15" fill="#c4b5fd"/>
+        <circle cx="140" cy="100" r="15" fill="#c4b5fd"/>
+        <circle cx="180" cy="90" r="15" fill="#c4b5fd"/>
+        <circle cx="120" cy="115" r="15" fill="#c4b5fd"/>
+        <circle cx="160" cy="115" r="15" fill="#c4b5fd"/>
+        <text x="150" y="85" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#6d28d9">Paraproteins</text>
+
+        <text x="150" y="290" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Proteins displace water.</text>
+        <text x="150" y="315" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Indirect ISE reads falsely low.</text>
+
+        <text x="150" y="360" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Na = 120 (Fake)</text>
+      </g>
+
+      <!-- Right: The Lab Results -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e293b">The Lab Results</text>
+
+        <rect x="40" y="70" width="220" height="60" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Calculated Osm: 250</text>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Based on fake Na</text>
+
+        <rect x="40" y="145" width="220" height="60" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="170" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Measured Osm: 290</text>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Directly measured (normal)</text>
+
+        <text x="150" y="250" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">This mismatch is the clue!</text>
+
+        <text x="150" y="310" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#0f172a">Confirm with Direct ISE</text>
+      </g>
+
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#5b21b6">Correct Answer: Measurement of plasma osmolality</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">A normal measured osmolality with low Na confirms pseudohyponatremia.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Condition</span><span class="v" id="iVal1">Pseudohyponatremia</span></div>
+        <div class="row"><span class="k">Cause</span><span class="v" id="iVal2">Hyperproteinemia (Myeloma)</span></div>
+        <div class="row"><span class="k">Best Test</span><span class="v" id="iVal3">Measured Osmolality</span></div>
+        <div class="row"><span class="k">Direct ISE</span><span class="v" id="iVal4">Normal Sodium</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which test would BEST demonstrate that this is a case of pseudohyponatremia?</p>
+      <ul>
+        <li><strong>Patient:</strong> Multiple myeloma, low serum sodium.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Indirect potentiometry</li>
+            <li>B. Flame photometry</li>
+            <li>C. Measurement of plasma osmolality</li>
+            <li>D. Plasma rather than serum sodium concentration (heparinized tube)</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option C.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The "Crowded Room" Problem</p>
+      <ul>
+        <li><strong>The Setup:</strong> The patient has multiple myeloma, which produces massive amounts of abnormal proteins (paraproteins) in the blood.</li>
+        <li><strong>The Illusion:</strong> Standard lab machines measure sodium per volume of *whole blood* (which includes water and proteins). Because the blood is packed with proteins, there is less room for water. The machine mistakenly reports a low sodium level.</li>
+        <li><strong>The Proof:</strong> We can measure the concentration of the blood directly (measured osmolality). The result is completely <strong>normal</strong>. If she had truly low sodium, her measured osmolality would be low.</li>
+        <li><strong>The Conclusion:</strong> Her actual sodium level in the water part of her blood is normal. The low number is just an artifact (a fake reading).</li>
+        <li><strong>The Confirmation:</strong> If you measure her sodium using a different method called a <strong>Direct Ion-Selective Electrode</strong> (which ignores the proteins and looks only at the water), her sodium will be normal.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>C. Measurement of plasma osmolality</h5>
+        <p><strong>Correct.</strong> The combination of a low measured sodium and a normal measured osmolality is the hallmark of pseudohyponatremia.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Indirect potentiometry</h5>
+        <p>Incorrect. This is the method used by most automated labs and is the <strong>cause</strong> of the artifact—it dilutes the sample and gives a falsely low sodium.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Flame photometry</h5>
+        <p>Incorrect. Also affected by dilution/nonaqueous volume and does not best confirm pseudohyponatremia.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Plasma rather than serum sodium concentration (heparinized tube)</h5>
+        <p>Incorrect. The sodium will be low in both plasma and serum; this does not distinguish pseudohyponatremia.</p>
+      </div>
+    </div>
+
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Fake low sodium + Normal measured Osm = Pseudohyponatremia."</strong></li>
+        <li><strong>"Proteins or lipids take up space."</strong></li>
+        <li><strong>"Myeloma = Paraproteins = Pseudohyponatremia."</strong></li>
+        <li><strong>"Use Direct ISE to find the truth."</strong></li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>Pseudohyponatremia:</strong> An artifactual low serum sodium caused by a marked increase in the solid phase of plasma (proteins or lipids). This reduces the aqueous phase, causing the indirect ion-selective electrode (used in most labs) to falsely report a low sodium concentration.</li>
+        <li><strong>Key Findings:</strong>
+          <ul>
+            <li>Low measured (indirect) sodium.</li>
+            <li><strong>Normal measured plasma osmolality.</strong></li>
+            <li>Calculated osmolality is low (because it relies on the falsely low sodium).</li>
+          </ul>
+        </li>
+        <li><strong>Causes:</strong>
+          <ul>
+            <li><strong>Hyperproteinemia:</strong> Multiple myeloma (high paraproteins), intravenous immunoglobulin (IVIG) infusion.</li>
+            <li><strong>Hyperlipidemia:</strong> Especially Lipoprotein X in severe cholestasis (primary biliary cholangitis, obstructive jaundice).</li>
+          </ul>
+        </li>
+        <li><strong>Confirmation:</strong> Direct ion-selective electrode (ISE) measures sodium activity in the aqueous phase only and will show a normal sodium level.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Pathophysiology &amp; Math</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 Pathophysiology of Hyperproteinemia</h5>
+        <p>In multiple myeloma, the malignant plasma cells produce large amounts of a monoclonal paraprotein (usually IgG or IgA). This markedly increases the non-aqueous volume of plasma (up to 20-30% of total volume, compared to the normal ~7%).</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 The Math: Indirect vs. Direct Measurement</h5>
+        <p>Most hospital labs use <strong>indirect ion-selective electrodes (ISE)</strong>. This method dilutes the plasma sample and measures the sodium concentration per volume of the diluted *whole plasma* (water + proteins + lipids). If proteins take up 30% of the volume, the sodium is falsely diluted by 30%.<br><br>
+        If you use a <strong>direct ISE</strong> (e.g., a blood gas analyzer), it measures the sodium in the aqueous phase without dilution. This gives the true physiological sodium concentration.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Clinical Implications</h5>
+        <p>Pseudohyponatremia is a benign laboratory artifact. It does not require treatment. In fact, treating it (e.g., with fluid restriction or hypertonic saline) can be dangerous because the patient's actual sodium level is normal. The diagnosis is confirmed by checking the measured osmolality and using a direct ISE. It is important to recognize this condition to avoid unnecessary and potentially harmful treatments.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Pseudohyponatremia</strong> is an artifactual low sodium reading caused by high proteins (Multiple Myeloma) or lipids. The key clue is a <strong>normal measured plasma osmolality</strong> despite a low calculated osmolality. It requires no treatment.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the hallmark laboratory finding in pseudohyponatremia?',
+    opts: [
+      { text: 'Low measured sodium with normal measured plasma osmolality', correct: true, explain: 'The normal measured osmolality confirms that the low sodium is an artifact of displacement by lipids or proteins.' },
+      { text: 'Low measured sodium with low measured osmolality', correct: false, explain: 'This would be true hypotonic hyponatremia (e.g., SIADH).' },
+      { text: 'High measured sodium with high measured osmolality', correct: false, explain: 'This would be hypernatremia.' }
+    ]
+  },
+  {
+    prompt: '2. Which condition can cause pseudohyponatremia?',
+    opts: [
+      { text: 'Multiple myeloma', correct: true, explain: 'High paraproteins can displace water and cause pseudohyponatremia.' },
+      { text: 'SIADH', correct: false, explain: 'SIADH causes true hypotonic hyponatremia.' },
+      { text: 'Diuretic use', correct: false, explain: 'Causes true hyponatremia.' }
+    ]
+  },
+  {
+    prompt: '3. How do you confirm pseudohyponatremia?',
+    opts: [
+      { text: 'Measure sodium using a direct ion-selective electrode', correct: true, explain: 'Direct ISE is not affected by lipids or proteins.' },
+      { text: 'Repeat the basic metabolic panel', correct: false, explain: 'The indirect method will still be low.' },
+      { text: 'Check serum potassium', correct: false, explain: 'Not helpful.' }
+    ]
+  },
+  {
+    prompt: '4. A patient with pseudohyponatremia is misdiagnosed with SIADH and fluid restricted. What is the likely result?',
+    opts: [
+      { text: 'Hypernatremia', correct: true, explain: 'True sodium is normal; fluid restriction can cause hypernatremia.' },
+      { text: 'Normalization of sodium', correct: false, explain: 'Sodium is already normal.' },
+      { text: 'Cerebral edema', correct: false, explain: 'Risk of treating true hyponatremia too quickly.' }
+    ]
+  },
+  {
+    prompt: '5. Which of the following is a cause of pseudohyponatremia?',
+    opts: [
+      { text: 'Severe hyperlipidemia', correct: true, explain: 'Lipids displace water and can cause pseudohyponatremia.' },
+      { text: 'Congestive heart failure', correct: false, explain: 'Causes true dilutional hyponatremia.' },
+      { text: 'Adrenal insufficiency', correct: false, explain: 'Causes true hyponatremia.' }
+    ]
+  },
+  {
+    prompt: '6. What is the primary mechanism of pseudohyponatremia?',
+    opts: [
+      { text: 'Displacement of plasma water by excess lipids or proteins', correct: true, explain: 'The non-aqueous volume increases, reducing the aqueous fraction.' },
+      { text: 'Excess water intake', correct: false, explain: 'True hyponatremia.' },
+      { text: 'Increased sodium excretion', correct: false, explain: 'True hyponatremia.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+let isDragging = false, hasDragged = false, startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+  isDragging = true; hasDragged = false;
+  startX = e.clientX; startY = e.clientY;
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  offsetX = e.clientX - rect.left; offsetY = e.clientY - rect.top;
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) hasDragged = true;
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+renderQuiz();
+</script>
+</body>
+</html>

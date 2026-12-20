@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diabetic Nephropathy Risk Factors — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#4f46e5; /* Indigo theme for this case */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#eef2ff; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#3730a3); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(79,70,229,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#c7d2fe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Diabetic Nephropathy</h1>
+      <p>Risk Factors, Genetics, and Progression</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>46-year-old African American woman with T2DM (7 years), obesity, HTN, and smoking. Presents with dipstick positive proteinuria. Family history of diabetes.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Proteinuria</span>
+      <span class="lab-chip abn">T2DM x7 yrs</span>
+      <span class="lab-chip abn">Smoker</span>
+      <span class="lab-chip">HTN</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Diabetic Nephropathy Progression
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        What modifies the risk?
+      </text>
+
+      <!-- Left: Patient Profile -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#334155">Patient Profile</text>
+        
+        <circle cx="150" cy="100" r="30" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+        <text x="150" y="105" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#475569">AA</text>
+        <text x="150" y="150" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">African American Woman</text>
+        
+        <text x="150" y="200" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">T2DM x 7 years</text>
+        <text x="150" y="230" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">(Onset is often unknown, so</text>
+        <text x="150" y="250" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">7 years is enough to develop DN)</text>
+
+        <text x="150" y="300" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">Note: AA Men have the highest risk,</text>
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">not AA women.</text>
+      </g>
+
+      <!-- Middle: Modifiable Risk Factors -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#ecfdf5" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#065f46">Progression Factors</text>
+        
+        <!-- HTN -->
+        <rect x="50" y="80" width="200" height="60" rx="10" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="118" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#166534">Hypertension</text>
+        <path d="M 150 140 L 150 180" stroke="#16a34a" stroke-width="4" marker-end="url(#arrowGreen)"/>
+        
+        <!-- Smoking -->
+        <rect x="50" y="190" width="200" height="60" rx="10" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="228" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#166534">Smoking</text>
+        <path d="M 150 250 L 150 290" stroke="#16a34a" stroke-width="4" marker-end="url(#arrowGreen)"/>
+
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">BOTH increase progression</text>
+      </g>
+
+      <!-- Right: Genetics -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Genetics</text>
+        
+        <!-- APOL1 -->
+        <rect x="50" y="80" width="200" height="80" rx="10" fill="#fecaca" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">APOL1 Alleles</text>
+        <text x="150" y="135" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">(Causes FSGS, not DN)</text>
+
+        <!-- Mendelian -->
+        <rect x="50" y="200" width="200" height="80" rx="10" fill="#fecaca" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="230" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Mendelian</text>
+        <text x="150" y="255" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">(Not true for Type 1 or 2)</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#312e81">Correct Answer: Smoking and HTN increase progression.</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">APOL1 is associated with FSGS, not Diabetic Nephropathy.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Risk Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Progression Risks</span><span class="v" id="iVal1">HTN, Smoking</span></div>
+        <div class="row"><span class="k">Highest Risk Group</span><span class="v" id="iVal2">African American Men</span></div>
+        <div class="row"><span class="k">APOL1 Risk</span><span class="v" id="iVal3">FSGS, not DN</span></div>
+        <div class="row"><span class="k">Time to DN (T2DM)</span><span class="v" id="iVal4">Variable (often <10 yrs)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Features</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is TRUE concerning this patient?</p>
+      <ul>
+        <li><strong>Patient:</strong> 46-year-old African American woman, obese, T2DM x 7 years.</li>
+        <li><strong>Symptoms:</strong> Dipstick positive proteinuria.</li>
+        <li><strong>History:</strong> Moderately controlled HTN, smokes 1 PPD, family hx of T2DM.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Because she has only been diagnosed with diabetes mellitus for 7 years, her proteinuria is probably not due to diabetic nephropathy</li>
+            <li>B. African American women are the group at greatest risk for development of diabetic nephropathy</li>
+            <li>C. Type 1 but not type 2 diabetic nephropathy demonstrates Mendelian inheritance</li>
+            <li>D. Presence of two high-risk APOL1 alleles increases the risk of developing diabetic nephropathy</li>
+            <li>E. Smoking and hypertension are both associated with an increased risk for progression of diabetic nephropathy</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option E.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: DIFFERENTIAL -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card wrong">
+        <h5>A. Because she has only been diagnosed with diabetes mellitus for 7 years...</h5>
+        <p><strong>False.</strong> While Type 1 diabetics usually don't develop DN until 10+ years, Type 2 diabetics can present with nephropathy at diagnosis because the disease onset is often insidious and unknown for years.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. African American women are the group at greatest risk...</h5>
+        <p><strong>False.</strong> African American <em>men</em> have the greatest risk for development of diabetic nephropathy.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Type 1 but not type 2 diabetic nephropathy demonstrates Mendelian inheritance</h5>
+        <p><strong>False.</strong> Strict Mendelian inheritance has not been proven for either Type 1 or Type 2 diabetic nephropathy. There is a genetic predisposition, but it is complex.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Presence of two high-risk APOL1 alleles increases the risk of developing diabetic nephropathy</h5>
+        <p><strong>False.</strong> The APOL1 high-risk alleles increase the risk of <em>FSGS</em>, hypertensive nephrosclerosis, and sickle cell nephropathy, but they are <strong>not</strong> a risk factor for diabetic nephropathy.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>E. Smoking and hypertension are both associated with an increased risk for progression of diabetic nephropathy</h5>
+        <p><strong>True.</strong> Both hypertension and smoking are well-documented factors that accelerate the progression of diabetic kidney disease.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 3: FEATURES -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Key features of Diabetic Nephropathy</p>
+      <ul>
+        <li><strong>Timeline:</strong> In Type 1 DM, nephropathy typically takes >10 years to develop. In Type 2 DM, the timeline is highly variable (often present at diagnosis due to delayed recognition).</li>
+        <li><strong>Risk Modifiers:</strong> Hypertension, smoking, poor glycemic control, and dyslipidemia accelerate progression.</li>
+        <li><strong>Genetics:</strong> Complex inheritance. No clear Mendelian pattern.</li>
+        <li><strong>APOL1:</strong> The G1 and G2 alleles are strongly associated with kidney disease in African Americans, but specifically <em>FSGS</em> and <em>hypertensive nephrosclerosis</em>—not diabetic nephropathy.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Smoke and Pressure = Fast Decline."</strong> HTN and smoking are the biggest modifiable risks for DN progression.</li>
+        <li><strong>"APOL1 = FSGS."</strong> Remember that APOL1 does not cause diabetic nephropathy.</li>
+        <li><strong>"Type 2 = Variable Timeline."</strong> Don't rule out diabetic nephropathy just because the diagnosis of diabetes is recent (7 years).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Hypertension and smoking</strong> are both modifiable risk factors that accelerate the progression of diabetic nephropathy. APOL1 high-risk alleles are associated with FSGS, not diabetic nephropathy.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which of the following is associated with an increased risk for progression of diabetic nephropathy?',
+    opts: [
+      { text: 'Hypertension and smoking', correct: true, explain: 'Both hypertension and smoking accelerate the progression of diabetic kidney disease.' },
+      { text: 'APOL1 high-risk alleles', correct: false, explain: 'APOL1 is associated with FSGS and hypertensive nephrosclerosis, not diabetic nephropathy.' },
+      { text: 'Mendelian inheritance', correct: false, explain: 'Diabetic nephropathy does not have a strict Mendelian inheritance pattern.' }
+    ]
+  },
+  {
+    prompt: '2. A patient with Type 2 Diabetes is diagnosed with proteinuria after 5 years. Is this likely due to diabetic nephropathy?',
+    opts: [
+      { text: 'Yes, because the onset of Type 2 DM is often unknown and can precede diagnosis by years.', correct: true, explain: 'Unlike Type 1, Type 2 DM has a variable timeline, and nephropathy can be present early in the disease course.' },
+      { text: 'No, it takes at least 10 years for diabetic nephropathy to develop.', correct: false, explain: 'This is true for Type 1 DM, but not Type 2 DM.' },
+      { text: 'No, it must be due to something else.', correct: false, explain: 'Diabetic nephropathy is the most likely cause until proven otherwise.' }
+    ]
+  },
+  {
+    prompt: '3. Which demographic group has the greatest risk for developing diabetic nephropathy?',
+    opts: [
+      { text: 'African American men', correct: true, explain: 'African American men are at the highest risk for diabetic nephropathy.' },
+      { text: 'African American women', correct: false, explain: 'While at high risk, African American men have the greatest risk.' },
+      { text: 'Caucasian women', correct: false, explain: 'Lower risk compared to certain other demographic groups.' }
+    ]
+  },
+  {
+    prompt: '4. What is the association of APOL1 high-risk alleles?',
+    opts: [
+      { text: 'Increased risk of FSGS and hypertensive nephrosclerosis', correct: true, explain: 'APOL1 high-risk alleles are strongly associated with FSGS, HIVAN, and sickle cell nephropathy.' },
+      { text: 'Increased risk of diabetic nephropathy', correct: false, explain: 'APOL1 is not a primary risk factor for diabetic nephropathy.' },
+      { text: 'Protection against kidney disease', correct: false, explain: 'They increase the risk of certain kidney diseases.' }
+    ]
+  },
+  {
+    prompt: '5. A 30-year-old with Type 1 DM for 3 years has new-onset proteinuria. What should you consider?',
+    opts: [
+      { text: 'Another cause of proteinuria (e.g., GN, AIN, etc.)', correct: true, explain: 'Type 1 DM typically requires >10 years to cause diabetic nephropathy, so other causes should be investigated.' },
+      { text: 'Diabetic nephropathy', correct: false, explain: 'It is too early in the course of Type 1 DM to be the most likely cause.' },
+      { text: 'APOL1-mediated FSGS', correct: false, explain: 'Possible, but a full workup for other causes is needed first.' }
+    ]
+  },
+  {
+    prompt: '6. Why is strict glycemic control important in diabetic patients?',
+    opts: [
+      { text: 'It slows the onset and progression of diabetic nephropathy.', correct: true, explain: 'Good glycemic control is the cornerstone of prevention for microvascular complications like nephropathy.' },
+      { text: 'It reverses existing CKD.', correct: false, explain: 'It slows progression but does not completely reverse established CKD.' },
+      { text: 'It replaces the need for blood pressure control.', correct: false, explain: 'Both are independently important.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

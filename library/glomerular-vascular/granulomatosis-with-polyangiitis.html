@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Granulomatosis with Polyangiitis — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b45309; /* Amber/Brown theme for systemic vasculitis */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fff7ed; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#78350f); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(180,83,9,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Granulomatosis with Polyangiitis</h1>
+      <p>PR3-ANCA Associated Small Vessel Vasculitis</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>73-year-old man with sinusitis, otitis media, nasal crusting, migrating arthritis, lung nodules, and AKI. Urinalysis shows dysmorphic RBCs and RBC casts. Complements are normal.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Sinusitis</span>
+      <span class="lab-chip abn">Lung Nodule</span>
+      <span class="lab-chip abn">RBC Casts</span>
+      <span class="lab-chip">Normal Complement</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Granulomatosis with Polyangiitis (GPA)
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        The classic triad: Upper airway, Lower airway, Kidney
+      </text>
+
+      <!-- Left: Upper Airway -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Upper Airway (ENT)</text>
+        
+        <!-- Nose/Sinus icon -->
+        <path d="M 130 100 Q 150 80 170 100 L 160 140 L 140 140 Z" fill="#fca5a5" stroke="#dc2626" stroke-width="2"/>
+        
+        <text x="150" y="180" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Sinusitis</text>
+        <text x="150" y="210" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Otitis Media</text>
+        <text x="150" y="240" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Nasal Crusting</text>
+        <text x="150" y="270" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">(Saddle nose deformity)</text>
+      </g>
+
+      <!-- Middle: Lower Airway -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f0fdfa" stroke="#0d9488" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#115e59">Lower Airway (Lungs)</text>
+        
+        <!-- Lung icon -->
+        <path d="M 110 100 Q 80 100 80 160 Q 80 220 110 220 L 140 220 L 140 100 Z" fill="#99f6e4" stroke="#0d9488" stroke-width="2"/>
+        <path d="M 190 100 Q 220 100 220 160 Q 220 220 190 220 L 160 220 L 160 100 Z" fill="#99f6e4" stroke="#0d9488" stroke-width="2"/>
+        
+        <text x="150" y="260" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Pulmonary Nodules</text>
+        <text x="150" y="290" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Infiltrates</text>
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="14" fill="#0d9488">(Can cavitate)</text>
+      </g>
+
+      <!-- Right: Kidney -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e40af">Kidney</text>
+        
+        <!-- Kidney icon -->
+        <path d="M 130 100 C 90 100 90 200 130 200 C 150 200 160 170 160 150 C 160 130 150 100 130 100 Z" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
+        <path d="M 170 100 C 210 100 210 200 170 200 C 150 200 140 170 140 150 C 140 130 150 100 170 100 Z" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
+        
+        <text x="150" y="260" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Pauci-Immune GN</text>
+        <text x="150" y="290" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Dysmorphic RBCs</text>
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">RBC Casts</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#78350f">Correct Answer: PR3-ANCA (Proteinase 3)</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">GPA is most strongly associated with PR3-ANCA.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">GPA</span></div>
+        <div class="row"><span class="k">Serology</span><span class="v" id="iVal2">PR3-ANCA</span></div>
+        <div class="row"><span class="k">Triad</span><span class="v" id="iVal3">ENT, Lungs, Kidney</span></div>
+        <div class="row"><span class="k">Complement</span><span class="v" id="iVal4">Normal</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Features</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which serologic test would MOST likely support the diagnosis?</p>
+      <ul>
+        <li><strong>Patient:</strong> 73M with sinusitis, otitis media, nasal crusting, migrating arthritis, lung nodules, and AKI.</li>
+        <li><strong>Labs:</strong> Cr 1.6, normal C3/C4. UA: dysmorphic RBCs, RBC casts.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Anti-nuclear antibody</li>
+            <li>B. Anti–glomerular basement membrane antibody</li>
+            <li>C. Myeloperoxidase anti–neutrophil cytoplasmic antibody</li>
+            <li>D. Proteinase 3 anti–neutrophil cytoplasmic antibody</li>
+            <li>E. Anti–double-stranded DNA antibody</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option D.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: DIFFERENTIAL -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>D. Proteinase 3 anti–neutrophil cytoplasmic antibody</h5>
+        <p><strong>Correct.</strong> This patient has Granulomatosis with Polyangiitis (GPA), which is most commonly (70-90%) associated with PR3-ANCA (c-ANCA). The classic presentation includes upper respiratory tract (sinusitis, otitis media, nasal crusting), lower respiratory tract (lung nodules), and renal involvement (pauci-immune GN).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A & E. Anti-nuclear antibody / Anti-dsDNA antibody</h5>
+        <p>SLE is unlikely due to the patient's age and sex, normal complement levels (C3/C4), and the presence of upper/lower respiratory tract disease (SLE typically causes rash, arthritis, and glomerulonephritis but not classic lung nodules or nasal crusting).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Anti–glomerular basement membrane antibody</h5>
+        <p>Anti-GBM disease (Goodpasture syndrome) typically presents in young males with pulmonary hemorrhage and GN, but does not cause upper airway disease (sinusitis/otitis).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Myeloperoxidase anti–neutrophil cytoplasmic antibody</h5>
+        <p>MPO-ANCA (p-ANCA) is more commonly associated with Microscopic Polyangiitis (MPA) or Eosinophilic Granulomatosis with Polyangiitis (EGPA), which are less likely given the classic upper airway involvement of GPA.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 3: FEATURES -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Key features of GPA</p>
+      <ul>
+        <li><strong>Clinical Triad:</strong> Upper respiratory tract (sinusitis, otitis media, nasal crusting, saddle nose), lower respiratory tract (nodules, infiltrates, alveolar hemorrhage), and kidney (pauci-immune crescentic GN).</li>
+        <li><strong>Serology:</strong> PR3-ANCA (c-ANCA) is positive in ~90% of patients with active generalized disease.</li>
+        <li><strong>Pathology:</strong> Necrotizing granulomatous inflammation (respiratory tract) and pauci-immune crescentic glomerulonephritis (kidney).</li>
+        <li><strong>Complement:</strong> Typically normal (pauci-immune), unlike immune-complex mediated diseases (e.g., SLE).</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="tab-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"GPA = PR3."</strong> (Think P for Pulmonary/PR3).</li>
+        <li><strong>"Upper + Lower + Kidney = GPA."</strong></li>
+        <li><strong>"Saddle nose = GPA."</strong></li>
+        <li>If MPO-ANCA is positive, think MPA or EGPA.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Granulomatosis with Polyangiitis (GPA)</strong> classically presents with upper respiratory tract (sinusitis, otitis, nasal crusting), lower respiratory tract (lung nodules), and renal involvement (pauci-immune GN). It is most commonly associated with <strong>PR3-ANCA</strong> (c-ANCA).</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which serologic test is most likely to be positive in a patient with sinusitis, lung nodules, and glomerulonephritis?',
+    opts: [
+      { text: 'PR3-ANCA', correct: true, explain: 'PR3-ANCA is strongly associated with Granulomatosis with Polyangiitis (GPA), which presents with this classic triad.' },
+      { text: 'MPO-ANCA', correct: false, explain: 'Associated with MPA or EGPA.' },
+      { text: 'Anti-GBM', correct: false, explain: 'Associated with Goodpasture syndrome (no upper airway disease).' }
+    ]
+  },
+  {
+    prompt: '2. What is the classic renal biopsy finding in GPA?',
+    opts: [
+      { text: 'Pauci-immune crescentic glomerulonephritis', correct: true, explain: 'GPA causes a necrotizing, pauci-immune crescentic GN.' },
+      { text: 'Membranous nephropathy', correct: false, explain: 'Associated with anti-PLA2R or Hep B.' },
+      { text: 'Immune complex deposition', correct: false, explain: 'GPA is pauci-immune (little to no immune deposits).' }
+    ]
+  },
+  {
+    prompt: '3. A patient has nasal crusting and a saddle-nose deformity. Which vasculitis is most likely?',
+    opts: [
+      { text: 'Granulomatosis with polyangiitis', correct: true, explain: 'Upper airway involvement with nasal crusting and saddle-nose deformity is classic for GPA.' },
+      { text: 'Microscopic polyangiitis', correct: false, explain: 'Typically lacks upper airway granulomatous disease.' },
+      { text: 'Eosinophilic granulomatosis with polyangiitis', correct: false, explain: 'Associated with asthma and eosinophilia, not saddle nose.' }
+    ]
+  },
+  {
+    prompt: '4. Which complement levels are typical in ANCA-associated vasculitis?',
+    opts: [
+      { text: 'Normal', correct: true, explain: 'Pauci-immune vasculitides typically have normal complement levels.' },
+      { text: 'Low C3 and C4', correct: false, explain: 'Seen in immune complex-mediated diseases (e.g., SLE).' },
+      { text: 'Low C4 only', correct: false, explain: 'Seen in cryoglobulinemia.' }
+    ]
+  },
+  {
+    prompt: '5. Which of the following is a classic pulmonary finding in GPA?',
+    opts: [
+      { text: 'Nodules that may cavitate', correct: true, explain: 'Lung nodules, which can cavitate, are a hallmark of GPA.' },
+      { text: 'Diffuse ground-glass opacities only', correct: false, explain: 'This is more typical of alveolar hemorrhage.' },
+      { text: 'Pleural effusion', correct: false, explain: 'Not the classic finding.' }
+    ]
+  },
+  {
+    prompt: '6. What is the first-line treatment for severe GPA (organ-threatening)?',
+    opts: [
+      { text: 'High-dose steroids + cyclophosphamide or rituximab', correct: true, explain: 'This is the standard induction therapy for severe GPA.' },
+      { text: 'Antibiotics alone', correct: false, explain: 'GPA is autoimmune, not primarily infectious.' },
+      { text: 'Plasma exchange alone', correct: false, explain: 'May be used as an adjunct in severe cases, but not alone.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

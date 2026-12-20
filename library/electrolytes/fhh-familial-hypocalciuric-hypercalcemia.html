@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FHH (Familial Hypocalciuric Hypercalcemia) — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0891b2; /* Cyan theme for Endocrine/Genetics */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#cffafe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#0e7490); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(8,145,178,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#a5f3fc;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Familial Hypocalciuric Hypercalcemia (FHH)</h1>
+      <p>Calcium-Sensing Receptor (CaSR) Mutation</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>38-year-old woman with persistent mild hypercalcemia (Ca 11.1), elevated PTH (82), and a low 24-hour urine calcium (68 mg/day). Family history is positive in mother and grandfather. She is asymptomatic and has a normal bone density.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Ca 11.1</span>
+      <span class="lab-chip abn">PTH 82</span>
+      <span class="lab-chip abn">Urine Ca 68</span>
+      <span class="lab-chip">CCCR 0.004</span>
+      <span class="lab-chip">Family Hx</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        FHH: The Calcium-Sensing Receptor Defect
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        The body tolerates high calcium because the "thermostat" is set too high
+      </text>
+
+      <!-- Left: Normal Physiology -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f1f5f9" stroke="#64748b" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0f172a">Normal CaSR</text>
+        
+        <!-- Calcium -->
+        <rect x="70" y="70" width="160" height="34" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="92" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Normal Calcium</text>
+        
+        <line x1="150" y1="104" x2="150" y2="126" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- CaSR -->
+        <rect x="60" y="128" width="180" height="34" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+        <text x="150" y="150" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#0f172a">CaSR Activated</text>
+        
+        <line x1="150" y1="162" x2="150" y2="184" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- PTH Down -->
+        <rect x="60" y="186" width="180" height="34" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="208" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">↓ PTH Secretion</text>
+
+        <text x="150" y="260" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Normal urinary calcium</text>
+        <text x="150" y="285" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">excretion.</text>
+      </g>
+
+      <!-- Middle: FHH -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#cffafe" stroke="#0891b2" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0e7490">FHH (Inactivated CaSR)</text>
+        
+        <!-- Calcium -->
+        <rect x="70" y="70" width="160" height="34" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="92" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">High Calcium</text>
+        
+        <line x1="150" y1="104" x2="150" y2="126" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- CaSR broken -->
+        <rect x="60" y="128" width="180" height="34" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="150" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">CaSR Doesn't Sense It</text>
+        
+        <line x1="150" y1="162" x2="150" y2="184" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- PTH High -->
+        <rect x="60" y="186" width="180" height="34" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="208" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">↑ PTH Secretion</text>
+
+        <text x="150" y="260" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">The kidneys reabsorb</text>
+        <text x="150" y="285" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">calcium aggressively.</text>
+
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Low Urine Calcium</text>
+      </g>
+
+      <!-- Right: Diagnosis -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e293b">Distinguishing FHH</text>
+        
+        <rect x="40" y="70" width="220" height="60" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">CCCR &lt; 0.01</text>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#dc2626">FHH</text>
+
+        <rect x="40" y="145" width="220" height="60" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="170" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">CCCR &gt; 0.02</text>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Primary Hyperparathyroidism</text>
+
+        <text x="150" y="250" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Genetic testing confirms</text>
+        <text x="150" y="275" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">the CaSR mutation.</text>
+
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#16a34a">Avoid Surgery</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#cffafe" stroke="#0891b2" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0e7490">Correct Answer: Evaluate for FHH with genetic testing</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Low CCCR + family history = FHH. Do not operate.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">FHH</span></div>
+        <div class="row"><span class="k">Key Lab</span><span class="v" id="iVal2">CCCR < 0.01</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v" id="iVal3">CaSR Inactivation</span></div>
+        <div class="row"><span class="k">Action</span><span class="v" id="iVal4">Genetic Testing</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the most appropriate next step in management?</p>
+      <ul>
+        <li><strong>Patient:</strong> 38F with mild hypercalcemia, elevated PTH, low urine calcium (CCCR 0.004), family history of hypercalcemia. Asymptomatic with normal BMD.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Immediate parathyroidectomy</li>
+            <li>B. Initiate cinacalcet indefinitely</li>
+            <li>C. IV bisphosphonate therapy</li>
+            <li>D. Sestamibi imaging to localize the gland</li>
+            <li>E. Evaluate for FHH with genetic testing and avoid unnecessary parathyroidectomy</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option E.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: SIMPLE ENGLISH -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The Faulty Thermostat</p>
+      <ul>
+        <li><strong>The CaSR:</strong> The parathyroid gland has a "calcium-sensing receptor" (CaSR). Think of it as a thermostat. When calcium levels go up, it tells the gland to stop making PTH (the hormone that raises calcium).</li>
+        <li><strong>The Problem (FHH):</strong> In FHH, this receptor is mutated (inactive). The thermostat is broken. It thinks the calcium level is low even when it's high. So, it keeps pumping out PTH.</li>
+        <li><strong>The Result:</strong> The high PTH tells the kidneys to hold onto calcium (so the urine calcium is very low) and raises the blood calcium slightly.</li>
+        <li><strong>Why it Matters:</strong> This looks exactly like Primary Hyperparathyroidism (PHPT), where a tumor makes too much PTH. However, in PHPT, urine calcium is high or normal because the body is trying to dump the excess. In FHH, urine calcium is extremely low because the kidneys are hoarding it.</li>
+        <li><strong>The Treatment:</strong> FHH is a benign condition. You do not need surgery. If you mistakenly diagnose PHPT and remove the parathyroid glands, the patient won't get better (because the defect is everywhere, not just in one gland).</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>E. Evaluate for FHH with genetic testing and avoid unnecessary parathyroidectomy if the diagnosis is confirmed</h5>
+        <p><strong>Correct.</strong> The low CCCR (< 0.01) and family history strongly suggest FHH. Genetic testing for the CaSR mutation confirms the diagnosis and prevents unnecessary surgery.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Refer for immediate parathyroidectomy</h5>
+        <p>Incorrect. Surgery is for PHPT, not FHH. Parathyroidectomy does not cure FHH and can lead to hypocalcemia. The low CCCR is the key clue to avoid this mistake.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Initiate cinacalcet indefinitely</h5>
+        <p>Cinacalcet is a calcimimetic used in PHPT or secondary hyperparathyroidism from CKD. It is not standard for FHH, which is usually benign and asymptomatic.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Administer intravenous bisphosphonate therapy</h5>
+        <p>Bisphosphonates are for severe hypercalcemia (e.g., from malignancy) or osteoporosis. They are not indicated for asymptomatic FHH.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Obtain technetium-99m sestamibi imaging</h5>
+        <p>Sestamibi scans are used to localize a parathyroid adenoma before surgery in PHPT. In FHH, the parathyroid glands are usually normal or hyperplastic, not adenomatous. Doing this scan would likely lead to a false positive and unnecessary surgery.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Low Urine Calcium + High Blood Calcium = FHH."</strong></li>
+        <li><strong>"CCCR < 0.01 = FHH."</strong></li>
+        <li><strong>"FHH = Faulty thermostat (CaSR). Don't operate!"</strong></li>
+        <li><strong>"PHPT = high urine calcium; FHH = low urine calcium."</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>Calculating the CCCR:</strong> The calcium-to-creatinine clearance ratio (CCCR) is calculated as: <em>(Urine Ca × Serum Cr) / (Serum Ca × Urine Cr)</em>. 
+          <ul>
+            <li><strong>CCCR < 0.01:</strong> Strongly suggests FHH.</li>
+            <li><strong>CCCR > 0.02:</strong> Suggests Primary Hyperparathyroidism.</li>
+          </ul>
+        </li>
+        <li><strong>FHH vs. PHPT:</strong> Both have high calcium and high PTH. The key differentiator is the 24-hour urine calcium (or CCCR) and family history.</li>
+        <li><strong>CaSR Mutation:</strong> FHH is an autosomal dominant condition caused by inactivating mutations in the calcium-sensing receptor gene. The receptor is expressed in the parathyroid gland and the kidneys.</li>
+        <li><strong>Management:</strong> FHH is usually benign. No treatment is required unless there is significant hypercalcemia or complications. Parathyroidectomy is ineffective and should be avoided.</li>
+      </ul>
+    </div>
+
+    <!-- TAB 6: DEEP DIVE -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Pathophysiology &amp; Management</p>
+      
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 Pathophysiology of FHH</h5>
+        <p>Familial hypocalciuric hypercalcemia (FHH) is an autosomal dominant disorder caused by inactivating mutations in the calcium-sensing receptor (CaSR) gene. The CaSR is a G-protein coupled receptor expressed on the surface of parathyroid cells and in the renal tubules. In normal physiology, activation of the CaSR by extracellular calcium inhibits PTH secretion and promotes renal calcium excretion. In FHH, the inactivated receptor fails to respond to calcium, leading to inappropriate PTH secretion (despite hypercalcemia) and increased renal tubular calcium reabsorption. This results in mild to moderate hypercalcemia with hypocalciuria.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Clinical Presentation</h5>
+        <p>Most patients with FHH are asymptomatic and are discovered incidentally on routine blood tests. The hypercalcemia is usually mild and stable over time. Unlike primary hyperparathyroidism, FHH is not associated with an increased risk of nephrolithiasis, osteoporosis, or other complications. The key to diagnosis is recognizing the family history and the low urinary calcium excretion.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Management &amp; Prognosis</h5>
+        <p>FHH is a benign condition that does not require treatment in most cases. It is crucial to differentiate it from primary hyperparathyroidism to avoid unnecessary parathyroidectomy, which does not correct the hypercalcemia in FHH and can lead to hypocalcemia. Genetic testing for CaSR mutations can confirm the diagnosis. Patients should be reassured and monitored with periodic calcium levels.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>FHH</strong> is caused by an inactivating mutation in the calcium-sensing receptor (CaSR). It presents with mild hypercalcemia, elevated PTH, and <strong>low urine calcium</strong> (CCCR < 0.01). It is a benign condition, and <strong>parathyroidectomy should be avoided</strong>. Genetic testing confirms the diagnosis.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which of the following best distinguishes Familial Hypocalciuric Hypercalcemia (FHH) from Primary Hyperparathyroidism (PHPT)?',
+    opts: [
+      { text: '24-hour urine calcium is low in FHH and high/normal in PHPT.', correct: true, explain: 'FHH causes increased renal calcium reabsorption, leading to hypocalciuria. PHPT causes hypercalciuria.' },
+      { text: 'Serum PTH is low in FHH and high in PHPT.', correct: false, explain: 'PTH is high or inappropriately normal in both.' },
+      { text: 'Serum calcium is high in FHH and low in PHPT.', correct: false, explain: 'Serum calcium is high in both.' }
+    ]
+  },
+  {
+    prompt: '2. What is the CCCR threshold that suggests FHH?',
+    opts: [
+      { text: 'CCCR < 0.01', correct: true, explain: 'A CCCR < 0.01 strongly suggests FHH.' },
+      { text: 'CCCR > 0.02', correct: false, explain: 'This suggests PHPT.' },
+      { text: 'CCCR = 0.05', correct: false, explain: 'This suggests PHPT.' }
+    ]
+  },
+  {
+    prompt: '3. What is the genetic defect in FHH?',
+    opts: [
+      { text: 'Inactivating mutation in the calcium-sensing receptor (CaSR) gene.', correct: true, explain: 'FHH is caused by inactivating mutations in the CaSR.' },
+      { text: 'Activating mutation in the CaSR gene.', correct: false, explain: 'This would cause hypocalcemia (autosomal dominant hypocalcemia).' },
+      { text: 'Mutation in the PTH gene.', correct: false, explain: 'Not the cause of FHH.' }
+    ]
+  },
+  {
+    prompt: '4. Why should parathyroidectomy be avoided in FHH?',
+    opts: [
+      { text: 'It does not cure the hypercalcemia and may cause hypocalcemia.', correct: true, explain: 'The defect is systemic, not localized to one gland. Surgery is ineffective and risky.' },
+      { text: 'It is always curative.', correct: false, explain: 'False; surgery is not curative for FHH.' },
+      { text: 'It causes permanent hypoparathyroidism.', correct: false, explain: 'May occur, but the main reason is ineffectiveness.' }
+    ]
+  },
+  {
+    prompt: '5. A patient with FHH is found to have a mildly elevated PTH. What is the underlying mechanism?',
+    opts: [
+      { text: 'The parathyroid gland fails to sense the high calcium due to a defective receptor.', correct: true, explain: 'The faulty CaSR fails to inhibit PTH secretion despite high calcium levels.' },
+      { text: 'The parathyroid gland is adenomatous.', correct: false, explain: 'Usually normal or hyperplastic in FHH.' },
+      { text: 'The kidneys are failing to excrete PTH.', correct: false, explain: 'PTH is elevated due to increased secretion.' }
+    ]
+  },
+  {
+    prompt: '6. Which is the most appropriate next step for a patient with suspected FHH?',
+    opts: [
+      { text: 'Genetic testing for CaSR mutation and avoiding surgery.', correct: true, explain: 'Genetic testing confirms the diagnosis and prevents unnecessary parathyroidectomy.' },
+      { text: 'Sestamibi scan and surgery.', correct: false, explain: 'Inappropriate for FHH.' },
+      { text: 'Cinacalcet therapy.', correct: false, explain: 'Not standard for FHH.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

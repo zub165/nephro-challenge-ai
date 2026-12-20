@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixed Rejection — Concurrent AMR and Banff IB TCMR</title>
+<style>
+  :root{
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent1:#dc2626; --accent2:#7c3aed; --accent3:#0891b2; --accent4:#ca8a04;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1500px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.5rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.9rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.75rem; padding:8px 16px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:18px 22px;
+    border:1px solid var(--line); border-left:5px solid var(--accent1);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1.05rem; font-weight:800; color:#991b1b;}
+  .case-strip p{margin:0; font-size:.88rem; color:#334155; line-height:1.6; max-width:680px;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:7px 14px;
+    font-size:.8rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+  .lab-chip.ok{background:#f0fdf4; border-color:#bbf7d0; color:#166534;}
+
+  .tabs{display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;}
+  .tab{background:#fff; border:1.5px solid transparent; padding:12px 22px;
+    border-radius:10px; font-size:.9rem; font-weight:700; cursor:pointer;
+    transition:all .15s ease; color:var(--muted); font-family:inherit;}
+  .tab:hover{border-color:#cbd5e1;}
+  .tab.opt1.active{background:#fef2f2; border-color:var(--accent1); color:#991b1b;}
+  .tab.opt2.active{background:#f5f3ff; border-color:var(--accent2); color:#5b21b6;}
+  .tab.opt3.active{background:#cffafe; border-color:var(--accent3); color:#155e75;}
+  .tab.opt4.active{background:#fef9c3; border-color:var(--accent4); color:#713f12;}
+
+  .stage{
+    background:#fff; border-radius:16px; padding:16px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);
+    display:grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap:16px;
+    align-items:start;
+  }
+  @media(max-width:1100px){ .stage{grid-template-columns: 1fr;} }
+
+  .diagram-col{min-width:0;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-col{position:sticky; top:16px;}
+  @media(max-width:1100px){ .info-col{position:static;} }
+
+  .info-float{
+    background:#fff; border-radius:12px; border:1px solid var(--line);
+    box-shadow:0 4px 14px rgba(15,23,42,.08);
+    overflow:hidden; width:100%;
+    transition:border-color .2s ease;
+  }
+  .info-float.highlight-opt1{border-color:var(--accent1);}
+  .info-float.highlight-opt2{border-color:var(--accent2);}
+  .info-float.highlight-opt3{border-color:var(--accent3);}
+  .info-float.highlight-opt4{border-color:var(--accent4);}
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:14px 16px; cursor:pointer; user-select:none;
+    background:#fef2f2; transition:background .2s ease; gap:8px;}
+  .info-float.highlight-opt2 .info-header{background:#f5f3ff;}
+  .info-float.highlight-opt3 .info-header{background:#cffafe;}
+  .info-float.highlight-opt4 .info-header{background:#fef9c3;}
+
+  .grip{display:inline-flex; gap:2px; flex-direction:column; flex-shrink:0;
+    margin-right:6px; opacity:.35;}
+  .grip span{width:3px;height:3px;border-radius:50%;background:#475569;display:block;}
+
+  .info-header h4{margin:0; font-size:.9rem; font-weight:800;
+    color:#0f172a; flex:1; display:flex; align-items:center; pointer-events:none;}
+
+  .info-header .toggle-btn{font-size:.75rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:4px 10px; border-radius:999px;
+    font-weight:700; flex-shrink:0; cursor:pointer; pointer-events:auto;}
+
+  .info-body{padding:14px 16px 16px; max-height:700px;
+    transition:max-height .3s ease, padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding:0 16px;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:10px 0; font-size:.85rem; border-bottom:1px solid var(--line); gap:8px;}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:180px;}
+
+  .compare-section{background:#fff; border-radius:16px; padding:22px 26px;
+    margin-top:14px; border:1px solid var(--line);
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);}
+  .compare-section h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .compare-section .sub{font-size:.85rem; color:var(--muted); margin:0 0 16px;}
+  .compare-table{width:100%; border-collapse:collapse; font-size:.85rem;}
+  .compare-table th{text-align:left; padding:12px 14px; font-weight:800;
+    font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:#fff;}
+  .compare-table th:nth-child(1){background:#475569;}
+  .compare-table th:nth-child(2){background:#dc2626;}
+  .compare-table th:nth-child(3){background:#7c3aed;}
+  .compare-table th:nth-child(4){background:#16a34a;}
+  .compare-table th:nth-child(5){background:#ca8a04;}
+  .compare-table td{padding:12px 14px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.55;}
+  .compare-table td:first-child{font-weight:700; color:#0f172a;}
+  .compare-table tr.hero{background:#f0fdf4;}
+  .compare-table tr.hero td{border-bottom:2px solid #16a34a;}
+  .compare-table tr.hero td:first-child{color:#166534;}
+
+  .panels{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;}
+  @media(max-width:800px){.panels{grid-template-columns:1fr;}}
+  .panel{background:#fff; border-radius:14px; padding:20px 22px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent1);}
+  .panel.two{border-top-color:#475569;}
+  .panel h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .panel .tagline{font-size:.82rem; color:var(--muted); margin:0 0 12px;}
+  .panel ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.7;}
+  .panel ul li{margin-bottom:8px;}
+  .panel ul li strong{color:#0f172a;}
+
+  .alert{background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff;
+    border-radius:14px; padding:22px 26px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(220,38,38,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.6rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.1rem; font-weight:800;}
+  .alert p{margin:0; font-size:.92rem; line-height:1.6; opacity:.95;}
+  .alert strong{color:#fef3c7;}
+
+  .quiz{background:#fff; border-radius:16px; padding:24px 26px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 18px; font-size:1.05rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:18px 20px; border:1px solid var(--line);}
+  .q p{margin:0 0 14px; font-weight:700; font-size:.92rem; line-height:1.55;}
+  .opts{display:flex; flex-direction:column; gap:8px; margin-bottom:10px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:11px 16px;
+    border-radius:8px; font-size:.87rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:#16a34a; color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:#ef4444; color:#991b1b;}
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:12px 16px; border-radius:0 8px 8px 0; font-size:.83rem;
+    color:#334155; line-height:1.6; margin-top:8px;}
+  .explain.show{display:block;}
+  .explain.correct-explain{border-left-color:#16a34a; background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:#ef4444; background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+
+  .footer{margin-top:16px; padding:18px 24px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center;
+    font-size:.83rem; line-height:1.6;}
+  .footer .footer-gift{
+    font-size:1rem; font-weight:800; color:#fbbf24;
+    letter-spacing:.04em; margin-bottom:10px;
+    padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,.12);
+    display:inline-block; padding-left:18px; padding-right:18px;
+  }
+  .footer .footer-gift strong{color:#fff;}
+  .footer .footer-meta{font-size:.83rem; color:#94a3b8;}
+  .footer .footer-meta strong{color:#60a5fa;}
+
+  /* ---------- ANIMATION KEYFRAMES ---------- */
+  @keyframes flowDash{0%{stroke-dashoffset:0;}100%{stroke-dashoffset:-30;}}
+  @keyframes pulse{0%,100%{opacity:1; transform:scale(1);}50%{opacity:.6; transform:scale(1.08);}}
+  @keyframes pulseBlock{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.1);opacity:.8;}}
+  @keyframes cellMove{0%{transform:translateY(0);}50%{transform:translateY(-4px);}100%{transform:translateY(0);}}
+  
+  .flow-anim{stroke-dasharray:8 6; animation:flowDash 1.4s linear infinite;}
+  .pulse-node{animation:pulse 1.8s ease-in-out infinite; transform-origin:center;}
+  .pulse-block{animation:pulseBlock 1.6s ease-in-out infinite; transform-origin:center;}
+  .cell-move{animation:cellMove 2s ease-in-out infinite;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1 id="pageTitle"></h1>
+      <p id="pageSubtitle"></p>
+    </div>
+    <div class="badge" id="pageBadge"></div>
+  </header>
+
+  <div class="case-strip">
+    <div>
+      <h2 id="caseTitle"></h2>
+      <p id="caseDescription"></p>
+    </div>
+    <div class="labs" id="labChips"></div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <section class="stage">
+    <div class="diagram-col">
+      <svg class="diagram" viewBox="0 0 1400 1000" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="cellGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fef9c3"/>
+            <stop offset="100%" stop-color="#fde047"/>
+          </radialGradient>
+          <linearGradient id="gbmGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fbcfe8"/>
+            <stop offset="100%" stop-color="#f9a8d4"/>
+          </linearGradient>
+          <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#dc2626"/>
+          </marker>
+          <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#16a34a"/>
+          </marker>
+          <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#2563eb"/>
+          </marker>
+          <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#7c3aed"/>
+          </marker>
+          <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#475569"/>
+          </marker>
+        </defs>
+
+        <rect width="1400" height="1000" fill="#fdfdfd"/>
+
+        <text id="svg-title" x="700" y="40" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a"></text>
+        <text id="svg-subtitle" x="700" y="70" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b"></text>
+
+        <!-- ============================================================
+             SCENE 1 — THE CASE (MIXED REJECTION)
+             ============================================================ -->
+        <g id="diagram-opt1" style="display:none">
+          
+          <g transform="translate(700, 130)">
+            <rect x="-620" y="-45" width="1240" height="90" rx="18" fill="#fef2f2" stroke="#dc2626" stroke-width="4"/>
+            <text x="0" y="-12" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">CONCURRENT ACTIVE AMR AND BANFF IB TCMR</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#7f1d1d">55F · 5 years post-transplant · Cr 1.2 → 2.1 · Mixed rejection</text>
+          </g>
+
+          <!-- AMR Card (Left) -->
+          <g transform="translate(350, 400)">
+            <rect x="-290" y="-180" width="580" height="360" rx="18" fill="#fff" stroke="#dc2626" stroke-width="5"/>
+            <rect x="-290" y="-180" width="580" height="58" rx="18" fill="#dc2626"/>
+            <rect x="-290" y="-142" width="580" height="20" fill="#dc2626"/>
+            <text x="0" y="-145" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#fff">ACTIVE AMR CRITERIA MET</text>
+
+            <g font-family="Arial" font-size="13" fill="#334155">
+              <text x="-260" y="-100" font-weight="800" fill="#991b1b">1. Acute tissue injury</text>
+              <text x="-240" y="-78">• Glomerulitis (g2)</text>
+              <text x="-240" y="-58">• Peritubular capillaritis (ptc2)</text>
+              <text x="-240" y="-38">• MVI = 4 (≥ 2 threshold)</text>
+
+              <text x="-260" y="-5" font-weight="800" fill="#991b1b">2. Antibody interaction</text>
+              <text x="-240" y="17">• C4d negative</text>
+              <text x="-240" y="37">• MVI satisfies criterion</text>
+              <text x="-240" y="57">• Molecular transcripts positive</text>
+
+              <text x="-260" y="90" font-weight="800" fill="#991b1b">3. Donor-specific antibodies</text>
+              <text x="-240" y="112">• Anti-DQ positive</text>
+            </g>
+          </g>
+
+          <!-- TCMR Card (Right) -->
+          <g transform="translate(1050, 400)">
+            <rect x="-290" y="-180" width="580" height="360" rx="18" fill="#fff" stroke="#0891b2" stroke-width="5"/>
+            <rect x="-290" y="-180" width="580" height="58" rx="18" fill="#0891b2"/>
+            <rect x="-290" y="-142" width="580" height="20" fill="#0891b2"/>
+            <text x="0" y="-145" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#fff">BANFF IB TCMR CRITERIA MET</text>
+
+            <g font-family="Arial" font-size="13" fill="#334155">
+              <text x="-260" y="-100" font-weight="800" fill="#155e75">Interstitial inflammation (i2)</text>
+              <text x="-240" y="-78">• &gt; 25% of nonscarred cortex</text>
+
+              <text x="-260" y="-40" font-weight="800" fill="#155e75">Tubulitis (t3)</text>
+              <text x="-240" y="-18">• &gt; 10 mononuclear cells per</text>
+              <text x="-220" y="2">tubular cross-section</text>
+
+              <text x="-260" y="40" font-weight="800" fill="#155e75">Intimal arteritis (v0)</text>
+              <text x="-240" y="62">• Absent</text>
+
+              <line x1="-250" y1="85" x2="250" y2="85" stroke="#cffafe" stroke-width="2"/>
+
+              <text x="0" y="115" text-anchor="middle" font-weight="800" fill="#166534">i2 + t3 + v0 = Banff IB</text>
+            </g>
+          </g>
+
+          <!-- Bottom -->
+          <g transform="translate(700, 750)">
+            <rect x="-600" y="-70" width="1200" height="140" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+            <text x="0" y="-40" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">THE CORRECT DIAGNOSIS</text>
+            <text x="0" y="-10" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#166534">Concurrent Active AMR and Banff IB Acute TCMR (Mixed Rejection)</text>
+            <text x="0" y="20" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">Both pathways are active and require simultaneous treatment</text>
+            <text x="0" y="44" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#991b1b">Answer: D</text>
+          </g>
+        </g>
+
+        <!-- ============================================================
+             SCENE 2 — AMR PATHWAY
+             ============================================================ -->
+        <g id="diagram-opt2" style="display:none">
+          
+          <g transform="translate(700, 130)">
+            <rect x="-620" y="-45" width="1240" height="90" rx="18" fill="#f5f3ff" stroke="#7c3aed" stroke-width="4"/>
+            <text x="0" y="-12" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#5b21b6">THE AMR PATHWAY</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#6d28d9">Microvascular inflammation driven by donor-specific antibodies</text>
+          </g>
+
+          <!-- Diagram -->
+          <g transform="translate(700, 450)">
+            
+            <!-- Antibody -->
+            <g transform="translate(-400, 0)">
+              <rect x="-100" y="-40" width="200" height="80" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+              <text y="-10" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#991b1b">Anti-DQ DSA</text>
+              <text y="15" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">Circulating antibody</text>
+            </g>
+
+            <path d="M -280,0 L -180,0" stroke="#dc2626" stroke-width="4" marker-end="url(#arrowRed)" class="flow-anim"/>
+
+            <!-- Endothelium -->
+            <g transform="translate(-50, 0)">
+              <rect x="-100" y="-60" width="200" height="120" rx="12" fill="#fca5a5" stroke="#dc2626" stroke-width="3"/>
+              <text y="-30" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#991b1b">ENDOTHELIUM</text>
+              <text y="-5" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">Antibody binds to</text>
+              <text y="15" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">donor HLA antigen</text>
+            </g>
+
+            <path d="M 70,0 L 170,0" stroke="#dc2626" stroke-width="4" marker-end="url(#arrowRed)" class="flow-anim"/>
+
+            <!-- Inflammation -->
+            <g transform="translate(300, 0)">
+              <rect x="-120" y="-60" width="240" height="120" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+              <text y="-30" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#991b1b">INFLAMMATION</text>
+              <text y="-5" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">Complement activation</text>
+              <text y="15" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">NK cell recruitment</text>
+              <text y="35" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#5b21b6">MVI = g2 + ptc2</text>
+            </g>
+
+          </g>
+
+          <!-- Bottom -->
+          <g transform="translate(700, 780)">
+            <rect x="-600" y="-70" width="1200" height="140" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+            <text x="0" y="-40" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#991b1b">WHY THIS IS AMR</text>
+            <text x="0" y="-10" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">The patient has all three criteria: MVI (g2+ptc2), positive molecular transcripts, and DSA (anti-DQ)</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">Even though C4d is negative, the MVI and molecular findings satisfy the second criterion</text>
+            <text x="0" y="42" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#166534">Diagnosis: Active AMR</text>
+          </g>
+        </g>
+
+        <!-- ============================================================
+             SCENE 3 — TCMR PATHWAY
+             ============================================================ -->
+        <g id="diagram-opt3" style="display:none">
+          
+          <g transform="translate(700, 130)">
+            <rect x="-620" y="-45" width="1240" height="90" rx="18" fill="#cffafe" stroke="#0891b2" stroke-width="4"/>
+            <text x="0" y="-12" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#155e75">THE TCMR PATHWAY (BANFF IB)</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#0e7490">T-cell mediated injury to the tubulointerstitium</text>
+          </g>
+
+          <!-- Diagram -->
+          <g transform="translate(700, 450)">
+            
+            <!-- Interstitium -->
+            <g transform="translate(-300, 0)">
+              <rect x="-180" y="-120" width="360" height="240" rx="12" fill="#e0f2fe" stroke="#0891b2" stroke-width="3"/>
+              <text y="-90" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#155e75">INTERSTITIUM</text>
+              
+              <!-- Inflammatory cells -->
+              <circle cx="-100" cy="-20" r="10" fill="#7c3aed" class="cell-move"/>
+              <circle cx="-60" cy="20" r="10" fill="#7c3aed" class="cell-move" style="animation-delay:0.5s;"/>
+              <circle cx="0" cy="-40" r="10" fill="#7c3aed" class="cell-move" style="animation-delay:1s;"/>
+              <circle cx="50" cy="10" r="10" fill="#7c3aed" class="cell-move" style="animation-delay:1.5s;"/>
+              <circle cx="100" cy="-10" r="10" fill="#7c3aed" class="cell-move" style="animation-delay:2s;"/>
+              <circle cx="-20" cy="60" r="10" fill="#7c3aed" class="cell-move" style="animation-delay:2.5s;"/>
+              
+              <text y="90" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#0891b2">i2 (&gt;25% involvement)</text>
+            </g>
+
+            <!-- Tubules -->
+            <g transform="translate(300, 0)">
+              <rect x="-180" y="-120" width="360" height="240" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+              <text y="-90" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#475569">TUBULES</text>
+              
+              <!-- Tubule walls with cells inside -->
+              <circle cx="-80" cy="0" r="50" fill="#e0f2fe" stroke="#0891b2" stroke-width="3"/>
+              <circle cx="60" cy="0" r="50" fill="#e0f2fe" stroke="#0891b2" stroke-width="3"/>
+              
+              <!-- Cells INSIDE tubules (tubulitis) -->
+              <circle cx="-80" cy="-30" r="8" fill="#7c3aed" class="cell-move"/>
+              <circle cx="-50" cy="10" r="8" fill="#7c3aed" class="cell-move" style="animation-delay:0.5s;"/>
+              <circle cx="-90" cy="20" r="8" fill="#7c3aed" class="cell-move" style="animation-delay:1s;"/>
+              
+              <circle cx="60" cy="-20" r="8" fill="#7c3aed" class="cell-move" style="animation-delay:1.5s;"/>
+              <circle cx="90" cy="10" r="8" fill="#7c3aed" class="cell-move" style="animation-delay:2s;"/>
+              
+              <text y="90" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#0891b2">t3 (&gt;10 cells per tubule)</text>
+            </g>
+
+          </g>
+
+          <!-- Bottom -->
+          <g transform="translate(700, 780)">
+            <rect x="-600" y="-70" width="1200" height="140" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+            <text x="0" y="-40" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">WHY THIS IS BANFF IB</text>
+            <text x="0" y="-10" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">The patient has severe interstitial inflammation (i2) and severe tubulitis (t3) without arteritis (v0)</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">This combination defines Banff Type IB TCMR</text>
+            <text x="0" y="42" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#166534">Diagnosis: Acute TCMR, Banff IB</text>
+          </g>
+        </g>
+
+        <!-- ============================================================
+             SCENE 4 — MANAGEMENT
+             ============================================================ -->
+        <g id="diagram-opt4" style="display:none">
+          
+          <g transform="translate(700, 130)">
+            <rect x="-620" y="-45" width="1240" height="90" rx="18" fill="#fef9c3" stroke="#ca8a04" stroke-width="4"/>
+            <text x="0" y="-12" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#713f12">MANAGEMENT OF MIXED REJECTION</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#854d0e">Treat both pathways simultaneously</text>
+          </g>
+
+          <!-- AMR Treatment -->
+          <g transform="translate(350, 400)">
+            <rect x="-290" y="-180" width="580" height="360" rx="18" fill="#fff" stroke="#dc2626" stroke-width="4"/>
+            <rect x="-290" y="-180" width="580" height="58" rx="18" fill="#dc2626"/>
+            <rect x="-290" y="-142" width="580" height="20" fill="#dc2626"/>
+            <text x="0" y="-145" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#fff">TREAT THE AMR</text>
+
+            <g font-family="Arial" font-size="14" fill="#334155">
+              <text x="-260" y="-100" font-weight="800" fill="#991b1b">Target the antibody</text>
+              <text x="-240" y="-78">• Plasmapheresis</text>
+              <text x="-240" y="-58">• IVIG</text>
+              
+              <text x="-260" y="-20" font-weight="800" fill="#991b1b">Target the B-cells</text>
+              <text x="-240" y="2">• Rituximab</text>
+              
+              <text x="-260" y="40" font-weight="800" fill="#991b1b">Target the plasma cells</text>
+              <text x="-240" y="62">• Bortezomib (refractory)</text>
+            </g>
+          </g>
+
+          <!-- TCMR Treatment -->
+          <g transform="translate(1050, 400)">
+            <rect x="-290" y="-180" width="580" height="360" rx="18" fill="#fff" stroke="#0891b2" stroke-width="5"/>
+            <rect x="-290" y="-180" width="580" height="58" rx="18" fill="#0891b2"/>
+            <rect x="-290" y="-142" width="580" height="20" fill="#0891b2"/>
+            <text x="0" y="-145" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#fff">TREAT THE TCMR</text>
+
+            <g font-family="Arial" font-size="14" fill="#334155">
+              <text x="-260" y="-100" font-weight="800" fill="#155e75">First-line for Banff IB</text>
+              <text x="-240" y="-78">• High-dose IV corticosteroids</text>
+              <text x="-240" y="-58">  (pulse methylprednisolone)</text>
+              
+              <text x="-260" y="-20" font-weight="800" fill="#155e75">If refractory</text>
+              <text x="-240" y="2">• Anti-thymocyte globulin (ATG)</text>
+              
+              <text x="-260" y="40" font-weight="800" fill="#155e75">Optimize baseline</text>
+              <text x="-240" y="62">• Adjust tacrolimus target</text>
+            </g>
+          </g>
+
+          <!-- Bottom -->
+          <g transform="translate(700, 750)">
+            <rect x="-600" y="-70" width="1200" height="140" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="4"/>
+            <text x="0" y="-40" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#991b1b">THE CLINICAL CHALLENGE</text>
+            <text x="0" y="-10" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">Mixed rejection requires <tspan font-weight="800">dual therapy</tspan> — both the antibody and the T-cells must be addressed.</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">The prognosis is worse than either process alone.</text>
+            <text x="0" y="42" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#166534">Treat both simultaneously</text>
+          </g>
+        </g>
+
+        <!-- DYNAMIC BANNER -->
+        <g transform="translate(700, 970)">
+          <rect id="banner-bg" x="-620" y="-26" width="1240" height="52" rx="14" fill="#dc2626" opacity="0.95"/>
+          <text id="banner-text-1" x="0" y="-3" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#fff"></text>
+          <text id="banner-text-2" x="0" y="17" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#fff"></text>
+        </g>
+      </svg>
+    </div>
+
+    <aside class="info-col">
+      <div class="info-float highlight-opt1" id="infoPanel">
+        <div class="info-header" id="infoHeader" onclick="togglePanel(event)">
+          <span class="grip">
+            <span></span><span></span><span></span>
+          </span>
+          <h4 id="infoTitle"></h4>
+          <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+        </div>
+        <div class="info-body" id="infoBody"></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="compare-section" id="compareSection">
+    <h3 id="compareTitle"></h3>
+    <p class="sub" id="compareSub"></p>
+    <table class="compare-table">
+      <thead id="compareHead"></thead>
+      <tbody id="compareBody"></tbody>
+    </table>
+  </section>
+
+  <div class="panels">
+    <div class="panel one">
+      <h3 id="panel1-title"></h3>
+      <p class="tagline" id="panel1-tagline"></p>
+      <ul id="panel1-list"></ul>
+    </div>
+    <div class="panel two">
+      <h3 id="panel2-title"></h3>
+      <p class="tagline" id="panel2-tagline"></p>
+      <ul id="panel2-list"></ul>
+    </div>
+  </div>
+
+  <div class="alert" id="alertBox">
+    <div class="icon" id="alertIcon"></div>
+    <div>
+      <h3 id="alertTitle"></h3>
+      <p id="alertText"></p>
+    </div>
+  </div>
+
+  <section class="quiz">
+    <h3>✅ Quick Check — <span id="quizCount"></span> Questions</h3>
+    <div class="quiz-grid" id="quizGrid"></div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-gift">🎁 Gift by <strong>Dr. Malik</strong></div>
+    <div class="footer-meta">
+      <strong id="footerCredit"></strong> · <span id="footerNote"></span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+const CONFIG = {
+  title: "Mixed Rejection — Concurrent AMR and Banff IB TCMR",
+  subtitle: "When two rejection pathways occur at the same time",
+  badge: "NEPHROLOGY · TRANSPLANT PATHOLOGY · BANFF",
+  caseTitle: "Case: 55-year-old woman with rising creatinine and new proteinuria",
+  caseDescription: "55F, 5 years post-transplant. Cr 1.2 -> 2.1. Biopsy: g2, ptc2, cg0, C4d neg, i2, t3, v0, molecular AMR+, DSA positive (anti-DQ). What is the Banff diagnosis?",
+  labChips: [
+    { text: "Cr 1.2 -> 2.1", abnormal: true },
+    { text: "Anti-DQ DSA positive", abnormal: true },
+    { text: "g2 + ptc2 = MVI 4", abnormal: true },
+    { text: "i2 + t3 = TCMR IB", abnormal: true },
+    { text: "Molecular AMR positive", abnormal: true },
+    { text: "C4d negative", abnormal: false }
+  ],
+  tabs: [
+    { id: "opt1", label: "🔴 The Case",              className: "opt1" },
+    { id: "opt2", label: "🟣 AMR Pathway",           className: "opt2" },
+    { id: "opt3", label: "🔵 TCMR Pathway",          className: "opt3" },
+    { id: "opt4", label: "🟡 Management",            className: "opt4" }
+  ],
+  modes: {
+    opt1: {
+      panelClass: "highlight-opt1",
+      title: "🔴 The Case — Mixed Rejection",
+      infoRows: [
+        { k: "Diagnosis",     v: "Concurrent AMR + TCMR" },
+        { k: "AMR features",  v: "g2, ptc2, DSA+, Molecular+" },
+        { k: "TCMR features", v: "i2, t3, v0" },
+        { k: "TCMR grade",    v: "Banff IB" },
+        { k: "AMR type",      v: "Active (cg0)" },
+        { k: "Answer",        v: "D" }
+      ],
+      svgTitle: "The Case — Mixed Rejection",
+      svgSubtitle: "Two distinct rejection processes occurring simultaneously",
+      bannerBg: "#dc2626",
+      bannerText1: "The patient meets criteria for BOTH active AMR and Banff IB TCMR",
+      bannerText2: "The presence of DSA does not exclude TCMR, and vice versa",
+      panel1Title: "🧪 Reading the biopsy",
+      panel1Tagline: "Two sets of criteria",
+      panel1List: [
+        "<strong>AMR criteria met:</strong> MVI (g2 + ptc2), DSA+, molecular transcripts+",
+        "<strong>TCMR criteria met:</strong> Interstitial inflammation (i2) and severe tubulitis (t3)",
+        "<strong>No chronic injury:</strong> cg0 and no IFTA",
+        "<strong>No arteritis:</strong> v0 (rules out Type II/III TCMR)",
+        "<strong>Diagnosis:</strong> Concurrent active AMR and Banff IB TCMR"
+      ],
+      panel2Title: "🧬 Why both diagnoses",
+      panel2Tagline: "How to read it",
+      panel2List: [
+        "The microvasculature shows <strong>antibody-mediated</strong> injury (g and ptc)",
+        "The tubulointerstitium shows <strong>T-cell-mediated</strong> injury (i and t)",
+        "These are distinct pathological processes",
+        "Both can occur in the same biopsy",
+        "This is called <strong>mixed rejection</strong>"
+      ],
+      alertIcon: "🎯",
+      alertTitle: "The correct answer is D",
+      alertText: "<strong>Concurrent active AMR and Banff IB acute TCMR</strong> — both pathways are active."
+    },
+    opt2: {
+      panelClass: "highlight-opt2",
+      title: "🟣 AMR Pathway",
+      infoRows: [
+        { k: "MVI",         v: "g2 + ptc2 = 4" },
+        { k: "DSA",         v: "Anti-DQ positive" },
+        { k: "Molecular",   v: "AMR transcripts positive" },
+        { k: "C4d",         v: "Negative (allowed)" },
+        { k: "Chronicity",  v: "cg0 (none)" },
+        { k: "Diagnosis",   v: "Active AMR" }
+      ],
+      svgTitle: "AMR Pathway",
+      svgSubtitle: "Microvascular inflammation driven by donor-specific antibodies",
+      bannerBg: "#7c3aed",
+      bannerText1: "MVI (g2 + ptc2) + DSA + molecular transcripts = definite active AMR",
+      bannerText2: "C4d negativity does not exclude AMR when MVI and molecular evidence are present",
+      panel1Title: "🔬 The three criteria",
+      panel1Tagline: "All are met",
+      panel1List: [
+        "<strong>1. Acute tissue injury:</strong> MVI = 4 (≥ 2 threshold)",
+        "<strong>2. Antibody interaction:</strong> MVI + positive molecular transcripts",
+        "<strong>3. DSA:</strong> Anti-DQ positive",
+        "All three criteria are met",
+        "Therefore, <strong>active AMR is present</strong>"
+      ],
+      panel2Title: "🧬 Why the C4d is negative",
+      panel2Tagline: "Not a problem",
+      panel2List: [
+        "C4d is only one marker of antibody interaction",
+        "MVI and molecular transcripts can substitute",
+        "This is recognized by Banff 2022",
+        "C4d negativity does <strong>not</strong> exclude AMR",
+        "The molecular positivity confirms the diagnosis"
+      ],
+      alertIcon: "🔬",
+      alertTitle: "Active AMR is confirmed",
+      alertText: "The combination of MVI, DSA, and molecular transcripts confirms <strong>active AMR</strong>."
+    },
+    opt3: {
+      panelClass: "highlight-opt3",
+      title: "🔵 TCMR Pathway (Banff IB)",
+      infoRows: [
+        { k: "i (interstitial inflammation)", v: "2 (>25%)" },
+        { k: "t (tubulitis)",                  v: "3 (>10 cells)" },
+        { k: "v (arteritis)",                  v: "0 (absent)" },
+        { k: "Diagnosis",                      v: "Banff IB" },
+        { k: "Why not II/III?",                v: "No arteritis" },
+        { k: "Why not borderline?",            v: "i2 + t3 is too severe" }
+      ],
+      svgTitle: "TCMR Pathway (Banff IB)",
+      svgSubtitle: "T-cell mediated injury to the tubulointerstitium",
+      bannerBg: "#0891b2",
+      bannerText1: "i2 + t3 + v0 defines Banff Type IB TCMR",
+      bannerText2: "The severe tubulitis pushes this well past borderline",
+      panel1Title: "🔬 The criteria",
+      panel1Tagline: "i2 + t3 = IB",
+      panel1List: [
+        "<strong>Interstitial inflammation (i2):</strong> > 25% of nonscarred cortex involved",
+        "<strong>Tubulitis (t3):</strong> > 10 mononuclear cells per tubular cross-section",
+        "<strong>No arteritis (v0):</strong> rules out Type II/III TCMR",
+        "This combination defines <strong>Banff Type IB TCMR</strong>",
+        "The severity of the tubulitis makes this definitive, not borderline"
+      ],
+      panel2Title: "🧬 Why TCMR matters",
+      panel2Tagline: "The T-cell component",
+      panel2List: [
+        "T-cells directly attack the tubular epithelium",
+        "This causes tubulitis (t score)",
+        "It also drives interstitial inflammation (i score)",
+        "It requires <strong>different treatment</strong> than AMR",
+        "If missed, it can lead to graft loss"
+      ],
+      alertIcon: "🎯",
+      alertTitle: "Banff IB TCMR is present",
+      alertText: "i2 + t3 + v0 defines <strong>Banff Type IB TCMR</strong>."
+    },
+    opt4: {
+      panelClass: "highlight-opt4",
+      title: "🟡 Management",
+      infoRows: [
+        { k: "AMR treatment",  v: "PLEX + IVIG + Rituximab" },
+        { k: "TCMR treatment", v: "Pulse steroids ± ATG" },
+        { k: "Goal",           v: "Treat both pathways" },
+        { k: "Prognosis",      v: "Worse than either alone" },
+        { k: "Monitoring",     v: "Cr, DSA, repeat biopsy" },
+        { k: "Key",            v: "Mixed rejection needs dual therapy" }
+      ],
+      svgTitle: "Management of Mixed Rejection",
+      svgSubtitle: "Treat both pathways simultaneously",
+      bannerBg: "#ca8a04",
+      bannerText1: "AMR requires PLEX + IVIG + Rituximab",
+      bannerText2: "TCMR requires high-dose steroids or ATG",
+      panel1Title: "✅ AMR treatment",
+      panel1Tagline: "Target the antibody",
+      panel1List: [
+        "<strong>Plasmapheresis</strong> — removes DSA",
+        "<strong>IVIG</strong> — immunomodulation",
+        "<strong>Rituximab</strong> — depletes B-cells",
+        "<strong>Bortezomib</strong> — plasma cell depletion (refractory)",
+        "All of these may be needed"
+      ],
+      panel2Title: "✅ TCMR treatment",
+      panel2Tagline: "Target the T-cells",
+      panel2List: [
+        "<strong>Pulse IV corticosteroids</strong> — first-line for Banff IB",
+        "<strong>Anti-thymocyte globulin (ATG)</strong> — if steroid-resistant",
+        "<strong>Optimize baseline immunosuppression</strong>",
+        "Monitor for response",
+        "TCMR and AMR are treated <strong>in parallel</strong>"
+      ],
+      alertIcon: "🎯",
+      alertTitle: "Dual therapy is required",
+      alertText: "Mixed rejection requires <strong>simultaneous treatment</strong> of both the antibody and T-cell pathways."
+    }
+  },
+  comparison: {
+    title: "📊 AMR vs TCMR vs Mixed",
+    sub: "How to distinguish the three patterns",
+    head: ["Feature", "Active AMR", "Banff IB TCMR", "Mixed Rejection"],
+    rows: [
+      { cells: ["MVI (g + ptc ≥ 2)", "Yes", "No", "Yes"], hero: true },
+      { cells: ["DSA", "Positive", "Negative", "Positive"], hero: true },
+      { cells: ["Interstitial inflammation (i)", "No", "Yes (i2)", "Yes (i2)"], hero: false },
+      { cells: ["Tubulitis (t)", "No", "Yes (t3)", "Yes (t3)"], hero: false },
+      { cells: ["Molecular transcripts", "Positive", "Negative", "Positive"], hero: false },
+      { cells: ["Treatment", "PLEX + IVIG", "Steroids", "Both"], hero: true }
+    ]
+  },
+  quiz: [
+    {
+      question: "A patient has g2, ptc2, i2, t3, v0, DSA positive, and molecular AMR transcripts positive. What is the Banff diagnosis?",
+      options: [
+        { text: "Concurrent active AMR and Banff IB TCMR.", correct: true,
+          explanation: "The biopsy meets criteria for both active AMR (MVI, DSA, molecular+) and Banff IB TCMR (i2, t3, v0)." },
+        { text: "Active AMR alone.", correct: false,
+          explanation: "The presence of i2 and t3 indicates concurrent TCMR." },
+        { text: "Banff IB TCMR alone.", correct: false,
+          explanation: "The presence of MVI, DSA, and molecular transcripts indicates concurrent AMR." }
+      ]
+    },
+    {
+      question: "What defines Banff IB TCMR?",
+      options: [
+        { text: "i2 and t3 without arteritis (v0).", correct: true,
+          explanation: "i2 (>25% interstitial inflammation) and t3 (severe tubulitis) without arteritis defines Banff IB." },
+        { text: "i1 and t1.", correct: false,
+          explanation: "This would be borderline TCMR." },
+        { text: "v1 or v2.", correct: false,
+          explanation: "This would be Type II or III TCMR." }
+      ]
+    },
+    {
+      question: "Why does the patient require dual therapy?",
+      options: [
+        { text: "Because both the antibody-mediated and T-cell-mediated pathways are active and require different treatments.", correct: true,
+          explanation: "AMR requires PLEX/IVIG, while TCMR requires steroids/ATG. Both must be treated." },
+        { text: "Because the DSA is positive.", correct: false,
+          explanation: "DSA positivity alone does not require dual therapy." },
+        { text: "Because the C4d is negative.", correct: false,
+          explanation: "C4d negativity is not the reason for dual therapy." }
+      ]
+    },
+    {
+      question: "What is the treatment for the TCMR component?",
+      options: [
+        { text: "Pulse IV corticosteroids, with ATG if refractory.", correct: true,
+          explanation: "Banff IB TCMR is typically treated with high-dose steroids, with ATG reserved for refractory cases." },
+        { text: "Plasmapheresis.", correct: false,
+          explanation: "Plasmapheresis is for AMR, not TCMR." },
+        { text: "Rituximab.", correct: false,
+          explanation: "Rituximab is for AMR, not TCMR." }
+      ]
+    },
+    {
+      question: "Why is this not 'chronic active' rejection?",
+      options: [
+        { text: "Because there is no chronic injury (cg0, no IFTA).", correct: true,
+          explanation: "Both AMR and TCMR can be chronic active, but this patient has no chronic lesions (cg0, no IFTA)." },
+        { text: "Because the C4d is negative.", correct: false,
+          explanation: "C4d negativity does not rule out chronic active AMR." },
+        { text: "Because the molecular transcripts are positive.", correct: false,
+          explanation: "Molecular positivity supports active AMR but does not define chronicity." }
+      ]
+    },
+    {
+      question: "What is the expected outcome of mixed rejection compared to AMR or TCMR alone?",
+      options: [
+        { text: "Worse prognosis and higher risk of graft loss.", correct: true,
+          explanation: "Mixed rejection has a worse prognosis than either process alone, requiring aggressive dual therapy." },
+        { text: "Better prognosis.", correct: false,
+          explanation: "Two simultaneous rejection processes are worse than one." },
+        { text: "The prognosis is identical.", correct: false,
+          explanation: "Mixed rejection carries a worse prognosis." }
+      ]
+    },
+    {
+      question: "What is the Banff threshold for significant MVI?",
+      options: [
+        { text: "g + ptc ≥ 2.", correct: true,
+          explanation: "MVI ≥ 2 is the threshold for significant microvascular inflammation." },
+        { text: "g + ptc ≥ 1.", correct: false,
+          explanation: "The threshold is 2." },
+        { text: "g + ptc ≥ 4.", correct: false,
+          explanation: "This is severe MVI, but the threshold is 2." }
+      ]
+    },
+    {
+      question: "Why is molecular testing useful in AMR?",
+      options: [
+        { text: "It can substitute for C4d or MVI to confirm antibody-endothelial interaction.", correct: true,
+          explanation: "Molecular transcripts can satisfy the second criterion for AMR when C4d is negative and MVI is borderline." },
+        { text: "It replaces the need for DSA.", correct: false,
+          explanation: "Molecular testing does not replace DSA." },
+        { text: "It diagnoses TCMR.", correct: false,
+          explanation: "Molecular testing is for AMR, not TCMR." }
+      ]
+    }
+  ],
+  footerCredit: "Teaching Animation Template · Nephrology / Transplant Pathology / Banff",
+  footerNote: "Educational use only — not a substitute for clinical judgment"
+};
+
+function shuffleOptions(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+var RUNTIME_QUIZ = CONFIG.quiz.map(function (q) {
+  return { question: q.question, options: shuffleOptions(q.options) };
+});
+
+var panelCollapsed = false;
+
+function render() {
+  document.title = CONFIG.title;
+  document.getElementById('pageTitle').textContent = CONFIG.title;
+  document.getElementById('pageSubtitle').textContent = CONFIG.subtitle;
+  document.getElementById('pageBadge').textContent = CONFIG.badge;
+  document.getElementById('caseTitle').textContent = CONFIG.caseTitle;
+  document.getElementById('caseDescription').textContent = CONFIG.caseDescription;
+  document.getElementById('footerCredit').textContent = CONFIG.footerCredit;
+  document.getElementById('footerNote').textContent = CONFIG.footerNote;
+
+  document.getElementById('labChips').innerHTML = CONFIG.labChips.map(function (c) {
+    return '<span class="lab-chip' + (c.abnormal ? ' abn' : ' ok') + '">' + c.text + '</span>';
+  }).join('');
+
+  document.getElementById('tabs').innerHTML = CONFIG.tabs.map(function (t) {
+    return '<button class="tab ' + t.className + '" id="tab' + t.id +
+           '" onclick="setMode(\'' + t.id + '\')">' + t.label + '</button>';
+  }).join('');
+
+  var cs = document.getElementById('compareSection');
+  if (!CONFIG.comparison) {
+    cs.style.display = 'none';
+  } else {
+    cs.style.display = '';
+    document.getElementById('compareTitle').textContent = CONFIG.comparison.title;
+    document.getElementById('compareSub').textContent = CONFIG.comparison.sub;
+    document.getElementById('compareHead').innerHTML =
+      '<tr>' + CONFIG.comparison.head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>';
+    document.getElementById('compareBody').innerHTML = CONFIG.comparison.rows.map(function (r) {
+      return '<tr' + (r.hero ? ' class="hero"' : '') + '>' +
+        r.cells.map(function (c) { return '<td>' + c + '</td>'; }).join('') +
+      '</tr>';
+    }).join('');
+  }
+
+  document.getElementById('quizCount').textContent = RUNTIME_QUIZ.length;
+  document.getElementById('quizGrid').innerHTML = RUNTIME_QUIZ.map(function (q, qi) {
+    return '<div class="q" data-qi="' + qi + '">' +
+      '<p>' + (qi + 1) + '. ' + q.question + '</p>' +
+      '<div class="opts">' +
+        q.options.map(function (o, oi) {
+          return '<button class="opt" data-qi="' + qi + '" data-oi="' + oi + '">' + o.text + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="explain"></div>' +
+    '</div>';
+  }).join('');
+}
+
+function setMode(mode) {
+  var d = CONFIG.modes[mode];
+  if (!d) return;
+
+  CONFIG.tabs.forEach(function (t) {
+    var el = document.getElementById('tab' + t.id);
+    if (el) el.classList.remove('active');
+  });
+  var activeTab = document.getElementById('tab' + mode);
+  if (activeTab) activeTab.classList.add('active');
+
+  CONFIG.tabs.forEach(function (t) {
+    var g = document.getElementById('diagram-' + t.id);
+    if (g) g.style.display = (t.id === mode) ? 'block' : 'none';
+  });
+
+  document.getElementById('svg-title').textContent = d.svgTitle;
+  document.getElementById('svg-subtitle').textContent = d.svgSubtitle;
+
+  document.getElementById('banner-bg').setAttribute('fill', d.bannerBg);
+  document.getElementById('banner-text-1').textContent = d.bannerText1;
+  document.getElementById('banner-text-2').textContent = d.bannerText2;
+
+  var panel = document.getElementById('infoPanel');
+  panel.className = 'info-float ' + d.panelClass + (panelCollapsed ? ' collapsed' : '');
+  document.getElementById('infoTitle').textContent = d.title;
+
+  document.getElementById('infoBody').innerHTML = d.infoRows.map(function (r) {
+    return '<div class="row"><span class="k">' + r.k + '</span><span class="v">' + r.v + '</span></div>';
+  }).join('');
+
+  document.getElementById('panel1-title').textContent = d.panel1Title;
+  document.getElementById('panel1-tagline').textContent = d.panel1Tagline;
+  document.getElementById('panel1-list').innerHTML = d.panel1List.map(function (li) {
+    return '<li>' + li + '</li>';
+  }).join('');
+
+  document.getElementById('panel2-title').textContent = d.panel2Title;
+  document.getElementById('panel2-tagline').textContent = d.panel2Tagline;
+  document.getElementById('panel2-list').innerHTML = d.panel2List.map(function (li) {
+    return '<li>' + li + '</li>';
+  }).join('');
+
+  document.getElementById('alertIcon').textContent = d.alertIcon;
+  document.getElementById('alertTitle').textContent = d.alertTitle;
+  document.getElementById('alertText').innerHTML = d.alertText;
+}
+
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  var panel = document.getElementById('infoPanel');
+  var btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+document.getElementById('quizGrid').addEventListener('click', function (e) {
+  var btn = e.target.closest('.opt');
+  if (!btn) return;
+  var qi = parseInt(btn.dataset.qi, 10);
+  var oi = parseInt(btn.dataset.oi, 10);
+  var o = RUNTIME_QUIZ[qi].options[oi];
+  var box = btn.closest('.q');
+
+  box.querySelectorAll('.opt').forEach(function (b) {
+    b.classList.remove('correct', 'wrong');
+  });
+  btn.classList.add(o.correct ? 'correct' : 'wrong');
+
+  var explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (o.correct ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (o.correct ? 'correct' : 'wrong') + '">' +
+    (o.correct ? '✔ Correct.' : '✘ Not quite.') + '</strong> ' + o.explanation;
+});
+
+render();
+setMode(CONFIG.tabs[0].id);
+</script>
+</body>
+</html>

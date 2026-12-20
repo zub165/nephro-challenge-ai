@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FGF-23 Actions — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#047857; /* Emerald theme for Mineral Metabolism */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#ecfdf5; border-color:#a7f3d0; color:#065f46;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#d1fae5; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#ecfdf5;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.emerald { border-left-color: var(--accent); background: #ecfdf5; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#ecfdf5,#d1fae5);
+    border:1px solid #6ee7b7; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#065f46;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#065f46; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#064e3b); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(4,120,87,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#a7f3d0;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#6ee7b7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Fibroblast Growth Factor-23 (FGF-23)</h1>
+      <p>Phosphate homeostasis · CKD mineral bone disease · 1-α hydroxylase</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>Which activity does fibroblast growth factor-23 (FGF-23) have?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">FGF-23</span>
+      <span class="lab-chip abn">Phosphate</span>
+      <span class="lab-chip">CKD</span>
+      <span class="lab-chip">Vitamin D</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#047857" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="boneGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a7f3d0"/>
+          <stop offset="100%" stop-color="#047857"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        FGF-23: The Master Regulator of Phosphate
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Osteocyte-derived hormone · Lowers phosphate by increasing renal excretion and decreasing calcitriol
+      </text>
+
+      <!-- ============ PANEL 1: FGF-23 TARGETS ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#ecfdf5" stroke="#047857" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#065f46">Three Key Targets</text>
+
+        <!-- Bone -->
+        <rect x="66" y="44" width="208" height="46" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.8"/>
+        <text x="170" y="64" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#065f46">Osteocytes (bone)</text>
+        <text x="170" y="80" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#047857">Secrete FGF-23 in response to ↑ Phos</text>
+
+        <line x1="170" y1="90" x2="170" y2="108" stroke="#047857" stroke-width="2.5" marker-end="url(#arrowEmerald)"/>
+
+        <!-- Target 1: Proximal tubule (phosphate) -->
+        <rect x="20" y="114" width="300" height="86" rx="9" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+        <text x="34" y="134" font-family="Arial" font-size="12" font-weight="800" fill="#065f46">1. Proximal tubule</text>
+        <text x="34" y="152" font-family="Arial" font-size="10" fill="#047857">↓ NaPi-IIa cotransporters</text>
+        <text x="34" y="168" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">↓ Phosphate reabsorption</text>
+        <text x="34" y="186" font-family="Arial" font-size="9.5" font-weight="700" fill="#047857">→ Phosphaturia (↓ serum Phos)</text>
+
+        <!-- Target 2: Proximal tubule (vitamin D) -->
+        <rect x="20" y="208" width="300" height="86" rx="9" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+        <text x="34" y="228" font-family="Arial" font-size="12" font-weight="800" fill="#065f46">2. Proximal tubule</text>
+        <text x="34" y="246" font-family="Arial" font-size="10" fill="#047857">↓ 1-α hydroxylase activity</text>
+        <text x="34" y="262" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">↓ Calcitriol (1,25(OH)₂D)</text>
+        <text x="34" y="280" font-family="Arial" font-size="9.5" font-weight="700" fill="#047857">→ ↓ Gut Ca/Phos absorption</text>
+
+        <!-- Target 3: Parathyroid -->
+        <rect x="20" y="302" width="300" height="86" rx="9" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+        <text x="34" y="322" font-family="Arial" font-size="12" font-weight="800" fill="#065f46">3. Parathyroid gland</text>
+        <text x="34" y="340" font-family="Arial" font-size="10" fill="#047857">↑ PTH secretion (in CKD)</text>
+        <text x="34" y="356" font-family="Arial" font-size="10.5" font-weight="800" fill="#b45309">Complex interplay</text>
+        <text x="34" y="374" font-family="Arial" font-size="9.5" font-weight="700" fill="#047857">Contributes to secondary HPT</text>
+
+        <!-- bottom note -->
+        <rect x="20" y="398" width="300" height="20" rx="5" fill="#ffffff" stroke="#047857" stroke-width="1.2"/>
+        <text x="170" y="412" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#065f46">FGF-23 excess → cardiovascular mortality</text>
+      </g>
+
+      <!-- ============ PANEL 2: CKD CONTEXT ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">The CKD Story</text>
+
+        <!-- Early CKD -->
+        <rect x="20" y="44" width="300" height="76" rx="9" fill="#ecfdf5" stroke="#16a34a" stroke-width="2.2"/>
+        <text x="34" y="64" font-family="Arial" font-size="12" font-weight="800" fill="#065f46">Early CKD</text>
+        <text x="34" y="82" font-family="Arial" font-size="10" fill="#047857">↑ FGF-23 is one of the earliest changes</text>
+        <text x="34" y="98" font-family="Arial" font-size="10" fill="#047857">Maintains normal phosphate</text>
+        <text x="34" y="114" font-family="Arial" font-size="9.5" font-weight="800" fill="#16a34a">✓ Phosphate remains normal</text>
+
+        <!-- Mid CKD -->
+        <rect x="20" y="128" width="300" height="86" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="34" y="148" font-family="Arial" font-size="12" font-weight="800" fill="#78350f">Progressive CKD</text>
+        <text x="34" y="166" font-family="Arial" font-size="10" fill="#92400e">FGF-23 continues to rise</text>
+        <text x="34" y="182" font-family="Arial" font-size="10" fill="#92400e">↓ Calcitriol → ↓ Ca absorption</text>
+        <text x="34" y="198" font-family="Arial" font-size="10" font-weight="800" fill="#b45309">→ ↑ PTH (secondary HPT begins)</text>
+
+        <!-- Late CKD -->
+        <rect x="20" y="222" width="300" height="86" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="34" y="242" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">Advanced CKD / ESKD</text>
+        <text x="34" y="260" font-family="Arial" font-size="10" fill="#7f1d1d">FGF-23 cannot overcome the loss of GFR</text>
+        <text x="34" y="276" font-family="Arial" font-size="10" fill="#7f1d1d">Hyperphosphatemia develops</text>
+        <text x="34" y="292" font-family="Arial" font-size="10" font-weight="800" fill="#b91c1c">→ Severe secondary HPT</text>
+
+        <!-- Arrow -->
+        <line x1="170" y1="308" x2="170" y2="328" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <!-- Clinical -->
+        <rect x="20" y="334" width="300" height="56" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+        <text x="34" y="354" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">Clinical consequence</text>
+        <text x="34" y="372" font-family="Arial" font-size="10" fill="#475569">Vascular calcification · bone disease</text>
+        <text x="34" y="384" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">↑ Cardiovascular mortality</text>
+
+        <!-- note -->
+        <rect x="20" y="396" width="300" height="24" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="1.4"/>
+        <text x="170" y="412" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="800" fill="#065f46">FGF-23 rises first; phosphate rises later</text>
+      </g>
+
+      <!-- ============ PANEL 3: FIVE OPTIONS ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">The Five Options</text>
+
+        <!-- A -->
+        <rect x="18" y="42" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="62" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">A. Secreted by pulmonary fibrocytes</text>
+        <text x="32" y="80" font-family="Arial" font-size="10" fill="#7f1d1d">FGF-23 is secreted by osteocytes</text>
+        <text x="32" y="96" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">✕ Wrong source</text>
+
+        <!-- B -->
+        <rect x="18" y="112" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="132" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">B. Activates Na-dependent Phos reabsorption</text>
+        <text x="32" y="150" font-family="Arial" font-size="10" fill="#7f1d1d">FGF-23 INHIBITS this reabsorption</text>
+        <text x="32" y="166" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">✕ Opposite effect</text>
+
+        <!-- C -->
+        <rect x="18" y="182" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="202" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">C. Activates hepatic 25(OH)vit D</text>
+        <text x="32" y="220" font-family="Arial" font-size="10" fill="#7f1d1d">FGF-23 does not affect this step</text>
+        <text x="32" y="236" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">✕ Not its role</text>
+
+        <!-- D -->
+        <rect x="18" y="252" width="304" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="32" y="274" font-family="Arial" font-size="13" font-weight="800" fill="#166534">D. Inhibits 1-α hydroxylase</text>
+        <text x="32" y="292" font-family="Arial" font-size="10" fill="#15803d">↓ Calcitriol production</text>
+        <text x="32" y="308" font-family="Arial" font-size="10" fill="#15803d">↓ Gut calcium absorption</text>
+        <text x="32" y="328" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT</text>
+
+        <!-- E -->
+        <rect x="18" y="348" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="368" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">E. Inhibits PTH production</text>
+        <text x="32" y="386" font-family="Arial" font-size="10" fill="#7f1d1d">In CKD, FGF-23 increases PTH</text>
+        <text x="32" y="402" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">✕ Opposite effect (per explanation)</text>
+
+        <!-- footer -->
+        <rect x="18" y="414" width="304" height="10" rx="3" fill="#ffffff" stroke="#dc2626" stroke-width="1"/>
+        <text x="170" y="422" text-anchor="middle" font-family="Arial" font-size="8.5" font-weight="800" fill="#991b1b">Only D correctly describes an FGF-23 action</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#065f46">
+        Correct Answer: Inhibits 1-α Hydroxylase Activity in the Proximal Tubule
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        FGF-23 is secreted by osteocytes in response to rising phosphate. It increases renal phosphate excretion and decreases calcitriol production.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        It does NOT activate phosphate reabsorption, does NOT stimulate 25-hydroxylation, and does NOT inhibit PTH in the CKD setting.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#047857" opacity="0.9">Board trap: assuming FGF-23 lowers PTH — in CKD, the relationship is much more complex and often the opposite.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">FGF-23 Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Source</span><span class="v">Osteocytes</span></div>
+        <div class="row"><span class="k">Stimulus</span><span class="v">↑ Phosphate</span></div>
+        <div class="row"><span class="k">Proximal tubule</span><span class="v">↓ Phos reabsorption</span></div>
+        <div class="row"><span class="k">Vitamin D</span><span class="v">↓ 1-α hydroxylase</span></div>
+        <div class="row"><span class="k">PTH</span><span class="v">↑ in CKD</span></div>
+        <div class="row"><span class="k">Excess</span><span class="v">↑ CV mortality</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Physiology</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Option Analysis</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧪 CKD Context</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which activity does FGF-23 have?</p>
+      <ul>
+        <li><strong>A. Secreted by pulmonary fibrocytes</strong> — incorrect. FGF-23 is secreted primarily by <strong>osteocytes</strong> and osteoblasts in bone.</li>
+        <li><strong>B. Activates sodium-dependent phosphate reabsorption</strong> — incorrect. FGF-23 <strong>inhibits</strong> NaPi-IIa cotransporters, reducing phosphate reabsorption.</li>
+        <li><strong>C. Activates hepatic production of 25(OH)vitamin D</strong> — incorrect. The liver step is not regulated by FGF-23.</li>
+        <li><strong>D. Inhibits 1-α hydroxylase activity in the proximal tubule</strong> — <strong>correct.</strong></li>
+        <li><strong>E. Inhibits PTH production by the parathyroid glands</strong> — incorrect. In CKD, FGF-23 is associated with an <em>increase</em> in PTH secretion (secondary hyperparathyroidism).</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why D wins</h5>
+        <p>FGF-23 is a hormone produced by osteocytes in response to rising phosphate. It acts on the kidney to <strong>increase phosphate excretion</strong> (by inhibiting NaPi-IIa cotransporters) and to <strong>reduce calcitriol production</strong> (by inhibiting 1-α hydroxylase). This dual action lowers serum phosphate. Its effect on PTH is complex; in CKD, FGF-23 contributes to <strong>secondary hyperparathyroidism</strong>.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: PHYSIOLOGY -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">What FGF-23 does — and where</p>
+
+      <div class="diff-card emerald">
+        <h5>1. Secreted by bone</h5>
+        <p>FGF-23 is produced by <strong>osteocytes</strong> (and osteoblasts). Its secretion is stimulated by a rise in serum phosphate and by calcitriol. It is the earliest measurable biomarker of disordered phosphate metabolism in CKD.</p>
+      </div>
+
+      <div class="diff-card emerald">
+        <h5>2. Proximal tubule: reduces phosphate reabsorption</h5>
+        <p>FGF-23 binds to FGFR1/Klotho receptors on the proximal tubule and <strong>downregulates NaPi-IIa cotransporters</strong>. This reduces the reabsorption of filtered phosphate, leading to <strong>phosphaturia</strong> and a fall in serum phosphate.</p>
+      </div>
+
+      <div class="diff-card emerald">
+        <h5>3. Proximal tubule: inhibits 1-α hydroxylase</h5>
+        <p>FGF-23 also inhibits the enzyme <strong>1-α hydroxylase</strong>, which converts 25(OH)D to the active hormone 1,25(OH)₂D (calcitriol). This reduces intestinal calcium and phosphate absorption, further helping to lower serum phosphate.</p>
+      </div>
+
+      <div class="diff-card emerald">
+        <h5>4. Parathyroid gland: complex effects</h5>
+        <p>The effect of FGF-23 on PTH is context-dependent. While acute FGF-23 can suppress PTH, in the setting of CKD, chronic elevation of FGF-23 is associated with <strong>increased PTH secretion</strong> and contributes to secondary hyperparathyroidism. The board's explanation states that FGF-23 targets include <em>increases</em> in PTH secretion.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Why the other answers are wrong</h5>
+        <p><strong>Pulmonary fibrocytes</strong> are not the source of FGF-23. <strong>Activation</strong> of phosphate reabsorption is the opposite of what FGF-23 does. The <strong>hepatic 25-hydroxylation</strong> step is not regulated by FGF-23. And <strong>inhibition of PTH</strong> is not the effect in the CKD setting described here.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: OPTION ANALYSIS -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why each option is right or wrong</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Option</th><th>Claim</th><th>Reality</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>A. Pulmonary fibrocytes</td>
+            <td>FGF-23 is secreted by lung fibrocytes</td>
+            <td class="hl">It is secreted by <strong>osteocytes</strong> in bone</td>
+          </tr>
+          <tr>
+            <td>B. Activates phosphate reabsorption</td>
+            <td>Increases Na-dependent phosphate uptake</td>
+            <td class="hl">It <strong>inhibits</strong> NaPi-IIa, causing phosphaturia</td>
+          </tr>
+          <tr>
+            <td>C. Activates hepatic 25(OH)D</td>
+            <td>Stimulates 25-hydroxylation in the liver</td>
+            <td class="hl">It does <strong>not</strong> affect the hepatic step</td>
+          </tr>
+          <tr>
+            <td>D. Inhibits 1-α hydroxylase</td>
+            <td>Reduces conversion to calcitriol</td>
+            <td class="hl"><strong>Correct</strong> — this is a key action of FGF-23</td>
+          </tr>
+          <tr>
+            <td>E. Inhibits PTH</td>
+            <td>Suppresses parathyroid hormone</td>
+            <td class="hl">In CKD, FGF-23 is associated with <strong>increased</strong> PTH</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>The takeaway</h5>
+        <p>FGF-23's most reliable, testable actions are on the <strong>kidney</strong>: it causes <strong>phosphate wasting</strong> and <strong>suppresses calcitriol</strong>. Its effects on PTH are complex and vary with the clinical setting.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: CKD CONTEXT -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Why FGF-23 matters in kidney disease</p>
+
+      <div class="diff-card emerald">
+        <h5>1. Early CKD: FGF-23 rises first</h5>
+        <p>In early CKD, FGF-23 increases before phosphate rises. It maintains normal serum phosphate by increasing urinary excretion. At this stage, the patient is normophosphatemic despite a falling GFR.</p>
+      </div>
+
+      <div class="diff-card emerald">
+        <h5>2. Progressive CKD: calcitriol falls, PTH rises</h5>
+        <p>FGF-23 suppresses 1-α hydroxylase, reducing calcitriol. Lower calcitriol reduces intestinal calcium absorption, leading to hypocalcemia and a compensatory rise in PTH. This is the beginning of <strong>secondary hyperparathyroidism</strong>.</p>
+      </div>
+
+      <div class="diff-card emerald">
+        <h5>3. Advanced CKD: phosphate finally rises</h5>
+        <p>Eventually, the FGF-23 compensatory mechanism fails as GFR falls further. Hyperphosphatemia develops, further stimulating PTH secretion and worsening secondary hyperparathyroidism. This contributes to vascular calcification and bone disease.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. FGF-23 and mortality</h5>
+        <p>High FGF-23 levels in CKD are independently associated with <strong>increased cardiovascular mortality</strong>, left ventricular hypertrophy, and vascular calcification. It is a marker and mediator of poor outcomes in ESKD.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Clinical implications</h5>
+        <p>FGF-23 is a target of therapy in CKD-mineral bone disease. Phosphate binders, calcimimetics, and dietary phosphate restriction all aim to reduce FGF-23 and PTH, thereby limiting bone and cardiovascular complications.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE PTH MISREAD</span>
+        <h5>"FGF-23 lowers PTH"</h5>
+        <p>Some textbooks state that FGF-23 suppresses PTH, and this is the trap. In the CKD setting described in the explanation, FGF-23 targets include <strong>increases in PTH secretion</strong>. The chronic elevation of FGF-23 contributes to secondary hyperparathyroidism.</p>
+        <div class="reframe"><strong>Beat it:</strong> Follow the explanation. In CKD, FGF-23 increases PTH, not decreases it.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · ACTIVATING PHOSPHATE REABSORPTION</span>
+        <h5>"FGF-23 conserves phosphate"</h5>
+        <p>PTH and FGF-23 both <strong>increase</strong> phosphate excretion. FGF-23 inhibits NaPi-IIa cotransporters, which <strong>reduces</strong> phosphate reabsorption. Option B is the opposite of the truth.</p>
+        <div class="reframe"><strong>Beat it:</strong> FGF-23 is a phosphaturic hormone. It wastes phosphate, not conserves it.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE 25(OH)D VS 1,25(OH)₂D CONFUSION</span>
+        <h5>"FGF-23 affects vitamin D production"</h5>
+        <p>FGF-23 inhibits <strong>1-α hydroxylase</strong>, which converts 25(OH)D to the active hormone calcitriol. It does not affect the hepatic 25-hydroxylation step. Option C confuses the two steps.</p>
+        <div class="reframe"><strong>Beat it:</strong> FGF-23 acts on the kidney's 1-α hydroxylase, not the liver's 25-hydroxylase.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · THE WRONG SOURCE</span>
+        <h5>"FGF-23 comes from fibrocytes"</h5>
+        <p>FGF-23 is produced by <strong>osteocytes</strong> in bone. Pulmonary fibrocytes are not a source. The name "fibroblast growth factor" can be misleading — it does not mean it comes from fibrocytes.</p>
+        <div class="reframe"><strong>Beat it:</strong> Remember: FGF-23 comes from bone (osteocytes).</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE "FGF-23 IS ALWAYS GOOD" ASSUMPTION</span>
+        <h5>"FGF-23 just lowers phosphate — that's protective"</h5>
+        <p>While FGF-23 initially maintains normal phosphate, chronically elevated FGF-23 has <strong>deleterious effects</strong>: it suppresses calcitriol, contributes to secondary hyperparathyroidism, promotes vascular calcification, and is associated with increased cardiovascular mortality.</p>
+        <div class="reframe"><strong>Beat it:</strong> FGF-23 is a double-edged sword. It helps phosphate early but causes harm when chronically elevated.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · IGNORING THE "PROXIMAL TUBULE" DETAIL</span>
+        <h5>"FGF-23 acts in the distal tubule"</h5>
+        <p>FGF-23 acts primarily in the <strong>proximal tubule</strong>, where NaPi-IIa cotransporters and 1-α hydroxylase reside. Option D correctly specifies the proximal tubule.</p>
+        <div class="reframe"><strong>Beat it:</strong> Know the nephron segment where FGF-23 acts — the proximal tubule.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Know that FGF-23 is secreted by osteocytes</strong> in response to rising phosphate.</li>
+          <li><strong>Know that FGF-23 inhibits proximal tubule phosphate reabsorption</strong>, causing phosphaturia.</li>
+          <li><strong>Know that FGF-23 inhibits 1-α hydroxylase</strong>, reducing calcitriol production.</li>
+          <li><strong>Understand that FGF-23 contributes to secondary hyperparathyroidism</strong> in CKD.</li>
+          <li><strong>Recognize the clinical consequences</strong>: vascular calcification and increased cardiovascular mortality.</li>
+          <li><strong>Distinguish 25-hydroxylation (liver) from 1-α hydroxylation (kidney)</strong>.</li>
+          <li><strong>Interpret FGF-23 as a phosphaturic hormone</strong>, not a phosphate-conserving one.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card emerald" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about mineral metabolism test whether you can <strong>separate the hormones and their targets</strong>. PTH and FGF-23 both lower phosphate, but through different mechanisms and with different effects on vitamin D. Knowing these distinctions is what separates a correct answer from a plausible distractor.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“FGF-23 = Phosphate Down, Calcitriol Down.”</strong></li>
+        <li><strong>“Bone makes FGF-23.”</strong> Osteocytes, not fibrocytes.</li>
+        <li><strong>“Proximal tubule is the target.”</strong> NaPi-IIa and 1-α hydroxylase.</li>
+        <li><strong>“FGF-23 wastes phosphate.”</strong> It inhibits reabsorption.</li>
+        <li><strong>“FGF-23 blocks 1-α hydroxylase.”</strong> Calcitriol falls.</li>
+        <li><strong>“In CKD, FGF-23 drives PTH up.”</strong> Secondary hyperparathyroidism.</li>
+        <li><strong>“FGF-23 excess = bad for the heart.”</strong> Cardiovascular mortality.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>FGF-23</strong> is secreted by <strong>osteocytes</strong> in response to rising phosphate. It acts on the <strong>proximal tubule</strong> to <strong>inhibit phosphate reabsorption</strong> (causing phosphaturia) and to <strong>inhibit 1-α hydroxylase</strong> (reducing calcitriol). In CKD, FGF-23 is elevated early and contributes to <strong>secondary hyperparathyroidism</strong> and <strong>cardiovascular mortality</strong>. It does not activate phosphate reabsorption, does not stimulate hepatic 25-hydroxylation, and does not suppress PTH in the CKD setting.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which of the following is an action of FGF-23?',
+    opts: [
+      { text: 'Inhibits 1-α hydroxylase in the proximal tubule', correct: true, explain: 'FGF-23 reduces calcitriol production by inhibiting 1-α hydroxylase.' },
+      { text: 'Activates sodium-dependent phosphate reabsorption', correct: false, explain: 'FGF-23 inhibits NaPi-IIa cotransporters, reducing phosphate reabsorption.' },
+      { text: 'Inhibits PTH production in CKD', correct: false, explain: 'In CKD, FGF-23 is associated with increased PTH secretion.' }
+    ]
+  },
+  {
+    prompt: '2. Where is FGF-23 primarily produced?',
+    opts: [
+      { text: 'Osteocytes in bone', correct: true, explain: 'FGF-23 is secreted by osteocytes and osteoblasts.' },
+      { text: 'Pulmonary fibrocytes', correct: false, explain: 'The name can mislead, but FGF-23 is not produced by lung fibrocytes.' },
+      { text: 'Parathyroid glands', correct: false, explain: 'The parathyroid glands produce PTH, not FGF-23.' }
+    ]
+  },
+  {
+    prompt: '3. What happens to serum phosphate when FGF-23 acts on the proximal tubule?',
+    opts: [
+      { text: 'Serum phosphate decreases due to increased urinary excretion', correct: true, explain: 'FGF-23 inhibits phosphate reabsorption, causing phosphaturia and lowering serum phosphate.' },
+      { text: 'Serum phosphate increases due to increased reabsorption', correct: false, explain: 'This is the opposite of FGF-23 action.' },
+      { text: 'Serum phosphate is unchanged', correct: false, explain: 'FGF-23 is a key regulator of phosphate and lowers it.' }
+    ]
+  },
+  {
+    prompt: '4. How does FGF-23 affect vitamin D metabolism?',
+    opts: [
+      { text: 'It inhibits 1-α hydroxylase, reducing calcitriol', correct: true, explain: 'FGF-23 suppresses the enzyme that converts 25(OH)D to active 1,25(OH)₂D.' },
+      { text: 'It activates hepatic 25-hydroxylase', correct: false, explain: 'FGF-23 does not regulate the hepatic 25-hydroxylation step.' },
+      { text: 'It increases calcitriol production', correct: false, explain: 'FGF-23 decreases calcitriol production.' }
+    ]
+  },
+  {
+    prompt: '5. What is the effect of chronic FGF-23 elevation in CKD?',
+    opts: [
+      { text: 'It contributes to secondary hyperparathyroidism and vascular calcification', correct: true, explain: 'High FGF-23 suppresses calcitriol, raising PTH, and is associated with cardiovascular mortality.' },
+      { text: 'It prevents all bone disease', correct: false, explain: 'It contributes to CKD-mineral bone disease.' },
+      { text: 'It normalizes serum phosphate indefinitely', correct: false, explain: 'Eventually, hyperphosphatemia develops despite high FGF-23.' }
+    ]
+  },
+  {
+    prompt: '6. Which enzyme does FGF-23 inhibit in the kidney?',
+    opts: [
+      { text: '1-α hydroxylase', correct: true, explain: 'FGF-23 inhibits this enzyme, reducing calcitriol synthesis.' },
+      { text: '25-hydroxylase', correct: false, explain: 'This enzyme is in the liver and is not regulated by FGF-23.' },
+      { text: 'NaPi-IIa cotransporter', correct: false, explain: 'FGF-23 downregulates NaPi-IIa, but it is a transporter, not an enzyme.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose "activates phosphate reabsorption"?',
+    opts: [
+      { text: 'Confusing FGF-23 with a hormone that conserves phosphate', correct: true, explain: 'FGF-23 is a phosphaturic hormone; it wastes phosphate, not conserves it.' },
+      { text: 'Knowing that FGF-23 is made in bone', correct: false, explain: 'Knowing its source is correct and points away from this wrong answer.' },
+      { text: 'Understanding that FGF-23 inhibits 1-α hydroxylase', correct: false, explain: 'This is a correct action and does not lead to the wrong answer.' }
+    ]
+  },
+  {
+    prompt: '8. What is the net effect of FGF-23 on serum calcium?',
+    opts: [
+      { text: 'It tends to lower serum calcium by reducing calcitriol and intestinal absorption', correct: true, explain: 'By inhibiting 1-α hydroxylase, FGF-23 reduces calcitriol, which decreases intestinal calcium absorption.' },
+      { text: 'It directly increases serum calcium by bone resorption', correct: false, explain: 'FGF-23 does not directly increase bone resorption to raise calcium.' },
+      { text: 'It has no effect on calcium', correct: false, explain: 'FGF-23 indirectly lowers calcium by reducing calcitriol.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

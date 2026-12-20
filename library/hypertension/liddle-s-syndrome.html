@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liddle's Syndrome — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#4f46e5; /* Indigo theme for Genetics/Hypertension */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#eef2ff; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#3730a3); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(79,70,229,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#c7d2fe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Liddle's Syndrome</h1>
+      <p>Pseudohyperaldosteronism &amp; ENaC Gain-of-Function</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>28-year-old man with early-onset hypertension (since age 16). Family history: father died of stroke at 42, brother (age 23) has HTN. Exam shows BP 170/100. Labs: hypokalemia (3.1), metabolic alkalosis (HCO3 29), high urine K+ (89), low renin (0.5), and <strong>low aldosterone (6)</strong>.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">K 3.1</span>
+      <span class="lab-chip abn">HCO3 29</span>
+      <span class="lab-chip abn">Urine K 89</span>
+      <span class="lab-chip abn">Renin 0.5 (Low)</span>
+      <span class="lab-chip abn">Aldo 6 (Low)</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Liddle's Syndrome Pathophysiology
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        ENaC Gain-of-Function Causes Volume Expansion
+      </text>
+
+      <!-- Left: Normal Physiology -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f1f5f9" stroke="#64748b" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0f172a">Normal ENaC</text>
+        
+        <!-- Aldosterone -->
+        <rect x="80" y="70" width="140" height="34" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="150" y="92" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#1e3a8a">Aldosterone</text>
+        
+        <line x1="150" y1="104" x2="150" y2="126" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- ENaC -->
+        <rect x="80" y="128" width="140" height="34" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+        <text x="150" y="150" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#0f172a">ENaC Channel</text>
+        
+        <line x1="150" y1="162" x2="150" y2="184" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- Na reabsorption -->
+        <rect x="60" y="186" width="180" height="34" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="208" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Na+ Reabsorption</text>
+        
+        <text x="150" y="240" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">(Regulated by aldosterone)</text>
+
+        <!-- Negative feedback -->
+        <text x="150" y="310" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#16a34a">Volume expansion suppresses renin</text>
+        <text x="150" y="335" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#16a34a">and aldosterone appropriately</text>
+      </g>
+
+      <!-- Middle: Liddle's Syndrome -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#eef2ff" stroke="#4f46e5" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#312e81">Liddle's (ENaC Mut)</text>
+        
+        <!-- Aldosterone Low -->
+        <rect x="80" y="70" width="140" height="34" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+        <text x="150" y="92" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#475569">Aldosterone Low</text>
+        
+        <line x1="150" y1="104" x2="150" y2="126" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4"/>
+        
+        <!-- Mutated ENaC -->
+        <rect x="60" y="128" width="180" height="34" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="150" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Constitutively Active</text>
+        <text x="150" y="166" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">ENaC Channel</text>
+        
+        <line x1="150" y1="178" x2="150" y2="200" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- Excessive Na reabsorption -->
+        <rect x="60" y="202" width="180" height="34" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="224" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Excessive Na+ Reabsorption</text>
+        <text x="150" y="240" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">and K+ Excretion</text>
+
+        <text x="150" y="290" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Autosomal Dominant</text>
+        <text x="150" y="315" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Early HTN, Stroke, Hypokalemia</text>
+      </g>
+
+      <!-- Right: Treatment -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">Treatment</text>
+        
+        <!-- Amiloride -->
+        <rect x="30" y="80" width="240" height="60" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="105" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">Amiloride</text>
+        <text x="150" y="125" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">or Triamterene</text>
+
+        <line x1="150" y1="140" x2="150" y2="170" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <!-- Mechanism -->
+        <rect x="30" y="170" width="240" height="60" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <text x="150" y="195" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Directly blocks ENaC</text>
+        <text x="150" y="215" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">(Not an aldosterone antagonist)</text>
+
+        <line x1="150" y1="230" x2="150" y2="260" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <!-- Effect -->
+        <rect x="30" y="260" width="240" height="60" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="150" y="285" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#1e3a8a">Corrects HTN &amp; Hypokalemia</text>
+        <text x="150" y="305" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Spironolactone is ineffective</text>
+
+        <text x="150" y="360" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#dc2626">Avoid Spironolactone</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#312e81">Correct Answer: Liddle's Syndrome</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">ENaC gain-of-function mimics hyperaldosteronism with low renin and low aldosterone.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">Liddle's Syndrome</span></div>
+        <div class="row"><span class="k">Mutation</span><span class="v" id="iVal2">ENaC Gain-of-Function</span></div>
+        <div class="row"><span class="k">Labs</span><span class="v" id="iVal3">↓ Renin, ↓ Aldo, ↓ K+</span></div>
+        <div class="row"><span class="k">Treatment</span><span class="v" id="iVal4">Amiloride</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Features</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which would be the MOST likely cause of his hypertension and associated laboratory findings?</p>
+      <ul>
+        <li><strong>Patient:</strong> 28M with early-onset hypertension (since age 16), family history of early stroke and HTN.</li>
+        <li><strong>Labs:</strong> Hypokalemia (3.1), metabolic alkalosis (HCO3 29), high urine K+ (89), low renin (0.5), low aldosterone (6).</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Pseudohypoaldosteronism type II (Gordon's syndrome)</li>
+            <li>B. Liddle’s syndrome</li>
+            <li>C. Glucocorticoid remediable hypertension (GRA)</li>
+            <li>D. Gitelman’s syndrome</li>
+            <li>E. Primary hyperaldosteronism</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option B — Liddle's syndrome.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: DIFFERENTIAL -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>B. Liddle’s syndrome</h5>
+        <p><strong>Correct.</strong> Autosomal dominant gain-of-function mutation in the ENaC channel causes excessive sodium reabsorption and potassium excretion, mimicking hyperaldosteronism. However, because the channel is constitutively active, renin and aldosterone are suppressed. Treatment is amiloride.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Pseudohypoaldosteronism type II (Gordon's syndrome)</h5>
+        <p>Characterized by <strong>hyperkalemia</strong> and metabolic acidosis (opposite of this patient's hypokalemia and alkalosis).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Glucocorticoid remediable hypertension (GRA)</h5>
+        <p>Also causes early-onset hypertension and low renin, but aldosterone is <strong>high</strong> (not low) because it is ACTH-driven. Elevated 18-OH cortisol is the marker.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Gitelman’s syndrome</h5>
+        <p>Causes hypokalemia and metabolic alkalosis, but it is associated with <strong>hypotension</strong> (not hypertension), hypomagnesemia, and hypocalciuria.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Primary hyperaldosteronism</h5>
+        <p>Causes hypertension and hypokalemia, but aldosterone is <strong>high</strong> and renin is low. This patient has low aldosterone.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 3: FEATURES -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Key features of Liddle's Syndrome</p>
+      <ul>
+        <li><strong>Genetics:</strong> Autosomal dominant gain-of-function mutation in the ENaC (epithelial sodium channel) subunits (beta or gamma).</li>
+        <li><strong>Pathophysiology:</strong> The ENaC channel is constitutively active, leading to excessive sodium reabsorption in the distal nephron. This causes volume expansion, hypertension, and increased potassium excretion (hypokalemia). Because of volume expansion, renin and aldosterone are suppressed.</li>
+        <li><strong>Clinical:</strong> Early-onset severe hypertension, hypokalemia, metabolic alkalosis, and a family history of early cardiovascular events (stroke).</li>
+        <li><strong>Diagnosis:</strong> Low renin, low aldosterone, and a positive response to ENaC blockers (amiloride or triamterene). Spironolactone is ineffective because aldosterone is already suppressed.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Liddle's = Low Aldo, Low Renin, Low K+."</strong></li>
+        <li><strong>Treat with Amiloride (not spironolactone).</strong></li>
+        <li><strong>"Liddle's is a Liddle bit of aldosterone"</strong> (it's low because the channel is always open).</li>
+        <li><strong>Family history of early stroke + HTN + hypokalemia = Think Liddle's.</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>The "Low Renin, Low Aldosterone" Hypertension Differential:</strong> This is a classic ABIM testing concept. The board wants you to distinguish between the different causes of apparent mineralocorticoid excess.
+          <ul>
+            <li><strong>Liddle Syndrome:</strong> ENaC gain-of-function. Low renin, <strong>low aldosterone</strong>. Treatment: Amiloride.</li>
+            <li><strong>Geller's Syndrome (MR Mutation):</strong> Exacerbated by pregnancy (progesterone) and spironolactone. Low renin, <strong>low aldosterone</strong>. Treatment: Stop spiro, use amiloride.</li>
+            <li><strong>11&beta;-HSD2 Deficiency (AME):</strong> Cortisol activates MR (genetic or licorice ingestion). Low renin, <strong>low aldosterone</strong>. Treatment: Spironolactone or dexamethasone.</li>
+            <li><strong>Congenital Adrenal Hyperplasia (11&beta;-hydroxylase or 17&alpha;-hydroxylase deficiency):</strong> Low renin, low aldosterone, but with specific steroid profiles (e.g., elevated DOC or 11-deoxycortisol).</li>
+          </ul>
+        </li>
+        <li><strong>The Spironolactone Trap:</strong> The board expects you to know that spironolactone is <strong>ineffective</strong> in Liddle's syndrome because the pathology is downstream of the aldosterone receptor. Amiloride directly blocks the ENaC channel and is the treatment of choice.</li>
+        <li><strong>Family History Clue:</strong> A strong family history of early-onset hypertension and stroke (especially in a young patient) should prompt consideration of monogenic hypertension syndromes like Liddle's syndrome or GRA.</li>
+        <li><strong>Contrast with Gitelman and Gordon's:</strong>
+          <ul>
+            <li><strong>Gitelman:</strong> Hypotension, hypokalemia, hypomagnesemia, hypocalciuria.</li>
+            <li><strong>Gordon's (PHA II):</strong> Hypertension, <strong>hyperkalemia</strong>, metabolic acidosis.</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Liddle's syndrome</strong> is a monogenic cause of hypertension characterized by <strong>low renin, low aldosterone, and hypokalemia</strong>. It is caused by a gain-of-function mutation in ENaC. Treat with <strong>amiloride</strong>, not spironolactone.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the underlying genetic defect in Liddle\'s syndrome?',
+    opts: [
+      { text: 'A gain-of-function mutation in the ENaC channel', correct: true, explain: 'Liddle\'s syndrome is caused by a gain-of-function mutation in the epithelial sodium channel (ENaC), leading to excessive sodium reabsorption.' },
+      { text: 'A gain-of-function mutation in the mineralocorticoid receptor', correct: false, explain: 'This is Geller\'s syndrome.' },
+      { text: 'A chimeric gene causing ACTH-driven aldosterone', correct: false, explain: 'This is GRA.' }
+    ]
+  },
+  {
+    prompt: '2. What is the expected biochemical profile in Liddle\'s syndrome?',
+    opts: [
+      { text: 'Low renin, low aldosterone', correct: true, explain: 'Volume expansion from excessive ENaC activity suppresses renin and aldosterone.' },
+      { text: 'Low renin, high aldosterone', correct: false, explain: 'Seen in primary aldosteronism or GRA.' },
+      { text: 'High renin, high aldosterone', correct: false, explain: 'Seen in renal artery stenosis.' }
+    ]
+  },
+  {
+    prompt: '3. Which medication is first-line for Liddle\'s syndrome?',
+    opts: [
+      { text: 'Amiloride', correct: true, explain: 'Amiloride directly blocks the ENaC channel, correcting the sodium reabsorption and potassium loss.' },
+      { text: 'Spironolactone', correct: false, explain: 'Spironolactone is ineffective because aldosterone is already suppressed.' },
+      { text: 'Dexamethasone', correct: false, explain: 'Used for GRA.' }
+    ]
+  },
+  {
+    prompt: '4. How does Liddle\'s syndrome differ from GRA (Glucocorticoid Remediable Aldosteronism)?',
+    opts: [
+      { text: 'Aldosterone is low in Liddle\'s, but high in GRA.', correct: true, explain: 'GRA is ACTH-driven and produces high aldosterone, whereas Liddle\'s is an ENaC mutation with suppressed aldosterone.' },
+      { text: 'Liddle\'s is treated with dexamethasone.', correct: false, explain: 'GRA is treated with dexamethasone.' },
+      { text: 'Liddle\'s is associated with hyperkalemia.', correct: false, explain: 'Liddle\'s causes hypokalemia.' }
+    ]
+  },
+  {
+    prompt: '5. A patient with hypertension and hypokalemia is found to have hyperkalemia and metabolic acidosis. What is the likely diagnosis?',
+    opts: [
+      { text: 'Pseudohypoaldosteronism type II (Gordon\'s syndrome)', correct: true, explain: 'Gordon\'s syndrome causes hypertension with hyperkalemia and acidosis, not hypokalemia.' },
+      { text: 'Liddle\'s syndrome', correct: false, explain: 'Liddle\'s causes hypokalemia and alkalosis.' },
+      { text: 'Gitelman\'s syndrome', correct: false, explain: 'Gitelman\'s causes hypotension and hypokalemia.' }
+    ]
+  },
+  {
+    prompt: '6. A young patient with hypertension and hypokalemia has a strong family history of early stroke. Which monogenic cause should be suspected?',
+    opts: [
+      { text: 'Liddle\'s syndrome', correct: true, explain: 'Early-onset hypertension with a family history of stroke is a classic presentation of Liddle\'s syndrome.' },
+      { text: 'Primary aldosteronism', correct: false, explain: 'Typically presents in older adults and is not usually familial.' },
+      { text: 'Renal artery stenosis', correct: false, explain: 'Does not typically present with this specific familial pattern.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinacalcet-Induced Hypocalcemia — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0891b2; /* Cyan theme for Calcium/Endocrine */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#ecfeff; border-color:#a5f3fc; color:#155e75;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#cffafe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#ecfeff;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.cyan { border-left-color: var(--accent); background: #ecfeff; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#ecfeff,#cffafe);
+    border:1px solid #67e8f9; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#155e75;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#155e75; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#155e75); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(8,145,178,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#a5f3fc;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#67e8f9;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Cinacalcet-Induced Hypocalcemia</h1>
+      <p>Calcimimetics · Secondary hyperparathyroidism · ESKD on hemodialysis</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>62-year-old man with ESKD on hemodialysis and secondary hyperparathyroidism. Recently started on <strong>cinacalcet 30 mg daily</strong>. Now complains of <strong>"twitchy muscles" and facial numbness</strong>. Other meds: sevelamer, calcitriol, carvedilol, lisinopril, EPO, MVI. Recent labs: <strong>Ca 7.8 mg/dL, Phos 9.8 mg/dL, PTH 1265 pg/mL</strong>. What is the next step in management?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Ca 7.8</span>
+      <span class="lab-chip abn">Phos 9.8</span>
+      <span class="lab-chip abn">PTH 1265</span>
+      <span class="lab-chip abn">Twitchy · Numbness</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0891b2" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="caGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a5f3fc"/>
+          <stop offset="100%" stop-color="#0891b2"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Cinacalcet &amp; Hypocalcemia: Mechanism and Management
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Calcimimetic → ↑ CaSR sensitivity → ↓ PTH → ↓ bone resorption → ↓ serum calcium
+      </text>
+
+      <!-- ============ PANEL 1: MECHANISM ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#ecfeff" stroke="#0891b2" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#155e75">Mechanism of Cinacalcet</text>
+
+        <!-- CaSR -->
+        <rect x="56" y="46" width="228" height="52" rx="9" fill="#ffffff" stroke="#67e8f9" stroke-width="1.8"/>
+        <text x="170" y="66" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#155e75">Calcium-sensing receptor (CaSR)</text>
+        <text x="170" y="84" text-anchor="middle" font-family="Arial" font-size="10" fill="#0e7490">On parathyroid chief cells</text>
+
+        <line x1="170" y1="100" x2="170" y2="118" stroke="#0891b2" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+
+        <!-- Cinacalcet -->
+        <rect x="56" y="124" width="228" height="40" rx="8" fill="#cffafe" stroke="#0891b2" stroke-width="2"/>
+        <text x="170" y="149" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#155e75">Cinacalcet (calcimimetic)</text>
+
+        <line x1="170" y1="166" x2="170" y2="184" stroke="#0891b2" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+
+        <!-- PTH -->
+        <rect x="56" y="190" width="228" height="46" rx="8" fill="#ffffff" stroke="#67e8f9" stroke-width="1.8"/>
+        <text x="170" y="210" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#155e75">↓ PTH secretion</text>
+        <text x="170" y="228" text-anchor="middle" font-family="Arial" font-size="10" fill="#0e7490">Increased sensitivity to serum calcium</text>
+
+        <line x1="170" y1="238" x2="170" y2="256" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Bone resorption -->
+        <rect x="56" y="262" width="228" height="46" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="170" y="282" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">↓ Bone resorption</text>
+        <text x="170" y="300" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">Less calcium released into serum</text>
+
+        <line x1="170" y1="310" x2="170" y2="328" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Hypocalcemia -->
+        <rect x="56" y="334" width="228" height="48" rx="8" fill="#fecaca" stroke="#b91c1c" stroke-width="2.4"/>
+        <text x="170" y="356" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#991b1b">Hypocalcemia</text>
+        <text x="170" y="374" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">Especially with low baseline calcium</text>
+
+        <!-- note -->
+        <rect x="46" y="394" width="248" height="24" rx="6" fill="#ffffff" stroke="#0891b2" stroke-width="1.4"/>
+        <text x="170" y="410" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="800" fill="#155e75">Risk highest when pre-treatment Ca is low</text>
+      </g>
+
+      <!-- ============ PANEL 2: SYMPTOMS ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">Symptoms of Hypocalcemia</text>
+
+        <!-- Neuromuscular -->
+        <rect x="20" y="44" width="300" height="86" rx="9" fill="#ffffff" stroke="#f87171" stroke-width="1.8"/>
+        <text x="34" y="64" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">Neuromuscular irritability</text>
+        <text x="34" y="82" font-family="Arial" font-size="10" fill="#7f1d1d">• Perioral numbness</text>
+        <text x="34" y="98" font-family="Arial" font-size="10" fill="#7f1d1d">• Muscle twitching, cramps</text>
+        <text x="34" y="114" font-family="Arial" font-size="10" fill="#7f1d1d">• Carpopedal spasm, tetany</text>
+
+        <!-- Signs -->
+        <rect x="20" y="138" width="300" height="86" rx="9" fill="#ffffff" stroke="#f87171" stroke-width="1.8"/>
+        <text x="34" y="158" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">Clinical signs</text>
+        <text x="34" y="176" font-family="Arial" font-size="10" fill="#7f1d1d">• Chvostek sign (facial nerve tap)</text>
+        <text x="34" y="192" font-family="Arial" font-size="10" fill="#7f1d1d">• Trousseau sign (carpal spasm)</text>
+        <text x="34" y="208" font-family="Arial" font-size="10" fill="#7f1d1d">• Prolonged QT interval</text>
+
+        <!-- Severe -->
+        <rect x="20" y="232" width="300" height="86" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="252" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">Severe / emergency</text>
+        <text x="34" y="270" font-family="Arial" font-size="10" fill="#7f1d1d">• Laryngospasm</text>
+        <text x="34" y="286" font-family="Arial" font-size="10" fill="#7f1d1d">• Seizures</text>
+        <text x="34" y="302" font-family="Arial" font-size="10" fill="#7f1d1d">• Hypotension, arrhythmias</text>
+
+        <!-- In this patient -->
+        <rect x="20" y="328" width="300" height="60" rx="9" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+        <text x="170" y="350" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#155e75">This patient</text>
+        <text x="170" y="368" text-anchor="middle" font-family="Arial" font-size="10" fill="#0e7490">“Twitchy muscles” + facial numbness</text>
+        <text x="170" y="382" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#0891b2">→ symptomatic hypocalcemia</text>
+
+        <!-- note -->
+        <rect x="20" y="398" width="300" height="20" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+        <text x="170" y="412" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#334155">Do not dismiss as anxiety</text>
+      </g>
+
+      <!-- ============ PANEL 3: MANAGEMENT ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#166534">Management Algorithm</text>
+
+        <!-- Step 1 -->
+        <rect x="20" y="44" width="300" height="76" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.6"/>
+        <text x="34" y="64" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">Step 1 · Confirm and assess</text>
+        <text x="34" y="82" font-family="Arial" font-size="10" fill="#15803d">Check serum total AND ionized calcium</text>
+        <text x="34" y="98" font-family="Arial" font-size="10" fill="#15803d">Obtain ECG (QT prolongation?)</text>
+        <text x="34" y="114" font-family="Arial" font-size="10" font-weight="800" fill="#16a34a">→ Emergent ionized Ca if symptomatic</text>
+
+        <line x1="170" y1="120" x2="170" y2="142" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+
+        <!-- Step 2 -->
+        <rect x="20" y="148" width="300" height="86" rx="9" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+        <text x="34" y="168" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">Step 2 · Increase calcium delivery</text>
+        <text x="34" y="186" font-family="Arial" font-size="10" fill="#15803d">• Change dialysate to high-calcium bath</text>
+        <text x="34" y="202" font-family="Arial" font-size="10" fill="#15803d">• Give oral calcium carbonate if able</text>
+        <text x="34" y="218" font-family="Arial" font-size="10" fill="#15803d">• Consider IV calcium if severe</text>
+        <text x="34" y="232" font-family="Arial" font-size="10" font-weight="800" fill="#16a34a">✓ This is the best next step</text>
+
+        <line x1="170" y1="234" x2="170" y2="256" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+
+        <!-- Step 3 -->
+        <rect x="20" y="262" width="300" height="76" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="34" y="282" font-family="Arial" font-size="12.5" font-weight="800" fill="#78350f">Step 3 · Adjust cinacalcet</text>
+        <text x="34" y="300" font-family="Arial" font-size="10" fill="#92400e">Hold or reduce dose until Ca recovers</text>
+        <text x="34" y="316" font-family="Arial" font-size="10" fill="#92400e">Do NOT increase the dose now</text>
+
+        <line x1="170" y1="338" x2="170" y2="360" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+
+        <!-- Step 4 -->
+        <rect x="20" y="366" width="300" height="54" rx="9" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+        <text x="34" y="386" font-family="Arial" font-size="12" font-weight="800" fill="#166534">Step 4 · Reassess</text>
+        <text x="34" y="404" font-family="Arial" font-size="10" fill="#15803d">Repeat calcium and PTH after intervention</text>
+
+        <!-- note -->
+        <rect x="20" y="426" width="300" height="0" rx="0" fill="none"/>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#155e75">
+        Correct Answer: Change the Dialysis Bath to High Calcium and Check Emergent Calcium Levels
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Cinacalcet lowers PTH and can cause symptomatic hypocalcemia. The immediate step is to increase dialysate calcium and confirm the calcium level.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Do not increase cinacalcet (worsens hypocalcemia). Oral calcium is appropriate but dialysate change is fastest in an HD patient.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#0891b2" opacity="0.9">Board trap: dismissing symptoms as anxiety or attributing them to uremia instead of recognizing hypocalcemia.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Hypocalcemia Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Cause</span><span class="v">Cinacalcet</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v">↓ PTH → ↓ bone resorption</span></div>
+        <div class="row"><span class="k">Symptoms</span><span class="v">Twitching, numbness</span></div>
+        <div class="row"><span class="k">Next step</span><span class="v">High-Ca dialysate</span></div>
+        <div class="row"><span class="k">Also</span><span class="v">Check ionized Ca</span></div>
+        <div class="row"><span class="k">Avoid</span><span class="v">Increasing cinacalcet</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Mechanism</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Why Not Others</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">💊 Management</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">What is the next step in management?</p>
+      <ul>
+        <li><strong>A. Increase cinacalcet to 60 mg daily</strong> — would worsen hypocalcemia by further suppressing PTH.</li>
+        <li><strong>B. Repeat phosphorus and add aluminum hydroxide if >9</strong> — does not address the acute symptomatic hypocalcemia.</li>
+        <li><strong>C. Change dialysis bath to high calcium and send emergent serum/ionized calcium</strong> — <strong>correct.</strong></li>
+        <li><strong>D. Add gabapentin</strong> — treats neuropathic pain, not hypocalcemia.</li>
+        <li><strong>E. Reassure that this is anxiety</strong> — dismisses real symptoms of hypocalcemia.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why C wins</h5>
+        <p>This patient has <strong>symptomatic hypocalcemia</strong> (twitchy muscles, facial numbness) after starting cinacalcet. The fastest way to raise serum calcium in a hemodialysis patient is to <strong>increase the calcium concentration of the dialysate</strong> and simultaneously <strong>confirm the calcium level with an emergent ionized calcium</strong>. Oral calcium can be added, but dialysate change is immediate and definitive in this setting.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: MECHANISM -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">How cinacalcet causes hypocalcemia</p>
+
+      <div class="diff-card cyan">
+        <h5>1. Calcimimetic action</h5>
+        <p>Cinacalcet is a <strong>calcimimetic</strong>. It binds to the <strong>calcium-sensing receptor (CaSR)</strong> on parathyroid chief cells and increases its sensitivity to extracellular calcium. This causes a <strong>decrease in PTH secretion</strong>.</p>
+      </div>
+
+      <div class="diff-card cyan">
+        <h5>2. Reduced bone resorption</h5>
+        <p>PTH normally stimulates osteoclasts and increases bone resorption, releasing calcium into the serum. When cinacalcet lowers PTH, bone resorption falls, and less calcium enters the circulation.</p>
+      </div>
+
+      <div class="diff-card cyan">
+        <h5>3. Hypocalcemia risk</h5>
+        <p>The result can be <strong>hypocalcemia</strong>, especially in patients with a low baseline serum calcium, high PTH, or concurrent use of other calcium-lowering therapies. Symptomatic hypocalcemia (numbness, twitching, tetany, seizures) requires prompt correction.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. Why this patient is at risk</h5>
+        <p>His pre-treatment calcium was <strong>7.8 mg/dL</strong> — already low. Starting cinacalcet in this setting is a known risk factor for symptomatic hypocalcemia. Guidelines recommend measuring calcium within 1 week of initiation and adjusting therapy accordingly.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Management principles</h5>
+        <p>In hemodialysis patients, the fastest way to raise calcium is to <strong>increase dialysate calcium</strong>. Oral calcium carbonate can also be used. Cinacalcet should be <strong>held or reduced</strong> until calcium normalizes. Severe symptoms may require IV calcium.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: WHY NOT OTHERS -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card wrong">
+        <h5>A. Increase cinacalcet to 60 mg daily</h5>
+        <p>Increasing the dose would <strong>further suppress PTH</strong> and worsen hypocalcemia. This is the opposite of what is needed.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Repeat phosphorus and add aluminum hydroxide</h5>
+        <p>Hyperphosphatemia is present (9.8), but the acute problem is symptomatic hypocalcemia. Aluminum hydroxide is not first-line for hyperphosphatemia in the modern era (risk of aluminum toxicity) and does not treat hypocalcemia.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>C. High-calcium dialysate and emergent ionized calcium — correct</h5>
+        <p>Rapidly raises serum calcium in an HD patient and confirms the diagnosis. This is the most appropriate immediate step.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Gabapentin</h5>
+        <p>Gabapentin is used for neuropathic pain and does not treat hypocalcemia. It would not address the underlying problem.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Reassurance that this is anxiety</h5>
+        <p>The symptoms are classic for hypocalcemia (perioral numbness, muscle twitching). Dismissing them as anxiety would delay treatment and risk progression to tetany or seizures.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: MANAGEMENT -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Stepwise approach to cinacalcet-induced hypocalcemia</p>
+
+      <div class="diff-card cyan">
+        <h5>Step 1: Confirm and assess severity</h5>
+        <p>Check <strong>serum total calcium and ionized calcium</strong>. Obtain an ECG (QT prolongation). Assess for symptoms: perioral numbness, twitching, tetany, seizures. Symptomatic hypocalcemia is an emergency.</p>
+      </div>
+
+      <div class="diff-card cyan">
+        <h5>Step 2: Increase calcium delivery</h5>
+        <p>In a hemodialysis patient, the fastest route is to <strong>change the dialysate to a high-calcium bath</strong>. This directly raises serum calcium during the next session. <strong>Oral calcium carbonate</strong> can be given if the patient can take oral medications. IV calcium gluconate is reserved for severe symptomatic cases.</p>
+      </div>
+
+      <div class="diff-card cyan">
+        <h5>Step 3: Adjust cinacalcet</h5>
+        <p><strong>Hold or reduce</strong> cinacalcet until calcium recovers. Do not increase the dose. Reassess calcium and PTH after the intervention.</p>
+      </div>
+
+      <div class="diff-card cyan">
+        <h5>Step 4: Monitor and prevent recurrence</h5>
+        <p>Measure calcium within 1 week of starting cinacalcet and after any dose change. Ensure adequate vitamin D (calcitriol is already prescribed). Consider phosphate binders and dietary phosphate restriction for hyperphosphatemia.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>Special considerations</h5>
+        <p>Cinacalcet is generally reserved for secondary hyperparathyroidism when PTH is very high and other measures are inadequate. It should not be started if calcium is already low. In this patient, the pre-treatment calcium of 7.8 was a warning sign.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · DISMISSING SYMPTOMS</span>
+        <h5>“Twitchy muscles and numbness — must be anxiety or uremia”</h5>
+        <p>In a patient on cinacalcet with a low calcium, these symptoms are classic for hypocalcemia. Dismissing them delays treatment and risks serious complications.</p>
+        <div class="reframe"><strong>Beat it:</strong> Always consider hypocalcemia in a patient on cinacalcet with neuromuscular symptoms.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · INCREASING THE CINACALCET</span>
+        <h5>“PTH is 1265 — push the dose higher”</h5>
+        <p>The high PTH might tempt you to increase cinacalcet. But the patient is now hypocalcemic and symptomatic. The dose should be held or reduced, not increased.</p>
+        <div class="reframe"><strong>Beat it:</strong> Treat the hypocalcemia first. Do not increase a drug that lowers calcium.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · FOCUSING ON PHOSPHORUS</span>
+        <h5>“Phosphorus is 9.8 — add aluminum hydroxide”</h5>
+        <p>Hyperphosphatemia is important, but it is not the acute emergency. Symptomatic hypocalcemia requires immediate calcium replacement. Aluminum hydroxide is not first-line and does not treat hypocalcemia.</p>
+        <div class="reframe"><strong>Beat it:</strong> Prioritize the acute symptomatic problem (hypocalcemia) over the chronic one (hyperphosphatemia).</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · MISSING THE IONIZED CALCIUM</span>
+        <h5>“Total calcium is 7.8 — that's enough information”</h5>
+        <p>In ESKD, total calcium can be misleading due to hypoalbuminemia and acid-base shifts. <strong>Ionized calcium</strong> is the physiologically active fraction and should be measured in symptomatic patients.</p>
+        <div class="reframe"><strong>Beat it:</strong> Check ionized calcium when symptoms suggest hypocalcemia.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE GABAPENTIN DISTRACTOR</span>
+        <h5>“Maybe this is neuropathic pain — give gabapentin”</h5>
+        <p>Gabapentin treats neuropathic pain, not hypocalcemia. The symptoms here are neuromuscular irritability from low calcium.</p>
+        <div class="reframe"><strong>Beat it:</strong> Match the drug to the mechanism. Gabapentin does not raise calcium.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · NOT KNOWING THE DIALYSATE OPTION</span>
+        <h5>“Just give IV calcium”</h5>
+        <p>IV calcium is appropriate for severe symptomatic hypocalcemia, but the fastest and most specific intervention in a hemodialysis patient is to <strong>increase the dialysate calcium</strong>. This is a unique advantage of HD and should be the first step.</p>
+        <div class="reframe"><strong>Beat it:</strong> In an HD patient, think of the dialysate as a therapeutic tool.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Recognize cinacalcet as a cause of hypocalcemia</strong>, especially with low baseline calcium.</li>
+          <li><strong>Identify symptoms of hypocalcemia</strong>: perioral numbness, muscle twitching, tetany, seizures.</li>
+          <li><strong>Know the fastest way to raise calcium in an HD patient</strong>: high-calcium dialysate.</li>
+          <li><strong>Know to check ionized calcium</strong> in symptomatic patients.</li>
+          <li><strong>Know not to increase cinacalcet</strong> during hypocalcemia.</li>
+          <li><strong>Prioritize acute symptomatic hypocalcemia</strong> over chronic hyperphosphatemia.</li>
+          <li><strong>Avoid dismissing symptoms as anxiety</strong> or attributing them to uremia.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card cyan" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about drug side effects test whether you can <strong>connect the mechanism to the clinical picture and act on it</strong>. Cinacalcet lowers calcium — so when a patient on cinacalcet develops neuromuscular symptoms, the answer is almost always to raise calcium, not to increase the drug.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Cinacalcet lowers calcium — don’t increase it when Ca is low.”</strong></li>
+        <li><strong>“Twitchy + numb on cinacalcet = hypocalcemia.”</strong></li>
+        <li><strong>“Fastest fix in HD: high-calcium dialysate.”</strong></li>
+        <li><strong>“Check ionized calcium when symptoms suggest hypocalcemia.”</strong></li>
+        <li><strong>“Treat the acute emergency first, then the chronic phosphorus.”</strong></li>
+        <li><strong>“Don’t call it anxiety — call it calcium.”</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Cinacalcet</strong> can cause <strong>symptomatic hypocalcemia</strong>, especially in patients with a low baseline serum calcium. In a hemodialysis patient, the fastest way to raise calcium is to <strong>increase the calcium concentration of the dialysate</strong> and to <strong>check an emergent ionized calcium</strong>. Do not increase cinacalcet; hold or reduce it. Oral calcium can be added. Dismissing the symptoms as anxiety is a dangerous trap.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A patient on cinacalcet develops perioral numbness and muscle twitching. What is the most likely cause?',
+    opts: [
+      { text: 'Hypocalcemia', correct: true, explain: 'Cinacalcet lowers PTH and can cause symptomatic hypocalcemia, presenting with neuromuscular irritability.' },
+      { text: 'Hyperkalemia', correct: false, explain: 'Hyperkalemia causes weakness and arrhythmias, not typically perioral numbness.' },
+      { text: 'Anxiety', correct: false, explain: 'Anxiety does not cause these classic hypocalcemic symptoms.' }
+    ]
+  },
+  {
+    prompt: '2. What is the fastest way to raise serum calcium in a hemodialysis patient with symptomatic hypocalcemia?',
+    opts: [
+      { text: 'Increase the calcium concentration of the dialysate', correct: true, explain: 'High-calcium dialysate directly raises serum calcium during dialysis and is the most rapid intervention.' },
+      { text: 'Give oral calcium carbonate', correct: false, explain: 'Oral calcium works but is slower than dialysate change.' },
+      { text: 'Increase cinacalcet', correct: false, explain: 'This would worsen hypocalcemia.' }
+    ]
+  },
+  {
+    prompt: '3. Why is increasing cinacalcet inappropriate in this patient?',
+    opts: [
+      { text: 'It would further lower PTH and worsen hypocalcemia', correct: true, explain: 'Cinacalcet lowers calcium; increasing it in a hypocalcemic patient is harmful.' },
+      { text: 'It would cause hyperkalemia', correct: false, explain: 'Cinacalcet does not directly cause hyperkalemia.' },
+      { text: 'It would increase phosphorus', correct: false, explain: 'Cinacalcet lowers PTH and may lower phosphorus, not raise it.' }
+    ]
+  },
+  {
+    prompt: '4. Which lab should be checked emergently in a patient with suspected hypocalcemia?',
+    opts: [
+      { text: 'Ionized calcium', correct: true, explain: 'Ionized calcium reflects the physiologically active fraction and is crucial in symptomatic patients.' },
+      { text: 'Serum magnesium', correct: false, explain: 'Magnesium is important but does not confirm hypocalcemia.' },
+      { text: 'Serum phosphorus', correct: false, explain: 'Phosphorus is relevant but not the emergent test for hypocalcemia.' }
+    ]
+  },
+  {
+    prompt: '5. Which board trap is most likely to cause a delay in treatment?',
+    opts: [
+      { text: 'Dismissing the symptoms as anxiety or uremia', correct: true, explain: 'These symptoms are classic for hypocalcemia; dismissing them delays treatment.' },
+      { text: 'Checking the ionized calcium', correct: false, explain: 'Checking ionized calcium is appropriate and speeds diagnosis.' },
+      { text: 'Changing the dialysate calcium', correct: false, explain: 'This is the correct treatment and does not delay care.' }
+    ]
+  },
+  {
+    prompt: '6. Which patient is at highest risk of cinacalcet-induced hypocalcemia?',
+    opts: [
+      { text: 'A patient with a low baseline serum calcium', correct: true, explain: 'Low pre-treatment calcium is a major risk factor for symptomatic hypocalcemia after starting cinacalcet.' },
+      { text: 'A patient with a high baseline serum calcium', correct: false, explain: 'High baseline calcium is protective, not a risk factor.' },
+      { text: 'A patient with normal PTH', correct: false, explain: 'Cinacalcet is typically used when PTH is high; normal PTH is not the risk factor.' }
+    ]
+  },
+  {
+    prompt: '7. What is the mechanism by which cinacalcet lowers serum calcium?',
+    opts: [
+      { text: 'It increases CaSR sensitivity, lowering PTH and reducing bone resorption', correct: true, explain: 'Lower PTH leads to less bone resorption and lower serum calcium.' },
+      { text: 'It directly chelates calcium', correct: false, explain: 'Cinacalcet does not chelate calcium.' },
+      { text: 'It increases urinary calcium excretion', correct: false, explain: 'In ESKD, urinary excretion is not the mechanism.' }
+    ]
+  },
+  {
+    prompt: '8. What is the best next step in management for this patient?',
+    opts: [
+      { text: 'Change to high-calcium dialysate and check emergent ionized calcium', correct: true, explain: 'This is the fastest and most appropriate step for symptomatic hypocalcemia in an HD patient.' },
+      { text: 'Increase cinacalcet to 60 mg', correct: false, explain: 'This would worsen hypocalcemia.' },
+      { text: 'Add gabapentin for the twitching', correct: false, explain: 'Gabapentin does not treat hypocalcemia.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

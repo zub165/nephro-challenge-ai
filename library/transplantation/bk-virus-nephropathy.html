@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BK Virus Nephropathy — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#7c3aed; /* Violet theme for Transplant Infectious Disease */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#f5f3ff; border-color:#ddd6fe; color:#5b21b6;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ede9fe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#f5f3ff;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.violet { border-left-color: var(--accent); background: #f5f3ff; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#f5f3ff,#ede9fe);
+    border:1px solid #c4b5fd; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#5b21b6;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#5b21b6; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#4c1d95); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(124,58,237,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#ddd6fe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#c4b5fd;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>BK Polyomavirus Nephropathy</h1>
+      <p>Post-treatment AKI · Nuclear inclusions · Chronic inflammation</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>40-year-old man, <strong>1 year post renal transplant</strong>. Recently treated for <strong>acute cellular rejection, type 2</strong>. Maintenance immunosuppression was increased. Creatinine <strong>initially improved</strong>, but has <strong>risen again 2 months later</strong>. A biopsy is performed. What are the <strong>most likely findings</strong>?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">1 yr post-tx</span>
+      <span class="lab-chip abn">Post-rejection ↑ IS</span>
+      <span class="lab-chip abn">Cr rising again</span>
+      <span class="lab-chip abn">Biopsy findings?</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c3aed" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="tubGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ddd6fe"/>
+          <stop offset="100%" stop-color="#7c3aed"/>
+        </linearGradient>
+        <linearGradient id="nucGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fecaca"/>
+          <stop offset="100%" stop-color="#b91c1c"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        BK Virus Nephropathy: After Intensified Immunosuppression
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Nuclear inclusions in tubular epithelial cells + chronic inflammation · Rising Cr after treating rejection
+      </text>
+
+      <!-- ============ PANEL 1: THE TIMELINE ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#4c1d95">The Timeline</text>
+
+        <!-- Step 1 -->
+        <rect x="20" y="44" width="300" height="52" rx="8" fill="#ffffff" stroke="#a78bfa" stroke-width="1.8"/>
+        <text x="34" y="64" font-family="Arial" font-size="11.5" font-weight="800" fill="#4c1d95">1. 1 year post-transplant</text>
+        <text x="34" y="82" font-family="Arial" font-size="10" fill="#6d28d9">Stable graft function</text>
+
+        <line x1="170" y1="96" x2="170" y2="112" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrowViolet)"/>
+
+        <!-- Step 2 -->
+        <rect x="20" y="118" width="300" height="52" rx="8" fill="#ffffff" stroke="#a78bfa" stroke-width="1.8"/>
+        <text x="34" y="138" font-family="Arial" font-size="11.5" font-weight="800" fill="#4c1d95">2. Acute cellular rejection, type 2</text>
+        <text x="34" y="156" font-family="Arial" font-size="10" fill="#6d28d9">Endothelialitis on biopsy</text>
+
+        <line x1="170" y1="170" x2="170" y2="186" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrowViolet)"/>
+
+        <!-- Step 3 -->
+        <rect x="20" y="192" width="300" height="52" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="34" y="212" font-family="Arial" font-size="11.5" font-weight="800" fill="#78350f">3. Immunosuppression increased</text>
+        <text x="34" y="230" font-family="Arial" font-size="10" fill="#92400e">↑ IS = ↑ risk of opportunistic infection</text>
+
+        <line x1="170" y1="244" x2="170" y2="260" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+
+        <!-- Step 4 -->
+        <rect x="20" y="266" width="300" height="52" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="34" y="286" font-family="Arial" font-size="11.5" font-weight="800" fill="#166534">4. Creatinine initially improves</text>
+        <text x="34" y="304" font-family="Arial" font-size="10" fill="#15803d">Rejection responding to therapy</text>
+
+        <line x1="170" y1="318" x2="170" y2="334" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Step 5 -->
+        <rect x="20" y="340" width="300" height="66" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.4"/>
+        <text x="170" y="362" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">5. Creatinine rises again at 2 months</text>
+        <text x="170" y="380" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">New graft dysfunction on intensified IS</text>
+        <text x="170" y="396" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">→ Think BK virus nephropathy</text>
+
+        <!-- Note -->
+        <rect x="20" y="414" width="300" height="0" rx="0" fill="none"/>
+      </g>
+
+      <!-- ============ PANEL 2: BK VIRUS HISTOLOGY ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">BK Virus Histology</text>
+
+        <!-- Tubule -->
+        <rect x="30" y="48" width="280" height="130" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="170" y="68" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#4c1d95">Tubular epithelial cells</text>
+
+        <!-- Cells -->
+        <ellipse cx="80" cy="112" rx="22" ry="26" fill="url(#tubGrad)" opacity="0.35" stroke="#7c3aed" stroke-width="1.5"/>
+        <ellipse cx="140" cy="112" rx="22" ry="26" fill="url(#tubGrad)" opacity="0.35" stroke="#7c3aed" stroke-width="1.5"/>
+        <ellipse cx="200" cy="112" rx="22" ry="26" fill="url(#tubGrad)" opacity="0.35" stroke="#7c3aed" stroke-width="1.5"/>
+        <ellipse cx="260" cy="112" rx="22" ry="26" fill="url(#tubGrad)" opacity="0.35" stroke="#7c3aed" stroke-width="1.5"/>
+
+        <!-- Nuclei with inclusions -->
+        <circle cx="80" cy="112" r="9" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+        <circle cx="80" cy="112" r="4.5" fill="url(#nucGrad)"/>
+
+        <circle cx="140" cy="112" r="9" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+        <circle cx="140" cy="112" r="4.5" fill="url(#nucGrad)"/>
+
+        <circle cx="200" cy="112" r="9" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+        <circle cx="200" cy="112" r="4.5" fill="url(#nucGrad)"/>
+
+        <circle cx="260" cy="112" r="9" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+        <circle cx="260" cy="112" r="4.5" fill="url(#nucGrad)"/>
+
+        <text x="170" y="160" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#991b1b">Nuclear inclusions (viral cytopathic effect)</text>
+
+        <!-- Inflammation -->
+        <rect x="30" y="192" width="280" height="86" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+        <text x="170" y="212" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#334155">Tubulointerstitial inflammation</text>
+        <!-- lymphocytes -->
+        <circle cx="70" cy="240" r="5" fill="#7c3aed"/>
+        <circle cx="90" cy="250" r="5" fill="#7c3aed"/>
+        <circle cx="110" cy="235" r="5" fill="#7c3aed"/>
+        <circle cx="150" cy="246" r="5" fill="#7c3aed"/>
+        <circle cx="180" cy="236" r="5" fill="#7c3aed"/>
+        <circle cx="210" cy="250" r="5" fill="#7c3aed"/>
+        <circle cx="240" cy="238" r="5" fill="#7c3aed"/>
+        <circle cx="265" cy="250" r="5" fill="#7c3aed"/>
+        <text x="170" y="268" text-anchor="middle" font-family="Arial" font-size="9" fill="#475569">Chronic inflammation — lymphocytes in the interstitium</text>
+
+        <!-- Key box -->
+        <rect x="30" y="290" width="280" height="88" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.4"/>
+        <text x="170" y="312" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#166534">Hallmark of BK nephropathy</text>
+        <text x="170" y="332" text-anchor="middle" font-family="Arial" font-size="10" fill="#15803d">Nuclear inclusions in tubular epithelial cells</text>
+        <text x="170" y="350" text-anchor="middle" font-family="Arial" font-size="10" fill="#15803d">+ chronic tubulointerstitial inflammation</text>
+        <text x="170" y="368" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#16a34a">Confirmed by SV40 stain or BK PCR</text>
+
+        <!-- Note -->
+        <rect x="30" y="390" width="280" height="32" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="170" y="410" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#334155">Risk factor: increased immunosuppression</text>
+      </g>
+
+      <!-- ============ PANEL 3: FIVE OPTIONS ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">The Five Options</text>
+
+        <!-- A -->
+        <rect x="18" y="42" width="304" height="60" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="32" y="62" font-family="Arial" font-size="11.5" font-weight="800" fill="#78350f">A. Tubulitis</text>
+        <text x="32" y="80" font-family="Arial" font-size="9.5" fill="#92400e">Acute T-cell rejection, type 1</text>
+        <text x="32" y="96" font-family="Arial" font-size="9" font-weight="700" fill="#b45309">△ Possible, but less likely after successful tx</text>
+
+        <!-- B -->
+        <rect x="18" y="110" width="304" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="32" y="132" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">B. Nuclear inclusions in tubular cells</text>
+        <text x="32" y="150" font-family="Arial" font-size="12" font-weight="800" fill="#166534">+ chronic inflammation</text>
+        <text x="32" y="168" font-family="Arial" font-size="9.5" fill="#15803d">BK virus nephropathy</text>
+        <text x="32" y="188" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT</text>
+
+        <!-- C -->
+        <rect x="18" y="204" width="304" height="66" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="224" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">C. Nuclear inclusions + acute necrosis</text>
+        <text x="32" y="242" font-family="Arial" font-size="9.5" fill="#7f1d1d">Adenovirus (rare, not IS-related)</text>
+        <text x="32" y="258" font-family="Arial" font-size="9" font-weight="700" fill="#b91c1c">✕ Wrong pattern</text>
+
+        <!-- D -->
+        <rect x="18" y="278" width="304" height="60" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="32" y="298" font-family="Arial" font-size="11.5" font-weight="800" fill="#78350f">D. Endothelialitis</text>
+        <text x="32" y="316" font-family="Arial" font-size="9.5" fill="#92400e">Acute T-cell rejection, type 2</text>
+        <text x="32" y="332" font-family="Arial" font-size="9" font-weight="700" fill="#b45309">△ Already treated — unlikely to recur</text>
+
+        <!-- E -->
+        <rect x="18" y="346" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="366" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">E. Mixed inflammation with eosinophils</text>
+        <text x="32" y="384" font-family="Arial" font-size="9.5" fill="#7f1d1d">Drug hypersensitivity (e.g., PPI, antibiotics)</text>
+        <text x="32" y="400" font-family="Arial" font-size="9" font-weight="700" fill="#b91c1c">✕ Not linked to IS regimen change</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#4c1d95">
+        Correct Answer: Nuclear Inclusions in Tubular Epithelial Cells with Chronic Inflammation
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        After intensified immunosuppression for rejection, rising creatinine suggests BK polyomavirus nephropathy.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Biopsy shows nuclear inclusions in tubular cells + chronic tubulointerstitial inflammation. Confirmed by SV40 stain or BK PCR.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#7c3aed" opacity="0.9">Board trap: choosing tubulitis/endothelialitis (rejection) instead of the opportunistic infection that arises from treating rejection.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">BK Virus Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v">BK polyomavirus nephropathy</span></div>
+        <div class="row"><span class="k">Key risk</span><span class="v">↑ Immunosuppression</span></div>
+        <div class="row"><span class="k">Timeline</span><span class="v">Months–1 year post-tx</span></div>
+        <div class="row"><span class="k">Histology</span><span class="v">Nuclear inclusions + chronic inflammation</span></div>
+        <div class="row"><span class="k">Confirm</span><span class="v">SV40 stain · BK PCR</span></div>
+        <div class="row"><span class="k">Management</span><span class="v">Reduce immunosuppression</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 BK Histology</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">💊 Management</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">What are the most likely biopsy findings?</p>
+      <ul>
+        <li><strong>A. Tubulitis</strong> — Characteristic of acute T-cell mediated rejection, type 1. Possible, but less likely after successful treatment of rejection.</li>
+        <li><strong>B. Nuclear inclusions in tubular epithelial cells with chronic inflammation</strong> — <strong>Correct.</strong></li>
+        <li><strong>C. Nuclear inclusions with acute necrotizing inflammation</strong> — Adenovirus. Rare and not classically linked to changes in immunosuppression.</li>
+        <li><strong>D. Endothelialitis</strong> — Characteristic of acute T-cell mediated rejection, type 2. Already treated; unlikely to recur immediately.</li>
+        <li><strong>E. Mixed interstitial inflammation with eosinophils</strong> — Drug hypersensitivity. Not linked to immunosuppression changes.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why B wins</h5>
+        <p>After successful treatment of acute cellular rejection, this patient's immunosuppression was <strong>increased</strong> — the major risk factor for <strong>BK polyomavirus nephropathy</strong>. When the creatinine <strong>rises again 2 months later</strong>, BK nephropathy is the classic culprit. The biopsy shows <strong>nuclear inclusions in tubular epithelial cells</strong> (viral cytopathic effect) with <strong>chronic tubulointerstitial inflammation</strong>. Diagnosis is confirmed by <strong>SV40 immunohistochemistry</strong> or BK viral load in blood/urine.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: BK HISTOLOGY -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">What BK virus nephropathy looks like</p>
+
+      <div class="diff-card violet">
+        <h5>1. Nuclear inclusions in tubular epithelial cells</h5>
+        <p>BK virus replicates in tubular epithelial cells, producing characteristic <strong>intranuclear inclusions</strong>. The classic description is a large, homogenous "ground-glass" inclusion surrounded by a halo ("decoy cells" are the urinary equivalent).</p>
+      </div>
+
+      <div class="diff-card violet">
+        <h5>2. Chronic tubulointerstitial inflammation</h5>
+        <p>An inflammatory infiltrate of lymphocytes, plasma cells, and macrophages develops in the interstitium, leading to <strong>tubular atrophy and interstitial fibrosis</strong> over time — the chronic changes that cause irreversible graft dysfunction.</p>
+      </div>
+
+      <div class="diff-card violet">
+        <h5>3. Confirm with SV40 or BK PCR</h5>
+        <p><strong>SV40 immunohistochemistry</strong> cross-reacts with BK virus and highlights infected nuclei. <strong>BK viral load</strong> in blood or urine is used for non-invasive diagnosis and monitoring.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. Differentiating BK from rejection</h5>
+        <p>BK nephropathy can mimic rejection. Both can show tubulointerstitial inflammation. The key is the presence of <strong>nuclear inclusions</strong> and positive <strong>SV40 staining</strong>. Urine cytology showing <strong>decoy cells</strong> also supports BK.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Risk factors</h5>
+        <p><strong>Increased immunosuppression</strong> (especially after treatment of rejection), <strong>older donor kidney</strong>, <strong>BK seropositivity</strong>, and <strong>reduced graft function</strong> all raise the risk. This patient's recent intensification of immunosuppression is the key trigger.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Matching biopsy findings to diagnosis</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Finding</th><th>Diagnosis</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="hl">Nuclear inclusions + chronic inflammation</td>
+            <td class="hl"><strong>BK polyomavirus nephropathy</strong></td>
+          </tr>
+          <tr>
+            <td>Nuclear inclusions + acute necrotizing inflammation</td>
+            <td>Adenovirus</td>
+          </tr>
+          <tr>
+            <td>Tubulitis (lymphocytes invading tubules)</td>
+            <td>Acute T-cell mediated rejection (type 1)</td>
+          </tr>
+          <tr>
+            <td>Endothelialitis (lymphocytes in intima)</td>
+            <td>Acute T-cell mediated rejection (type 2)</td>
+          </tr>
+          <tr>
+            <td>Interstitial inflammation + eosinophils</td>
+            <td>Drug hypersensitivity</td>
+          </tr>
+          <tr>
+            <td>Interstitial fibrosis + tubular atrophy</td>
+            <td>Chronic allograft nephropathy</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>The pattern recognition</h5>
+        <p><strong>Nuclear inclusions</strong> point to a viral infection. The type of inflammation tells you which virus: <strong>chronic inflammation = BK</strong>; <strong>acute necrotizing = adenovirus</strong>. Non-viral findings point to rejection, drugs, or chronic changes.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: MANAGEMENT -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to handle BK nephropathy</p>
+
+      <div class="diff-card violet">
+        <h5>1. Reduce immunosuppression</h5>
+        <p>The cornerstone of therapy is <strong>reducing immunosuppression</strong> to allow the immune system to control the virus. This may include lowering tacrolimus, mycophenolate, or stopping a calcineurin inhibitor temporarily. Balance is key — too much reduction risks rejection.</p>
+      </div>
+
+      <div class="diff-card violet">
+        <h5>2. Monitor BK viral load</h5>
+        <p>Serial <strong>BK PCR</strong> in blood is used to track response. A declining viral load suggests the immune system is regaining control. If the viral load continues to rise or graft function worsens, consider biopsy to assess for persistent infection versus rejection.</p>
+      </div>
+
+      <div class="diff-card violet">
+        <h5>3. Consider switching immunosuppressants</h5>
+        <p>Some centers switch from tacrolimus to <strong>sirolimus</strong> (mTOR inhibitor) or from MMF to a lower dose of another agent, because mTOR inhibitors may have some anti-BK activity. Evidence is limited, and the choice should be individualized.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. Antiviral therapy</h5>
+        <p>There is <strong>no proven antiviral therapy</strong> for BK virus. Cidofovir, leflunomide, and IVIG have been used with variable results but are not standard of care. <strong>Reducing immunosuppression remains the primary treatment.</strong></p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Prevention</h5>
+        <p>Screen high-risk patients (e.g., those with intensified immunosuppression, older donors) with <strong>BK PCR</strong> at regular intervals. Early detection allows preemptive reduction of immunosuppression before significant graft damage occurs.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · RECURRENT REJECTION</span>
+        <h5>"The creatinine is rising again — it must be recurrent rejection"</h5>
+        <p>Recurrent rejection is possible, but the timeline — rising creatinine <strong>after intensifying immunosuppression</strong> — is the classic setup for an <strong>opportunistic infection</strong>. BK nephropathy is the most important of these in the post-rejection setting.</p>
+        <div class="reframe"><strong>Beat it:</strong> Think BK virus whenever immunosuppression has recently been increased and the creatinine rises again.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · TUBULITIS</span>
+        <h5>"Tubulitis is the answer — rejection"</h5>
+        <p>Tubulitis is the hallmark of acute T-cell mediated rejection. But this patient was treated for rejection <strong>type 2</strong>, and the new lesion arises in the setting of intensified immunosuppression. That points to BK virus, whose hallmark is <strong>nuclear inclusions</strong>.</p>
+        <div class="reframe"><strong>Beat it:</strong> Look for nuclear inclusions — the viral signature.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · ADENOVIRUS</span>
+        <h5>"Nuclear inclusions + inflammation = adenovirus"</h5>
+        <p>Adenovirus also causes nuclear inclusions, but its inflammatory pattern is <strong>acute necrotizing</strong>, not chronic. Adenovirus is rare in transplant patients and not typically driven by changes in immunosuppression. BK virus has a <strong>chronic inflammatory</strong> pattern.</p>
+        <div class="reframe"><strong>Beat it:</strong> BK = chronic inflammation · Adenovirus = acute necrotizing.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · ENDOTHELIALITIS</span>
+        <h5>"Endothelialitis is type 2 rejection"</h5>
+        <p>Endothelialitis does define type 2 rejection, but this patient was <em>already treated</em> for type 2 rejection. The new lesion after intensified immunosuppression is more consistent with an opportunistic infection.</p>
+        <div class="reframe"><strong>Beat it:</strong> Consider the entire timeline — post-treatment changes the differential.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · EOSINOPHILS</span>
+        <h5>"Eosinophils mean drug reaction"</h5>
+        <p>Eosinophilic interstitial nephritis is indeed drug hypersensitivity, but there is <strong>no new drug</strong> implicated here. The key trigger is <strong>increased immunosuppression</strong>, which points to an opportunistic viral infection.</p>
+        <div class="reframe"><strong>Beat it:</strong> Link the pathology to the recent management change.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · IGNORING THE AMPLIFIER</span>
+        <h5>"Any patient can get BK virus"</h5>
+        <p>BK virus is common in the general population but reactivates in transplant patients with <strong>intensified immunosuppression</strong>. The recent treatment of rejection and dose increase are the amplifiers that make BK nephropathy the top differential.</p>
+        <div class="reframe"><strong>Beat it:</strong> The immunosuppression increase is the trigger — connect the dots.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Recognize the temporal sequence</strong>: rejection → intensified immunosuppression → BK virus nephropathy.</li>
+          <li><strong>Know the histologic hallmark</strong>: nuclear inclusions in tubular epithelial cells with chronic inflammation.</li>
+          <li><strong>Know the confirmatory tests</strong>: SV40 immunohistochemistry and BK PCR.</li>
+          <li><strong>Differentiate BK from adenovirus</strong> by the type of inflammation.</li>
+          <li><strong>Differentiate BK from rejection</strong> (tubulitis, endothelialitis).</li>
+          <li><strong>Know the management</strong>: reduce immunosuppression; no proven antiviral therapy.</li>
+          <li><strong>Use the entire timeline</strong> to narrow the differential.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card violet" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about transplant pathology often test <strong>the consequences of treatment</strong>. Treating rejection increases immunosuppression, which opens the door to opportunistic infections like BK virus. The winning move is to link the recent change in management to the new lesion and select the diagnosis that fits both the timeline and the histology.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"BK = Big Nuclei."</strong> Nuclear inclusions in tubular cells.</li>
+        <li><strong>"BK = Chronic inflammation."</strong> Adenovirus = acute necrotizing.</li>
+        <li><strong>"BK follows boosted immunosuppression."</strong> Treating rejection opens the door.</li>
+        <li><strong>"Confirm with SV40 / BK PCR."</strong></li>
+        <li><strong>"Treat by reducing IS."</strong> No proven antiviral.</li>
+        <li><strong>"Read the timeline."</strong> Post-rejection AKI = think BK.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p>After <strong>successful treatment of acute rejection</strong> and <strong>intensification of immunosuppression</strong>, a rising creatinine at 2 months most likely reflects <strong>BK polyomavirus nephropathy</strong>. Biopsy shows <strong>nuclear inclusions in tubular epithelial cells with chronic tubulointerstitial inflammation</strong>. Confirmed by SV40 immunohistochemistry or BK PCR. The mainstay of treatment is <strong>reducing immunosuppression</strong>; no antiviral therapy is proven effective.</p>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A 1-year post-renal transplant patient develops rising creatinine 2 months after intensified immunosuppression for rejection. What is the most likely biopsy finding?',
+    opts: [
+      { text: 'Nuclear inclusions in tubular epithelial cells with chronic inflammation', correct: true, explain: 'This is BK polyomavirus nephropathy, which reactivates when immunosuppression is intensified.' },
+      { text: 'Tubulitis', correct: false, explain: 'Tubulitis is the hallmark of acute T-cell mediated rejection, but rejection was already treated.' },
+      { text: 'Endothelialitis', correct: false, explain: 'This is type 2 T-cell mediated rejection, also already treated.' }
+    ]
+  },
+  {
+    prompt: '2. What is the most important risk factor for BK virus nephropathy?',
+    opts: [
+      { text: 'Increased immunosuppression', correct: true, explain: 'Intensified immunosuppression allows BK virus to reactivate and cause graft dysfunction.' },
+      { text: 'Young recipient age', correct: false, explain: 'Older age is more common; younger age is not the main driver.' },
+      { text: 'Female sex', correct: false, explain: 'Sex is not a major risk factor.' }
+    ]
+  },
+  {
+    prompt: '3. Which finding distinguishes BK virus from acute T-cell mediated rejection on biopsy?',
+    opts: [
+      { text: 'Nuclear inclusions in tubular epithelial cells', correct: true, explain: 'Nuclear inclusions are the cytopathic effect of BK virus and are not a feature of rejection.' },
+      { text: 'Interstitial inflammation', correct: false, explain: 'Both BK and rejection can have interstitial inflammation.' },
+      { text: 'Tubulitis', correct: false, explain: 'Tubulitis is more prominent in rejection, but BK can also show some tubular injury.' }
+    ]
+  },
+  {
+    prompt: '4. Which test can confirm BK virus nephropathy?',
+    opts: [
+      { text: 'SV40 immunohistochemistry or BK PCR', correct: true, explain: 'SV40 cross-reacts with BK virus and highlights infected nuclei; BK PCR confirms viral load.' },
+      { text: 'C4d staining', correct: false, explain: 'C4d is used for antibody-mediated rejection, not BK virus.' },
+      { text: 'Gram stain', correct: false, explain: 'Gram stain detects bacteria, not viruses.' }
+    ]
+  },
+  {
+    prompt: '5. Which infection causes nuclear inclusions with ACUTE NECROTIZING inflammation?',
+    opts: [
+      { text: 'Adenovirus', correct: true, explain: 'Adenovirus causes nuclear inclusions with acute necrotizing inflammation.' },
+      { text: 'BK virus', correct: false, explain: 'BK virus causes nuclear inclusions with chronic inflammation.' },
+      { text: 'CMV', correct: false, explain: 'CMV causes cytomegaly and owl-eye inclusions, not typically necrotizing inflammation.' }
+    ]
+  },
+  {
+    prompt: '6. What is the mainstay of treatment for BK virus nephropathy?',
+    opts: [
+      { text: 'Reduction of immunosuppression', correct: true, explain: 'Reducing immunosuppression allows the immune system to control the virus.' },
+      { text: 'High-dose cidofovir', correct: false, explain: 'Cidofovir has been used but is not proven and can be nephrotoxic.' },
+      { text: 'Plasmapheresis', correct: false, explain: 'Plasmapheresis is used for antibody-mediated rejection, not BK.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose tubulitis?',
+    opts: [
+      { text: 'Assuming rising creatinine means recurrent rejection', correct: true, explain: 'The post-rejection timeline points to BK virus, not recurrent rejection.' },
+      { text: 'Noticing the nuclear inclusions', correct: false, explain: 'Noticing nuclear inclusions is the correct approach.' },
+      { text: 'Checking the BK PCR', correct: false, explain: 'Checking BK PCR is appropriate and points to BK virus.' }
+    ]
+  },
+  {
+    prompt: '8. Which inflammatory pattern is characteristic of BK virus nephropathy?',
+    opts: [
+      { text: 'Chronic tubulointerstitial inflammation', correct: true, explain: 'BK virus nephropathy produces a chronic inflammatory infiltrate with tubular atrophy.' },
+      { text: 'Acute necrotizing inflammation', correct: false, explain: 'This is more typical of adenovirus.' },
+      { text: 'Eosinophil-rich inflammation', correct: false, explain: 'This suggests drug hypersensitivity.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

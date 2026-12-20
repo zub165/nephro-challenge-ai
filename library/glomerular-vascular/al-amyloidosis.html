@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AL Amyloidosis — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#9333ea; /* Purple theme for Hematology/Nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#f3e8ff; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#6b21a8); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(147,51,234,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#e9d5ff;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>AL Amyloidosis</h1>
+      <p>Plasma Cell Dyscrasia &amp; Amyloid Fibril Deposition</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>54-year-old man with progressive fatigue, edema, neuropathy, and AKI. Labs show nephrotic syndrome (UPCR 8.6, Alb 2.1), monoclonal IgG lambda, and a very low kappa/lambda ratio. Biopsy shows Congo red positive deposits with apple-green birefringence and 10 nm fibrils on EM.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">UPCR 8.6</span>
+      <span class="lab-chip abn">Lambda 420</span>
+      <span class="lab-chip abn">K/L Ratio 0.043</span>
+      <span class="lab-chip abn">Congo Red +</span>
+      <span class="lab-chip abn">10 nm Fibrils</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        AL Amyloidosis: Pathophysiology &amp; Treatment
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Target the plasma cell clone to stop amyloid production
+      </text>
+
+      <!-- Left: Plasma Cell Clone -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f3e8ff" stroke="#9333ea" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#6b21a8">1. Plasma Cell Clone</text>
+        
+        <!-- Cell -->
+        <circle cx="150" cy="120" r="50" fill="#e9d5ff" stroke="#9333ea" stroke-width="2"/>
+        <text x="150" y="120" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#6b21a8">Plasma Cell</text>
+        <text x="150" y="140" text-anchor="middle" font-family="Arial" font-size="12" fill="#6b21a8">(Clone)</text>
+
+        <!-- Light chains -->
+        <line x1="150" y1="170" x2="120" y2="220" stroke="#dc2626" stroke-width="3" marker-end="url(#arrow)"/>
+        <line x1="150" y1="170" x2="150" y2="230" stroke="#dc2626" stroke-width="3" marker-end="url(#arrow)"/>
+        <line x1="150" y1="170" x2="180" y2="220" stroke="#dc2626" stroke-width="3" marker-end="url(#arrow)"/>
+        
+        <text x="150" y="260" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Excess Lambda Light Chains</text>
+
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#6b21a8">Monoclonal Protein</text>
+      </g>
+
+      <!-- Middle: Amyloid Fibrils -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">2. Amyloid Fibrils</text>
+        
+        <!-- Fibrils (Randomly arranged) -->
+        <g stroke="#dc2626" stroke-width="1.5" stroke-linecap="round">
+          <line x1="60" y1="100" x2="90" y2="120"/>
+          <line x1="80" y1="90" x2="110" y2="130"/>
+          <line x1="100" y1="110" x2="140" y2="90"/>
+          <line x1="120" y1="140" x2="160" y2="110"/>
+          <line x1="180" y1="100" x2="220" y2="140"/>
+          <line x1="200" y1="120" x2="240" y2="90"/>
+          <line x1="70" y1="150" x2="120" y2="180"/>
+          <line x1="130" y1="160" x2="170" y2="190"/>
+          <line x1="190" y1="150" x2="230" y2="180"/>
+          <line x1="90" y1="200" x2="140" y2="230"/>
+          <line x1="160" y1="210" x2="210" y2="240"/>
+          <line x1="110" y1="240" x2="160" y2="220"/>
+        </g>
+        
+        <text x="150" y="280" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Beta-Pleated Sheets</text>
+        <text x="150" y="310" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">(10 nm fibrils, Congo red +)</text>
+
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">Deposit in Kidneys, Heart, Nerves</text>
+      </g>
+
+      <!-- Right: Treatment -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">3. Treatment</text>
+        
+        <rect x="40" y="70" width="220" height="60" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Target the Clone</text>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Daratumumab + CyBorD</text>
+
+        <rect x="40" y="145" width="220" height="60" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="170" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Hematologic Response</text>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Stops light chain production</text>
+
+        <rect x="40" y="220" width="220" height="60" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="245" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Organ Response</text>
+        <text x="150" y="265" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Gradual improvement in kidney/heart</text>
+
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Do NOT give steroids alone;</text>
+        <text x="150" y="355" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">treat the underlying plasma cell dyscrasia.</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#6b21a8">Correct Answer: Plasma Cell-Directed Therapy</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Treat the underlying clone with daratumumab-based regimens.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">AL Amyloidosis</span></div>
+        <div class="row"><span class="k">Clone</span><span class="v" id="iVal2">Lambda-restricted</span></div>
+        <div class="row"><span class="k">Biopsy</span><span class="v" id="iVal3">Congo Red + (Apple-Green)</span></div>
+        <div class="row"><span class="k">Treatment</span><span class="v" id="iVal4">Daratumumab + CyBorD</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which of the following is the most appropriate treatment strategy to address the underlying kidney disease?</p>
+      <ul>
+        <li><strong>Patient:</strong> 54M with nephrotic syndrome, AKI, neuropathy, and weight loss. Labs show monoclonal IgG lambda, low K/L ratio, Congo red positive deposits with 10 nm fibrils. Bone marrow has 12% plasma cells.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. High-dose glucocorticoids alone</li>
+            <li>B. Rituximab monotherapy</li>
+            <li>C. Plasma cell-directed regimen (daratumumab, bortezomib, cyclophosphamide, dexamethasone)</li>
+            <li>D. Eculizumab</li>
+            <li>E. Supportive antiproteinuric treatment alone</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option C.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: SIMPLE ENGLISH -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The "Rogue Factory" Problem</p>
+      <ul>
+        <li><strong>The Disease:</strong> AL amyloidosis is caused by a small, abnormal clone of plasma cells in the bone marrow. These cells act like a rogue factory, producing massive amounts of a specific antibody part—in this case, <strong>lambda light chains</strong>.</li>
+        <li><strong>The Damage:</strong> These light chains misfold into a toxic shape called an "amyloid fibril." They deposit in organs like the kidneys, heart, and nerves, causing them to fail.</li>
+        <li><strong>The Treatment:</strong> You cannot just treat the kidney. You must <strong>shut down the rogue factory</strong>. We use chemotherapy and immunotherapy (like daratumumab, bortezomib, cyclophosphamide, and dexamethasone) to kill the abnormal plasma cells. Once the factory is shut down, the organs can slowly recover.</li>
+        <li><strong>Why not just steroids?</strong> Steroids alone are not strong enough to kill the plasma cell clone in AL amyloidosis. You need a targeted regimen similar to what is used for multiple myeloma.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>C. Initiate a plasma cell–directed regimen, such as daratumumab, bortezomib, cyclophosphamide, and dexamethasone</h5>
+        <p><strong>Correct.</strong> The goal of therapy is to eradicate the plasma cell clone and stop the production of amyloidogenic light chains. Daratumumab-based regimens (like Dara-CyBorD) are now standard of care.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Initiate high-dose glucocorticoids alone</h5>
+        <p>Incorrect. Glucocorticoids alone are insufficient to eradicate the plasma cell clone in most cases and are not a definitive treatment for AL amyloidosis.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Initiate rituximab monotherapy</h5>
+        <p>Incorrect. Rituximab targets CD20 on B cells and is used for other conditions (e.g., membranous nephropathy), but plasma cells in AL amyloidosis typically do not express CD20.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Initiate eculizumab</h5>
+        <p>Incorrect. Eculizumab is a complement inhibitor used for atypical HUS or C3 glomerulopathy. Amyloidosis is not complement-mediated.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Provide supportive antiproteinuric treatment alone</h5>
+        <p>Incorrect. While supportive care (ACEi/ARB, diuretics) is important, it does not address the underlying plasma cell clone. Waiting for >20% plasma cells in the bone marrow to treat is wrong; AL amyloidosis can occur with <10% plasma cells, and treatment is based on the presence of amyloid and the clone, not a specific percentage cutoff.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="tagline">How to remember this</div>
+      <ul>
+        <li><strong>"AL Amyloidosis = Lambda (usually) + Congo Red + Apple-Green."</strong></li>
+        <li><strong>"10 nm randomly arranged fibrils on EM."</strong></li>
+        <li><strong>"Treat the clone, save the organ."</strong></li>
+        <li><strong>"Daratumumab + CyBorD is the standard."</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>AL Amyloidosis Diagnosis:</strong> Tissue biopsy (kidney, fat pad, or rectum) showing Congo red positive deposits with apple-green birefringence. EM shows randomly arranged, non-branching fibrils (8-12 nm). Mass spectrometry or immunohistochemistry confirms the light chain type (usually lambda).</li>
+        <li><strong>Light Chain Predominance:</strong> AL amyloidosis is typically caused by <strong>lambda</strong> light chains (ratio often < 0.26). In contrast, LCDD is typically caused by <strong>kappa</strong> light chains and has granular deposits, not fibrils.</li>
+        <li><strong>Treatment:</strong> The goal is to eliminate the plasma cell clone. Standard first-line therapy is a daratumumab-based regimen combined with bortezomib, cyclophosphamide, and dexamethasone (Dara-CyBorD). This has significantly improved outcomes.</li>
+        <li><strong>Monitoring:</strong> The primary endpoint is <strong>hematologic response</strong> (reduction in free light chains), which typically precedes the <strong>organ response</strong> (improvement in proteinuria, cardiac function).</li>
+        <li><strong>Bone Marrow:</strong> Plasma cell percentage can be <10% (like this patient's 12%), so a diagnosis of multiple myeloma is not required to diagnose AL amyloidosis.</li>
+      </ul>
+    </div>
+
+    <!-- TAB 6: DEEP DIVE -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Pathophysiology &amp; Management</p>
+      
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 Pathophysiology of AL Amyloidosis</h5>
+        <p>AL amyloidosis is a plasma cell dyscrasia in which a small clone of plasma cells produces an abnormal monoclonal light chain (usually lambda). These light chains are inherently unstable and misfold into a beta-pleated sheet conformation. They aggregate into insoluble amyloid fibrils that deposit in the extracellular space of various organs, leading to progressive organ dysfunction. The kidneys are commonly affected, leading to nephrotic syndrome and progressive CKD.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Diagnosis</h5>
+        <p>The diagnosis requires tissue confirmation. A kidney biopsy (or fat pad biopsy) shows amorphous, eosinophilic deposits that are Congo red positive and exhibit apple-green birefringence under polarized light. Electron microscopy reveals randomly arranged, non-branching fibrils measuring 8-12 nm. Typing of the amyloid is crucial and is usually done with mass spectrometry or immunofluorescence, confirming the light chain (typically lambda).</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Treatment</h5>
+        <p>The treatment of AL amyloidosis is directed at the underlying plasma cell clone. The goal is to achieve a deep hematologic response, which then leads to organ recovery. First-line therapy is typically a daratumumab-based regimen (anti-CD38 monoclonal antibody) combined with bortezomib, cyclophosphamide, and dexamethasone (Dara-CyBorD). This regimen has shown superior results compared to previous standards. Supportive care (diuretics for edema, ACE inhibitors for proteinuria) is also important but does not replace clone-directed therapy.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>AL Amyloidosis</strong> is caused by a plasma cell clone producing amyloidogenic light chains (usually lambda). The diagnosis is confirmed by Congo red staining and 10 nm fibrils on EM. Treatment requires <strong>plasma cell-directed therapy</strong> (e.g., Dara-CyBorD) to eradicate the clone and stop amyloid production.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the characteristic finding on electron microscopy in AL amyloidosis?',
+    opts: [
+      { text: 'Randomly arranged, nonbranching 10 nm fibrils', correct: true, explain: 'AL amyloidosis is characterized by 8-12 nm fibrils that are randomly arranged.' },
+      { text: 'Granular electron-dense deposits', correct: false, explain: 'Seen in LCDD, not AL amyloidosis.' },
+      { text: 'Microtubules >30 nm', correct: false, explain: 'Seen in immunotactoid glomerulopathy.' }
+    ]
+  },
+  {
+    prompt: '2. Which stain is used to confirm the presence of amyloid deposits?',
+    opts: [
+      { text: 'Congo red (apple-green birefringence)', correct: true, explain: 'Congo red stain shows apple-green birefringence under polarized light in amyloidosis.' },
+      { text: 'Trichrome', correct: false, explain: 'Highlights fibrosis, not amyloid specifically.' },
+      { text: 'Silver stain', correct: false, explain: 'Highlights basement membranes.' }
+    ]
+  },
+  {
+    prompt: '3. Which light chain is more commonly associated with AL amyloidosis?',
+    opts: [
+      { text: 'Lambda', correct: true, explain: 'Lambda light chains predominate in AL amyloidosis.' },
+      { text: 'Kappa', correct: false, explain: 'Kappa predominates in LCDD, not amyloidosis.' },
+      { text: 'Both are equally common', correct: false, explain: 'Lambda is more common in amyloidosis.' }
+    ]
+  },
+  {
+    prompt: '4. What is the primary treatment goal in AL amyloidosis?',
+    opts: [
+      { text: 'Eradicate the underlying plasma cell clone to stop light chain production', correct: true, explain: 'Treatment is directed at the plasma cell clone, not just supportive care.' },
+      { text: 'Reduce proteinuria with an ACE inhibitor', correct: false, explain: 'Supportive care is important but does not treat the underlying cause.' },
+      { text: 'Plasmapheresis to remove circulating light chains', correct: false, explain: 'Not a standard treatment for AL amyloidosis.' }
+    ]
+  },
+  {
+    prompt: '5. Which of the following is a first-line treatment regimen for AL amyloidosis?',
+    opts: [
+      { text: 'Daratumumab + cyclophosphamide + bortezomib + dexamethasone', correct: true, explain: 'Dara-CyBorD is the standard of care for AL amyloidosis.' },
+      { text: 'Rituximab alone', correct: false, explain: 'Rituximab is not effective for plasma cells (which are CD20 negative).' },
+      { text: 'High-dose steroids alone', correct: false, explain: 'Insufficient to eradicate the clone.' }
+    ]
+  },
+  {
+    prompt: '6. A patient with AL amyloidosis has a bone marrow plasma cell percentage of 12%. What does this indicate?',
+    opts: [
+      { text: 'This is consistent with AL amyloidosis, which does not require >10% plasma cells for diagnosis.', correct: true, explain: 'AL amyloidosis can occur with a low plasma cell burden (even <10%).' },
+      { text: 'The patient has multiple myeloma.', correct: false, explain: 'Multiple myeloma requires >10% plasma cells plus CRAB features, but AL amyloidosis can occur independently.' },
+      { text: 'The diagnosis must be wrong.', correct: false, explain: '12% is compatible with AL amyloidosis.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

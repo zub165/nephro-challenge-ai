@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page Kidney: Renin-Dependent Hypertension — Board Review</title>
+<style>
+  /* ============================================================
+     BOARD REVIEW TEMPLATE — Amber theme
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b45309; /* Amber-700 */
+    --accent-soft:#fef3c7;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;
+    justify-content:space-between;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55; max-width:720px;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:var(--accent-soft); transition:background .2s ease;
+    touch-action:none;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer; flex-shrink:0;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px;
+    margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.note  { border-left-color: var(--accent); background: #fffbeb; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ILLUSTRATION TAB */
+  .illustration-grid { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+  .ill-box { flex: 1; min-width: 280px; border-radius: 16px; padding: 24px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+  .ill-box.red { border: 3px solid #dc2626; background: #fef2f2; }
+  .ill-box.green { border: 3px solid #16a34a; background: #f0fdf4; }
+  .ill-box h3 { margin: 0 0 10px 0; font-size: 1.15rem; }
+  .ill-box.red h3 { color: #991b1b; }
+  .ill-box.green h3 { color: #166534; }
+  .ill-box svg { width: 100%; height: auto; max-height: 160px; margin: 10px 0; }
+  .ill-text { font-size: 0.9rem; line-height: 1.5; }
+  .ill-box.red .ill-text { color: #991b1b; }
+  .ill-box.green .ill-text { color: #166534; }
+  .ill-text strong { display: block; font-weight: 800; margin-bottom: 4px; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#78350f); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(180,83,9,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0; line-height:1;}
+  .alert > div:last-child{min-width:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fecaca; border:2px solid #b91c1c; color:#7f1d1d; font-weight:800;}
+  .opt.correct{border-width:2px;font-weight:800;}
+  .explain .why-wrong{color:#991b1b;font-weight:700;}
+  .explain .why-right{color:#166534;font-weight:700;margin-top:7px;}
+  .opt[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fbbf24;}
+
+  :root{color-scheme:light;--focus:#2563eb}
+  body.dark{--ink:#e2e8f0;--muted:#a7b5c8;--line:#334155;--bg:#0b1220;color-scheme:dark}
+  body.dark .stage,body.dark .case-strip,body.dark .unified-panel,body.dark .quiz,body.dark .q,body.dark .info-float{background:#172235;color:#e2e8f0}
+  body.dark .case-strip p,body.dark .q p,body.dark .inner-content ul,body.dark .tagline{color:#cbd5e1}
+  body.dark .inner-tab{background:#273449;color:#e2e8f0}
+  body.dark .inner-tab.active{background:var(--accent);color:white}
+  body.dark .opt{background:#233047;color:#e2e8f0}
+  body.dark .info-header{background:#65400d}
+  body.dark .info-header h4,body.dark .info-float .v{color:#fff}
+  body.dark .info-float .k{color:#cbd5e1}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tool-btn{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:600 .8rem inherit;cursor:pointer;color:#0f172a}
+  .quiz-status{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-weight:700;font-size:.88rem}
+  .quiz-status progress{flex:1;min-width:120px;accent-color:var(--accent);height:12px}
+  @media(max-width:600px){.wrap{padding:10px 9px 28px}.stage{padding:5px}.info-float{position:relative;top:auto!important;left:auto!important;right:auto!important;width:100%;max-width:100%;margin-top:8px}.quiz{padding:16px}.unified-panel{padding:14px}.ill-box{min-width:0;width:100%}.alert{padding:15px}.inner-tab{padding:8px 10px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media print{.toolbar,.quiz,.info-float{display:none!important}body{background:#fff}.inner-content{display:block!important;break-inside:avoid}.stage,.unified-panel{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Page Kidney: Renin-Dependent Hypertension</h1>
+      <p>Board Review · Renal Trauma, Secondary Hypertension &amp; RAAS Blockade</p>
+    </div>
+    <div class="toolbar">
+      <span class="badge">Question 180</span>
+      <button class="tool-btn" id="themeToggle" type="button" aria-pressed="false">Dark mode</button>
+      <button class="tool-btn" type="button" onclick="window.print()">Print / PDF</button>
+    </div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>A <strong>38-year-old woman</strong> develops <strong>headaches and rising BP 3 weeks after a motor vehicle accident</strong> in which her car was destroyed. The ER noted <strong>bruises over her back and torso</strong> and a <strong>fractured arm</strong>; labs and vitals were normal then. She takes no regular medications. Today: cast on right arm, <strong>BP 185/110</strong>, pulse 94, <strong>no bruits</strong>.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">BP 185/110</span>
+      <span class="lab-chip">Hgb 11.0</span>
+      <span class="lab-chip abn">Platelets 120,000</span>
+      <span class="lab-chip">Cr 1.1</span>
+      <span class="lab-chip abn">Na⁺ 128</span>
+      <span class="lab-chip abn">K⁺ 3.4</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <text x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Hypertension After Blunt Trauma: Page Kidney
+      </text>
+      <text x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Perinephric hematoma compresses the kidney → ischemia → renin release → angiotensin-driven hypertension
+      </text>
+
+      <!-- LEFT: THE ANSWER -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">1. The Answer</text>
+
+        <rect x="30" y="62" width="240" height="76" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Arial" font-size="15" font-weight="700" fill="#166534">Angiotensin Receptor</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="15" font-weight="700" fill="#166534">Blockade</text>
+        <text x="150" y="130" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Match the mechanism</text>
+
+        <rect x="30" y="150" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="176" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Renin-dependent HTN</text>
+        <text x="150" y="198" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Most often unilateral</text>
+
+        <rect x="30" y="228" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="150" y="254" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">ACE inhibitor or ARB</text>
+        <text x="150" y="276" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Responds to RAS blockade</text>
+
+        <text x="150" y="326" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Treat the driver —</text>
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">not just the pressure</text>
+        <text x="150" y="374" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">or the electrolytes.</text>
+      </g>
+
+      <!-- MIDDLE: THE TRAPS -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">2. The Traps</text>
+
+        <rect x="30" y="62" width="240" height="60" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="86" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Mineralocorticoid blockade</text>
+        <text x="150" y="106" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">May fix K⁺, not the BP driver</text>
+
+        <rect x="30" y="134" width="240" height="60" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="158" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Sympathetic inhibition</text>
+        <text x="150" y="178" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Aggravates electrolyte disorders</text>
+
+        <rect x="30" y="206" width="240" height="60" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="230" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Blockade of diluting site</text>
+        <text x="150" y="250" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Thiazide — worsens Na⁺/K⁺</text>
+
+        <rect x="30" y="278" width="240" height="60" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="302" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Vasopressin blockade</text>
+        <text x="150" y="322" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Little role in this context</text>
+
+        <text x="150" y="360" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">None targets the renin</text>
+        <text x="150" y="382" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">that is driving the pressure.</text>
+      </g>
+
+      <!-- RIGHT: WHY -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#075985">3. The Mechanism</text>
+
+        <rect x="30" y="62" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">Perinephric hematoma</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Compresses renal parenchyma</text>
+
+        <rect x="30" y="142" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="168" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">Localized ischemia</text>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Dissection / contusion of kidney</text>
+
+        <rect x="30" y="222" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="248" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">RAAS activation</text>
+        <text x="150" y="270" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Renin → angiotensin II → HTN</text>
+
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Secondary hyperaldosteronism</text>
+        <text x="150" y="344" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">also explains the low K⁺</text>
+        <text x="150" y="368" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">and the low Na⁺.</text>
+      </g>
+
+      <!-- ANSWER BAR -->
+      <rect x="150" y="640" width="900" height="80" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#78350f">Correct Answer: C. Angiotensin Receptor Blockade</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="15" fill="#475569">Page kidney causes renin-driven hypertension — blockade of the renin–angiotensin system is the targeted therapy.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Page Kidney Summary</h4>
+        <button type="button" class="toggle-btn" id="toggleBtn" aria-expanded="true" onclick="togglePanel(event)">▲ Hide</button>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Trigger</span><span class="v">Blunt trauma 3 weeks ago</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v">Perinephric hematoma → ischemia</span></div>
+        <div class="row"><span class="k">Driver</span><span class="v">Renin → angiotensin II</span></div>
+        <div class="row"><span class="k">Best therapy</span><span class="v">ARB (or ACE inhibitor)</span></div>
+        <div class="row"><span class="k">Avoid</span><span class="v">Diuretics / sympatholytics</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs" role="tablist" aria-label="Teaching topics">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab-ill', event)">🖼️ Illustration</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">In this setting, on what should the selection of the MOST effective antihypertensive drug therapy be based?</p>
+      <ul>
+        <li><strong>Patient:</strong> 38F, 3 weeks after an MVA with back/torso bruises and a fractured right arm. Now BP 185/110, pulse 94, no bruits. Hgb 11.0, WBC 8100, platelets 120,000, Cr 1.1, Na⁺ 128, K⁺ 3.4.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Mineralocorticoid receptor blockade</li>
+            <li>B. Sympathetic inhibition</li>
+            <li>C. Angiotensin receptor blockade</li>
+            <li>D. Blockade of diluting site sodium reabsorption</li>
+            <li>E. Vasopressin receptor blockade</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option C — angiotensin receptor blockade.</li>
+      </ul>
+    </div>
+
+    <!-- ILLUSTRATION TAB -->
+    <div class="inner-content" id="tab-ill">
+      <p class="tagline">A compressed kidney releases renin — block the renin, not the electrolytes</p>
+
+      <div class="illustration-grid">
+
+        <!-- Left Box: the traps -->
+        <div class="ill-box red">
+          <h3>Treating the numbers, not the mechanism</h3>
+
+          <svg viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">
+            <text x="150" y="18" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Aldosterone, nerves, or tubules</text>
+
+            <rect x="30" y="32" width="240" height="62" rx="10" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/>
+            <text x="150" y="54" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">MRA fixes K⁺ — may not fix BP</text>
+            <text x="150" y="74" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">Sympatholytic / diuretic worsen Na⁺/K⁺</text>
+
+            <line x1="60" y1="112" x2="240" y2="112" stroke="#b91c1c" stroke-width="3"/>
+            <polygon points="240,105 260,112 240,119" fill="#b91c1c"/>
+            <text x="150" y="134" text-anchor="middle" font-family="Arial" font-size="12" fill="#991b1b">None of these blocks the renin that is driving BP</text>
+          </svg>
+
+          <div class="ill-text">
+            <strong>Wrong lever for a renin-driven process</strong>
+            She already has Na⁺ 128 and K⁺ 3.4 — diuretics and sympatholytics would make the electrolytes worse
+          </div>
+        </div>
+
+        <!-- Right Box: the answer -->
+        <div class="ill-box green">
+          <h3>Block the renin–angiotensin axis</h3>
+
+          <svg viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">
+            <rect x="30" y="25" width="240" height="70" rx="35" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+
+            <text x="90" y="58" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Renin</text>
+            <text x="150" y="58" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Ang II</text>
+            <text x="215" y="58" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">BP ↓</text>
+            <text x="150" y="82" text-anchor="middle" font-family="Arial" font-size="12" fill="#166534">ACE inhibitor or ARB</text>
+
+            <line x1="50" y1="120" x2="220" y2="120" stroke="#15803d" stroke-width="4"/>
+            <polygon points="220,110 245,120 220,130" fill="#15803d"/>
+            <text x="150" y="112" text-anchor="middle" font-family="Arial" font-size="12" fill="#166534">Targeted therapy for Page kidney</text>
+          </svg>
+
+          <div class="ill-text">
+            <strong>Block the driver directly</strong>
+            RAS blockade lowers BP and also reduces aldosterone-driven hypokalemia
+          </div>
+        </div>
+
+      </div>
+      <p style="font-size:0.75rem; color:#64748b; margin-top:20px;">Schematic only, not to scale.</p>
+    </div>
+
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The “Compressed Kidney = Renin” Rule</p>
+      <ul>
+        <li><strong>The Setup:</strong> A 38-year-old develops severe hypertension 3 weeks after a major car crash with back and torso bruising and a fractured arm. She has no bruits, but her sodium is 128 and her potassium is 3.4. What should guide the choice of antihypertensive?</li>
+        <li><strong>The Intuition Trap:</strong> Her low potassium tempts you toward a mineralocorticoid receptor antagonist. Her high BP tempts you toward a sympatholytic. Her low sodium tempts you toward a diuretic. Each treats a number; none treats the mechanism.</li>
+        <li><strong>The Answer:</strong> <strong>Angiotensin receptor blockade.</strong> This is likely a <strong>sequel to renal trauma</strong>, with localized kidney ischemia and/or infarction from dissection or contusion of the kidney.</li>
+        <li><strong>The name:</strong> <strong>Page kidney</strong> — renal trauma with a perinephric hematoma compressing the renal parenchyma, causing renal ischemia and RAAS activation.</li>
+        <li><strong>Why RAS blockade:</strong> This sequence commonly induces activation of the renin–angiotensin system (most often unilateral) that responds to blockade of that system.</li>
+        <li><strong>Why not an MRA:</strong> Mineralocorticoid receptor blockade might address hypokalemia but is not likely to lower BP if the hypertension is angiotensin-dependent.</li>
+        <li><strong>Why not sympatholytics or diuretics:</strong> These might lower BP but would likely <strong>aggravate the electrolyte disorders</strong> — and would not be the first choice.</li>
+        <li><strong>Why not vasopressin receptor blockade:</strong> It has little role in this context.</li>
+        <li><strong>The Bottom Line:</strong> In hypertension after blunt renal trauma with a compressing hematoma, <strong>select therapy based on renin–angiotensin system activation</strong> — not on the electrolyte abnormalities or a generic BP-lowering reflex.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>C. Angiotensin receptor blockade</h5>
+        <p><strong>Correct.</strong> Page kidney — renal trauma with a perinephric hematoma compressing the parenchyma — causes renal ischemia and RAAS activation. The resulting hypertension is most often unilateral and renin-dependent, and it responds to blockade of the renin–angiotensin system.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Mineralocorticoid receptor blockade</h5>
+        <p>Incorrect as the best choice. It might address the hypokalemia, but it is not likely to lower BP if the hypertension is angiotensin-dependent — because the primary driver is upstream at renin and angiotensin II, not at the mineralocorticoid receptor.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Sympathetic inhibition</h5>
+        <p>Incorrect. Sympatholytic drugs might lower BP, but they would likely aggravate the electrolyte disorders and would not be the first choice in a renin-driven process.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Blockade of diluting site sodium reabsorption</h5>
+        <p>Incorrect. This describes thiazide diuretics. They might lower BP, but they would likely worsen the already low sodium and potassium and would not address the underlying renin–angiotensin activation.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Vasopressin receptor blockade</h5>
+        <p>Incorrect. Blockade of the vasopressin receptor has little role in this context.</p>
+      </div>
+    </div>
+
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Trauma + hematoma + hypertension = Page kidney.”</strong></li>
+        <li><strong>“A squeezed kidney screams renin.”</strong></li>
+        <li><strong>“Low K⁺ is the clue, renin is the cause.”</strong></li>
+        <li><strong>“Block angiotensin, not aldosterone.”</strong></li>
+        <li><strong>“Don't diurese a patient whose sodium is already 128.”</strong></li>
+        <li><strong>“ACE inhibitor or ARB — the targeted therapy.”</strong></li>
+        <li><strong>“Unilateral ischemia → unilateral renin surge.”</strong></li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>Page kidney:</strong> Renal trauma with a perinephric hematoma compressing the renal parenchyma, causing renal ischemia and RAAS activation.</li>
+        <li><strong>Pathophysiology:</strong> Localized kidney ischemia and/or infarction from dissection or contusion → renin release → angiotensin II → hypertension, most often unilateral.</li>
+        <li><strong>Targeted therapy:</strong> RAS blockade (ACE inhibitor or ARB) is the most effective antihypertensive because it addresses the driver.</li>
+        <li><strong>MRA limitation:</strong> May correct hypokalemia but is unlikely to lower BP when hypertension is angiotensin-dependent.</li>
+        <li><strong>Sympatholytics and diuretics:</strong> May lower BP but aggravate electrolyte disorders; not first-line here.</li>
+        <li><strong>Vasopressin antagonists:</strong> Little role in this context.</li>
+        <li><strong>Secondary hypertension workup:</strong> Consider renal trauma, renal artery stenosis, and other structural causes in new severe hypertension, especially with suggestive history and electrolyte clues.</li>
+        <li><strong>Clinical clue pattern:</strong> New severe hypertension + hypokalemia + hyponatremia after trauma = think renin-driven process.</li>
+        <li><strong>Imaging:</strong> CT or MRI of the kidneys and renal vasculature to identify hematoma, contusion, infarction, or dissection.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Physiology &amp; Management</p>
+
+      <div class="diff-card note">
+        <h5>🧬 The Page Kidney Mechanism</h5>
+        <p>Blunt renal trauma can produce a subcapsular or perinephric hematoma. As the hematoma organizes and expands, it compresses the renal parenchyma and raises intraparenchymal pressure. The resulting regional hypoperfusion is sensed by the juxtaglomerular apparatus as a fall in effective renal perfusion, triggering renin release. The renin–angiotensin–aldosterone cascade then produces systemic vasoconstriction, sodium retention, and aldosterone-mediated potassium excretion — the classic triad of severe hypertension, low potassium, and often hyponatremia.</p>
+      </div>
+
+      <div class="diff-card note">
+        <h5>📊 Electrolyte Pattern</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>Hypokalemia (K⁺ 3.4):</strong> Secondary hyperaldosteronism from elevated angiotensin II — a clue that renin is the driver.</li>
+          <li><strong>Hyponatremia (Na⁺ 128):</strong> Angiotensin II-driven thirst and ADH release, plus pressure natriuresis shifting sodium handling — a further clue to a renin-driven state.</li>
+          <li><strong>Practical consequence:</strong> Diuretics and sympatholytics would worsen both abnormalities, which is why they are not the first choice.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>💊 Practical Management Sequence</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>Step 1:</strong> Image the kidneys — CT with contrast (if renal function permits) or MRI to identify the hematoma, contusion, infarction, or dissection.</li>
+          <li><strong>Step 2:</strong> Start an ACE inhibitor or ARB as targeted therapy; titrate to BP goal.</li>
+          <li><strong>Step 3:</strong> Monitor potassium and creatinine closely after initiation, since RAS blockade in a patient with a compromised kidney can raise creatinine and potassium.</li>
+          <li><strong>Step 4:</strong> Consider surgical or interventional decompression in severe or refractory cases — drainage or evacuation of the hematoma can cure the hypertension.</li>
+          <li><strong>Step 5:</strong> Avoid diuretics and sympatholytics as first-line therapy in this electrolyte picture.</li>
+          <li><strong>Step 6:</strong> Follow BP and renal function serially; some patients recover renal perfusion and normalize BP after hematoma resolution.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>⚠️ Interpretation Caveat</h5>
+        <p>RAS blockade lowers BP effectively here, but it also reduces glomerular filtration in the affected kidney. Monitor creatinine closely — a modest rise may be acceptable and expected, but a large rise or hyperkalemia should prompt reassessment. Also consider that the contralateral kidney may be supplying most of the filtration, which is why overall creatinine can remain near-normal despite significant unilateral injury.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>New severe hypertension after blunt renal trauma — with hypokalemia and hyponatremia — suggests Page kidney.</strong> A perinephric hematoma compresses the renal parenchyma, causing ischemia and <strong>RAAS activation</strong>. The most effective antihypertensive is <strong>angiotensin receptor blockade (or an ACE inhibitor)</strong>, because it targets the renin-dependent driver. Mineralocorticoid receptor blockade may fix the potassium but not the BP; sympatholytics and diuretics would aggravate the electrolyte disorders; vasopressin blockade has little role here.</p>
+    </div>
+  </div>
+
+  <p style="font-size:.82rem;color:var(--muted);margin:12px 4px">Educational use only. This is not medical advice. Secondary hypertension after trauma requires imaging of the kidneys and renal vasculature, close monitoring of potassium and creatinine after starting RAS blockade, and multidisciplinary input from nephrology, urology, and interventional radiology when the hematoma is large or the hypertension is refractory.</p>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-status">
+      <span id="quizScore" aria-live="polite">Score: 0 / 6</span>
+      <progress id="quizProgress" value="0" max="6" aria-label="Questions answered"></progress>
+      <button type="button" class="tool-btn" id="resetQuiz">Try again</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A woman develops severe hypertension 3 weeks after blunt trauma with back and torso bruising. What is the likely mechanism?',
+    opts: [
+      { text: 'Perinephric hematoma compressing the kidney causing renal ischemia and renin release', correct: true,  explain: 'This is Page kidney — renal trauma with a perinephric hematoma causing ischemia and RAAS activation.' },
+      { text: 'Trauma-induced adrenal aldosterone adenoma',                                          correct: false, explain: 'Not the classic post-traumatic mechanism; the hematoma–ischemia sequence is.' },
+      { text: 'Baroreflex failure from cervical injury',                                              correct: false, explain: 'Not the explanation here; the electrolyte pattern points to a renin-driven process.' }
+    ]
+  },
+  {
+    prompt: '2. Which antihypertensive class is most effective in Page kidney hypertension?',
+    opts: [
+      { text: 'Angiotensin receptor blockade (or ACE inhibition)', correct: true,  explain: 'The hypertension is renin-dependent and responds to blockade of the renin–angiotensin system.' },
+      { text: 'Mineralocorticoid receptor blockade',               correct: false, explain: 'May address hypokalemia but not likely to lower BP if angiotensin-dependent.' },
+      { text: 'Thiazide diuretic',                                 correct: false, explain: 'Would aggravate the electrolyte disorders and does not address the renin driver.' }
+    ]
+  },
+  {
+    prompt: '3. Why would a mineralocorticoid receptor antagonist NOT be the best choice here?',
+    opts: [
+      { text: 'It may correct hypokalemia but is unlikely to lower BP if hypertension is angiotensin-dependent', correct: true,  explain: 'The primary driver is upstream at renin and angiotensin II, not at the mineralocorticoid receptor.' },
+      { text: 'It is contraindicated in all patients with hypokalemia',                                          correct: false, explain: 'MRAs are used for hypokalemia — the issue is efficacy against the BP driver here.' },
+      { text: 'It causes hypernatremia in every patient',                                                        correct: false, explain: 'Not the reason; the issue is that it does not target the primary mechanism.' }
+    ]
+  },
+  {
+    prompt: '4. Why are diuretics and sympatholytics not first-line in this patient?',
+    opts: [
+      { text: 'They would likely aggravate the existing electrolyte disorders', correct: true,  explain: 'With Na⁺ 128 and K⁺ 3.4, diuretics and sympatholytics would worsen the electrolyte picture without targeting renin.' },
+      { text: 'They never lower BP in secondary hypertension',                  correct: false, explain: 'They can lower BP — the problem is the electrolyte aggravation and the untargeted mechanism.' },
+      { text: 'They cause acute kidney injury in all patients',                 correct: false, explain: 'Not the reason here; the electrolyte issue is the key concern.' }
+    ]
+  },
+  {
+    prompt: '5. Which electrolyte pattern is most consistent with a renin-driven process in this patient?',
+    opts: [
+      { text: 'Hypokalemia and hyponatremia', correct: true,  explain: 'Secondary hyperaldosteronism from elevated angiotensin II drives potassium loss, and angiotensin-driven ADH/thirst contributes to hyponatremia.' },
+      { text: 'Hyperkalemia and hypernatremia', correct: false, explain: 'The opposite pattern is typical of a renin-driven state.' },
+      { text: 'Normal sodium and potassium',    correct: false, explain: 'Her Na⁺ 128 and K⁺ 3.4 are abnormal and point to the mechanism.' }
+    ]
+  },
+  {
+    prompt: '6. What is the term for renal trauma with a perinephric hematoma causing hypertension?',
+    opts: [
+      { text: 'Page kidney',        correct: true,  explain: 'Page kidney describes compression of the renal parenchyma by a hematoma, causing ischemia and renin-mediated hypertension.' },
+      { text: 'Goldblatt kidney',   correct: false, explain: 'Goldblatt refers to renal artery constriction experiments; Page kidney is the clinical hematoma-compression entity.' },
+      { text: 'Ask-Upmark kidney',  correct: false, explain: 'Ask-Upmark kidney refers to segmental renal hypoplasia, not post-traumatic hematoma compression.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER QUIZ
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.replaceChildren();
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.innerHTML = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, q, idx);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+
+  document.getElementById('quizProgress').max = quizData.length;
+  updateScore();
+}
+
+function answerWithFeedback(btn, q, idx) {
+  const box = btn.closest('.q');
+  box.classList.add('answered');
+  box.dataset.correct = String(q.opts[idx].correct);
+
+  const buttons = box.querySelectorAll('.opt');
+
+  buttons.forEach((b, i) => {
+    b.classList.toggle('correct', q.opts[i].correct);
+    b.classList.toggle('wrong', i === idx && !q.opts[i].correct);
+    b.setAttribute('aria-pressed', String(i === idx));
+  });
+
+  const isCorrect = q.opts[idx].correct;
+  updateScore();
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  const correctOption = q.opts.find(option => option.correct);
+  explain.replaceChildren();
+  const heading = document.createElement('strong');
+  heading.textContent = isCorrect ? '✓ Correct answer' : '✗ Incorrect answer';
+  heading.className = isCorrect ? 'correct' : 'wrong';
+  explain.appendChild(heading);
+  const why = document.createElement('div');
+  why.className = isCorrect ? 'why-right' : 'why-wrong';
+  why.innerHTML = (isCorrect ? 'Why this is correct: ' : 'Why your answer is wrong: ') + q.opts[idx].explain;
+  explain.appendChild(why);
+  if (!isCorrect) {
+    const right = document.createElement('div');
+    right.className = 'why-right';
+    right.innerHTML = 'Correct answer: ' + correctOption.text + '. ' + correctOption.explain;
+    explain.appendChild(right);
+  }
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function setInnerTab(tabId, event) {
+  document.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.inner-tab').forEach(t=>{t.setAttribute('aria-selected',String(t===event.currentTarget));t.tabIndex=t===event.currentTarget?0:-1});
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+/* ============================================================
+   FLOATING PANEL
+   ============================================================ */
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  document.getElementById('infoPanel').classList.toggle('collapsed', panelCollapsed);
+  document.getElementById('toggleBtn').textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+  document.getElementById('toggleBtn').setAttribute('aria-expanded',String(!panelCollapsed));
+}
+
+const infoPanel   = document.getElementById('infoPanel');
+const dragHandle  = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false, hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+  e.preventDefault();
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top  = (rect.top  - parentRect.top)  + 'px';
+  infoPanel.classList.add('dragging');
+
+  try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  if (!hasDragged) return;
+
+  const parentRect = diagramStage.getBoundingClientRect();
+  let newLeft = e.clientX - offsetX - parentRect.left;
+  let newTop  = e.clientY - offsetY - parentRect.top;
+
+  newLeft = Math.max(0, Math.min(newLeft, parentRect.width  - infoPanel.offsetWidth));
+  newTop  = Math.max(0, Math.min(newTop,  parentRect.height - infoPanel.offsetHeight));
+
+  infoPanel.style.left = newLeft + 'px';
+  infoPanel.style.top  = newTop  + 'px';
+});
+
+function endDrag(e) {
+  if (!isDragging) return;
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+}
+dragHandle.addEventListener('pointerup', endDrag);
+dragHandle.addEventListener('pointercancel', endDrag);
+
+function updateScore(){
+  const answered=[...document.querySelectorAll('.q.answered')];
+  const correct=answered.filter(q=>q.dataset.correct==='true').length;
+  document.getElementById('quizScore').textContent=`Score: ${correct} / ${quizData.length} · Answered: ${answered.length}`;
+  document.getElementById('quizProgress').value=answered.length;
+}
+document.getElementById('resetQuiz').addEventListener('click',()=>{renderQuiz();updateScore()});
+document.getElementById('themeToggle').addEventListener('click',e=>{
+ const dark=document.body.classList.toggle('dark');
+ e.currentTarget.textContent=dark?'Light mode':'Dark mode';
+ e.currentTarget.setAttribute('aria-pressed',String(dark));
+});
+window.addEventListener('resize',()=>{
+ if(window.innerWidth<=600){infoPanel.style.left='';infoPanel.style.top='';infoPanel.style.right=''}
+ else if(infoPanel.style.left){
+  infoPanel.style.left=Math.max(0,Math.min(parseFloat(infoPanel.style.left)||0,diagramStage.clientWidth-infoPanel.offsetWidth))+'px';
+  infoPanel.style.top=Math.max(0,Math.min(parseFloat(infoPanel.style.top)||0,diagramStage.clientHeight-infoPanel.offsetHeight))+'px';
+ }
+});
+// Keyboard-accessible tab navigation
+const tabs=[...document.querySelectorAll('.inner-tab')];
+tabs.forEach((tab,i)=>{
+ tab.setAttribute('role','tab');tab.setAttribute('tabindex',i===0?'0':'-1');
+ tab.setAttribute('aria-selected',String(i===0));
+ tab.addEventListener('keydown',e=>{
+  if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+  tabs[n].click();tabs[n].focus();
+ });
+});
+renderQuiz();
+</script>
+</body>
+</html>

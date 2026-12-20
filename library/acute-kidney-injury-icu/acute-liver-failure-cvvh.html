@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acute Liver Failure &amp; CVVH — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0f766e; /* Teal theme for Hepatology / Nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ccfbf1; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#f0fdfa;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.teal { border-left-color: var(--accent); background: #f0fdfa; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#f0fdfa,#ccfbf1);
+    border:1px solid #5eead4; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#115e59;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#115e59; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(15,118,110,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#5eead4;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Acute Liver Failure &amp; CVVH</h1>
+      <p>Acetaminophen toxicity · Cerebral edema risk · Continuous vs intermittent dialysis</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>28-year-old woman found confused with an <strong>empty acetaminophen bottle</strong>. Obtunded with <strong>asterixis</strong>. Acetaminophen 510 µg/mL, <strong>AST/ALT &gt;4000</strong>, <strong>Cr 5.2</strong>. Treated with NAC and 4 L NS. Over 24 h: Cr → 5.8, transaminases → &gt;5000, more lethargic. <strong>Cleared for emergency liver transplant</strong> and placed on the waiting list. What is the best modality while awaiting transplant?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Acetaminophen 510</span>
+      <span class="lab-chip abn">AST/ALT &gt;5000</span>
+      <span class="lab-chip abn">Cr 5.8</span>
+      <span class="lab-chip abn">Asterixis · Obtunded</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <radialGradient id="brainGrad" cx="45%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#fda4af"/>
+          <stop offset="100%" stop-color="#9f1239"/>
+        </radialGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Why Continuous Dialysis Is Preferred in Acute Liver Failure
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Cerebral edema risk → avoid osmotic disequilibrium → CVVH removes solute slowly without ICP spikes
+      </text>
+
+      <!-- ============ PANEL 1: THE BRAIN IN ALF ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fff1f2" stroke="#be123c" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#881337">The Brain in ALF</text>
+
+        <!-- skull -->
+        <ellipse cx="170" cy="150" rx="112" ry="88" fill="#fecdd3" stroke="#9f1239" stroke-width="3"/>
+        <!-- brain -->
+        <ellipse cx="170" cy="150" rx="92" ry="70" fill="url(#brainGrad)"/>
+        <!-- gyri suggestion -->
+        <path d="M100 130 Q120 116 140 130 Q160 144 180 130 Q200 116 220 130 Q240 144 256 132"
+              fill="none" stroke="#fecdd3" stroke-width="2.5" opacity="0.7"/>
+        <path d="M104 160 Q124 146 144 160 Q164 174 184 160 Q204 146 224 160 Q240 172 254 162"
+              fill="none" stroke="#fecdd3" stroke-width="2.5" opacity="0.7"/>
+        <!-- swelling arrows -->
+        <line x1="170" y1="76" x2="170" y2="58" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+        <line x1="252" y1="130" x2="268" y2="118" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+        <line x1="88" y1="130" x2="72" y2="118" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <text x="170" y="156" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#ffffff">Cerebral edema</text>
+
+        <!-- downstream -->
+        <line x1="170" y1="242" x2="170" y2="264" stroke="#be123c" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+
+        <rect x="30" y="270" width="280" height="56" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="170" y="292" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">↑ Intracranial pressure</text>
+        <text x="170" y="310" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#7f1d1d">Asterixis → obtundation → herniation</text>
+
+        <rect x="30" y="338" width="280" height="72" rx="9" fill="#ffffff" stroke="#be123c" stroke-width="1.8"/>
+        <text x="170" y="358" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#881337">Why it matters here</text>
+        <text x="170" y="376" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#9f1239">Acetaminophen ALF → ammonia ↑ →</text>
+        <text x="170" y="392" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#9f1239">astrocyte swelling → cerebral edema</text>
+      </g>
+
+      <!-- ============ PANEL 2: OSMOTIC DISEQUILIBRIUM ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e293b">Fast vs Slow Removal</text>
+
+        <!-- Intermittent HD -->
+        <rect x="24" y="50" width="292" height="146" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="170" y="72" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#991b1b">Intermittent hemodialysis</text>
+        <text x="170" y="90" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#7f1d1d">Rapid solute removal (hours)</text>
+
+        <!-- steep drop curve -->
+        <line x1="52" y1="140" x2="290" y2="140" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="52" y1="140" x2="52" y2="102" stroke="#94a3b8" stroke-width="1.5"/>
+        <path d="M56 108 Q90 112 110 128 Q130 142 156 146 L288 148"
+              fill="none" stroke="#b91c1c" stroke-width="3.2" stroke-linecap="round"/>
+
+        <text x="238" y="116" font-family="Arial" font-size="9.5" font-weight="700" fill="#991b1b">plasma osmolality falls fast</text>
+        <text x="238" y="130" font-family="Arial" font-size="9" fill="#7f1d1d">brain lags → water shifts in</text>
+        <text x="170" y="182" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#b91c1c">↑ ICP · cerebral edema</text>
+
+        <!-- Continuous -->
+        <rect x="24" y="208" width="292" height="146" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2"/>
+        <text x="170" y="230" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#166534">Continuous (CVVH)</text>
+        <text x="170" y="248" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#15803d">Slow solute removal (24 h/day)</text>
+
+        <line x1="52" y1="298" x2="290" y2="298" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="52" y1="298" x2="52" y2="260" stroke="#94a3b8" stroke-width="1.5"/>
+        <path d="M56 266 L120 274 L190 282 L250 288 L288 292"
+              fill="none" stroke="#16a34a" stroke-width="3.2" stroke-linecap="round"/>
+
+        <text x="238" y="274" font-family="Arial" font-size="9.5" font-weight="700" fill="#166534">gradual, steady decline</text>
+        <text x="238" y="288" font-family="Arial" font-size="9" fill="#15803d">brain equilibrates → no shift</text>
+        <text x="170" y="340" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#16a34a">Stable ICP</text>
+
+        <!-- bottom takeaway -->
+        <rect x="24" y="366" width="292" height="46" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+        <text x="170" y="385" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#115e59">Slow and steady wins the brain</text>
+        <text x="170" y="401" text-anchor="middle" font-family="Arial" font-size="10" fill="#0f766e">Osmotic disequilibrium is the enemy</text>
+      </g>
+
+      <!-- ============ PANEL 3: MODALITY COMPARISON ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f0fdfa" stroke="#0f766e" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#115e59">Modality Comparison</text>
+
+        <!-- HD -->
+        <rect x="20" y="48" width="300" height="66" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="68" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">Hemodialysis (IHD)</text>
+        <text x="34" y="85" font-family="Arial" font-size="10" fill="#7f1d1d">Fast, intermittent</text>
+        <text x="34" y="102" font-family="Arial" font-size="10.5" font-weight="700" fill="#b91c1c">✕ Osmotic shifts → ↑ICP</text>
+
+        <!-- PD -->
+        <rect x="20" y="124" width="300" height="66" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="34" y="144" font-family="Arial" font-size="12.5" font-weight="800" fill="#78350f">Peritoneal dialysis</text>
+        <text x="34" y="161" font-family="Arial" font-size="10" fill="#92400e">Slow but poor clearance</text>
+        <text x="34" y="178" font-family="Arial" font-size="10.5" font-weight="700" fill="#d97706">✕ Inadequate for ALF</text>
+
+        <!-- CVVH -->
+        <rect x="20" y="200" width="300" height="80" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.6"/>
+        <text x="34" y="220" font-family="Arial" font-size="13" font-weight="800" fill="#166534">CVVH (continuous)</text>
+        <text x="34" y="238" font-family="Arial" font-size="10" fill="#15803d">Slow, gentle solute removal</text>
+        <text x="34" y="254" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ Avoids ICP spikes</text>
+        <text x="34" y="270" font-family="Arial" font-size="10.5" font-weight="700" fill="#15803d">✓ Preferred in ALF awaiting transplant</text>
+
+        <!-- MARS -->
+        <rect x="20" y="290" width="300" height="80" rx="9" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+        <text x="34" y="310" font-family="Arial" font-size="12.5" font-weight="800" fill="#3730a3">MARS (albumin dialysis)</text>
+        <text x="34" y="327" font-family="Arial" font-size="10" fill="#4338ca">Removes albumin-bound toxins</text>
+        <text x="34" y="343" font-family="Arial" font-size="10.5" font-weight="700" fill="#4f46e5">No proven mortality benefit</text>
+        <text x="34" y="359" font-family="Arial" font-size="10" fill="#4338ca">Not first-line in this scenario</text>
+
+        <!-- note -->
+        <rect x="20" y="380" width="300" height="38" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+        <text x="170" y="403" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#115e59">ALF + AKI + encephalopathy → CVVH</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#115e59">
+        Correct Answer: Continuous Veno-Venous Hemofiltration (CVVH)
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        CVVH removes solutes slowly and continuously, avoiding the osmotic disequilibrium that intermittent hemodialysis can cause.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        In acute liver failure with cerebral edema risk, avoiding ICP spikes is critical — CVVH is the preferred modality while awaiting transplant.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#0f766e" opacity="0.9">Board trap: choosing the "most effective" clearance (IHD) instead of the "safest" clearance (CVVH) for the brain.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">CVVH Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Best modality</span><span class="v">CVVH</span></div>
+        <div class="row"><span class="k">Key reason</span><span class="v">Avoids ICP spikes</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v">Slow continuous removal</span></div>
+        <div class="row"><span class="k">IHD risk</span><span class="v">Osmotic disequilibrium</span></div>
+        <div class="row"><span class="k">MARS</span><span class="v">No mortality benefit</span></div>
+        <div class="row"><span class="k">Setting</span><span class="v">ALF awaiting transplant</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Mechanism</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">📊 Comparison Table</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the BEST option to treat the patient while awaiting liver transplant?</p>
+      <ul>
+        <li><strong>A. Hemodialysis</strong> — effective clearance, but rapid solute removal can cause osmotic disequilibrium and raise ICP. Dangerous in a patient with cerebral edema risk.</li>
+        <li><strong>B. Peritoneal dialysis</strong> — slow, but clearance is inadequate for the metabolic derangements of ALF.</li>
+        <li><strong>C. Continuous veno-venous hemofiltration (CVVH)</strong> — <strong>correct.</strong></li>
+        <li><strong>D. Albumin-based dialysis (MARS)</strong> — removes albumin-bound toxins, but no proven mortality benefit and not the first-line modality for this indication.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why C wins</h5>
+        <p>This patient has <strong>acute liver failure with encephalopathy (asterixis, obtundation)</strong> and <strong>AKI (Cr 5.8)</strong>, and is awaiting emergency transplant. In ALF, <strong>cerebral edema</strong> is a leading cause of death. <strong>Continuous modalities</strong> remove solutes slowly and steadily, avoiding the <strong>osmotic disequilibrium</strong> that intermittent hemodialysis can trigger — and therefore avoiding <strong>ICP spikes</strong>. CVVH is the preferred modality.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: MECHANISM -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why rapid solute removal is dangerous in ALF</p>
+
+      <div class="diff-card teal">
+        <h5>1. The osmotic disequilibrium problem</h5>
+        <p>During <strong>intermittent hemodialysis</strong>, urea and other small solutes are removed from the plasma rapidly — over a few hours. The <strong>brain</strong>, protected by the blood-brain barrier, equilibrates more slowly. This creates a transient <strong>osmotic gradient</strong>: plasma becomes relatively hypotonic compared to brain tissue, and <strong>water shifts into the brain</strong>, worsening cerebral edema and raising ICP.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>2. Why ALF patients are especially vulnerable</h5>
+        <p>In acute liver failure, <strong>ammonia</strong> accumulates and is metabolized by astrocytes to glutamine. Glutamine is osmotically active and draws water into astrocytes, causing <strong>astrocyte swelling and cerebral edema</strong>. The brain is already on the brink of herniation. Any additional osmotic insult — like rapid dialysis — can tip the patient over.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>3. How CVVH avoids the problem</h5>
+        <p><strong>CVVH</strong> removes solutes <strong>continuously and slowly</strong> over 24 hours. The rate of solute removal is matched to the brain's ability to equilibrate, so <strong>no osmotic gradient develops</strong>. ICP remains stable. This is the physiologic rationale for preferring continuous over intermittent modalities in ALF.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. The evidence caveat</h5>
+        <p>It is worth knowing that <strong>no randomized trials</strong> have definitively proven that CVVH improves outcomes compared with IHD in ALF. The preference is based on <strong>physiologic reasoning</strong> and observational data — but it is still the standard of care and the expected board answer.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. What CVVH does and does not do</h5>
+        <p>CVVH provides <strong>renal replacement</strong> (managing AKI, volume, and electrolytes) and can help clear some small solutes. It does <strong>not</strong> replace the liver or definitively treat the underlying hepatic failure — <strong>transplant remains the definitive therapy</strong>. CVVH is a bridge.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other modalities are not the best choice</p>
+
+      <div class="diff-card wrong">
+        <h5>A. Hemodialysis</h5>
+        <p>Intermittent hemodialysis provides <strong>excellent clearance</strong> of small solutes, but the <strong>rapid</strong> removal creates an osmotic gradient between plasma and brain. In a patient with ALF-related cerebral edema, this can <strong>raise ICP and precipitate herniation</strong>. It is the modality to avoid in this setting, despite being effective for uremia.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Peritoneal dialysis</h5>
+        <p>Peritoneal dialysis is <strong>slow</strong> — which is favorable from an ICP standpoint — but its <strong>clearance is inadequate</strong> for the severe metabolic derangements of ALF. It cannot keep up with the volume, electrolyte, and solute burden in a critically ill patient awaiting transplant.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>C. CVVH — correct</h5>
+        <p>Continuous, slow, and hemodynamically well tolerated. Avoids osmotic disequilibrium and ICP spikes. Preferred in ALF with cerebral edema risk while awaiting transplant.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Albumin-based dialysis (MARS)</h5>
+        <p><strong>MARS</strong> (Molecular Adsorbent Recirculating System) uses albumin-enriched dialysate to remove <strong>albumin-bound toxins</strong> (bilirubin, bile acids, aromatic amino acids). It can improve biochemical parameters and may transiently improve hepatic encephalopathy, but it has <strong>not been shown to improve mortality</strong> in randomized trials. It is not the first-line modality for the renal indication in this scenario, and its role remains adjunctive/experimental in many centers.</p>
+      </div>
+
+      <table class="cmp-table" style="margin-top:14px;">
+        <thead>
+          <tr><th>Modality</th><th>Speed</th><th>ICP risk</th><th>Adequacy in ALF</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Hemodialysis (IHD)</td><td>Fast</td><td class="hl"><strong>High</strong></td><td>Good clearance</td></tr>
+          <tr><td>Peritoneal dialysis</td><td>Slow</td><td class="hl">Low</td><td><strong>Inadequate</strong></td></tr>
+          <tr><td>CVVH</td><td>Slow &amp; continuous</td><td class="hl"><strong>Low</strong></td><td><strong>Adequate</strong></td></tr>
+          <tr><td>MARS</td><td>Intermittent</td><td class="hl">Moderate</td><td>Aids toxin clearance; no mortality benefit</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB 4: COMPARISON TABLE -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Choosing dialysis in acute liver failure</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Feature</th><th>IHD</th><th>CVVH</th><th>PD</th><th>MARS</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Solute removal</td>
+            <td>Rapid, intermittent</td>
+            <td class="hl">Slow, continuous</td>
+            <td>Slow, continuous</td>
+            <td>Albumin-bound toxins</td>
+          </tr>
+          <tr>
+            <td>Osmotic disequilibrium</td>
+            <td class="hl"><strong>Yes</strong></td>
+            <td><strong>No</strong></td>
+            <td>No</td>
+            <td>Less than IHD</td>
+          </tr>
+          <tr>
+            <td>ICP risk</td>
+            <td class="hl"><strong>High</strong></td>
+            <td><strong>Low</strong></td>
+            <td>Low</td>
+            <td>Moderate</td>
+          </tr>
+          <tr>
+            <td>Hemodynamic stability</td>
+            <td>Poor</td>
+            <td class="hl"><strong>Good</strong></td>
+            <td>Fair</td>
+            <td>Fair</td>
+          </tr>
+          <tr>
+            <td>Adequacy in ALF</td>
+            <td>Good</td>
+            <td class="hl"><strong>Good</strong></td>
+            <td>Inadequate</td>
+            <td>Adjunctive</td>
+          </tr>
+          <tr>
+            <td>Role in ALF awaiting transplant</td>
+            <td>Avoid</td>
+            <td class="hl"><strong>Preferred</strong></td>
+            <td>Not preferred</td>
+            <td>Selected cases</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card teal" style="margin-top:14px;">
+        <h5>The bottom line</h5>
+        <p>In ALF with cerebral edema risk, the choice of dialysis modality is driven by <strong>safety for the brain</strong>, not by maximal clearance. <strong>CVVH</strong> is the preferred modality because it removes solutes slowly enough that the brain can equilibrate, avoiding ICP spikes. IHD is more effective at clearance but dangerous for the brain in this setting.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>What about combined modalities?</h5>
+        <p>Some centers use <strong>CVVH combined with MARS</strong> or other liver support devices in selected patients. However, the board question asks for the <strong>best single modality</strong> while awaiting transplant — and the answer is CVVH based on its safety profile for the brain.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · "MOST EFFECTIVE CLEARANCE"</span>
+        <h5>Picking hemodialysis because it clears solutes fastest</h5>
+        <p>Hemodialysis is the most <em>efficient</em> modality for small-solute clearance. A test-taker who equates "best" with "most effective" will pick IHD. But in ALF, the goal is <strong>safety for the brain</strong>, not maximal clearance.</p>
+        <div class="reframe"><strong>Beat it:</strong> The question asks for the <em>best</em> option while awaiting transplant — in this patient, the safest modality for the brain is CVVH. Effectiveness is subordinate to safety here.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE MARS DISTRACTOR</span>
+        <h5>"Liver failure → use the liver dialysis machine"</h5>
+        <p>MARS is marketed as "liver dialysis," so it feels intuitively right for acute liver failure. But MARS removes <strong>albumin-bound toxins</strong> — it does not address the renal indication or the ICP concern in the way CVVH does. And it has <strong>no proven mortality benefit</strong>.</p>
+        <div class="reframe"><strong>Beat it:</strong> Distinguish the <em>renal</em> indication (AKI, Cr 5.8) from the <em>hepatic</em> indication (toxin clearance). For the renal indication with ICP risk, CVVH is the answer.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · PERITONEAL DIALYSIS AS "GENTLE"</span>
+        <h5>"PD is slow and gentle, so it must be safe for the brain"</h5>
+        <p>PD is indeed slow, so it avoids osmotic disequilibrium. But its <strong>clearance is inadequate</strong> for the severe metabolic derangements and volume needs of a critically ill ALF patient. Being gentle is not enough — the modality must also be effective.</p>
+        <div class="reframe"><strong>Beat it:</strong> The ideal modality is both <strong>slow enough for the brain</strong> and <strong>adequate for the kidneys</strong>. That is CVVH.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · IGNORING THE ENCEPHALOPATHY</span>
+        <h5>Focusing on the creatinine and missing the asterixis</h5>
+        <p>The stem gives you <strong>obtundation and asterixis</strong> — signs of hepatic encephalopathy and impending cerebral edema. If you focus only on Cr 5.8 and treat it like any AKI, you may pick IHD. The neurologic findings are the key to the modality choice.</p>
+        <div class="reframe"><strong>Beat it:</strong> When a patient with liver failure has neurologic findings, assume <strong>cerebral edema risk</strong> and choose the dialysis modality that protects the brain.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE "NO RANDOMIZED TRIALS" HESITATION</span>
+        <h5>"Without RCT evidence, how can CVVH be the answer?"</h5>
+        <p>There are no large RCTs proving CVVH improves outcomes in ALF. A test-taker who demands RCT-level evidence may hesitate. But board questions often test <strong>physiologic reasoning and standard of care</strong>, even in the absence of definitive trials.</p>
+        <div class="reframe"><strong>Beat it:</strong> The physiologic rationale (avoiding osmotic disequilibrium and ICP spikes) is strong, and CVVH is the accepted standard of care in this setting. Pick the answer supported by physiology and expert consensus.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · MISSING THE "AWAITING TRANSPLANT" FRAME</span>
+        <h5>The goal is bridging, not curing</h5>
+        <p>The patient is on the emergency transplant list. The question is about <strong>what to do while waiting</strong> — not what will definitively treat liver failure. The correct modality is the one that safely bridges the patient to transplant.</p>
+        <div class="reframe"><strong>Beat it:</strong> Read "while awaiting liver transplant" as a signal that the goal is <strong>supportive bridging therapy</strong> with the best safety profile — CVVH.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Recognize cerebral edema risk in acute liver failure</strong> — especially with encephalopathy (asterixis, obtundation).</li>
+          <li><strong>Know that intermittent hemodialysis causes osmotic disequilibrium</strong> and can raise ICP.</li>
+          <li><strong>Know that continuous modalities (CVVH)</strong> remove solutes slowly enough to avoid ICP spikes.</li>
+          <li><strong>Identify CVVH as the preferred modality</strong> in ALF with cerebral edema risk awaiting transplant.</li>
+          <li><strong>Know that peritoneal dialysis is inadequate</strong> for the clearance needs of ALF.</li>
+          <li><strong>Know that MARS removes albumin-bound toxins</strong> but has no proven mortality benefit and is not first-line here.</li>
+          <li><strong>Understand that the goal is bridging to transplant</strong>, not definitive hepatic replacement.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card teal" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about dialysis modality in critically ill patients often test <strong>safety over efficacy</strong>. The most powerful clearance is not always the right choice — the right choice is the one that matches the patient's physiologic vulnerabilities. In ALF, the brain is the vulnerable organ, and CVVH is the modality that protects it.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"ALF + brain = slow dialysis."</strong> Fast removal raises ICP; slow removal protects it.</li>
+        <li><strong>"CVVH = Continuous, Very Very Gentle."</strong> The gentleness is the point.</li>
+        <li><strong>"IHD is fast and furious — bad for the brain."</strong> Osmotic disequilibrium → herniation risk.</li>
+        <li><strong>"PD is gentle but weak."</strong> It avoids ICP spikes but cannot clear enough.</li>
+        <li><strong>"MARS is for toxins, not for the kidney."</strong> Adjunctive at best; no mortality benefit.</li>
+        <li><strong>"Bridge, don't cure."</strong> While awaiting transplant, choose the safest modality — CVVH.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p>In <strong>acute liver failure with cerebral edema risk</strong> (encephalopathy, asterixis, obtundation) and AKI, <strong>CVVH is the preferred dialysis modality</strong> while awaiting transplant. Continuous modalities remove solutes <strong>slowly</strong>, avoiding the <strong>osmotic disequilibrium and ICP spikes</strong> that intermittent hemodialysis can cause. Peritoneal dialysis is inadequate for clearance; MARS removes albumin-bound toxins but has no proven mortality benefit. The goal is <strong>safe bridging to transplant</strong>, not maximal clearance.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A patient with acetaminophen-induced acute liver failure, encephalopathy, and AKI is awaiting emergency liver transplant. Which dialysis modality is preferred?',
+    opts: [
+      { text: 'Continuous veno-venous hemofiltration (CVVH)', correct: true, explain: 'CVVH removes solutes slowly and continuously, avoiding osmotic disequilibrium and ICP spikes.' },
+      { text: 'Intermittent hemodialysis', correct: false, explain: 'IHD causes rapid solute removal and osmotic disequilibrium, raising ICP risk.' },
+      { text: 'Peritoneal dialysis', correct: false, explain: 'PD is too slow and its clearance is inadequate for ALF.' }
+    ]
+  },
+  {
+    prompt: '2. Why is intermittent hemodialysis dangerous in acute liver failure with cerebral edema risk?',
+    opts: [
+      { text: 'Rapid solute removal creates an osmotic gradient that shifts water into the brain, raising ICP', correct: true, explain: 'Plasma osmolality falls faster than brain tissue can equilibrate, causing water to shift into the brain.' },
+      { text: 'It causes direct hepatic toxicity', correct: false, explain: 'IHD does not directly injure the liver.' },
+      { text: 'It causes hyperkalemia', correct: false, explain: 'IHD actually corrects hyperkalemia.' }
+    ]
+  },
+  {
+    prompt: '3. Which statement about peritoneal dialysis in acute liver failure is correct?',
+    opts: [
+      { text: 'It is slow, but its clearance is inadequate for the metabolic derangements of ALF.', correct: true, explain: 'PD avoids osmotic disequilibrium but cannot provide adequate clearance in critically ill ALF patients.' },
+      { text: 'It is the preferred modality because it is the slowest.', correct: false, explain: 'Slowness is not enough — the modality must also be adequate.' },
+      { text: 'It causes more osmotic shifts than hemodialysis.', correct: false, explain: 'PD is slower and causes fewer osmotic shifts than IHD.' }
+    ]
+  },
+  {
+    prompt: '4. What is the main advantage of CVVH over intermittent hemodialysis in this patient?',
+    opts: [
+      { text: 'Gradual, continuous solute removal avoids osmotic disequilibrium and ICP spikes', correct: true, explain: 'The slow rate of removal allows the brain to equilibrate, protecting against cerebral edema.' },
+      { text: 'It provides faster clearance than IHD', correct: false, explain: 'IHD provides faster clearance; CVVH is slower but safer for the brain.' },
+      { text: 'It replaces liver function directly', correct: false, explain: 'CVVH does not replace hepatic function; it is a bridge to transplant.' }
+    ]
+  },
+  {
+    prompt: '5. Which modality removes albumin-bound toxins such as bilirubin and bile acids?',
+    opts: [
+      { text: 'MARS (albumin-based dialysis)', correct: true, explain: 'MARS uses albumin-enriched dialysate to remove albumin-bound toxins, but it has no proven mortality benefit.' },
+      { text: 'CVVH', correct: false, explain: 'CVVH clears small solutes, not albumin-bound toxins.' },
+      { text: 'Peritoneal dialysis', correct: false, explain: 'PD does not specifically remove albumin-bound toxins.' }
+    ]
+  },
+  {
+    prompt: '6. What is the evidence base for preferring CVVH over IHD in acute liver failure?',
+    opts: [
+      { text: 'Physiologic reasoning and observational data; no definitive randomized trials', correct: true, explain: 'The preference is based on avoiding osmotic disequilibrium, supported by physiology and observational data.' },
+      { text: 'Large randomized controlled trials proving mortality benefit', correct: false, explain: 'No large RCTs have proven mortality benefit for CVVH over IHD in ALF.' },
+      { text: 'CVVH is the only modality available', correct: false, explain: 'Multiple modalities are available; CVVH is preferred for safety reasons.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose intermittent hemodialysis?',
+    opts: [
+      { text: 'Equating "best" with "most effective clearance"', correct: true, explain: 'In ALF, the goal is safety for the brain, not maximal solute clearance.' },
+      { text: 'Noticing the asterixis', correct: false, explain: 'Noticing asterixis points toward CVVH, not away from it.' },
+      { text: 'Reading the transplant status', correct: false, explain: 'The transplant status reinforces that this is bridging therapy — supporting CVVH.' }
+    ]
+  },
+  {
+    prompt: '8. In a patient with ALF and cerebral edema risk, which finding most strongly signals that a continuous modality should be chosen?',
+    opts: [
+      { text: 'Asterixis and obtundation', correct: true, explain: 'These are signs of hepatic encephalopathy and impending cerebral edema, making ICP protection critical.' },
+      { text: 'Serum creatinine 5.8', correct: false, explain: 'AKI alone does not determine modality; the neurologic findings do.' },
+      { text: 'Acetaminophen level 510', correct: false, explain: 'The drug level confirms the cause but does not determine dialysis modality.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

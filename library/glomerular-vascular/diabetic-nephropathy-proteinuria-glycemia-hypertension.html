@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diabetic Nephropathy: Proteinuria, Glycemia & Hypertension — Board Review</title>
+<!--
+  ============================================================================
+  HOW TO REUSE THIS TEMPLATE
+  ============================================================================
+  1. Edit ONLY the CONFIG object at the bottom of this file.
+  2. Everything else renders automatically.
+  3. Diagram text does not wrap — keep each line <= ~32 characters.
+  4. Re-skin with --accent in :root.
+  ============================================================================
+-->
+<style>
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none; touch-action:none;
+    background:#ccfbf1; transition:background .2s ease; outline-offset:2px;}
+  .info-header:active { cursor:grabbing; }
+  .info-header:focus-visible{ outline:2px solid var(--accent); }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit;
+    display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz-head{display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .quiz-head h3{margin:0; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .reset-btn{background:#f8fafc; border:1px solid var(--line); color:var(--muted);
+    font:inherit; font-size:.78rem; font-weight:700; padding:6px 12px;
+    border-radius:8px; cursor:pointer;}
+  .reset-btn:hover{background:#e2e8f0; color:var(--ink);}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+  .opt.locked{cursor:default;}
+  .opt.locked:not(.correct):not(.wrong):hover{border-color:var(--line);}
+
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top" id="hdr"></header>
+
+  <div class="case-strip" id="caseStrip"></div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" id="diagramSvg" preserveAspectRatio="xMidYMid meet"
+         xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle" tabindex="0" role="button"
+           aria-expanded="true" aria-controls="infoBody"
+           title="Drag to move · Click to collapse">
+        <h4 id="infoTitle"></h4>
+        <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody"></div>
+    </div>
+  </section>
+
+  <div class="unified-panel">
+    <div class="inner-tabs" id="tabBar" role="tablist"></div>
+    <div id="tabPanels"></div>
+  </div>
+
+  <div id="alertMount"></div>
+
+  <section class="quiz">
+    <div class="quiz-head">
+      <h3 id="quizTitle"></h3>
+      <button class="reset-btn" id="resetQuiz" type="button">↺ Reset answers</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer" id="footer"></footer>
+
+</div>
+
+<script>
+/* ============================================================================
+   ██  CONFIG — EDIT EVERYTHING HERE  ██
+   ============================================================================ */
+const CONFIG = {
+
+  header: {
+    title:    'Diabetic Nephropathy: Proteinuria, Glycemia & Hypertension',
+    subtitle: 'What Intensive Glycemic Control Does — and Does Not — Do',
+    badge:    'Educational Gift'
+  },
+
+  vignette: {
+    title: 'Clinical Vignette',
+    text:  '66-year-old man with moderately controlled type 2 diabetes, hypertension, and stage 4 CKD with nephrotic-range proteinuria (serum creatinine 2.5 mg/dL). He is admitted after a cerebrovascular accident. Which statement about this patient is BEST supported?'
+  },
+  chips: [
+    { text: 'SCr 2.5',                abn: true  },
+    { text: 'Nephrotic Proteinuria',  abn: true  },
+    { text: 'CKD Stage 4',            abn: false },
+    { text: 'T2DM + HTN',             abn: false },
+    { text: 'CVA',                    abn: false }
+  ],
+
+  /* ---- DIAGRAM (auto-laid-out SVG; lines do not wrap) ---------------- */
+  diagram: {
+    title:    'Type 2 Diabetes & CKD: Which Statement Is True?',
+    subtitle: 'Intensive glycemic control has real but limited benefits — and A, C, and D are all false',
+    columns: [
+      {
+        tone: 'good',
+        title: '1. The Answer: B',
+        boxes: [
+          { lines: ['No ↓ Nephropathy Incidence'] },
+          { lines: ['No ↓ CV Mortality'] }
+        ],
+        notes: ['ACCORD: intensive glucose', 'lowering increased overall', 'mortality in this population.'],
+        highlight: 'Benefit Is Limited'
+      },
+      {
+        tone: 'bad',
+        title: '2. Why A & C Fail',
+        boxes: [
+          { lines: ['A: 17% Normoalbuminuric', '(DEMAND, CKD 3–5)'] },
+          { lines: ['C: Proteinuria Also ↑ Stroke'] }
+        ],
+        notes: ['Albuminuria is not universal', 'in diabetic CKD. Proteinuria', 'tracks with CHD and stroke.'],
+        highlight: null
+      },
+      {
+        tone: 'info',
+        title: '3. Why D Fails',
+        boxes: [
+          { lines: ['T1DM: HTN = Nephropathy'] },
+          { lines: ['T2DM: HTN Often Precedes DKD'] }
+        ],
+        notes: ['T2DM patients are older and', 'frequently hypertensive before', 'any diabetic kidney injury.'],
+        highlight: 'Know the Difference'
+      }
+    ],
+    banner: {
+      title: 'Correct Answer: B — Intensive control does not ↓ nephropathy incidence or CV mortality',
+      sub:   'ACCORD showed ↑ overall mortality. Meta-analyses show ↓ nonfatal MI and ↓ nephropathy progression — but not incidence or CV death.'
+    }
+  },
+
+  panel: {
+    title: 'Answer at a Glance',
+    rows: [
+      { k: 'Best answer', v: 'B' },
+      { k: 'A',           v: 'False — 17% normoalbuminuric' },
+      { k: 'C',           v: 'False — proteinuria ↑ stroke too' },
+      { k: 'D',           v: 'False — T2DM HTN precedes DKD' }
+    ]
+  },
+
+  /* ---- TEACHING TABS (first tab is active) ---------------------------- */
+  tabs: [
+    { label: '📋 The Question', html: `
+      <p class="tagline">Which is the BEST answer concerning this patient?</p>
+      <ul>
+        <li><strong>Patient:</strong> 66M, moderately controlled T2DM, hypertension, stage 4 CKD with nephrotic-range proteinuria (SCr 2.5 mg/dL). Admitted for a cerebrovascular accident.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Type 2 diabetic patients with CKD always have increased albuminuria</li>
+            <li>B. Intensive glycemic control of type 2 diabetes does not decrease incidence of nephropathy and cardiovascular mortality</li>
+            <li>C. In type 2 diabetes, proteinuria correlates with increased incidence of coronary heart disease but not with stroke</li>
+            <li>D. In both type 1 and type 2 diabetes, hypertension usually indicates evidence of diabetic nephropathy</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option B.</li>
+        <li><strong>Why the stem matters:</strong> The CVA is the hook — proteinuria predicts <em>stroke</em> as well as CHD, which kills option C. The nephrotic-range proteinuria plus stage 4 CKD is the hook for option A (albuminuria is not universal).</li>
+      </ul>` },
+
+    { label: '🗣️ Simple English', html: `
+      <p class="tagline">"Tight Sugar Control Is Not a Kidney Cure-All"</p>
+      <ul>
+        <li><strong>The Setup:</strong> Four statements are offered. Three are myths that sound reasonable. Only one survives contact with the trials.</li>
+        <li><strong>Why A is wrong:</strong> The DEMAND study found that <strong>17% of type 2 diabetics with CKD stages 3–5 had normoalbuminuria</strong>. You can have advanced diabetic kidney disease with a normal urine albumin. "Always" is the tell.</li>
+        <li><strong>Why C is wrong:</strong> Proteinuria predicts coronary heart disease <em>and</em> stroke. The option tries to split them; the data do not.</li>
+        <li><strong>Why D is wrong:</strong> In <strong>type 1</strong> diabetes, hypertension usually appears <em>with</em> nephropathy — the classic teaching. In <strong>type 2</strong>, patients are older and often hypertensive <em>before</em> any kidney injury. Essential hypertension is the rule, not the exception.</li>
+        <li><strong>Why B is right:</strong> Intensive glycemic control does reduce nonfatal MI and slows progression of existing nephropathy — but it has <strong>not</strong> been shown to reduce the <em>incidence</em> of nephropathy or cardiovascular <em>mortality</em>. And ACCORD found <strong>increased overall mortality</strong> with intensive lowering. That is why B is the best answer.</li>
+      </ul>` },
+
+    { label: '⚖️ Differential', html: `
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>B. Intensive glycemic control does not ↓ nephropathy incidence and CV mortality</h5>
+        <p><strong>Correct.</strong> The ACCORD trial showed an <strong>increased risk of overall mortality</strong> with intensive glucose lowering in this population. Recent meta-analyses showed a reduction in cardiovascular disease outcomes — specifically <strong>nonfatal myocardial infarction</strong> — and a reduced risk of <strong>progression of nephropathy</strong>, but could <strong>not</strong> confirm any decrease in nephropathy <em>incidence</em> or cardiovascular <em>mortality</em>.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Type 2 diabetic patients with CKD always have increased albuminuria</h5>
+        <p><strong>False.</strong> The DEMAND study (Developing Education on Microalbuminuria for Awareness of reNal and cardiovascular risk in Diabetes) found that <strong>17% of patients with type 2 diabetes and CKD stages 3–5 had normoalbuminuria</strong>. Albuminuria is a marker, not a requirement.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Proteinuria correlates with CHD but not with stroke</h5>
+        <p><strong>False.</strong> Increasing proteinuria correlates with an increasing incidence of <strong>strokes</strong> as well as coronary heart disease in type 2 diabetes. The stem itself is the refutation — this patient's CVA occurs in the setting of nephrotic-range proteinuria.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. In both type 1 and type 2 diabetes, hypertension usually indicates diabetic nephropathy</h5>
+        <p><strong>False.</strong> This holds for <strong>type 1</strong> diabetes, where hypertension typically appears alongside nephropathy after years of disease. In <strong>type 2</strong> diabetes, patients are older and often develop hypertension <em>before</em> the onset of diabetic kidney injury — essential hypertension is frequently the cause.</p>
+      </div>` },
+
+    { label: '🧠 Memory Hook', html: `
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"DEMAND: 17% have normal albumin — 'always' is always wrong."</strong></li>
+        <li><strong>"Proteinuria predicts the heart AND the brain."</strong></li>
+        <li><strong>"Type 1: HTN follows the kidney. Type 2: HTN gets there first."</strong></li>
+        <li><strong>"ACCORD = intensive glucose, ↑ mortality. Tight is not always right."</strong></li>
+        <li><strong>"Tight control slows progression; it does not prevent incidence or death."</strong></li>
+      </ul>` },
+
+    { label: '🎯 Board Focus', html: `
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>DEMAND study:</strong> <strong>17%</strong> of type 2 diabetics with CKD stages 3–5 had <strong>normoalbuminuria</strong>. Diabetic kidney disease can be non-albuminuric — especially in older patients, those on RAAS blockade, and those with vascular disease.</li>
+        <li><strong>Proteinuria as a risk marker:</strong> In type 2 diabetes, proteinuria correlates with increased incidence of <strong>both</strong> coronary heart disease <strong>and stroke</strong>.</li>
+        <li><strong>Hypertension timing:</strong>
+          <ul>
+            <li><strong>Type 1</strong> — hypertension usually indicates diabetic nephropathy.</li>
+            <li><strong>Type 2</strong> — hypertension often precedes diabetic kidney injury; patients are older and frequently have essential hypertension.</li>
+          </ul>
+        </li>
+        <li><strong>ACCORD:</strong> Intensive glucose lowering (target HbA1c &lt; 6.0%) <strong>increased overall mortality</strong> in high-risk type 2 diabetics; the trial was stopped early.</li>
+        <li><strong>Meta-analyses:</strong> Intensive control <strong>reduces</strong> nonfatal MI and the risk of <strong>progression</strong> of nephropathy, but <strong>does not</strong> reduce nephropathy <strong>incidence</strong> or cardiovascular <strong>mortality</strong>.</li>
+        <li><strong>Test-taking heuristic:</strong> Options containing "always" or "never" in diabetes questions are usually false. Options that split a known association into two halves (CHD yes, stroke no) are usually false.</li>
+      </ul>` },
+
+    { label: '📖 Deep Dive', html: `
+      <p class="tagline">Trials, nuance & clinical context</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧪 ACCORD (Action to Control Cardiovascular Risk in Diabetes)</h5>
+        <p>Randomized high-risk patients with type 2 diabetes to intensive therapy (HbA1c target &lt; 6.0%) versus standard therapy (7.0–7.9%). The intensive arm was <strong>stopped early</strong> because of <strong>increased all-cause mortality</strong>. Hypoglycemia, weight gain, and possibly rapid glucose lowering were implicated. The companion ADVANCE and VADT trials did not reproduce the mortality signal, so the picture is nuanced — but ACCORD is the reason intensive control is not universally pursued in high-risk type 2 patients.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>📊 What meta-analyses actually show</h5>
+        <p>Pooled analyses find that intensive glycemic control <strong>reduces nonfatal myocardial infarction</strong> and <strong>slows progression of existing nephropathy</strong> (for example, progression from micro- to macroalbuminuria). They do <strong>not</strong> demonstrate a reduction in the <strong>incidence</strong> of nephropathy or in <strong>cardiovascular mortality</strong>. That asymmetry is precisely what makes option B the best answer — and what makes the question hard.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Non-albuminuric diabetic kidney disease</h5>
+        <p>A substantial minority of type 2 diabetics with reduced eGFR have normal albumin excretion. DEMAND quantified this at <strong>17%</strong> in CKD stages 3–5. Mechanisms include ischemic/vascular injury, older age, and RAAS blockade lowering albuminuria without halting eGFR loss. Practical implication: <strong>do not rely on albuminuria alone</strong> to screen for or exclude diabetic kidney disease — check eGFR.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Clinical Practice</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Glycemic target:</strong> Individualize. Very tight targets are not appropriate for older patients with CKD, hypoglycemia risk, or established cardiovascular disease.</li>
+          <li><strong>Kidney protection in T2DM with proteinuria:</strong> RAAS blockade, SGLT2 inhibitors, and finerenone — these are the agents with demonstrated renal and cardiovascular outcome benefit.</li>
+          <li><strong>Blood pressure:</strong> In type 2 diabetes with CKD, assume hypertension is at least partly essential and treat it on its own merits.</li>
+          <li><strong>Proteinuria:</strong> Treat it as a <strong>systemic vascular risk marker</strong>, not merely a kidney marker — it predicts stroke as well as coronary events.</li>
+        </ul>
+      </div>` }
+  ],
+
+  alert: {
+    icon: '💡',
+    title: 'Key Teaching Point',
+    html: 'Intensive glycemic control in type 2 diabetes <strong>slows progression</strong> of existing nephropathy and <strong>reduces nonfatal MI</strong>, but does <strong>not</strong> reduce nephropathy <strong>incidence</strong> or cardiovascular <strong>mortality</strong> — and ACCORD showed <strong>increased overall mortality</strong>. Meanwhile, <strong>17%</strong> of type 2 diabetics with CKD 3–5 are normoalbuminuric (DEMAND), proteinuria predicts <strong>stroke as well as CHD</strong>, and in type 2 diabetes hypertension <strong>usually precedes</strong> kidney injury.'
+  },
+
+  quizTitle: '✅ Quick Check (6 Questions)',
+
+  quiz: [
+    {
+      prompt: '1. Which statement is BEST supported regarding intensive glycemic control in type 2 diabetes?',
+      opts: [
+        { text: 'It slows progression of existing nephropathy and reduces nonfatal MI, but does not reduce nephropathy incidence or CV mortality', correct: true,  explain: 'Meta-analyses support reduced nonfatal MI and reduced nephropathy progression — but not incidence or cardiovascular mortality.' },
+        { text: 'It reduces both nephropathy incidence and cardiovascular mortality',  correct: false, explain: 'Neither endpoint was confirmed to be reduced by meta-analyses.' },
+        { text: 'It has no effect on any renal or cardiovascular outcome',              correct: false, explain: 'It does reduce nonfatal MI and slows progression of existing nephropathy.' }
+      ]
+    },
+    {
+      prompt: '2. In the DEMAND study, what proportion of type 2 diabetics with CKD stages 3–5 had normoalbuminuria?',
+      opts: [
+        { text: '17%',   correct: true,  explain: 'DEMAND found 17% of patients with type 2 diabetes and CKD stages 3–5 had normoalbuminuria.' },
+        { text: '2%',    correct: false, explain: 'Too low — the figure was substantially higher.' },
+        { text: '50%',   correct: false, explain: 'Too high — most patients did have albuminuria, but a meaningful minority did not.' }
+      ]
+    },
+    {
+      prompt: '3. In type 2 diabetes, proteinuria correlates with increased incidence of which outcomes?',
+      opts: [
+        { text: 'Both coronary heart disease and stroke', correct: true,  explain: 'Proteinuria predicts both coronary events and stroke — option C falsely splits them.' },
+        { text: 'Coronary heart disease only',            correct: false, explain: 'Stroke incidence also rises with increasing proteinuria.' },
+        { text: 'Neither — proteinuria is kidney-specific', correct: false, explain: 'Proteinuria is a systemic vascular risk marker.' }
+      ]
+    },
+    {
+      prompt: '4. In which type of diabetes does hypertension usually indicate diabetic nephropathy?',
+      opts: [
+        { text: 'Type 1 diabetes',  correct: true,  explain: 'In type 1 diabetes, hypertension typically appears with nephropathy after years of disease.' },
+        { text: 'Type 2 diabetes',  correct: false, explain: 'In type 2 diabetes, patients are older and often hypertensive before any kidney injury.' },
+        { text: 'Both equally',     correct: false, explain: 'The timing differs — this is the classic distinction the question tests.' }
+      ]
+    },
+    {
+      prompt: '5. What did the ACCORD trial demonstrate regarding intensive glucose lowering?',
+      opts: [
+        { text: 'Increased overall mortality in high-risk type 2 diabetics', correct: true,  explain: 'ACCORD was stopped early because of increased all-cause mortality in the intensive arm.' },
+        { text: 'Reduced cardiovascular mortality',                          correct: false, explain: 'No mortality benefit — the signal went the other way.' },
+        { text: 'No difference in any outcome',                              correct: false, explain: 'There was a difference — increased mortality in the intensive arm.' }
+      ]
+    },
+    {
+      prompt: '6. Why is albuminuria alone insufficient to exclude diabetic kidney disease in type 2 diabetes?',
+      opts: [
+        { text: 'A substantial minority (17% in DEMAND) with CKD 3–5 are normoalbuminuric', correct: true,  explain: 'Non-albuminuric diabetic kidney disease is common, especially in older patients and those on RAAS blockade.' },
+        { text: 'Albuminuria is only abnormal in type 1 diabetes',                          correct: false, explain: 'Albuminuria is abnormal in both types; the issue is that its absence does not exclude disease.' },
+        { text: 'Albuminuria cannot be measured reliably in CKD',                           correct: false, explain: 'It is measured reliably; the limitation is biological, not analytical.' }
+      ]
+    }
+  ],
+
+  footer: '<strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice'
+};
+
+/* ============================================================================
+   RENDERERS — no need to edit below this line
+   ============================================================================ */
+const C = CONFIG;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+document.getElementById('hdr').innerHTML =
+  `<div><h1>${C.header.title}</h1><p>${C.header.subtitle}</p></div>
+   <div class="badge">${C.header.badge}</div>`;
+
+document.getElementById('caseStrip').innerHTML =
+  `<div><h2>${C.vignette.title}</h2><p>${C.vignette.text}</p></div>
+   <div class="labs">${C.chips.map(c =>
+     `<span class="lab-chip${c.abn ? ' abn' : ''}">${c.text}</span>`).join('')}</div>`;
+
+document.getElementById('infoTitle').textContent = C.panel.title;
+document.getElementById('infoBody').innerHTML = C.panel.rows.map(r =>
+  `<div class="row"><span class="k">${r.k}</span><span class="v">${r.v}</span></div>`).join('');
+
+(function renderTabs() {
+  const bar = document.getElementById('tabBar');
+  const panels = document.getElementById('tabPanels');
+
+  C.tabs.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'inner-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = t.label;
+    btn.id = 'tab-' + i;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(i === 0));
+    btn.setAttribute('aria-controls', 'panel-' + i);
+    btn.addEventListener('click', () => selectTab(i));
+    bar.appendChild(btn);
+
+    const panel = document.createElement('div');
+    panel.className = 'inner-content' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + i;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'tab-' + i);
+    panel.innerHTML = t.html;
+    panels.appendChild(panel);
+  });
+
+  function selectTab(idx) {
+    bar.querySelectorAll('.inner-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+      b.setAttribute('aria-selected', String(i === idx));
+    });
+    panels.querySelectorAll('.inner-content').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+    });
+  }
+  window.selectTab = selectTab;
+})();
+
+document.getElementById('alertMount').innerHTML =
+  `<div class="alert">
+     <div class="icon">${C.alert.icon}</div>
+     <div class="txt"><h3>${C.alert.title}</h3><p>${C.alert.html}</p></div>
+   </div>`;
+
+document.getElementById('quizTitle').innerHTML = C.quizTitle;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  C.quiz.forEach(q => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const prompt = document.createElement('p');
+    prompt.textContent = q.prompt;
+    qDiv.appendChild(prompt);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', () => answer(qDiv, q, idx));
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explain = document.createElement('div');
+    explain.className = 'explain';
+    qDiv.appendChild(explain);
+
+    container.appendChild(qDiv);
+  });
+}
+
+function answer(qEl, q, chosenIdx) {
+  if (qEl.dataset.answered) return;
+  qEl.dataset.answered = '1';
+
+  const btns = [...qEl.querySelectorAll('.opt')];
+  btns.forEach(b => b.classList.add('locked'));
+
+  const chosen = q.opts[chosenIdx];
+  const correctIdx = q.opts.findIndex(o => o.correct);
+
+  btns[chosenIdx].classList.add(chosen.correct ? 'correct' : 'wrong');
+  if (!chosen.correct) btns[correctIdx].classList.add('correct');
+
+  const ex = qEl.querySelector('.explain');
+  if (chosen.correct) {
+    ex.className = 'explain show correct-explain';
+    ex.innerHTML = `<strong class="correct">✔ Correct.</strong> ${chosen.explain}`;
+  } else {
+    ex.className = 'explain show wrong-explain';
+    ex.innerHTML =
+      `<strong class="wrong">✘ Incorrect.</strong> ${chosen.explain}<br>` +
+      `<strong class="correct">Correct answer:</strong> ${q.opts[correctIdx].text} — ${q.opts[correctIdx].explain}`;
+  }
+}
+
+document.getElementById('resetQuiz').addEventListener('click', renderQuiz);
+renderQuiz();
+
+document.getElementById('footer').innerHTML = C.footer;
+
+/* ---------- diagram (auto-layout SVG) ---------- */
+const TONES = {
+  good: { fill: '#dcfce7', stroke: '#16a34a', ink: '#166534' },
+  bad:  { fill: '#fef2f2', stroke: '#dc2626', ink: '#991b1b' },
+  info: { fill: '#e0f2fe', stroke: '#0284c7', ink: '#075985' }
+};
+const BODY_INK = '#475569';
+
+function svg(tag, attrs = {}, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+function renderDiagram(D) {
+  const root = document.getElementById('diagramSvg');
+  root.innerHTML = '';
+  if (!D || !D.columns || !D.columns.length) return;
+
+  const W = 1200, MARGIN = 100, GAP = 50, COL_Y = 150;
+  const n = D.columns.length;
+  const colW = (W - MARGIN * 2 - GAP * (n - 1)) / n;
+
+  const layouts = D.columns.map(col => {
+    const items = [];
+    let y = 70;
+
+    (col.boxes || []).forEach(b => {
+      const lines = b.lines || [];
+      const hgt = 40 + (lines.length - 1) * 22;
+      items.push({ kind: 'box', y, hgt, lines });
+      y += hgt + 15;
+    });
+
+    if (col.notes && col.notes.length) {
+      y += 10;
+      col.notes.forEach(t => { items.push({ kind: 'text', y, text: t }); y += 25; });
+    }
+
+    if (col.highlight) {
+      y += 18;
+      items.push({ kind: 'highlight', y, text: col.highlight });
+      y += 8;
+    }
+    return { items, bottom: y };
+  });
+
+  const colH = Math.max(400, ...layouts.map(l => l.bottom + 15));
+
+  root.appendChild(svg('text', { x: W / 2, y: 50, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 24, 'font-weight': 800, fill: '#0f172a' }, D.title));
+  root.appendChild(svg('text', { x: W / 2, y: 80, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 16, fill: '#64748b' }, D.subtitle));
+
+  D.columns.forEach((col, i) => {
+    const x = MARGIN + i * (colW + GAP);
+    const tone = TONES[col.tone] || TONES.info;
+    const g = svg('g', { transform: `translate(${x},${COL_Y})` });
+
+    g.appendChild(svg('rect', { x: 0, y: 0, width: colW, height: colH, rx: 16,
+      fill: tone.fill, stroke: tone.stroke, 'stroke-width': 3 }));
+    g.appendChild(svg('text', { x: colW / 2, y: 40, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: tone.ink }, col.title));
+
+    layouts[i].items.forEach(it => {
+      if (it.kind === 'box') {
+        g.appendChild(svg('rect', { x: 20, y: it.y, width: colW - 40, height: it.hgt,
+          rx: 6, fill: '#fff', stroke: tone.stroke, 'stroke-width': 2 }));
+        it.lines.forEach((ln, j) => {
+          const bold = j === 0;
+          g.appendChild(svg('text', {
+            x: colW / 2, y: it.y + 26 + j * 22, 'text-anchor': 'middle',
+            'font-family': 'Arial', 'font-size': bold ? 14 : 12,
+            'font-weight': bold ? 700 : 400,
+            fill: bold ? tone.ink : BODY_INK
+          }, ln));
+        });
+      } else if (it.kind === 'text') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, fill: BODY_INK }, it.text));
+      } else if (it.kind === 'highlight') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, 'font-weight': 800,
+          fill: col.highlightColor || '#16a34a' }, it.text));
+      }
+    });
+
+    root.appendChild(g);
+  });
+
+  let H = COL_Y + colH + 20;
+  if (D.banner) {
+    const bH = 80;
+    const bW = Math.min(800, W - 200);
+    const bY = COL_Y + colH + 50;
+    root.appendChild(svg('rect', { x: (W - bW) / 2, y: bY, width: bW, height: bH,
+      rx: 12, fill: '#ccfbf1', stroke: '#0d9488', 'stroke-width': 2 }));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 35, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: '#115e59' }, D.banner.title));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 60, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 16, fill: BODY_INK }, D.banner.sub));
+    H = bY + bH + 40;
+  }
+
+  root.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+renderDiagram(C.diagram);
+
+/* ============================================================================
+   DRAGGABLE PANEL — pointer events, no drift
+   ============================================================================ */
+(function initDrag() {
+  const panel  = document.getElementById('infoPanel');
+  const handle = document.getElementById('dragHandle');
+  const toggle = document.getElementById('toggleBtn');
+  const stage  = document.getElementById('diagramStage');
+
+  let dragging = false, moved = false;
+  let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+  function setToggleLabel() {
+    const collapsed = panel.classList.contains('collapsed');
+    toggle.textContent = collapsed ? '▼ Show' : '▲ Hide';
+    handle.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function togglePanel() {
+    panel.classList.toggle('collapsed');
+    setToggleLabel();
+  }
+
+  toggle.addEventListener('click', e => { e.stopPropagation(); togglePanel(); });
+
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('.toggle-btn')) return;
+
+    const sr = stage.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    startLeft = pr.left - (sr.left + stage.clientLeft);
+    startTop  = pr.top  - (sr.top  + stage.clientTop);
+
+    panel.style.right = 'auto';
+    panel.style.left  = startLeft + 'px';
+    panel.style.top   = startTop + 'px';
+
+    startX = e.clientX; startY = e.clientY;
+    dragging = true; moved = false;
+
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+    handle.focus({ preventScroll: true });
+  });
+
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!moved && Math.hypot(dx, dy) > 3) moved = true;
+    if (!moved) return;
+
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+
+    panel.style.left = Math.min(maxL, Math.max(0, startLeft + dx)) + 'px';
+    panel.style.top  = Math.min(maxT, Math.max(0, startTop  + dy)) + 'px';
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    if (!moved) togglePanel();
+  }
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', () => {
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  });
+
+  handle.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePanel();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (panel.style.left === '') return;
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+    panel.style.left = Math.min(parseFloat(panel.style.left), maxL) + 'px';
+    panel.style.top  = Math.min(parseFloat(panel.style.top),  maxT) + 'px';
+  });
+
+  setToggleLabel();
+})();
+</script>
+</body>
+</html>

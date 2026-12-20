@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anemia in Kidney Transplant — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b91c1c; /* Red theme for Hematology / Transplant */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fee2e2; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#fef2f2;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.red { border-left-color: var(--accent); background: #fef2f2; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#fef2f2,#fee2e2);
+    border:1px solid #fca5a5; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#991b1b;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#991b1b; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#7f1d1d); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(185,28,28,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fecaca;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fca5a5;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Anemia in a Kidney Transplant Recipient</h1>
+      <p>ACE inhibitor-induced anemia · Drug culprits after transplant</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>68-year-old man with ESKD from T2DM, 9 months after <strong>living donor transplant</strong>. No rejection episodes. Fatigue. BP remains elevated. Meds: <strong>tacrolimus, mycophenolate, amlodipine, lisinopril</strong>, TMP-SMX, omeprazole, insulin. Labs: BUN 18, <strong>Cr 0.8</strong>, WBC 5700, <strong>Hgb 9.3, Hct 28.3%</strong>. Which medication is most likely contributing to his anemia?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Hgb 9.3</span>
+      <span class="lab-chip abn">Hct 28.3%</span>
+      <span class="lab-chip abn">Cr 0.8 (stable)</span>
+      <span class="lab-chip abn">9 months post-tx</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="rbcGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fecaca"/>
+          <stop offset="100%" stop-color="#b91c1c"/>
+        </linearGradient>
+        <linearGradient id="kidneyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#bfdbfe"/>
+          <stop offset="100%" stop-color="#1e40af"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Why ACE Inhibitors Cause Anemia
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        ↓ Angiotensin II → ↓ EPO stimulation · ↑ Renal blood flow → ↓ HIF signaling
+      </text>
+
+      <!-- ============ PANEL 1: MECHANISM ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#b91c1c" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">Mechanism</text>
+
+        <!-- Lisinopril -->
+        <rect x="40" y="44" width="260" height="42" rx="8" fill="#ffffff" stroke="#f87171" stroke-width="1.8"/>
+        <text x="170" y="70" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">Lisinopril (ACE inhibitor)</text>
+
+        <line x1="170" y1="86" x2="170" y2="104" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- ↓ Angiotensin II -->
+        <rect x="40" y="110" width="260" height="52" rx="8" fill="#fecaca" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="170" y="132" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">↓ Angiotensin II</text>
+        <text x="170" y="150" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Angiotensin II normally stimulates EPO</text>
+
+        <line x1="170" y1="162" x2="170" y2="180" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- ↓ EPO -->
+        <rect x="40" y="186" width="260" height="46" rx="8" fill="#fecaca" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="170" y="208" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">↓ Erythropoietin (EPO)</text>
+        <text x="170" y="224" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Less RBC production</text>
+
+        <line x1="170" y1="232" x2="170" y2="252" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <!-- Second pathway -->
+        <rect x="40" y="258" width="260" height="52" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="170" y="280" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#78350f">↑ Renal blood flow</text>
+        <text x="170" y="298" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#92400e">Less hypoxia → ↓ HIF signaling</text>
+
+        <line x1="170" y1="310" x2="170" y2="330" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Result -->
+        <rect x="30" y="336" width="280" height="56" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.6"/>
+        <text x="170" y="358" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#991b1b">Normocytic anemia</text>
+        <text x="170" y="376" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Reversible with ACEi discontinuation</text>
+
+        <!-- Note -->
+        <rect x="30" y="400" width="280" height="20" rx="5" fill="#ffffff" stroke="#b91c1c" stroke-width="1.2"/>
+        <text x="170" y="414" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#991b1b">Also consider ARBs — same mechanism</text>
+      </g>
+
+      <!-- ============ PANEL 2: MED REVIEW ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">Medication Review</text>
+
+        <!-- Lisinopril -->
+        <rect x="20" y="44" width="300" height="72" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.6"/>
+        <text x="34" y="64" font-family="Arial" font-size="12" font-weight="800" fill="#166534">Lisinopril (ACEi)</text>
+        <text x="34" y="82" font-family="Arial" font-size="10" fill="#15803d">↓ Angiotensin II → ↓ EPO</text>
+        <text x="34" y="98" font-family="Arial" font-size="10" fill="#15803d">↑ Renal blood flow → ↓ HIF</text>
+        <text x="34" y="112" font-family="Arial" font-size="10" font-weight="800" fill="#16a34a">✓ Most likely culprit</text>
+
+        <!-- Tacrolimus -->
+        <rect x="20" y="124" width="300" height="66" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="34" y="144" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">Tacrolimus</text>
+        <text x="34" y="162" font-family="Arial" font-size="10" fill="#475569">Can cause marrow suppression</text>
+        <text x="34" y="178" font-family="Arial" font-size="10" font-weight="700" fill="#64748b">But other effects usually appear first</text>
+
+        <!-- Amlodipine -->
+        <rect x="20" y="198" width="300" height="56" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="34" y="218" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">Amlodipine</text>
+        <text x="34" y="236" font-family="Arial" font-size="10" fill="#475569">No association with anemia</text>
+
+        <!-- Omeprazole -->
+        <rect x="20" y="262" width="300" height="66" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+        <text x="34" y="282" font-family="Arial" font-size="11.5" font-weight="800" fill="#78350f">Omeprazole</text>
+        <text x="34" y="300" font-family="Arial" font-size="10" fill="#92400e">Can limit magnesium absorption</text>
+        <text x="34" y="316" font-family="Arial" font-size="10" font-weight="700" fill="#b45309">Monitor Mg — not a primary cause of anemia</text>
+
+        <!-- TMP-SMX -->
+        <rect x="20" y="336" width="300" height="66" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="34" y="356" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">TMP-SMX (not in options)</text>
+        <text x="34" y="374" font-family="Arial" font-size="10" fill="#475569">Can cause folate deficiency / megaloblastic anemia</text>
+        <text x="34" y="390" font-family="Arial" font-size="9.5" fill="#64748b">Also ↑ creatinine (competes with secretion)</text>
+
+        <!-- Footer -->
+        <rect x="20" y="410" width="300" height="12" rx="3" fill="#ffffff" stroke="#475569" stroke-width="1"/>
+      </g>
+
+      <!-- ============ PANEL 3: FOUR OPTIONS ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">The Four Options</text>
+
+        <!-- A -->
+        <rect x="18" y="44" width="304" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="32" y="66" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">A. Lisinopril</text>
+        <text x="32" y="84" font-family="Arial" font-size="10" fill="#15803d">ACE inhibitor → ↓ EPO and ↓ HIF</text>
+        <text x="32" y="100" font-family="Arial" font-size="10" fill="#15803d">Well-described cause of anemia in CKD/transplant</text>
+        <text x="32" y="122" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT</text>
+
+        <!-- B -->
+        <rect x="18" y="138" width="304" height="66" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="158" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">B. Omeprazole</text>
+        <text x="32" y="176" font-family="Arial" font-size="9.5" fill="#7f1d1d">Causes hypomagnesemia, not anemia</text>
+        <text x="32" y="192" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ Not the answer</text>
+
+        <!-- C -->
+        <rect x="18" y="212" width="304" height="66" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="232" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">C. Amlodipine</text>
+        <text x="32" y="250" font-family="Arial" font-size="9.5" fill="#7f1d1d">No association with anemia</text>
+        <text x="32" y="266" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ Not the answer</text>
+
+        <!-- D -->
+        <rect x="18" y="286" width="304" height="66" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="32" y="306" font-family="Arial" font-size="11.5" font-weight="800" fill="#78350f">D. Tacrolimus</text>
+        <text x="32" y="324" font-family="Arial" font-size="9.5" fill="#92400e">Marrow suppression is possible</text>
+        <text x="32" y="340" font-family="Arial" font-size="9.5" font-weight="800" fill="#b45309">△ Less likely — other effects appear first</text>
+
+        <!-- Footer -->
+        <rect x="18" y="362" width="304" height="52" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="170" y="382" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#991b1b">Stable Cr 0.8 argues against rejection</text>
+        <text x="170" y="398" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Normal WBC argues against marrow suppression</text>
+        <text x="170" y="410" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#b91c1c">Lisinopril is the best fit</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#7f1d1d">
+        Correct Answer: Lisinopril
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        ACE inhibitors cause anemia by reducing angiotensin II (which normally stimulates EPO) and by increasing renal blood flow (reducing HIF signaling).
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Omeprazole causes hypomagnesemia. Amlodipine has no association. Tacrolimus can suppress marrow but other effects appear first.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#b91c1c" opacity="0.9">Board trap: overlooking ACE inhibitors as a cause of anemia in CKD/transplant patients.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Anemia Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Culprit</span><span class="v">Lisinopril</span></div>
+        <div class="row"><span class="k">Class</span><span class="v">ACE inhibitor</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v">↓ EPO · ↓ HIF</span></div>
+        <div class="row"><span class="k">Anemia type</span><span class="v">Normocytic</span></div>
+        <div class="row"><span class="k">Omeprazole</span><span class="v">Hypomagnesemia</span></div>
+        <div class="row"><span class="k">Tacrolimus</span><span class="v">Marrow suppression (less likely)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Mechanism</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Medication Review</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🩸 Anemia Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which medication is most likely contributing to this patient's anemia?</p>
+      <ul>
+        <li><strong>A. Lisinopril</strong> — <strong>Correct.</strong> ACE inhibitors are a well-recognized cause of anemia in kidney transplant and CKD patients.</li>
+        <li><strong>B. Omeprazole</strong> — Causes hypomagnesemia; not a primary cause of anemia.</li>
+        <li><strong>C. Amlodipine</strong> — No association with anemia.</li>
+        <li><strong>D. Tacrolimus</strong> — Can cause marrow suppression, but other adverse effects (e.g., tremor, nephrotoxicity) usually appear first. The normal WBC also argues against significant marrow suppression.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why A wins</h5>
+        <p>This patient has a <strong>stable creatinine (0.8)</strong>, <strong>normal WBC</strong>, and <strong>normocytic anemia (Hgb 9.3, Hct 28.3%)</strong> with no evidence of rejection or marrow suppression. Among his medications, <strong>lisinopril</strong> is the one most consistently associated with anemia. ACE inhibitors reduce angiotensin II (which normally stimulates EPO production) and increase renal blood flow (reducing HIF signaling). Both effects lower erythropoiesis.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: MECHANISM -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why ACE inhibitors cause anemia</p>
+
+      <div class="diff-card red">
+        <h5>1. Reduced angiotensin II</h5>
+        <p>Angiotensin II normally stimulates the production of <strong>erythropoietin (EPO)</strong> from the kidney. When ACE inhibitors block angiotensin II, EPO production falls, reducing red blood cell production.</p>
+      </div>
+
+      <div class="diff-card red">
+        <h5>2. Increased renal blood flow</h5>
+        <p>ACE inhibitors dilate the efferent arteriole, increasing renal blood flow and reducing the hypoxic stimulus in the kidney. This reduces <strong>hypoxia-inducible factor (HIF)</strong> signaling — another pathway that drives EPO production.</p>
+      </div>
+
+      <div class="diff-card red">
+        <h5>3. The net effect</h5>
+        <p>Both pathways lead to reduced EPO and <strong>normocytic, normochromic anemia</strong>. The anemia is typically <strong>reversible</strong> within weeks to months after discontinuing the ACE inhibitor.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. ARBs cause the same effect</h5>
+        <p>Angiotensin receptor blockers (ARBs) also reduce angiotensin II signaling and can cause anemia through the same mechanism. If one is stopped and the other is substituted, the anemia may persist.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Other transplant-relevant causes of anemia</h5>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li><strong>Tacrolimus / MMF</strong> — marrow suppression (usually other side effects first)</li>
+          <li><strong>TMP-SMX</strong> — folate deficiency (megaloblastic anemia)</li>
+          <li><strong>Immunosuppression-related infections</strong> — e.g., parvovirus B19, CMV</li>
+          <li><strong>Transplant-related hemolysis</strong> — less common late</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TAB 3: MEDICATION REVIEW -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Evaluating each medication</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Medication</th><th>Association with anemia</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Lisinopril</td>
+            <td class="hl"><strong>Strong</strong> — ↓ angiotensin II, ↑ renal blood flow → ↓ EPO</td>
+          </tr>
+          <tr>
+            <td>Omeprazole</td>
+            <td>Hypomagnesemia; not a classic cause of anemia</td>
+          </tr>
+          <tr>
+            <td>Amlodipine</td>
+            <td>None</td>
+          </tr>
+          <tr>
+            <td>Tacrolimus</td>
+            <td>Possible marrow suppression, but other effects usually appear first</td>
+          </tr>
+          <tr>
+            <td>TMP-SMX</td>
+            <td>Possible folate deficiency (megaloblastic anemia) — not in the options</td>
+          </tr>
+          <tr>
+            <td>Insulin</td>
+            <td>None</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>The practical approach</h5>
+        <p>In a transplant patient with stable graft function and new anemia, review the medications for <strong>ACEi/ARB</strong> use. If no other cause is evident, a trial of discontinuation (with an alternative antihypertensive) can confirm the diagnosis.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>Do not miss other causes</h5>
+        <p>Always consider iron deficiency, B12/folate deficiency, chronic kidney disease (residual), and infections (e.g., parvovirus B19) before attributing anemia solely to medication.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: ANEMIA DIFFERENTIAL -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Causes of anemia after kidney transplant</p>
+
+      <div class="diff-card red">
+        <h5>1. Medication-related</h5>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li><strong>ACE inhibitors / ARBs</strong> — ↓ EPO (most likely here)</li>
+          <li><strong>TMP-SMX</strong> — folate deficiency</li>
+          <li><strong>MMF / tacrolimus</strong> — marrow suppression (less common)</li>
+          <li><strong>Omeprazole</strong> — vitamin B12 malabsorption (rarely significant)</li>
+        </ul>
+      </div>
+
+      <div class="diff-card red">
+        <h5>2. Infection-related</h5>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li><strong>Parvovirus B19</strong> — pure red cell aplasia</li>
+          <li><strong>CMV</strong> — myelosuppression</li>
+          <li><strong>BK virus</strong> — usually affects the graft, not the blood</li>
+        </ul>
+      </div>
+
+      <div class="diff-card red">
+        <h5>3. Nutritional / CKD-related</h5>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li>Iron deficiency</li>
+          <li>Vitamin B12 / folate deficiency</li>
+          <li>Residual CKD with reduced EPO production</li>
+        </ul>
+      </div>
+
+      <div class="diff-card red">
+        <h5>4. Other</h5>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li>Hemolysis</li>
+          <li>Blood loss</li>
+          <li>Malignancy (post-transplant lymphoproliferative disorder, rarely)</li>
+        </ul>
+      </div>
+
+      <div class="diff-card right">
+        <h5>Why lisinopril is the best fit here</h5>
+        <p>Stable creatinine (no rejection), normal WBC (no marrow suppression), and normocytic anemia with no other obvious cause. The ACE inhibitor is the most likely contributor among his medications.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · FORGETTING ACE INHIBITORS CAUSE ANEMIA</span>
+        <h5>“Lisinopril is for blood pressure — it can't cause anemia”</h5>
+        <p>This is the classic trap. ACE inhibitors are well-known to cause anemia in CKD and transplant patients. The mechanism is twofold: reduced angiotensin II (less EPO stimulation) and increased renal blood flow (less HIF signaling).</p>
+        <div class="reframe"><strong>Beat it:</strong> Remember ACEi/ARB as causes of anemia in CKD.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE OMEPRAZOLE DISTRACTOR</span>
+        <h5>“PPIs cause anemia — maybe it's omeprazole”</h5>
+        <p>Omeprazole is classically associated with <strong>hypomagnesemia</strong>, not anemia. It can rarely impair B12 absorption with long-term use, but that is not the primary issue here.</p>
+        <div class="reframe"><strong>Beat it:</strong> PPI = hypomagnesemia. ACEi = anemia.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · BLAMING TACROLIMUS</span>
+        <h5>“Tacrolimus is immunosuppressive, so it must suppress the marrow”</h5>
+        <p>Tacrolimus can cause marrow suppression, but in practice other side effects (tremor, nephrotoxicity) usually appear first. The <strong>normal WBC</strong> here also argues against significant marrow suppression.</p>
+        <div class="reframe"><strong>Beat it:</strong> Tacrolimus = tremor/nephrotoxicity first. Marrow suppression is less common.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · MISSING THE STABLE GRAFT</span>
+        <h5>“Maybe the anemia is from chronic rejection”</h5>
+        <p>The creatinine is <strong>0.8</strong> — normal and stable. This argues against rejection. The question explicitly states there have been <strong>no rejection episodes</strong>. Focus on the medications.</p>
+        <div class="reframe"><strong>Beat it:</strong> Stable creatinine = unlikely rejection. Look at meds.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · IGNORING THE NORMAL WBC</span>
+        <h5>“It's a marrow problem”</h5>
+        <p>The WBC is <strong>5700</strong> — normal. If the marrow were globally suppressed (e.g., by tacrolimus or MMF), you might expect leukopenia too. The isolated anemia points to a specific mechanism like EPO reduction.</p>
+        <div class="reframe"><strong>Beat it:</strong> Normal WBC = less likely global marrow suppression.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE AMLODIPINE DECOY</span>
+        <h5>“Amlodipine is also an antihypertensive — could it be the cause?”</h5>
+        <p>Amlodipine (a calcium channel blocker) is not associated with anemia. The anemia association is specific to <strong>ACE inhibitors and ARBs</strong>.</p>
+        <div class="reframe"><strong>Beat it:</strong> CCBs do not cause anemia. ACEi/ARB do.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Know that ACE inhibitors cause anemia</strong> in CKD and transplant patients.</li>
+          <li><strong>Understand the mechanism</strong>: ↓ angiotensin II → ↓ EPO; ↑ renal blood flow → ↓ HIF.</li>
+          <li><strong>Know that ARBs cause the same effect.</strong></li>
+          <li><strong>Distinguish from omeprazole</strong>, which causes hypomagnesemia, not anemia.</li>
+          <li><strong>Distinguish from tacrolimus</strong>, which can suppress the marrow but usually causes other effects first.</li>
+          <li><strong>Use the WBC and creatinine</strong> to rule out marrow suppression and rejection.</li>
+          <li><strong>Know other causes of post-transplant anemia</strong>: TMP-SMX (folate), parvovirus B19, iron/B12 deficiency.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card red" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about post-transplant anemia test whether you can <strong>connect a medication to its mechanism</strong> and <strong>rule out other causes using the labs</strong>. A stable creatinine rules out rejection; a normal WBC argues against global marrow suppression; the answer is the drug class with a specific effect on erythropoiesis — ACE inhibitors.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“ACEi = Anemia.”</strong> The three-letter mnemonic does the work.</li>
+        <li><strong>“↓ Angiotensin II → ↓ EPO.”</strong> That is the mechanism.</li>
+        <li><strong>“PPI = low magnesium, not low hemoglobin.”</strong></li>
+        <li><strong>“Tacrolimus = tremor and nephrotoxicity first.”</strong> Marrow suppression is late.</li>
+        <li><strong>“Stable Cr = no rejection.”</strong> Focus on medications.</li>
+        <li><strong>“Normal WBC = not global marrow suppression.”</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>ACE inhibitors (lisinopril)</strong> are a well-recognized cause of <strong>normocytic anemia</strong> in CKD and kidney transplant patients. The mechanism involves <strong>reduced angiotensin II</strong> (which normally stimulates EPO) and <strong>increased renal blood flow</strong> (reducing HIF signaling). The anemia is reversible upon discontinuation. Other medications (omeprazole, amlodipine, tacrolimus) are less likely culprits. Stable creatinine and normal WBC argue against rejection and global marrow suppression.</p>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which medication is most likely contributing to this patient\'s anemia?',
+    opts: [
+      { text: 'Lisinopril', correct: true, explain: 'ACE inhibitors cause anemia by reducing angiotensin II (which stimulates EPO) and increasing renal blood flow (reducing HIF signaling).' },
+      { text: 'Omeprazole', correct: false, explain: 'Omeprazole causes hypomagnesemia, not anemia.' },
+      { text: 'Amlodipine', correct: false, explain: 'Amlodipine is not associated with anemia.' }
+    ]
+  },
+  {
+    prompt: '2. What is the mechanism by which ACE inhibitors cause anemia?',
+    opts: [
+      { text: '↓ Angiotensin II → ↓ EPO and ↑ renal blood flow → ↓ HIF', correct: true, explain: 'Both pathways reduce erythropoiesis.' },
+      { text: 'Direct bone marrow suppression', correct: false, explain: 'That is more typical of other agents (e.g., MMF, tacrolimus).' },
+      { text: 'Iron chelation', correct: false, explain: 'ACE inhibitors do not chelate iron.' }
+    ]
+  },
+  {
+    prompt: '3. Which medication is associated with hypomagnesemia rather than anemia?',
+    opts: [
+      { text: 'Omeprazole', correct: true, explain: 'Proton pump inhibitors like omeprazole can cause hypomagnesemia.' },
+      { text: 'Lisinopril', correct: false, explain: 'Lisinopril causes anemia; it can also raise potassium, not lower magnesium.' },
+      { text: 'Tacrolimus', correct: false, explain: 'Tacrolimus can cause hypomagnesemia too, but the question is about omeprazole as the classic PPI association.' }
+    ]
+  },
+  {
+    prompt: '4. Why is tacrolimus less likely than lisinopril to be the cause of anemia here?',
+    opts: [
+      { text: 'Other side effects of tacrolimus usually appear first; the WBC is normal', correct: true, explain: 'Marrow suppression is possible but less likely given the normal WBC.' },
+      { text: 'Tacrolimus never causes anemia', correct: false, explain: 'It can, but other effects typically appear first.' },
+      { text: 'Tacrolimus is not used after kidney transplant', correct: false, explain: 'Tacrolimus is a standard immunosuppressant.' }
+    ]
+  },
+  {
+    prompt: '5. Which medication class, in addition to ACE inhibitors, can cause anemia through the same mechanism?',
+    opts: [
+      { text: 'ARBs (angiotensin receptor blockers)', correct: true, explain: 'ARBs also reduce angiotensin II signaling and can cause anemia.' },
+      { text: 'Calcium channel blockers', correct: false, explain: 'CCBs do not cause anemia.' },
+      { text: 'Beta-blockers', correct: false, explain: 'Beta-blockers do not cause anemia.' }
+    ]
+  },
+  {
+    prompt: '6. Which lab finding argues against global marrow suppression in this patient?',
+    opts: [
+      { text: 'Normal WBC count (5700)', correct: true, explain: 'Isolated anemia with normal WBC suggests a specific mechanism rather than global suppression.' },
+      { text: 'Low hemoglobin', correct: false, explain: 'Low hemoglobin is the problem, not the discriminator.' },
+      { text: 'Stable creatinine', correct: false, explain: 'Stable creatinine argues against rejection, not marrow suppression.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose omeprazole?',
+    opts: [
+      { text: 'Assuming that any chronic medication could cause anemia', correct: true, explain: 'PPIs cause hypomagnesemia, not anemia. The trap is over-associating medications with anemia.' },
+      { text: 'Noticing the patient is on insulin', correct: false, explain: 'Insulin is not associated with anemia.' },
+      { text: 'Checking the creatinine', correct: false, explain: 'Checking creatinine is appropriate and does not lead to this trap.' }
+    ]
+  },
+  {
+    prompt: '8. What is the expected course of ACE inhibitor-induced anemia after discontinuation?',
+    opts: [
+      { text: 'It is typically reversible over weeks to months', correct: true, explain: 'Discontinuing the ACE inhibitor (with an alternative antihypertensive) usually reverses the anemia.' },
+      { text: 'It is permanent', correct: false, explain: 'It is reversible.' },
+      { text: 'It requires lifelong transfusion', correct: false, explain: 'Not usually; reversing the cause is usually sufficient.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

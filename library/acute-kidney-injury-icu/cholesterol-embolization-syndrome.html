@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cholesterol Embolization Syndrome — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#7c3aed; /* Violet theme for Vascular/Nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ede9fe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#5b21b6); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(124,58,237,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#ddd6fe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Cholesterol Crystal Embolization</h1>
+      <p>Atheroembolic Renal Disease</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>63-year-old man post-coronary angiography develops progressive AKI over 10 days, blue toes, and livedo reticularis. Labs show eosinophilia (9%) and low C3/C4. Skin biopsy shows needle-shaped empty clefts in small arteries.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">AKI post-angio</span>
+      <span class="lab-chip abn">Blue toes</span>
+      <span class="lab-chip abn">Livedo reticularis</span>
+      <span class="lab-chip abn">Eosinophilia 9%</span>
+      <span class="lab-chip abn">Clefts on biopsy</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Cholesterol Crystal Embolization Syndrome
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Plaque rupture during angiography sends crystals downstream
+      </text>
+
+      <!-- Left: The Trigger -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#eef2ff" stroke="#4f46e5" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#312e81">1. The Trigger</text>
+        
+        <!-- Catheter -->
+        <rect x="100" y="70" width="100" height="80" rx="10" fill="#fff" stroke="#4f46e5" stroke-width="2"/>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#312e81">Catheter</text>
+
+        <!-- Atheroma Plaque -->
+        <rect x="60" y="160" width="180" height="50" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Atheroma Plaque</text>
+
+        <text x="150" y="250" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">The catheter scrapes the</text>
+        <text x="150" y="275" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">plaque, breaking off</text>
+        <text x="150" y="300" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">cholesterol crystals.</text>
+
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Plaque Rupture</text>
+      </g>
+
+      <!-- Middle: The Emboli -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#92400e">2. The Emboli</text>
+        
+        <!-- Blood Vessel -->
+        <rect x="60" y="80" width="180" height="80" rx="10" fill="#fff" stroke="#d97706" stroke-width="2"/>
+        <text x="150" y="125" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#92400e">Small Artery</text>
+
+        <!-- Crystals -->
+        <line x1="100" y1="100" x2="120" y2="140" stroke="#dc2626" stroke-width="3"/>
+        <line x1="140" y1="100" x2="150" y2="140" stroke="#dc2626" stroke-width="3"/>
+        <line x1="180" y1="100" x2="170" y2="140" stroke="#dc2626" stroke-width="3"/>
+
+        <text x="150" y="200" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Crystals travel downstream</text>
+        <text x="150" y="225" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">and lodge in the toes</text>
+        <text x="150" y="250" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">(blue toes) and the kidneys.</text>
+
+        <text x="150" y="310" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Ischemia + Inflammation</text>
+      </g>
+
+      <!-- Right: The Results -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e293b">3. The Results</text>
+        
+        <rect x="40" y="70" width="220" height="50" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Progressive AKI</text>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Days to weeks after event</text>
+
+        <rect x="40" y="140" width="220" height="50" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="165" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Skin Findings</text>
+        <text x="150" y="185" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Blue toes, livedo reticularis</text>
+
+        <rect x="40" y="210" width="220" height="50" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="235" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Biopsy Hallmark</text>
+        <text x="150" y="255" text-anchor="middle" font-family="Arial" font-size="12" fill="#dc2626">Needle-shaped empty clefts</text>
+
+        <rect x="40" y="280" width="220" height="50" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="305" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">Treatment</text>
+        <text x="150" y="325" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Supportive care</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#5b21b6">Correct Answer: Cholesterol Crystal Embolization Syndrome</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Diagnosis confirmed by finding needle-shaped clefts in small arteries.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">Atheroembolic Disease</span></div>
+        <div class="row"><span class="k">Trigger</span><span class="v" id="iVal2">Angiography</span></div>
+        <div class="row"><span class="k">Key Sign</span><span class="v" id="iVal3">Blue Toes + Livedo</span></div>
+        <div class="row"><span class="k">Biopsy</span><span class="v" id="iVal4">Needle-shaped Clefts</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which of the following is the most likely diagnosis?</p>
+      <ul>
+        <li><strong>Patient:</strong> 63M post-angiography with progressive AKI, blue toes, livedo reticularis, and eosinophilia. C3/C4 low.</li>
+        <li><strong>Biopsy:</strong> Small arteries contain elongated, needle-shaped empty clefts surrounded by inflammatory cells.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Acute tubular injury from contrast</li>
+            <li>B. Acute interstitial nephritis from clopidogrel</li>
+            <li>C. Cholesterol crystal embolization syndrome</li>
+            <li>D. Thrombotic thrombocytopenic purpura</li>
+            <li>E. Anti-GBM glomerulonephritis</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option C.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: SIMPLE ENGLISH -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The "Scraping the Pipe" Problem</p>
+      <ul>
+        <li><strong>The Trigger:</strong> The patient has atherosclerosis (plaque buildup in his arteries). During coronary angiography, a catheter is pushed through the aorta and into the heart. This catheter can scrape against the plaque, breaking off tiny pieces of cholesterol.</li>
+        <li><strong>The Emboli:</strong> These cholesterol crystals act like tiny shards of glass. They travel downstream in the blood and get lodged in small arteries.</li>
+        <li><strong>The Skin:</strong> When the crystals lodge in the toes, they block blood flow and cause severe pain and a blue/purple color ("blue toe syndrome"). In the legs, they cause a mottled, net-like rash called livedo reticularis.</li>
+        <li><strong>The Kidney:</strong> When the crystals lodge in the kidney, they cause inflammation and block blood flow, leading to slowly progressive kidney failure (AKI over days to weeks).</li>
+        <li><strong>The Biopsy:</strong> The crystals dissolve during tissue processing, leaving behind telltale <strong>empty, needle-shaped clefts</strong> in the arteries.</li>
+        <li><strong>The Treatment:</strong> Unfortunately, there is no specific cure. Treatment is supportive (dialysis if needed, blood pressure control, and medications to protect the heart).</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>C. Cholesterol crystal embolization syndrome</h5>
+        <p><strong>Correct.</strong> The clinical triad of progressive AKI, blue toes/livedo reticularis, and eosinophilia after angiography is classic. The skin biopsy finding of needle-shaped clefts is diagnostic.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Acute tubular injury from contrast</h5>
+        <p>Contrast-induced AKI typically peaks at 3-5 days and then improves. It does not cause blue toes, livedo reticularis, or the biopsy findings of cholesterol clefts.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Acute interstitial nephritis from clopidogrel</h5>
+        <p>AIN can cause AKI and eosinophilia, but is not associated with blue toes, livedo reticularis, or needle-shaped clefts on biopsy.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Thrombotic thrombocytopenic purpura</h5>
+        <p>TTP causes microangiopathic hemolytic anemia and thrombocytopenia, which are not present. It does not cause the skin findings or biopsy findings seen here.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Anti-GBM glomerulonephritis</h5>
+        <p>Causes rapidly progressive GN with RBC casts and anti-GBM antibodies. These are absent.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Angiography + Blue Toes + Kidney Failure = Cholesterol Emboli."</strong></li>
+        <li><strong>"Needle-shaped clefts = Cholesterol Crystals."</strong></li>
+        <li><strong>"Contrast AKI peaks at 3-5 days; Cholesterol Emboli get worse over time."</strong></li>
+        <li><strong>"Eosinophilia is a clue."</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>Cholesterol Crystal Embolization Syndrome:</strong> A systemic disease caused by the release of cholesterol crystals from an atherosclerotic plaque. Most commonly triggered by vascular procedures (angiography, angioplasty, vascular surgery) or anticoagulation/ thrombolysis.</li>
+        <li><strong>Clinical Triad:</strong>
+          <ul>
+            <li><strong>Renal:</strong> Progressive AKI (subacute, peaking at days to weeks).</li>
+            <li><strong>Skin:</strong> Blue toes, livedo reticularis, gangrene.</li>
+            <li><strong>Systemic:</strong> Eosinophilia, hypocomplementemia (low C3/C4), fever, weight loss.</li>
+          </ul>
+        </li>
+        <li><strong>Diagnosis:</strong> Confirmed by biopsy of the skin, muscle, or kidney, which shows needle-shaped empty clefts in the small arteries.</li>
+        <li><strong>Treatment:</strong> Supportive care. Dialysis may be required. Managing cardiovascular risk factors is important. Avoid further vascular instrumentation if possible.</li>
+      </ul>
+    </div>
+
+    <!-- TAB 6: DEEP DIVE -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Pathophysiology &amp; Management</p>
+      
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 Pathophysiology</h5>
+        <p>Cholesterol crystal embolization occurs when an atherosclerotic plaque ruptures or is mechanically disrupted during an intravascular procedure. The plaque contents, including cholesterol crystals, are showered into the arterial circulation. These crystals lodge in small-to-medium arteries (100-200 micrometers), causing mechanical obstruction and a severe inflammatory reaction (foreign body giant cell reaction). This leads to ischemia and end-organ damage, most commonly in the kidneys, skin, and gastrointestinal tract.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Clinical Manifestations</h5>
+        <p>Patients typically present days to weeks after the inciting event with progressive renal failure, livedo reticularis, and blue toes. Other findings include eosinophilia, hypocomplementemia, fever, and abdominal pain (due to bowel ischemia). The onset is usually slower and more progressive than contrast-induced AKI, which typically peaks at 3-5 days and improves.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Management &amp; Prognosis</h5>
+        <p>There is no specific treatment to reverse the embolization. Management is primarily supportive, focusing on dialysis if renal failure is severe, blood pressure control, and cardiovascular risk reduction. The prognosis is variable; some patients recover renal function, while others progress to end-stage renal disease or die from cardiovascular complications. Prevention is key, emphasizing careful vascular technique and avoiding unnecessary instrumentation in patients with severe atherosclerosis.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Cholesterol crystal embolization syndrome</strong> should be suspected in any patient who develops progressive AKI, blue toes, and livedo reticularis after an angiographic procedure. The diagnosis is confirmed by finding <strong>needle-shaped clefts</strong> in small arteries on biopsy.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A patient develops blue toes, livedo reticularis, and progressive AKI 1 week after coronary angiography. What is the most likely diagnosis?',
+    opts: [
+      { text: 'Cholesterol crystal embolization syndrome', correct: true, explain: 'The triad of AKI, blue toes, and livedo reticularis after angiography is classic for cholesterol embolization.' },
+      { text: 'Contrast-induced nephropathy', correct: false, explain: 'Usually peaks at 3-5 days and does not cause skin findings.' },
+      { text: 'Acute interstitial nephritis', correct: false, explain: 'Does not cause blue toes or livedo reticularis.' }
+    ]
+  },
+  {
+    prompt: '2. What is the characteristic biopsy finding in cholesterol crystal embolization?',
+    opts: [
+      { text: 'Needle-shaped empty clefts in small arteries', correct: true, explain: 'Cholesterol crystals dissolve during tissue processing, leaving behind empty clefts.' },
+      { text: 'Crescents in the glomeruli', correct: false, explain: 'Seen in crescentic GN, not embolization.' },
+      { text: 'Granular immune deposits', correct: false, explain: 'Seen in immune complex GN.' }
+    ]
+  },
+  {
+    prompt: '3. Which of the following is a common trigger for cholesterol crystal embolization?',
+    opts: [
+      { text: 'Coronary angiography', correct: true, explain: 'Vascular procedures can mechanically disrupt atherosclerotic plaques, leading to embolization.' },
+      { text: 'Thiazide diuretics', correct: false, explain: 'Not a trigger.' },
+      { text: 'High-protein diet', correct: false, explain: 'Not a trigger.' }
+    ]
+  },
+  {
+    prompt: '4. What is the appropriate treatment for cholesterol crystal embolization?',
+    opts: [
+      { text: 'Supportive care (including dialysis if needed)', correct: true, explain: 'There is no specific therapy; management is supportive.' },
+      { text: 'High-dose corticosteroids', correct: false, explain: 'Not effective and may worsen the condition.' },
+      { text: 'Plasmapheresis', correct: false, explain: 'Not indicated.' }
+    ]
+  },
+  {
+    prompt: '5. Which lab finding can be seen in cholesterol crystal embolization?',
+    opts: [
+      { text: 'Eosinophilia and low complement', correct: true, explain: 'Eosinophilia and hypocomplementemia (low C3/C4) can occur due to the inflammatory response.' },
+      { text: 'Elevated anti-GBM antibodies', correct: false, explain: 'Not associated.' },
+      { text: 'Thrombocytopenia and schistocytes', correct: false, explain: 'Seen in TTP, not embolization.' }
+    ]
+  },
+  {
+    prompt: '6. How does the timeline of cholesterol crystal embolization compare to contrast-induced AKI?',
+    opts: [
+      { text: 'Cholesterol embolization is usually slower and progressive; contrast AKI typically peaks at 3-5 days and improves.', correct: true, explain: 'The progressive nature of cholesterol embolization is a key distinguishing feature from the self-limited contrast AKI.' },
+      { text: 'Cholesterol embolization is instantaneous; contrast AKI is delayed.', correct: false, explain: 'This is the opposite of the typical timeline.' },
+      { text: 'Both occur within 24 hours of the procedure.', correct: false, explain: 'Neither typically occurs within 24 hours.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

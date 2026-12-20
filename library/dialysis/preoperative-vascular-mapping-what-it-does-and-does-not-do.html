@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preoperative Vascular Mapping — What It Does and Does Not Do</title>
+<style>
+  :root{
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent1:#dc2626; --accent2:#7c3aed; --accent3:#0891b2; --accent4:#ca8a04;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1500px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.5rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.9rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.75rem; padding:8px 16px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:18px 22px;
+    border:1px solid var(--line); border-left:5px solid var(--accent1);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between;}
+  .case-strip h2{margin:0 0 4px; font-size:1.05rem; font-weight:800; color:#991b1b;}
+  .case-strip p{margin:0; font-size:.88rem; color:#334155; line-height:1.6; max-width:680px;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:7px 14px;
+    font-size:.8rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+  .lab-chip.ok{background:#f0fdf4; border-color:#bbf7d0; color:#166534;}
+
+  .tabs{display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;}
+  .tab{background:#fff; border:1.5px solid transparent; padding:12px 22px;
+    border-radius:10px; font-size:.9rem; font-weight:700; cursor:pointer;
+    transition:all .15s ease; color:var(--muted); font-family:inherit;}
+  .tab:hover{border-color:#cbd5e1;}
+  .tab.opt1.active{background:#fef2f2; border-color:var(--accent1); color:#991b1b;}
+  .tab.opt2.active{background:#f5f3ff; border-color:var(--accent2); color:#5b21b6;}
+  .tab.opt3.active{background:#cffafe; border-color:var(--accent3); color:#155e75;}
+  .tab.opt4.active{background:#fef9c3; border-color:var(--accent4); color:#713f12;}
+
+  .stage{
+    background:#fff; border-radius:16px; padding:16px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);
+    display:grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap:16px;
+    align-items:start;
+  }
+  @media(max-width:1100px){ .stage{grid-template-columns: 1fr;} }
+
+  .diagram-col{min-width:0;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-col{position:sticky; top:16px;}
+  @media(max-width:1100px){ .info-col{position:static;} }
+
+  .info-float{
+    background:#fff; border-radius:12px; border:1px solid var(--line);
+    box-shadow:0 4px 14px rgba(15,23,42,.08);
+    overflow:hidden; width:100%;
+    transition:border-color .2s ease;
+  }
+  .info-float.highlight-opt1{border-color:var(--accent1);}
+  .info-float.highlight-opt2{border-color:var(--accent2);}
+  .info-float.highlight-opt3{border-color:var(--accent3);}
+  .info-float.highlight-opt4{border-color:var(--accent4);}
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:14px 16px; cursor:pointer; user-select:none;
+    background:#fef2f2; transition:background .2s ease; gap:8px;}
+  .info-float.highlight-opt2 .info-header{background:#f5f3ff;}
+  .info-float.highlight-opt3 .info-header{background:#cffafe;}
+  .info-float.highlight-opt4 .info-header{background:#fef9c3;}
+
+  .grip{display:inline-flex; gap:2px; flex-direction:column; flex-shrink:0;
+    margin-right:6px; opacity:.35;}
+  .grip span{width:3px;height:3px;border-radius:50%;background:#475569;display:block;}
+
+  .info-header h4{margin:0; font-size:.9rem; font-weight:800;
+    color:#0f172a; flex:1; display:flex; align-items:center; pointer-events:none;}
+
+  .info-header .toggle-btn{font-size:.75rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:4px 10px; border-radius:999px;
+    font-weight:700; flex-shrink:0; cursor:pointer;}
+
+  .info-body{padding:14px 16px 16px; max-height:900px;
+    transition:max-height .3s ease, padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding:0 16px;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:10px 0; font-size:.85rem; border-bottom:1px solid var(--line); gap:8px;}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:180px;}
+
+  .compare-section{background:#fff; border-radius:16px; padding:22px 26px;
+    margin-top:14px; border:1px solid var(--line);
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);}
+  .compare-section h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .compare-section .sub{font-size:.85rem; color:var(--muted); margin:0 0 16px;}
+  .compare-table{width:100%; border-collapse:collapse; font-size:.84rem;}
+  .compare-table th{text-align:left; padding:12px 14px; font-weight:800;
+    font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:#fff;}
+  .compare-table th:nth-child(1){background:#475569;}
+  .compare-table th:nth-child(2){background:#16a34a;}
+  .compare-table th:nth-child(3){background:#0891b2;}
+  .compare-table th:nth-child(4){background:#7c3aed;}
+  .compare-table td{padding:12px 14px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.55;}
+  .compare-table td:first-child{font-weight:700; color:#0f172a;}
+  .compare-table tr.hero{background:#fef2f2;}
+  .compare-table tr.hero td{border-bottom:2px solid #dc2626;}
+  .compare-table tr.hero td:first-child{color:#991b1b;}
+
+  .panels{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;}
+  @media(max-width:800px){.panels{grid-template-columns:1fr;}}
+  .panel{background:#fff; border-radius:14px; padding:20px 22px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent1);}
+  .panel.two{border-top-color:#0891b2;}
+  .panel h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .panel .tagline{font-size:.82rem; color:var(--muted); margin:0 0 12px;}
+  .panel ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.7;}
+  .panel ul li{margin-bottom:8px;}
+  .panel ul li strong{color:#0f172a;}
+
+  .alert{background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff;
+    border-radius:14px; padding:22px 26px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(220,38,38,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.6rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.1rem; font-weight:800;}
+  .alert p{margin:0; font-size:.92rem; line-height:1.6; opacity:.95;}
+  .alert strong{color:#fef3c7;}
+
+  .quiz{background:#fff; border-radius:16px; padding:24px 26px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 18px; font-size:1.05rem; font-weight:800;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:18px 20px; border:1px solid var(--line);}
+  .q p{margin:0 0 14px; font-weight:700; font-size:.92rem; line-height:1.55;}
+  .opts{display:flex; flex-direction:column; gap:8px; margin-bottom:10px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:11px 16px;
+    border-radius:8px; font-size:.87rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:#16a34a; color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:#ef4444; color:#991b1b;}
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:12px 16px; border-radius:0 8px 8px 0; font-size:.83rem;
+    color:#334155; line-height:1.6; margin-top:8px;}
+  .explain.show{display:block;}
+  .explain.correct-explain{border-left-color:#16a34a; background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:#ef4444; background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+
+  .footer{margin-top:16px; padding:18px 24px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center;
+    font-size:.83rem; line-height:1.6;}
+  .footer .footer-gift{
+    font-size:1rem; font-weight:800; color:#fbbf24;
+    letter-spacing:.04em; margin-bottom:10px;
+    padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,.12);
+    display:inline-block; padding-left:18px; padding-right:18px;
+  }
+  .footer .footer-gift strong{color:#fff;}
+  .footer .footer-meta{font-size:.83rem; color:#94a3b8;}
+  .footer .footer-meta strong{color:#60a5fa;}
+
+  @keyframes flowDash{0%{stroke-dashoffset:0;}100%{stroke-dashoffset:-30;}}
+  .flow-anim{stroke-dasharray:8 6; animation:flowDash 1.4s linear infinite;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1 id="pageTitle"></h1>
+      <p id="pageSubtitle"></p>
+    </div>
+    <div class="badge" id="pageBadge"></div>
+  </header>
+
+  <div class="case-strip">
+    <div>
+      <h2 id="caseTitle"></h2>
+      <p id="caseDescription"></p>
+    </div>
+    <div class="labs" id="labChips"></div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <section class="stage">
+    <div class="diagram-col">
+      <svg class="diagram" viewBox="0 0 1400 1000" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#dc2626"/>
+          </marker>
+          <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#16a34a"/>
+          </marker>
+          <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#0891b2"/>
+          </marker>
+          <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#7c3aed"/>
+          </marker>
+          <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#475569"/>
+          </marker>
+        </defs>
+
+        <rect width="1400" height="1000" fill="#fdfdfd"/>
+
+        <text id="svg-title" x="700" y="40" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a"></text>
+        <text id="svg-subtitle" x="700" y="70" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b"></text>
+
+        <!-- ============================================================
+             SCENE 1 — WHAT THE MAP SHOWS
+             ============================================================ -->
+        <g id="diagram-opt1" style="display:none">
+          <g transform="translate(700, 130)">
+            <rect x="-620" y="-45" width="1240" height="90" rx="18" fill="#fef2f2" stroke="#dc2626" stroke-width="4"/>
+            <text x="0" y="-12" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">PREOPERATIVE VASCULAR MAPPING</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#7f1d1d">Duplex ultrasound of arteries and veins before vascular access surgery</text>
+          </g>
+
+          <g transform="translate(700, 520)">
+            <!-- Arm outline -->
+            <path d="M -560,-150 L 160,-100 Q 210,-95 210,-45 L 210,20 Q 210,70 160,75 L -560,120 Q -610,120 -610,75 L -610,-105 Q -610,-150 -560,-150 Z"
+                  fill="#fdf2e9" stroke="#d9a880" stroke-width="3"/>
+
+            <!-- Vessels -->
+            <line x1="-540" y1="-65" x2="170" y2="-65" stroke="#2563eb" stroke-width="15" stroke-linecap="round"/>
+            <line x1="85" y1="-65" x2="150" y2="-65" stroke="#7f1d1d" stroke-width="15" stroke-linecap="round"/>
+            <line x1="-540" y1="-5" x2="170" y2="-5" stroke="#dc2626" stroke-width="10" stroke-linecap="round"/>
+            <line x1="-540" y1="55" x2="170" y2="55" stroke="#60a5fa" stroke-width="11" stroke-linecap="round" opacity="0.85"/>
+
+            <!-- Inline vessel labels -->
+            <text x="-530" y="-82" font-family="Arial" font-size="12" font-weight="800" fill="#1d4ed8">cephalic vein</text>
+            <text x="-530" y="-20" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">radial artery</text>
+            <text x="-530" y="42" font-family="Arial" font-size="12" font-weight="800" fill="#2563eb">basilic vein (deep)</text>
+
+            <!-- Probe -->
+            <rect x="-450" y="-250" width="140" height="52" rx="8" fill="#334155" stroke="#1e293b" stroke-width="2"/>
+            <rect x="-410" y="-268" width="60" height="20" rx="4" fill="#475569"/>
+            <text x="-380" y="-284" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#334155">Duplex probe</text>
+
+            <!-- Beam -->
+            <path d="M -430,-198 L -330,-198 L -280,-65 L -480,-65 Z"
+                  fill="#0891b2" opacity="0.13" stroke="#0891b2" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+            <!-- Calipers -->
+            <line x1="-410" y1="-78" x2="-350" y2="-78" stroke="#0f172a" stroke-width="2"/>
+            <line x1="-410" y1="-52" x2="-350" y2="-52" stroke="#0f172a" stroke-width="2"/>
+            <line x1="-380" y1="-78" x2="-380" y2="-52" stroke="#0f172a" stroke-width="2"/>
+            <text x="-380" y="-100" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#0f172a">diameter</text>
+
+            <!-- Thrombus marker -->
+            <line x1="117" y1="-89" x2="117" y2="-73" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/>
+            <circle cx="117" cy="-108" r="17" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+            <text x="117" y="-102" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#991b1b">T</text>
+            <text x="117" y="-132" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#991b1b">thrombus</text>
+
+            <!-- Stenosis marker -->
+            <line x1="40" y1="89" x2="40" y2="70" stroke="#ca8a04" stroke-width="2" stroke-dasharray="4 3"/>
+            <circle cx="40" cy="108" r="17" fill="#fef9c3" stroke="#ca8a04" stroke-width="2.5"/>
+            <text x="40" y="114" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#713f12">!</text>
+            <text x="40" y="138" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#713f12">stenosis</text>
+
+            <!-- Legend panel -->
+            <rect x="260" y="-200" width="360" height="340" rx="14" fill="#fff" stroke="#475569" stroke-width="2.5"/>
+            <text x="440" y="-170" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">WHAT THE MAP SHOWS</text>
+
+            <circle cx="288" cy="-125" r="6" fill="#2563eb"/>
+            <text x="306" y="-121" font-family="Arial" font-size="12" fill="#334155">Cephalic vein — diameter, patency</text>
+
+            <circle cx="288" cy="-80" r="6" fill="#dc2626"/>
+            <text x="306" y="-76" font-family="Arial" font-size="12" fill="#334155">Radial artery — diameter, inflow</text>
+
+            <circle cx="288" cy="-35" r="6" fill="#60a5fa"/>
+            <text x="306" y="-31" font-family="Arial" font-size="12" fill="#334155">Basilic vein — deep, not palpable</text>
+
+            <circle cx="288" cy="10" r="6" fill="#ca8a04"/>
+            <text x="306" y="14" font-family="Arial" font-size="12" fill="#334155">Stenosis — site to avoid</text>
+
+            <circle cx="288" cy="55" r="6" fill="#7f1d1d"/>
+            <text x="306" y="59" font-family="Arial" font-size="12" fill="#334155">Thrombosis — site to avoid</text>
+
+            <circle cx="288" cy="100" r="6" fill="#0891b2"/>
+            <text x="306" y="104" font-family="Arial" font-size="12" fill="#334155">Arterial calcification and flow</text>
+          </g>
+
+          <g transform="translate(700, 850)">
+            <rect x="-600" y="-60" width="1200" height="120" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+            <text x="0" y="-28" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">THE QUESTION</text>
+            <text x="0" y="2" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">Which statement about preoperative vascular mapping is INCORRECT?</text>
+            <text x="0" y="30" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#991b1b">Answer: D — "It reduces the frequency of fistula nonmaturation"</text>
+          </g>
+        </g>
+
+        <!-- ============================================================
+             SCENE 2 — WHAT MAPPING DOES
+             ============================================================ -->
+        <g id="diagram-opt2" style="display:none">
+          <g transform="translate(700, 130)">
+            <rect x="-620" y="-45" width="1240" height="90" rx="18" fill="#f5f3ff" stroke="#7c3aed" stroke-width="4"/>
+            <text x="0" y="-12" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#5b21b6">WHAT MAPPING ACTUALLY DOES</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#6d28d9">Four established benefits for the surgeon</text>
+          </g>
+
+          <g transform="translate(700, 480)">
+            <!-- Card A -->
+            <g transform="translate(-290, -150)">
+              <rect x="-280" y="-115" width="560" height="230" rx="14" fill="#fff" stroke="#dc2626" stroke-width="3"/>
+              <rect x="-280" y="-115" width="560" height="56" rx="14" fill="#dc2626"/>
+              <rect x="-280" y="-85" width="560" height="26" fill="#dc2626"/>
+              <circle cx="-248" cy="-87" r="17" fill="#fff"/>
+              <text x="-248" y="-81" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#dc2626">A</text>
+              <text x="-218" y="-81" font-family="Arial" font-size="15" font-weight="800" fill="#fff">Identifies the most suitable location</text>
+
+              <g font-family="Arial" font-size="13" fill="#334155">
+                <text x="-248" y="-32">Measures arterial and venous diameters</text>
+                <text x="-248" y="-8">and flow to choose the best site for</text>
+                <text x="-248" y="16">access surgery.</text>
+                <text x="-248" y="52" font-size="12" font-weight="800" fill="#991b1b">CORRECT STATEMENT</text>
+              </g>
+            </g>
+
+            <!-- Card B -->
+            <g transform="translate(290, -150)">
+              <rect x="-280" y="-115" width="560" height="230" rx="14" fill="#fff" stroke="#7c3aed" stroke-width="3"/>
+              <rect x="-280" y="-115" width="560" height="56" rx="14" fill="#7c3aed"/>
+              <rect x="-280" y="-85" width="560" height="26" fill="#7c3aed"/>
+              <circle cx="-248" cy="-87" r="17" fill="#fff"/>
+              <text x="-248" y="-81" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#7c3aed">B</text>
+              <text x="-218" y="-81" font-family="Arial" font-size="15" font-weight="800" fill="#fff">Identifies stenosis or thrombosis</text>
+
+              <g font-family="Arial" font-size="13" fill="#334155">
+                <text x="-248" y="-32">Flags veins with stenosis or thrombosis</text>
+                <text x="-248" y="-8">that should be avoided during access</text>
+                <text x="-248" y="16">planning.</text>
+                <text x="-248" y="52" font-size="12" font-weight="800" fill="#5b21b6">CORRECT STATEMENT</text>
+              </g>
+            </g>
+
+            <!-- Card C -->
+            <g transform="translate(-290, 120)">
+              <rect x="-280" y="-115" width="560" height="230" rx="14" fill="#fff" stroke="#0891b2" stroke-width="3"/>
+              <rect x="-280" y="-115" width="560" height="56" rx="14" fill="#0891b2"/>
+              <rect x="-280" y="-85" width="560" height="26" fill="#0891b2"/>
+              <circle cx="-248" cy="-87" r="17" fill="#fff"/>
+              <text x="-248" y="-81" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#0891b2">C</text>
+              <text x="-218" y="-81" font-family="Arial" font-size="15" font-weight="800" fill="#fff">Increases AVF placement</text>
+
+              <g font-family="Arial" font-size="13" fill="#334155">
+                <text x="-248" y="-32">Mapping increases the number of native</text>
+                <text x="-248" y="-8">arteriovenous fistulas that are created,</text>
+                <text x="-248" y="16">compared with physical examination alone.</text>
+                <text x="-248" y="52" font-size="12" font-weight="800" fill="#155e75">CORRECT STATEMENT</text>
+              </g>
+            </g>
+
+            <!-- Card D -->
+            <g transform="translate(290, 120)">
+              <rect x="-280" y="-115" width="560" height="230" rx="14" fill="#fff" stroke="#ca8a04" stroke-width="3"/>
+              <rect x="-280" y="-115" width="560" height="56" rx="14" fill="#ca8a04"/>
+              <rect x="-280" y="-85" width="560" height="26" fill="#ca8a04"/>
+              <circle cx="-248" cy="-87" r="17" fill="#fff"/>
+              <text x="-248" y="-81" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#ca8a04">+</text>
+              <text x="-218" y="-81" font-family="Arial" font-size="15" font-weight="800" fill="#fff">Visualizes deep veins</text>
+
+              <g font-family="Arial" font-size="13" fill="#334155">
+                <text x="-248" y="-32">Duplex ultrasound visualizes deep veins</text>
+                <text x="-248" y="-8">that are not apparent on physical</text>
+                <text x="-248" y="16">examination.</text>
+                <text x="-248" y="52" font-size="12" font-weight="800" fill="#713f12">ADDITIONAL BENEFIT</text>
+              </g>
+            </g>
+          </g>
+
+          <g transform="translate(700, 850)">
+            <rect x="-600" y="-60" width="1200" height="120" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+            <text x="0" y="-28" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">THE COMMON THREAD</text>
+            <text x="0" y="2" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">All of these benefits improve <tspan font-weight="800">surgical planning and case selection</tspan>.</text>
+            <text x="0" y="28" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">None of them guarantees that the fistula will mature.</text>
+          </g>
+        </g>
+
+        <!-- ============================================================
+             SCENE 3 — THE NONMATURATION MYTH
+             ============================================================ -->
+        <g id="diagram-opt3" style="display:none">
+          <g transform="translate(700, 130)">
+            <rect x="-620" y="-45" width="1240" height="90" rx="18" fill="#cffafe" stroke="#0891b2" stroke-width="4"/>
+            <text x="0" y="-12" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#155e75">THE NONMATURATION MYTH</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#0e7490">Mapping does not reliably reduce fistula nonmaturation</text>
+          </g>
+
+          <g transform="translate(700, 470)">
+            <!-- Mapping box -->
+            <g transform="translate(-330, -240)">
+              <rect x="-190" y="-65" width="380" height="130" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="3"/>
+              <text x="0" y="-28" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#5b21b6">Preoperative mapping</text>
+              <text x="0" y="0" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">Improves planning</text>
+              <text x="0" y="22" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">and fistula creation</text>
+              <text x="0" y="48" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#5b21b6">✓ A · B · C</text>
+            </g>
+
+            <!-- Nonmaturation box -->
+            <g transform="translate(330, -240)">
+              <rect x="-190" y="-65" width="380" height="130" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+              <text x="0" y="-28" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#991b1b">Fistula nonmaturation</text>
+              <text x="0" y="0" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">Failure to develop</text>
+              <text x="0" y="22" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">adequate flow and caliber</text>
+              <text x="0" y="48" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">The outcome in question</text>
+            </g>
+
+            <!-- Dashed arrow -->
+            <line x1="-140" y1="-240" x2="140" y2="-240" stroke="#dc2626" stroke-width="4" stroke-dasharray="10 7"/>
+            <circle cx="0" cy="-240" r="28" fill="#fef2f2" stroke="#dc2626" stroke-width="4"/>
+            <text x="0" y="-231" text-anchor="middle" font-family="Arial" font-size="28" font-weight="800" fill="#dc2626">✕</text>
+            <text x="0" y="-288" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#991b1b">No reliable reduction</text>
+
+            <!-- Real determinants header -->
+            <text x="0" y="-118" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#0f172a">WHAT ACTUALLY DETERMINES NONMATURATION</text>
+
+            <!-- Chips row 1 -->
+            <g transform="translate(-380, -20)">
+              <rect x="-170" y="-38" width="340" height="76" rx="12" fill="#fff" stroke="#475569" stroke-width="2.5"/>
+              <text x="0" y="-8" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="700" fill="#0f172a">Vein diameter</text>
+              <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">usually &lt; 2.0–2.5 mm</text>
+            </g>
+            <g transform="translate(0, -20)">
+              <rect x="-170" y="-38" width="340" height="76" rx="12" fill="#fff" stroke="#475569" stroke-width="2.5"/>
+              <text x="0" y="-8" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="700" fill="#0f172a">Venous distensibility</text>
+              <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">response to occlusion</text>
+            </g>
+            <g transform="translate(380, -20)">
+              <rect x="-170" y="-38" width="340" height="76" rx="12" fill="#fff" stroke="#475569" stroke-width="2.5"/>
+              <text x="0" y="-8" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="700" fill="#0f172a">Patient factors</text>
+              <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">age, female sex, hypotension</text>
+            </g>
+
+            <!-- Chips row 2 -->
+            <g transform="translate(-380, 90)">
+              <rect x="-170" y="-38" width="340" height="76" rx="12" fill="#fff" stroke="#475569" stroke-width="2.5"/>
+              <text x="0" y="-8" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="700" fill="#0f172a">Comorbidity</text>
+              <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">diabetes, peripheral arterial disease</text>
+            </g>
+            <g transform="translate(0, 90)">
+              <rect x="-170" y="-38" width="340" height="76" rx="12" fill="#fff" stroke="#475569" stroke-width="2.5"/>
+              <text x="0" y="-8" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="700" fill="#0f172a">Prior venous injury</text>
+              <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">central catheters, central stenosis</text>
+            </g>
+            <g transform="translate(380, 90)">
+              <rect x="-170" y="-38" width="340" height="76" rx="12" fill="#fff" stroke="#475569" stroke-width="2.5"/>
+              <text x="0" y="-8" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="700" fill="#0f172a">Surgical and post-op factors</text>
+              <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">inflow, technique, cannulation</text>
+            </g>
+          </g>
+
+          <g transform="translate(700, 850)">
+            <rect x="-600" y="-60" width="1200" height="120" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+            <text x="0" y="-28" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">WHY MAPPING CANNOT SOLVE NONMATURATION</text>
+            <text x="0" y="2" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">Maturation depends on <tspan font-weight="800">biological remodeling</tspan> after surgery — arterial inflow, venous dilation, and wall thickening.</text>
+            <text x="0" y="28" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">A normal preoperative map does not guarantee that remodeling will occur.</text>
+          </g>
+        </g>
+
+        <!-- ============================================================
+             SCENE 4 — ANSWER AND TAKEAWAYS
+             ============================================================ -->
+        <g id="diagram-opt4" style="display:none">
+          <g transform="translate(700, 130)">
+            <rect x="-620" y="-45" width="1240" height="90" rx="18" fill="#fef9c3" stroke="#ca8a04" stroke-width="4"/>
+            <text x="0" y="-12" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#713f12">ANSWER AND TAKEAWAYS</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#854d0e">The incorrect statement is D</text>
+          </g>
+
+          <g transform="translate(700, 470)">
+            <!-- Big answer card -->
+            <g transform="translate(0, -180)">
+              <rect x="-560" y="-110" width="1120" height="220" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="5"/>
+              <text x="0" y="-72" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#991b1b">THE INCORRECT STATEMENT</text>
+              <text x="0" y="-34" text-anchor="middle" font-family="Arial" font-size="19" font-weight="800" fill="#991b1b">D. It reduces the frequency of fistula nonmaturation</text>
+              <line x1="-420" y1="-10" x2="420" y2="-10" stroke="#fecaca" stroke-width="2"/>
+              <text x="0" y="22" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">Mapping improves <tspan font-weight="800">site selection and fistula creation</tspan>.</text>
+              <text x="0" y="48" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">It does <tspan font-weight="800" fill="#991b1b">not</tspan> decrease the likelihood of nonmaturation.</text>
+              <text x="0" y="82" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#166534">Answer: D</text>
+            </g>
+
+            <!-- Three green cards -->
+            <g transform="translate(-370, 120)">
+              <rect x="-170" y="-60" width="340" height="120" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+              <text x="0" y="-28" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#166534">✓ Increases AVF placement</text>
+              <text x="0" y="0" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">More native fistulas are created</text>
+              <text x="0" y="22" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">when mapping guides the surgeon</text>
+              <text x="0" y="46" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#166534">CORRECT</text>
+            </g>
+
+            <g transform="translate(0, 120)">
+              <rect x="-170" y="-60" width="340" height="120" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+              <text x="0" y="-28" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#166534">✓ Finds stenosis and thrombosis</text>
+              <text x="0" y="0" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">Identifies veins that should</text>
+              <text x="0" y="22" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">be avoided</text>
+              <text x="0" y="46" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#166534">CORRECT</text>
+            </g>
+
+            <g transform="translate(370, 120)">
+              <rect x="-170" y="-60" width="340" height="120" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+              <text x="0" y="-28" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#166534">✓ Identifies the best site</text>
+              <text x="0" y="0" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">Measures diameters to choose</text>
+              <text x="0" y="22" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">the optimal location</text>
+              <text x="0" y="46" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#166534">CORRECT</text>
+            </g>
+          </g>
+
+          <g transform="translate(700, 850)">
+            <rect x="-600" y="-60" width="1200" height="120" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+            <text x="0" y="-28" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">THE ONE-LINE TAKEAWAY</text>
+            <text x="0" y="2" text-anchor="middle" font-family="Arial" font-size="15" fill="#334155">Mapping tells you <tspan font-weight="800">where</tspan> and <tspan font-weight="800">whether</tspan> you can build a fistula.</text>
+            <text x="0" y="28" text-anchor="middle" font-family="Arial" font-size="15" fill="#334155">It does not tell you whether the fistula will <tspan font-weight="800">mature</tspan>.</text>
+          </g>
+        </g>
+
+        <!-- DYNAMIC BANNER -->
+        <g transform="translate(700, 970)">
+          <rect id="banner-bg" x="-620" y="-26" width="1240" height="52" rx="14" fill="#dc2626" opacity="0.95"/>
+          <text id="banner-text-1" x="0" y="-3" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#fff"></text>
+          <text id="banner-text-2" x="0" y="17" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#fff"></text>
+        </g>
+      </svg>
+    </div>
+
+    <aside class="info-col">
+      <div class="info-float highlight-opt1" id="infoPanel">
+        <div class="info-header" id="infoHeader">
+          <span class="grip">
+            <span></span><span></span><span></span>
+          </span>
+          <h4 id="infoTitle"></h4>
+          <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+        </div>
+        <div class="info-body" id="infoBody"></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="compare-section" id="compareSection">
+    <h3 id="compareTitle"></h3>
+    <p class="sub" id="compareSub"></p>
+    <table class="compare-table">
+      <thead id="compareHead"></thead>
+      <tbody id="compareBody"></tbody>
+    </table>
+  </section>
+
+  <div class="panels">
+    <div class="panel one">
+      <h3 id="panel1-title"></h3>
+      <p class="tagline" id="panel1-tagline"></p>
+      <ul id="panel1-list"></ul>
+    </div>
+    <div class="panel two">
+      <h3 id="panel2-title"></h3>
+      <p class="tagline" id="panel2-tagline"></p>
+      <ul id="panel2-list"></ul>
+    </div>
+  </div>
+
+  <div class="alert" id="alertBox">
+    <div class="icon" id="alertIcon"></div>
+    <div>
+      <h3 id="alertTitle"></h3>
+      <p id="alertText"></p>
+    </div>
+  </div>
+
+  <section class="quiz">
+    <h3>✅ Quick Check — <span id="quizCount"></span> Questions</h3>
+    <div class="quiz-grid" id="quizGrid"></div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-gift">🎁 Gift by <strong>Dr. Malik</strong></div>
+    <div class="footer-meta">
+      <strong id="footerCredit"></strong> · <span id="footerNote"></span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+const CONFIG = {
+  title: "Preoperative Vascular Mapping — What It Does and Does Not Do",
+  subtitle: "Benefits for access planning versus the nonmaturation myth",
+  badge: "NEPHROLOGY · VASCULAR ACCESS · DUPLEX ULTRASOUND",
+  caseTitle: "Question: Which statement about preoperative vascular mapping is INCORRECT?",
+  caseDescription: "Preoperative vascular mapping provides the surgeon with information about arterial and venous diameters and potential venous stenosis or thrombosis. It frequently visualizes deep veins that are not apparent on physical examination. This information increases the likelihood of creating a fistula. Unfortunately, it does not decrease the likelihood of fistula nonmaturation.",
+  labChips: [
+    { text: "A — suitable location", abnormal: false },
+    { text: "B — avoid stenosis/thrombosis", abnormal: false },
+    { text: "C — increases AVF placement", abnormal: false },
+    { text: "D — reduces nonmaturation", abnormal: true }
+  ],
+  tabs: [
+    { id: "opt1", label: "🔴 What the Map Shows",  className: "opt1" },
+    { id: "opt2", label: "🟣 What Mapping Does",   className: "opt2" },
+    { id: "opt3", label: "🔵 Nonmaturation Myth",  className: "opt3" },
+    { id: "opt4", label: "🟡 Answer",              className: "opt4" }
+  ],
+  modes: {
+    opt1: {
+      panelClass: "highlight-opt1",
+      title: "🔴 What the Map Shows",
+      infoRows: [
+        { k: "Modality",        v: "Duplex ultrasound" },
+        { k: "Measures",        v: "Arterial and venous diameters" },
+        { k: "Detects",         v: "Stenosis and thrombosis" },
+        { k: "Reveals",         v: "Deep veins not palpable" },
+        { k: "Guides",          v: "Site selection" },
+        { k: "Answer",          v: "D is incorrect" }
+      ],
+      svgTitle: "What the Map Shows",
+      svgSubtitle: "Duplex ultrasound of the arteries and veins before access surgery",
+      bannerBg: "#dc2626",
+      bannerText1: "Mapping measures diameters and detects stenosis, thrombosis, and deep veins",
+      bannerText2: "All of this improves surgical planning — none of it guarantees maturation",
+      panel1Title: "🧪 The question",
+      panel1Tagline: "Which statement is incorrect?",
+      panel1List: [
+        "<strong>A — identifies the most suitable location:</strong> correct; mapping measures vessel diameters and flow",
+        "<strong>B — identifies stenosis or thrombosis:</strong> correct; these veins should be avoided",
+        "<strong>C — increases placement of arteriovenous fistulas:</strong> correct; more AVFs are created with mapping",
+        "<strong>D — reduces the frequency of fistula nonmaturation:</strong> <strong>incorrect</strong>",
+        "The question asks for the INCORRECT statement, so the answer is D"
+      ],
+      panel2Title: "🔬 What mapping is",
+      panel2Tagline: "A preoperative ultrasound study",
+      panel2List: [
+        "Duplex ultrasound assesses both arteries and veins",
+        "It reports vessel diameter, patency, and flow",
+        "It identifies stenosis and thrombosis that physical examination misses",
+        "It visualizes deep veins, such as the basilic vein",
+        "The surgeon uses this information to plan the access procedure"
+      ],
+      alertIcon: "🎯",
+      alertTitle: "The incorrect statement is D",
+      alertText: "Mapping <strong>does not</strong> decrease the likelihood of fistula nonmaturation."
+    },
+    opt2: {
+      panelClass: "highlight-opt2",
+      title: "🟣 What Mapping Does",
+      infoRows: [
+        { k: "A",            v: "Finds the best site" },
+        { k: "B",            v: "Avoids stenosis/thrombosis" },
+        { k: "C",            v: "Increases AVF placement" },
+        { k: "Bonus",        v: "Visualizes deep veins" },
+        { k: "Common thread", v: "Improves planning and selection" },
+        { k: "Not included", v: "Reducing nonmaturation" }
+      ],
+      svgTitle: "What Mapping Does",
+      svgSubtitle: "Four established benefits for the surgeon",
+      bannerBg: "#7c3aed",
+      bannerText1: "Mapping improves site selection, avoids unusable veins, and increases AVF creation",
+      bannerText2: "It also reveals deep veins that cannot be felt on examination",
+      panel1Title: "✅ The established benefits",
+      panel1Tagline: "What the evidence supports",
+      panel1List: [
+        "<strong>A — identifies the most suitable location:</strong> measures arterial and venous diameters to choose the optimal site",
+        "<strong>B — identifies stenosis or thrombosis:</strong> flags veins that should be avoided",
+        "<strong>C — increases AVF placement:</strong> more native fistulas are created when mapping guides the surgeon",
+        "<strong>Deep veins:</strong> duplex ultrasound visualizes veins not apparent on physical examination",
+        "All of these improve surgical planning and case selection"
+      ],
+      panel2Title: "🧬 Why these benefits matter",
+      panel2Tagline: "Better planning, more fistulas",
+      panel2List: [
+        "Physical examination alone underestimates usable veins",
+        "Mapping expands the number of candidates for a native fistula",
+        "Avoiding stenotic or thrombosed veins prevents early failure",
+        "Deep veins provide additional options when superficial veins are inadequate",
+        "The result is more arteriovenous fistulas and fewer prosthetic grafts"
+      ],
+      alertIcon: "🔬",
+      alertTitle: "Mapping improves planning",
+      alertText: "It finds the best site, avoids bad veins, and increases AVF creation — but it stops short of guaranteeing maturation."
+    },
+    opt3: {
+      panelClass: "highlight-opt3",
+      title: "🔵 The Nonmaturation Myth",
+      infoRows: [
+        { k: "Claim",        v: "Mapping reduces nonmaturation" },
+        { k: "Reality",      v: "It does not" },
+        { k: "Why",          v: "Maturation is biological remodeling" },
+        { k: "Key drivers",  v: "Vein size, distensibility, comorbidity" },
+        { k: "Also matters", v: "Inflow, technique, cannulation" },
+        { k: "Bottom line",  v: "Normal map ≠ guaranteed maturation" }
+      ],
+      svgTitle: "The Nonmaturation Myth",
+      svgSubtitle: "Why mapping cannot reliably reduce fistula nonmaturation",
+      bannerBg: "#0891b2",
+      bannerText1: "Nonmaturation depends on biological remodeling after surgery, not just preoperative anatomy",
+      bannerText2: "A normal preoperative map does not guarantee that the fistula will mature",
+      panel1Title: "🚫 The incorrect claim",
+      panel1Tagline: "Statement D",
+      panel1List: [
+        "Statement D claims that mapping <strong>reduces the frequency of fistula nonmaturation</strong>",
+        "This is the <strong>incorrect</strong> statement",
+        "Mapping improves planning and increases AVF creation",
+        "It does <strong>not</strong> decrease the likelihood that a fistula will fail to mature",
+        "This distinction is the entire point of the question"
+      ],
+      panel2Title: "🔬 What actually determines nonmaturation",
+      panel2Tagline: "The biological factors",
+      panel2List: [
+        "<strong>Vein diameter:</strong> usually less than 2.0–2.5 mm predicts failure",
+        "<strong>Venous distensibility:</strong> the response to occlusion",
+        "<strong>Patient factors:</strong> older age, female sex, hypotension",
+        "<strong>Comorbidity:</strong> diabetes and peripheral arterial disease",
+        "<strong>Prior venous injury:</strong> central catheters and central stenosis",
+        "<strong>Surgical and post-operative factors:</strong> inflow, technique, cannulation"
+      ],
+      alertIcon: "🎯",
+      alertTitle: "Maturation is biology, not just anatomy",
+      alertText: "Mapping describes the starting anatomy. <strong>Maturation depends on what happens after surgery.</strong>"
+    },
+    opt4: {
+      panelClass: "highlight-opt4",
+      title: "🟡 Answer and Takeaways",
+      infoRows: [
+        { k: "Incorrect",      v: "D — reduces nonmaturation" },
+        { k: "Correct A",      v: "Finds the best site" },
+        { k: "Correct B",      v: "Avoids stenosis/thrombosis" },
+        { k: "Correct C",      v: "Increases AVF placement" },
+        { k: "Also true",      v: "Visualizes deep veins" },
+        { k: "Answer",         v: "D" }
+      ],
+      svgTitle: "Answer and Takeaways",
+      svgSubtitle: "The incorrect statement is D",
+      bannerBg: "#ca8a04",
+      bannerText1: "Mapping tells you where and whether you can build a fistula",
+      bannerText2: "It does not tell you whether the fistula will mature",
+      panel1Title: "✅ Why A, B, and C are correct",
+      panel1Tagline: "Established benefits",
+      panel1List: [
+        "<strong>A:</strong> mapping identifies the most suitable location by measuring vessel diameters and flow",
+        "<strong>B:</strong> it identifies veins with stenosis or thrombosis that should be avoided",
+        "<strong>C:</strong> it increases the placement of arteriovenous fistulas",
+        "It also visualizes deep veins not apparent on physical examination",
+        "All three statements are supported by the evidence"
+      ],
+      panel2Title: "🚫 Why D is incorrect",
+      panel2Tagline: "The key distinction",
+      panel2List: [
+        "Mapping does <strong>not</strong> reduce the frequency of fistula nonmaturation",
+        "Nonmaturation depends on biological remodeling after surgery",
+        "A normal preoperative map does not guarantee maturation",
+        "This is the statement the question asks you to identify",
+        "<strong>Answer: D</strong>"
+      ],
+      alertIcon: "🎯",
+      alertTitle: "Final answer: D",
+      alertText: "Mapping improves planning and AVF creation but <strong>does not reduce nonmaturation</strong>."
+    }
+  },
+  comparison: {
+    title: "📊 What Mapping Changes vs. What It Does Not",
+    sub: "A quick reference for the four statements in the question",
+    head: ["Feature", "Does mapping help?", "Why", "Practical point"],
+    rows: [
+      { cells: ["Site selection", "Yes", "Measures diameters and flow", "Surgeon plans the best location"], hero: false },
+      { cells: ["Stenosis and thrombosis", "Yes", "Duplex sees lesions exam misses", "Avoid unusable veins"], hero: false },
+      { cells: ["Deep veins", "Yes", "Ultrasound penetrates tissue", "Expands usable options"], hero: false },
+      { cells: ["AVF creation", "Yes", "Better candidate selection", "More native fistulas"], hero: false },
+      { cells: ["Nonmaturation", "No", "Driven by biological remodeling", "The incorrect statement (D)"], hero: true }
+    ]
+  },
+  quiz: [
+    {
+      question: "Which statement about preoperative vascular mapping is INCORRECT?",
+      options: [
+        { text: "It reduces the frequency of fistula nonmaturation.", correct: true,
+          explanation: "This is the incorrect statement. Mapping does not decrease the likelihood of fistula nonmaturation." },
+        { text: "It increases placement of arteriovenous fistulas.", correct: false,
+          explanation: "This is correct. Mapping increases the likelihood of creating a fistula." },
+        { text: "It identifies veins with stenosis or thrombosis that should be avoided.", correct: false,
+          explanation: "This is correct. Mapping identifies lesions that make a vein unsuitable." }
+      ]
+    },
+    {
+      question: "What does preoperative vascular mapping NOT reliably reduce?",
+      options: [
+        { text: "Fistula nonmaturation.", correct: true,
+          explanation: "Mapping does not reduce nonmaturation, because maturation depends on biological remodeling after surgery." },
+        { text: "The use of stenotic veins.", correct: false,
+          explanation: "Mapping does help avoid stenotic veins." },
+        { text: "The number of unusable access sites.", correct: false,
+          explanation: "Mapping helps identify and avoid unusable sites." }
+      ]
+    },
+    {
+      question: "Does preoperative vascular mapping increase the placement of arteriovenous fistulas?",
+      options: [
+        { text: "Yes — more native fistulas are created when mapping guides the surgeon.", correct: true,
+          explanation: "Mapping improves candidate selection and site planning, which increases AVF creation." },
+        { text: "No — it has no effect on fistula creation.", correct: false,
+          explanation: "Mapping does increase AVF placement by identifying usable vessels." },
+        { text: "It decreases fistula creation.", correct: false,
+          explanation: "The opposite is true. Mapping increases fistula creation." }
+      ]
+    },
+    {
+      question: "Which veins does duplex mapping reveal that physical examination often misses?",
+      options: [
+        { text: "Deep veins, such as the basilic vein.", correct: true,
+          explanation: "Duplex ultrasound visualizes deep veins that are not apparent on physical examination." },
+        { text: "Only superficial veins.", correct: false,
+          explanation: "Superficial veins are often palpable. Mapping is particularly useful for deep veins." },
+        { text: "Only arteries.", correct: false,
+          explanation: "Mapping assesses both arteries and veins." }
+      ]
+    },
+    {
+      question: "Which factor most strongly determines whether a fistula will fail to mature?",
+      options: [
+        { text: "Vein diameter and distensibility.", correct: true,
+          explanation: "Small, non-distensible veins are strong predictors of nonmaturation. Other factors include age, diabetes, and prior venous injury." },
+        { text: "The preoperative ultrasound result alone.", correct: false,
+          explanation: "A normal preoperative map does not guarantee maturation." },
+        { text: "The number of veins visualized.", correct: false,
+          explanation: "The number of options does not determine maturation of a specific fistula." }
+      ]
+    },
+    {
+      question: "Why does mapping fail to prevent nonmaturation?",
+      options: [
+        { text: "Because maturation depends on biological remodeling after surgery, not just preoperative anatomy.", correct: true,
+          explanation: "Arterial inflow, venous dilation, and wall thickening after surgery determine maturation, and these cannot be guaranteed by a preoperative map." },
+        { text: "Because mapping is inaccurate.", correct: false,
+          explanation: "Mapping is accurate for what it measures. The issue is that maturation is a biological process." },
+        { text: "Because surgeons ignore the mapping results.", correct: false,
+          explanation: "Surgeons use the results, but the results do not predict postoperative remodeling." }
+      ]
+    }
+  ],
+  footerCredit: "Teaching Animation Template · Nephrology / Vascular Access / Duplex Ultrasound",
+  footerNote: "Educational use only — not a substitute for clinical judgment"
+};
+
+function shuffleOptions(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+var RUNTIME_QUIZ = CONFIG.quiz.map(function (q) {
+  return { question: q.question, options: shuffleOptions(q.options) };
+});
+
+var panelCollapsed = false;
+
+function render() {
+  document.title = CONFIG.title;
+  document.getElementById('pageTitle').textContent = CONFIG.title;
+  document.getElementById('pageSubtitle').textContent = CONFIG.subtitle;
+  document.getElementById('pageBadge').textContent = CONFIG.badge;
+  document.getElementById('caseTitle').textContent = CONFIG.caseTitle;
+  document.getElementById('caseDescription').textContent = CONFIG.caseDescription;
+  document.getElementById('footerCredit').textContent = CONFIG.footerCredit;
+  document.getElementById('footerNote').textContent = CONFIG.footerNote;
+
+  document.getElementById('labChips').innerHTML = CONFIG.labChips.map(function (c) {
+    return '<span class="lab-chip' + (c.abnormal ? ' abn' : ' ok') + '">' + c.text + '</span>';
+  }).join('');
+
+  document.getElementById('tabs').innerHTML = CONFIG.tabs.map(function (t) {
+    return '<button class="tab ' + t.className + '" id="tab' + t.id +
+           '" onclick="setMode(\'' + t.id + '\')">' + t.label + '</button>';
+  }).join('');
+
+  var cs = document.getElementById('compareSection');
+  if (!CONFIG.comparison) {
+    cs.style.display = 'none';
+  } else {
+    cs.style.display = '';
+    document.getElementById('compareTitle').textContent = CONFIG.comparison.title;
+    document.getElementById('compareSub').textContent = CONFIG.comparison.sub;
+    document.getElementById('compareHead').innerHTML =
+      '<tr>' + CONFIG.comparison.head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>';
+    document.getElementById('compareBody').innerHTML = CONFIG.comparison.rows.map(function (r) {
+      return '<tr' + (r.hero ? ' class="hero"' : '') + '>' +
+        r.cells.map(function (c) { return '<td>' + c + '</td>'; }).join('') +
+      '</tr>';
+    }).join('');
+  }
+
+  document.getElementById('quizCount').textContent = RUNTIME_QUIZ.length;
+  document.getElementById('quizGrid').innerHTML = RUNTIME_QUIZ.map(function (q, qi) {
+    return '<div class="q" data-qi="' + qi + '">' +
+      '<p>' + (qi + 1) + '. ' + q.question + '</p>' +
+      '<div class="opts">' +
+        q.options.map(function (o, oi) {
+          return '<button class="opt" data-qi="' + qi + '" data-oi="' + oi + '">' + o.text + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="explain"></div>' +
+    '</div>';
+  }).join('');
+}
+
+function setMode(mode) {
+  var d = CONFIG.modes[mode];
+  if (!d) return;
+
+  CONFIG.tabs.forEach(function (t) {
+    var el = document.getElementById('tab' + t.id);
+    if (el) el.classList.remove('active');
+  });
+  var activeTab = document.getElementById('tab' + mode);
+  if (activeTab) activeTab.classList.add('active');
+
+  CONFIG.tabs.forEach(function (t) {
+    var g = document.getElementById('diagram-' + t.id);
+    if (g) g.style.display = (t.id === mode) ? 'block' : 'none';
+  });
+
+  document.getElementById('svg-title').textContent = d.svgTitle;
+  document.getElementById('svg-subtitle').textContent = d.svgSubtitle;
+
+  document.getElementById('banner-bg').setAttribute('fill', d.bannerBg);
+  document.getElementById('banner-text-1').textContent = d.bannerText1;
+  document.getElementById('banner-text-2').textContent = d.bannerText2;
+
+  var panel = document.getElementById('infoPanel');
+  panel.className = 'info-float ' + d.panelClass + (panelCollapsed ? ' collapsed' : '');
+  document.getElementById('infoTitle').textContent = d.title;
+
+  document.getElementById('infoBody').innerHTML = d.infoRows.map(function (r) {
+    return '<div class="row"><span class="k">' + r.k + '</span><span class="v">' + r.v + '</span></div>';
+  }).join('');
+
+  document.getElementById('panel1-title').textContent = d.panel1Title;
+  document.getElementById('panel1-tagline').textContent = d.panel1Tagline;
+  document.getElementById('panel1-list').innerHTML = d.panel1List.map(function (li) {
+    return '<li>' + li + '</li>';
+  }).join('');
+
+  document.getElementById('panel2-title').textContent = d.panel2Title;
+  document.getElementById('panel2-tagline').textContent = d.panel2Tagline;
+  document.getElementById('panel2-list').innerHTML = d.panel2List.map(function (li) {
+    return '<li>' + li + '</li>';
+  }).join('');
+
+  document.getElementById('alertIcon').textContent = d.alertIcon;
+  document.getElementById('alertTitle').textContent = d.alertTitle;
+  document.getElementById('alertText').innerHTML = d.alertText;
+}
+
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  var panel = document.getElementById('infoPanel');
+  var btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+render();
+setMode(CONFIG.tabs[0].id);
+
+document.getElementById('infoHeader').addEventListener('click', togglePanel);
+
+document.getElementById('quizGrid').addEventListener('click', function (e) {
+  var btn = e.target.closest('.opt');
+  if (!btn) return;
+  var qi = parseInt(btn.dataset.qi, 10);
+  var oi = parseInt(btn.dataset.oi, 10);
+  var o = RUNTIME_QUIZ[qi].options[oi];
+  var box = btn.closest('.q');
+
+  box.querySelectorAll('.opt').forEach(function (b) {
+    b.classList.remove('correct', 'wrong');
+  });
+  btn.classList.add(o.correct ? 'correct' : 'wrong');
+
+  var explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (o.correct ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (o.correct ? 'correct' : 'wrong') + '">' +
+    (o.correct ? '✔ Correct.' : '✘ Not quite.') + '</strong> ' + o.explanation;
+});
+</script>
+</body>
+</html>

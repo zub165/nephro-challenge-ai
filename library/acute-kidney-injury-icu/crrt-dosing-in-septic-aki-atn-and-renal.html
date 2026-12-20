@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRRT Dosing in Septic AKI: ATN and RENAL — Board Review</title>
+<style>
+  /* ============================================================
+     BOARD REVIEW TEMPLATE — Amber theme
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b45309; --accent-soft:#fef3c7;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;
+    justify-content:space-between;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55; max-width:720px;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:var(--accent-soft); transition:background .2s ease;
+    touch-action:none;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer; flex-shrink:0; border:0;}
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px;
+    margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.note  { border-left-color: var(--accent); background: #fffbeb; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .illustration-grid { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+  .ill-box { flex: 1; min-width: 280px; border-radius: 16px; padding: 20px; text-align: center;
+    display: flex; flex-direction: column; justify-content: space-between; }
+  .ill-box.red { border: 3px solid #dc2626; background: #fef2f2; }
+  .ill-box.green { border: 3px solid #16a34a; background: #f0fdf4; }
+  .ill-box h3 { margin: 0 0 8px 0; font-size: 1.1rem; }
+  .ill-box.red h3 { color: #991b1b; }
+  .ill-box.green h3 { color: #166534; }
+  .ill-box svg { width: 100%; height: auto; max-height: 250px; margin: 4px 0 8px; }
+  .ill-text { font-size: 0.88rem; line-height: 1.5; }
+  .ill-box.red .ill-text { color: #991b1b; }
+  .ill-box.green .ill-text { color: #166534; }
+  .ill-text strong { display: block; font-weight: 800; margin-bottom: 4px; }
+  .ill-formula { font-family:"JetBrains Mono",monospace; font-size:0.74rem;
+    background:rgba(255,255,255,.75); border:1px solid rgba(0,0,0,.08);
+    border-radius:6px; padding:5px 8px; margin:6px 0 8px; display:inline-block; }
+  .ill-box.red .ill-formula { color:#991b1b; }
+  .ill-box.green .ill-formula { color:#166534; }
+  .ill-note { font-size:0.75rem; color:#64748b; margin-top:16px; line-height:1.5; }
+
+  .data-table{width:100%; border-collapse:collapse; font-size:.78rem; margin-top:18px;}
+  .data-table th,.data-table td{border:1px solid var(--line); padding:8px 9px; text-align:center;}
+  .data-table th{background:#f8fafc; font-weight:800; color:#0f172a; font-size:.75rem;}
+  .data-table td:first-child,.data-table th:first-child{text-align:left; font-weight:700;}
+  .data-table tr.hl{background:#f0fdf4;}
+  .data-table tr.hl td{font-weight:800; color:#166534;}
+  .data-table caption{caption-side:top; text-align:left;
+    font-size:.78rem; color:var(--muted); font-weight:700; padding-bottom:8px;}
+  .yes{color:#166534; font-weight:800;}
+  .no{color:#991b1b; font-weight:800;}
+
+  .alert{background:linear-gradient(135deg,var(--accent),#78350f); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(180,83,9,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0; line-height:1;}
+  .alert > div:last-child{min-width:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534; border-width:2px; font-weight:800;}
+  .opt.wrong{background:#fecaca; border:2px solid #b91c1c; color:#7f1d1d; font-weight:800;}
+  .opt[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px;}
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  .why-right{color:#166534;font-weight:700;margin-top:7px;}
+  .why-wrong{color:#991b1b;font-weight:700;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fbbf24;}
+
+  :root{color-scheme:light;--focus:#2563eb}
+  body.dark{--ink:#e2e8f0;--muted:#a7b5c8;--line:#334155;--bg:#0b1220;color-scheme:dark}
+  body.dark .stage,body.dark .case-strip,body.dark .unified-panel,body.dark .quiz,
+  body.dark .q,body.dark .info-float{background:#172235;color:#e2e8f0}
+  body.dark .case-strip p,body.dark .q p,body.dark .inner-content ul,
+  body.dark .tagline{color:#cbd5e1}
+  body.dark .inner-tab{background:#273449;color:#e2e8f0}
+  body.dark .inner-tab.active{background:var(--accent);color:white}
+  body.dark .opt{background:#233047;color:#e2e8f0}
+  body.dark .info-header{background:#65400d}
+  body.dark .info-header h4,body.dark .info-float .v{color:#fff}
+  body.dark .info-float .k{color:#cbd5e1}
+  body.dark .data-table th{background:#233047;color:#e2e8f0}
+  body.dark .data-table tr.hl{background:#14532d}
+  body.dark .data-table tr.hl td{color:#dcfce7}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tool-btn{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:600 .8rem inherit;cursor:pointer;color:#0f172a}
+  .quiz-status{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-weight:700;font-size:.88rem}
+  .quiz-status progress{flex:1;min-width:120px;accent-color:var(--accent);height:12px}
+  @media(max-width:600px){.wrap{padding:10px 9px 28px}.stage{padding:5px}
+    .info-float{position:relative;top:auto!important;left:auto!important;right:auto!important;
+      width:100%;max-width:100%;margin-top:8px}
+    .quiz{padding:16px}.unified-panel{padding:14px}.ill-box{min-width:0;width:100%}
+    .alert{padding:15px}.inner-tab{padding:8px 10px}
+    .data-table{font-size:.7rem}
+    .data-table th,.data-table td{padding:5px 4px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media print{.toolbar,.quiz,.info-float{display:none!important}body{background:#fff}
+    .inner-content{display:block!important;break-inside:avoid}.stage,.unified-panel{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>CRRT Dosing in Septic AKI: What ATN and RENAL Taught Us</h1>
+      <p>Board Review · Renal Replacement Dose, Modality &amp; the 20–25 mL/kg/hr Target</p>
+    </div>
+    <div class="toolbar">
+      <span class="badge">Question 195</span>
+      <button class="tool-btn" id="themeToggle" type="button" aria-pressed="false">Dark mode</button>
+      <button class="tool-btn" type="button" onclick="window.print()">Print / PDF</button>
+    </div>
+  </header>
+
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>A <strong>47-year-old man</strong> with alcoholic pancreatitis develops <strong>gram-negative sepsis</strong>. Mechanically ventilated, FiO₂ <strong>60%</strong>. BP <strong>95/60</strong> on <strong>norepinephrine</strong>, febrile, HR <strong>130</strong>. Coarse breath sounds and crackles bilaterally; <strong>generalized anasarca</strong>. Urine output <strong>200 mL/24 h</strong>. Weight <strong>78 → 90 kg</strong>. Medications: <strong>piperacillin/tazobactam, gentamicin, solumedrol</strong>.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">BUN 103</span>
+      <span class="lab-chip abn">Cr 4.3</span>
+      <span class="lab-chip abn">K⁺ 5.8</span>
+      <span class="lab-chip abn">HCO₃ 16 · pH 7.30</span>
+      <span class="lab-chip">Na 137 · Cl 97</span>
+      <span class="lab-chip abn">+12 kg · 15.4%</span>
+      <span class="lab-chip">On norepinephrine</span>
+    </div>
+  </div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <text x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Prescribing CRRT: Dose Beats Intensity
+      </text>
+      <text x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        ATN and RENAL: 20–25 mL/kg/hr is the standard — higher doses do not improve survival
+      </text>
+
+      <!-- COLUMN 1: THE ANSWER -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">1. The Answer</text>
+
+        <rect x="30" y="62" width="240" height="76" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">CVVHDF</text>
+        <text x="150" y="108" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">2000 mL/hr</text>
+        <text x="150" y="128" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#475569">≈ 22 mL/kg/hr on 90 kg</text>
+
+        <rect x="30" y="150" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="176" text-anchor="middle" font-family="Arial" font-size="13.5" font-weight="700" fill="#166534">Inside the 20–25</text>
+        <text x="150" y="198" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#475569">mL/kg/hr standard dose</text>
+
+        <rect x="30" y="228" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="150" y="254" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Diffusion + convection</text>
+        <text x="150" y="276" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Solute and volume control</text>
+
+        <text x="150" y="326" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Adequate dose, appropriate</text>
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">modality for a patient</text>
+        <text x="150" y="374" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">on pressors.</text>
+      </g>
+
+      <!-- COLUMN 2: THE TRAPS -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">2. The Traps</text>
+
+        <rect x="30" y="56" width="240" height="58" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="76" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">A · Furosemide 20 mg/hr</text>
+        <text x="150" y="94" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">No solute clearance, no</text>
+        <text x="150" y="106" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">acid–base correction</text>
+
+        <rect x="30" y="122" width="240" height="58" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="142" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">B · SCUF 200 mL/hr</text>
+        <text x="150" y="160" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">Volume only — no solute</text>
+        <text x="150" y="172" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">clearance or pH control</text>
+
+        <rect x="30" y="188" width="240" height="58" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="208" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">C · IHD 3×/wk, Kt/V 0.9</text>
+        <text x="150" y="226" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">Inadequate dose; unstable</text>
+        <text x="150" y="238" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">patient — CRRT preferred</text>
+
+        <rect x="30" y="254" width="240" height="58" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="274" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">E · CVVH 1500 mL/hr</text>
+        <text x="150" y="292" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">≈ 17 mL/kg/hr — below</text>
+        <text x="150" y="304" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">the 20 mL/kg/hr threshold</text>
+
+        <text x="150" y="342" text-anchor="middle" font-family="Arial" font-size="12.5" fill="#475569">Right idea, wrong dose —</text>
+        <text x="150" y="362" text-anchor="middle" font-family="Arial" font-size="12.5" fill="#475569">or right dose, wrong</text>
+        <text x="150" y="382" text-anchor="middle" font-family="Arial" font-size="12.5" fill="#475569">capability.</text>
+      </g>
+
+      <!-- COLUMN 3: WHY -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#075985">3. The Trials</text>
+
+        <rect x="30" y="62" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Arial" font-size="13.5" font-weight="700" fill="#075985">ATN</text>
+        <text x="150" y="108" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">CVVHDF 35 vs 20 mL/kg/hr</text>
+        <text x="150" y="120" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">No mortality difference</text>
+
+        <rect x="30" y="142" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="168" text-anchor="middle" font-family="Arial" font-size="13.5" font-weight="700" fill="#075985">RENAL</text>
+        <text x="150" y="188" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">CVVHDF 40 vs 25 mL/kg/hr</text>
+        <text x="150" y="200" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">Similar mortality</text>
+
+        <rect x="30" y="222" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="248" text-anchor="middle" font-family="Arial" font-size="13.5" font-weight="700" fill="#075985">Standard dose</text>
+        <text x="150" y="270" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#475569">20–25 mL/kg/hr</text>
+
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Higher intensity adds cost</text>
+        <text x="150" y="344" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">and filter burden —</text>
+        <text x="150" y="368" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">not survival.</text>
+      </g>
+
+      <!-- ANSWER BAR -->
+      <rect x="150" y="640" width="900" height="80" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <text x="600" y="670" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#78350f">Correct Answer: D. CVVHDF at 2000 mL/hr (≈22 mL/kg/hr)</text>
+      <text x="600" y="696" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#475569">ATN and RENAL found no survival benefit from more intensive therapy — 20–25 mL/kg/hr is the target.</text>
+    </svg>
+
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">CRRT Dose Summary</h4>
+        <button type="button" class="toggle-btn" id="toggleBtn" aria-expanded="true" onclick="togglePanel(event)">▲ Hide</button>
+      </div>
+      <div class="info-body">
+        <div class="row"><span class="k">Weight</span><span class="v">78 → 90 kg</span></div>
+        <div class="row"><span class="k">Target dose</span><span class="v">20–25 mL/kg/hr</span></div>
+        <div class="row"><span class="k">Answer</span><span class="v">2000 mL/hr ≈ 22</span></div>
+        <div class="row"><span class="k">Too low</span><span class="v">1500 mL/hr ≈ 17</span></div>
+        <div class="row"><span class="k">Intensity</span><span class="v">No survival benefit</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs" role="tablist" aria-label="Teaching topics">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab-ill', event)">🖼️ Illustration</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the MOST appropriate next step in this patient's management?</p>
+      <ul>
+        <li><strong>Patient:</strong> 47M, alcoholic pancreatitis → gram-negative sepsis. Ventilated, FiO₂ 60%. BP 95/60 on norepinephrine, HR 130, febrile. Bilateral crackles, anasarca, UO 200 mL/24 h. 78 → 90 kg. On piperacillin/tazobactam, gentamicin, solumedrol. BUN 103, Cr 4.3, Na 137, K⁺ 5.8, Cl 97, HCO₃ 16, pH 7.30.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Furosemide infusion at 20 mg/hr</li>
+            <li>B. SCUF with fluid removal of 200 mL/hr</li>
+            <li>C. Intermittent HD three times weekly targeting daily Kt/V 0.9</li>
+            <li>D. CVVHDF with effluent rate 2000 mL/hr</li>
+            <li>E. CVVH with effluent rate 1500 mL/hr</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option D — CVVHDF at 2000 mL/hr, which delivers 20–25 mL/kg/hr.</li>
+      </ul>
+    </div>
+
+    <!-- ILLUSTRATION: dose band + modality capability -->
+    <div class="inner-content" id="tab-ill">
+      <p class="tagline">The dose band that matters — and what each modality can actually do</p>
+
+      <div class="illustration-grid">
+
+        <!-- LEFT: inadequate options -->
+        <div class="ill-box red">
+          <h3>Doses and modalities that fall short</h3>
+
+          <svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg" role="img"
+               aria-label="Bar chart with a shaded 20 to 25 mL per kg per hour target band; the CVVH 1500 mL per hour bar falls below the band at about 17 mL per kg per hour; below, a SCUF filter shows water leaving but solute dots retained">
+            <text x="150" y="12" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#991b1b">Dose relative to the 20–25 mL/kg/hr band</text>
+
+            <!-- axis -->
+            <line x1="26" y1="106" x2="276" y2="106" stroke="#94a3b8" stroke-width="1.3"/>
+
+            <!-- target band: 0-40 scale over x 30..270 => 20 at x=150, 25 at x=180 -->
+            <rect x="150" y="26" width="30" height="80" fill="#bbf7d0" stroke="#15803d" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="165" y="22" text-anchor="middle" font-family="Arial" font-size="6.8" font-weight="800" fill="#166534">20–25</text>
+
+            <!-- E bar: 16.7 -> width = 240*16.7/40 = 100 -->
+            <rect x="34" y="46" width="100" height="60" rx="3" fill="#fca5a5" stroke="#b91c1c" stroke-width="1.4"/>
+            <text x="84" y="78" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#7f1d1d">1500 mL/hr</text>
+            <text x="84" y="92" text-anchor="middle" font-family="Arial" font-size="7.5" fill="#7f1d1d">≈17 mL/kg/hr</text>
+            <text x="84" y="120" text-anchor="middle" font-family="Arial" font-size="6.8" font-weight="700" fill="#991b1b">below target</text>
+
+            <!-- gap bracket -->
+            <line x1="134" y1="60" x2="150" y2="60" stroke="#b91c1c" stroke-width="1.6"/>
+            <line x1="134" y1="55" x2="134" y2="65" stroke="#b91c1c" stroke-width="1.6"/>
+            <line x1="150" y1="55" x2="150" y2="65" stroke="#b91c1c" stroke-width="1.6"/>
+
+            <!-- axis labels -->
+            <text x="30" y="118" font-family="Arial" font-size="6" fill="#94a3b8">0</text>
+            <text x="150" y="118" text-anchor="middle" font-family="Arial" font-size="6" fill="#94a3b8">20</text>
+            <text x="180" y="118" text-anchor="middle" font-family="Arial" font-size="6" fill="#94a3b8">25</text>
+            <text x="270" y="118" text-anchor="end" font-family="Arial" font-size="6" fill="#94a3b8">40 mL/kg/hr</text>
+
+            <!-- SCUF panel -->
+            <rect x="18" y="130" width="264" height="46" rx="5" fill="#fff" stroke="#dc2626" stroke-width="1.4"/>
+            <text x="150" y="142" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="800" fill="#991b1b">SCUF 200 mL/hr — volume only</text>
+
+            <!-- filter -->
+            <rect x="34" y="148" width="18" height="22" rx="3" fill="#fecaca" stroke="#b91c1c" stroke-width="1.2"/>
+            <text x="43" y="176" text-anchor="middle" font-family="Arial" font-size="5.5" fill="#991b1b">filter</text>
+
+            <!-- water out arrow -->
+            <line x1="54" y1="158" x2="74" y2="158" stroke="#3b82f6" stroke-width="2"/>
+            <polygon points="74,153 84,158 74,163" fill="#3b82f6"/>
+            <text x="96" y="156" font-family="Arial" font-size="6.2" fill="#1e40af">water out</text>
+
+            <!-- solute dots retained -->
+            <circle cx="122" cy="152" r="2.6" fill="#7f1d1d"/>
+            <circle cx="134" cy="158" r="2.6" fill="#7f1d1d"/>
+            <circle cx="126" cy="164" r="2.6" fill="#7f1d1d"/>
+            <text x="176" y="160" font-family="Arial" font-size="6.2" font-weight="700" fill="#991b1b">solutes retained</text>
+            <text x="230" y="160" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#b91c1c">✗</text>
+
+            <!-- furosemide + IHD note -->
+            <rect x="18" y="182" width="264" height="46" rx="5" fill="#fff" stroke="#fecaca" stroke-width="1.2"/>
+            <text x="28" y="194" font-family="Arial" font-size="7" font-weight="700" fill="#991b1b">Furosemide 20 mg/hr</text>
+            <text x="28" y="206" font-family="Arial" font-size="6.5" fill="#475569">no solute clearance · no acid–base control</text>
+            <text x="28" y="220" font-family="Arial" font-size="7" font-weight="700" fill="#991b1b">IHD 3×/wk, Kt/V 0.9</text>
+            <text x="196" y="220" font-family="Arial" font-size="6.5" fill="#475569">inadequate dose</text>
+          </svg>
+
+          <div class="ill-formula">1500/90 = 17 · Kt/V 0.9 &lt; 1.0 · SCUF clears no solute</div>
+
+          <div class="ill-text">
+            <strong>Undertreated in three different ways</strong>
+            Too little effluent (E), too little solute clearance (A, B), or too little dose with too much instability (C).
+          </div>
+        </div>
+
+        <!-- RIGHT: the correct prescription -->
+        <div class="ill-box green">
+          <h3>CVVHDF 2000 mL/hr — inside the band</h3>
+
+          <svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg" role="img"
+               aria-label="Bar chart with the shaded target band; the CVVHDF 2000 mL per hour bar sits inside the band at about 22 mL per kg per hour; a taller intensive-dose bar beyond the band is marked with a cross because it confers no survival benefit; below, a CVVHDF filter shows both diffusion and convection clearing solutes">
+            <text x="150" y="12" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#166534">Same band — now the bar lands inside it</text>
+
+            <line x1="26" y1="106" x2="276" y2="106" stroke="#94a3b8" stroke-width="1.3"/>
+
+            <!-- target band -->
+            <rect x="150" y="26" width="30" height="80" fill="#bbf7d0" stroke="#15803d" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="165" y="22" text-anchor="middle" font-family="Arial" font-size="6.8" font-weight="800" fill="#166534">20–25</text>
+
+            <!-- D bar: 22.2 -> width = 240*22.2/40 = 133 -->
+            <rect x="34" y="46" width="133" height="60" rx="3" fill="#16a34a" stroke="#14532d" stroke-width="1.4"/>
+            <text x="100" y="78" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#fff">2000 mL/hr</text>
+            <text x="100" y="92" text-anchor="middle" font-family="Arial" font-size="7.5" fill="#dcfce7">≈22 mL/kg/hr</text>
+            <text x="167" y="72" text-anchor="middle" font-family="Arial" font-size="6.8" font-weight="800" fill="#166534">inside</text>
+
+            <!-- intensive bar beyond band: 37 -> 222 wide, but cap display -->
+            <rect x="186" y="56" width="74" height="50" rx="3" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="223" y="78" text-anchor="middle" font-family="Arial" font-size="6.5" font-weight="700" fill="#64748b">35–40</text>
+            <text x="223" y="90" text-anchor="middle" font-family="Arial" font-size="6.5" fill="#64748b">intensive</text>
+            <text x="223" y="46" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#b91c1c">✗</text>
+
+            <text x="30" y="118" font-family="Arial" font-size="6" fill="#94a3b8">0</text>
+            <text x="150" y="118" text-anchor="middle" font-family="Arial" font-size="6" fill="#94a3b8">20</text>
+            <text x="180" y="118" text-anchor="middle" font-family="Arial" font-size="6" fill="#94a3b8">25</text>
+            <text x="270" y="118" text-anchor="end" font-family="Arial" font-size="6" fill="#94a3b8">40 mL/kg/hr</text>
+
+            <!-- CVVHDF filter -->
+            <rect x="18" y="130" width="264" height="98" rx="5" fill="#fff" stroke="#15803d" stroke-width="1.4"/>
+            <text x="150" y="142" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="800" fill="#166534">CVVHDF — convection + diffusion</text>
+
+            <!-- filter body -->
+            <rect x="36" y="150" width="26" height="34" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+            <text x="49" y="192" text-anchor="middle" font-family="Arial" font-size="5.5" fill="#166534">filter</text>
+
+            <!-- convection arrow up -->
+            <line x1="70" y1="182" x2="70" y2="152" stroke="#15803d" stroke-width="2.2"/>
+            <polygon points="65,152 75,152 70,143" fill="#15803d"/>
+            <text x="70" y="200" text-anchor="middle" font-family="Arial" font-size="6" font-weight="700" fill="#166534">convection</text>
+
+            <!-- diffusion arrow across -->
+            <line x1="90" y1="166" x2="130" y2="166" stroke="#0284c7" stroke-width="2.2"/>
+            <polygon points="130,161 140,166 130,171" fill="#0284c7"/>
+            <text x="150" y="164" text-anchor="middle" font-family="Arial" font-size="6" font-weight="700" fill="#075985">diffusion</text>
+
+            <!-- solute dots removed -->
+            <circle cx="180" cy="160" r="2.6" fill="#15803d"/>
+            <circle cx="194" cy="166" r="2.6" fill="#15803d"/>
+            <circle cx="186" cy="172" r="2.6" fill="#15803d"/>
+            <text x="232" y="168" text-anchor="middle" font-family="Arial" font-size="6.2" font-weight="700" fill="#166534">solutes out</text>
+            <text x="266" y="169" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#16a34a">✓</text>
+
+            <!-- metabolic targets -->
+            <text x="150" y="216" text-anchor="middle" font-family="Arial" font-size="6.8" font-weight="700" fill="#166534">BUN ↓ · K⁺ 5.8 ↓ · HCO₃ 16 ↑ · volume off</text>
+          </svg>
+
+          <div class="ill-formula">2000/90 = 22 mL/kg/hr → inside 20–25</div>
+
+          <div class="ill-text">
+            <strong>Both clearance modes, correct dose</strong>
+            CVVHDF delivers diffusion and convection at a standard dose — enough to fix the K⁺ of 5.8 and the pH of 7.30 without the hypotension of IHD.
+          </div>
+        </div>
+
+      </div>
+
+      <table class="data-table">
+        <caption>Dose and capability of each option</caption>
+        <thead>
+          <tr>
+            <th scope="col">Option</th>
+            <th scope="col">Effluent / dose</th>
+            <th scope="col">mL/kg/hr on 90 kg</th>
+            <th scope="col">Solute clearance?</th>
+            <th scope="col">Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="hl">
+            <td>D · CVVHDF 2000 mL/hr</td>
+            <td>2000 mL/hr</td>
+            <td class="yes">≈22</td>
+            <td class="yes">Yes</td>
+            <td class="yes">Correct — standard dose</td>
+          </tr>
+          <tr>
+            <td>E · CVVH 1500 mL/hr</td>
+            <td>1500 mL/hr</td>
+            <td class="no">≈17</td>
+            <td>Yes, but underdosed</td>
+            <td class="no">Inadequate dose</td>
+          </tr>
+          <tr>
+            <td>B · SCUF 200 mL/hr</td>
+            <td>Volume only</td>
+            <td>n/a</td>
+            <td class="no">No</td>
+            <td class="no">No acid–base control</td>
+          </tr>
+          <tr>
+            <td>A · Furosemide 20 mg/hr</td>
+            <td>Drug infusion</td>
+            <td>n/a</td>
+            <td class="no">No</td>
+            <td class="no">No solute clearance</td>
+          </tr>
+          <tr>
+            <td>C · IHD 3×/wk Kt/V 0.9</td>
+            <td>Kt/V 0.9 per session</td>
+            <td>n/a</td>
+            <td>Yes, but underdosed</td>
+            <td class="no">Inadequate + unstable patient</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="ill-note">
+        <strong>Two separate errors, and the exam tests both.</strong> The first is picking a modality that cannot do the job — furosemide and SCUF remove volume but leave the potassium of 5.8 and the bicarbonate of 16 untouched. The second is picking the right modality at the wrong dose — CVVH at 1500 mL/hr is only about 17 mL/kg/hr on a 90-kg patient, below the 20 mL/kg/hr floor. The correct prescription is <strong>CVVHDF at 2000 mL/hr</strong>, roughly 22 mL/kg/hr. And because ATN and RENAL found no mortality benefit from 35–40 mL/kg/hr, there is no reason to go higher.
+      </p>
+    </div>
+
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The “20–25 mL/kg/hr, and No Higher” Rule</p>
+      <ul>
+        <li><strong>The Setup:</strong> A septic, ventilated patient on norepinephrine has a creatinine of 4.3, a potassium of 5.8, a bicarbonate of 16, and 200 mL of urine output in 24 hours. He needs renal replacement therapy. Which prescription?</li>
+        <li><strong>The Intuition Trap:</strong> “Sicker patients need more dialysis” is the intuitive leap — so 35 or 40 mL/kg/hr feels safer. The other trap is reaching for the modality that is easiest: furosemide for the volume, SCUF for the fluid, or intermittent HD because it is familiar.</li>
+        <li><strong>The Answer:</strong> <strong>CVVHDF with an effluent rate of 2000 mL/hr</strong> — a total effluent flow rate of 20–25 mL/kg/hr.</li>
+        <li><strong>Why not higher intensity:</strong> Although prior single-center studies suggested improved outcomes with more intensive RRT, <strong>neither the multicenter ATN Study nor the multicenter RENAL Study demonstrated improved outcomes with more intensive therapy</strong>. In ATN, 6 days/week IHD and CVVHDF at 35 mL/kg/hr produced no mortality difference versus 3 days/week IHD and CVVHDF at 20 mL/kg/hr. In RENAL, CVVHDF at 40 mL/kg/hr and at 25 mL/kg/hr gave similar mortality.</li>
+        <li><strong>Why not furosemide:</strong> A furosemide infusion <strong>will not treat the metabolic or acid–base abnormalities</strong> — the potassium of 5.8 and bicarbonate of 16 persist.</li>
+        <li><strong>Why not SCUF:</strong> SCUF <strong>will not provide solute clearance and acid–base control</strong>. It removes volume, not potassium.</li>
+        <li><strong>Why not IHD 3×/week at Kt/V 0.9:</strong> That prescription delivers an <strong>inadequate Kt/V (&lt;1 per treatment)</strong> and has been associated with <strong>increased mortality</strong>. He is also <strong>hemodynamically unstable with volume overload</strong>, making CRRT the appropriate choice.</li>
+        <li><strong>Why not CVVH at 1500 mL/hr:</strong> That provides an <strong>inadequate dose of CRRT — effluent rate below 20 mL/kg/hr</strong> (about 17 mL/kg/hr on 90 kg).</li>
+        <li><strong>The Bottom Line:</strong> Prescribe <strong>20–25 mL/kg/hr</strong> of effluent, choose a modality that clears solute, and resist the urge to go higher.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>D. CVVHDF with an effluent rate of 2000 mL/hr</h5>
+        <p><strong>Correct.</strong> This provides a total effluent flow rate of 20–25 mL/kg/hr — approximately 22 mL/kg/hr on his 90-kg weight. It delivers both diffusive and convective clearance, controlling potassium, bicarbonate, and volume in a patient who cannot tolerate the hemodynamic swings of intermittent HD. This is the standard-dose prescription supported by ATN and RENAL.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Start an infusion of furosemide at 20 mg/hr</h5>
+        <p>Incorrect. A furosemide infusion <strong>will not treat the metabolic or acid–base abnormalities</strong> of this patient. It may mobilize fluid, but it does not clear potassium, correct the bicarbonate of 16, or address the uremia — and he is already oliguric (200 mL/24 h), making a robust diuretic response unlikely.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Initiate SCUF with a fluid removal of 200 mL/hr</h5>
+        <p>Incorrect. SCUF <strong>will not provide solute clearance and acid–base control</strong>. It is designed for volume management in patients who already have adequate solute clearance — the opposite of this patient, who needs potassium and bicarbonate corrected.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Initiate intermittent HD three times a week targeting a daily Kt/V of 0.9</h5>
+        <p>Incorrect on two counts. The prescription delivers an <strong>inadequate Kt/Vurea (&lt;1 per treatment)</strong> and has been associated with <strong>increased mortality</strong>. And the patient is <strong>hemodynamically unstable with volume overload</strong>, making CRRT the appropriate modality — intermittent HD would risk hypotension on top of a norepinephrine infusion.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Initiate CVVH with an effluent rate of 1500 mL/hr</h5>
+        <p>Incorrect. The modality is reasonable, but the dose is not: 1500 mL/hr on a 90-kg patient is about <strong>17 mL/kg/hr</strong>, below the 20 mL/kg/hr threshold — an <strong>inadequate dose of CRRT</strong>.</p>
+      </div>
+    </div>
+
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Twenty to twenty-five — going higher doesn't keep anyone alive.”</strong></li>
+        <li><strong>“ATN and RENAL: more dialysis, same mortality.”</strong></li>
+        <li><strong>“SCUF moves water. It doesn't move potassium.”</strong></li>
+        <li><strong>“Furosemide doesn't fix a pH of 7.30.”</strong></li>
+        <li><strong>“Kt/V under 1 is under-dialysis.”</strong></li>
+        <li><strong>“1500 on 90 kg is 17 — below the floor.”</strong></li>
+        <li><strong>“Pressors + volume overload = CRRT, not IHD.”</strong></li>
+        <li><strong>“Dose first, then modality.”</strong></li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>Standard CRRT dose:</strong> 20–25 mL/kg/hr of total effluent flow — the dose supported as adequate by ATN and RENAL.</li>
+        <li><strong>No benefit from intensive therapy:</strong> ATN compared 6 days/week IHD with CVVHDF at 35 mL/kg/hr against 3 days/week IHD with CVVHDF at 20 mL/kg/hr — no mortality difference. RENAL compared CVVHDF at 40 vs 25 mL/kg/hr — similar mortality.</li>
+        <li><strong>Dose calculation:</strong> Divide effluent rate by body weight. 2000 mL/hr ÷ 90 kg ≈ 22 mL/kg/hr (adequate); 1500 mL/hr ÷ 90 kg ≈ 17 mL/kg/hr (inadequate).</li>
+        <li><strong>Modality capability:</strong> SCUF provides volume removal without meaningful solute clearance; CVVH provides convective clearance; CVVHDF provides both diffusion and convection.</li>
+        <li><strong>Diuretics:</strong> A furosemide infusion does not treat metabolic or acid–base derangements and is not a substitute for RRT in oliguric septic AKI.</li>
+        <li><strong>IHD in unstable patients:</strong> Intermittent HD at an inadequate Kt/V (&lt;1 per treatment) is associated with increased mortality, and it is poorly tolerated in patients on vasopressors with volume overload.</li>
+        <li><strong>Hemodynamic rationale:</strong> A patient on norepinephrine with a BP of 95/60 and anasarca needs continuous, gradual volume and solute control — CRRT rather than intermittent therapy.</li>
+        <li><strong>Indications for RRT here:</strong> Refractory hyperkalemia (5.8), severe metabolic acidosis (pH 7.30, HCO₃ 16), uremia (BUN 103), and oliguria with volume overload (200 mL/24 h, +12 kg).</li>
+        <li><strong>Nephrotoxin awareness:</strong> The regimen includes gentamicin, and he is receiving solumedrol — worth noting for both renal injury and glycemic effects, though neither changes the immediate RRT prescription.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Physiology &amp; Management</p>
+
+      <div class="diff-card note">
+        <h5>🧬 What the Effluent Rate Actually Delivers</h5>
+        <p>In continuous hemofiltration and hemodiafiltration, the <strong>total effluent rate</strong> — the sum of ultrafiltrate plus dialysate flow — determines small-solute clearance and is expressed per kilogram of body weight. At 20–25 mL/kg/hr, urea clearance is sufficient to control azotemia, potassium, and acid–base status in most critically ill patients. Below that threshold, clearance is inadequate and metabolic control suffers; above it, clearance rises but outcome does not improve. The dose is therefore a therapeutic target with a floor and a ceiling — not a variable to maximize.</p>
+      </div>
+
+      <div class="diff-card note">
+        <h5>📊 What ATN and RENAL Established</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>ATN (VA/NIH):</strong> Compared intensive therapy (6 days/week IHD with target Kt/Vurea 1.2–1.4 per treatment in stable patients; CVVHDF at 35 mL/kg/hr in unstable patients) against conventional therapy (3 days/week IHD; CVVHDF at 20 mL/kg/hr). <strong>No difference in mortality.</strong></li>
+          <li><strong>RENAL (ANZICS):</strong> Compared CVVHDF at 40 mL/kg/hr with CVVHDF at 25 mL/kg/hr. <strong>Similar mortality rates.</strong></li>
+          <li><strong>Why prior studies misled:</strong> Earlier single-center studies suggested benefit from intensive therapy, but they were smaller and more susceptible to confounding by indication and case mix. The multicenter trials settled the question.</li>
+          <li><strong>Practical consequence:</strong> Prescribe 20–25 mL/kg/hr and spend the effort on hemodynamics, volume control, and the underlying sepsis instead.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>💊 Practical Prescription for This Patient</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>Modality:</strong> CVVHDF — continuous to avoid intradialytic hypotension on norepinephrine.</li>
+          <li><strong>Dose:</strong> Total effluent 2000 mL/hr ≈ 22 mL/kg/hr on 90 kg; recalculate if weight changes substantially.</li>
+          <li><strong>Dialysate and replacement:</strong> Split flows according to local protocol, with the sum making up the target effluent.</li>
+          <li><strong>Potassium:</strong> Lower dialysate potassium to address the 5.8, and monitor closely during the catabolic phase.</li>
+          <li><strong>Bicarbonate:</strong> Bicarbonate-buffered dialysate will correct the pH of 7.30; avoid overly rapid correction.</li>
+          <li><strong>Volume:</strong> Set net ultrafiltration modestly — he is 12 kg above admission weight and on pressors, so removal must be gradual and reassessed frequently.</li>
+          <li><strong>Antibiotics:</strong> Piperacillin/tazobactam and gentamicin are both cleared by CRRT — dosing needs adjustment, and gentamicin levels should be monitored or the drug reconsidered given the existing renal injury.</li>
+          <li><strong>Reassess:</strong> Recalculate the delivered dose if filter life is short or downtime is significant — prescribed dose and delivered dose diverge.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>⚠️ Interpretation Caveat</h5>
+        <p>The 20–25 mL/kg/hr figure assumes reasonable filter uptime. If a circuit clots frequently or is down for procedures, the <strong>delivered</strong> dose falls well below the prescribed one — which is a common and underappreciated cause of inadequate clearance. Also note that body weight matters: the same 2000 mL/hr is adequate on a 90-kg patient and generous on a 60-kg patient, so weight-based calculation rather than a fixed number is what the question is really testing.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Prescribe CVVHDF at 20–25 mL/kg/hr — here, 2000 mL/hr on 90 kg (≈22 mL/kg/hr).</strong> ATN and RENAL both showed that <strong>more intensive RRT does not improve survival</strong>, so there is no reason to exceed that range. Furosemide and SCUF <strong>do not provide solute clearance or acid–base control</strong>; IHD three times weekly at Kt/V 0.9 is both <strong>underdosed</strong> and poorly tolerated in a patient on pressors; and CVVH at 1500 mL/hr is only about <strong>17 mL/kg/hr</strong> — below the threshold.</p>
+    </div>
+  </div>
+
+  <p style="font-size:.82rem;color:var(--muted);margin:12px 4px">Educational use only. This is not medical advice. CRRT dosing must account for patient weight, filter uptime, and the gap between prescribed and delivered dose. Antimicrobial dosing requires adjustment during continuous renal replacement therapy, and aminoglycosides should be used with particular caution in established acute kidney injury.</p>
+
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-status">
+      <span id="quizScore" aria-live="polite">Score: 0 / 6</span>
+      <progress id="quizProgress" value="0" max="6" aria-label="Questions answered"></progress>
+      <button type="button" class="tool-btn" id="resetQuiz">Try again</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+const quizData = [
+  {
+    prompt: '1. A 90-kg septic patient on norepinephrine needs CRRT. Which prescription is MOST appropriate?',
+    opts: [
+      { text: 'CVVHDF at 2000 mL/hr (~22 mL/kg/hr)', correct: true,  explain: 'This delivers the standard 20–25 mL/kg/hr dose supported by ATN and RENAL.' },
+      { text: 'CVVH at 1500 mL/hr (~17 mL/kg/hr)',   correct: false, explain: 'Below the 20 mL/kg/hr threshold — an inadequate dose of CRRT.' },
+      { text: 'SCUF at 200 mL/hr',                   correct: false, explain: 'SCUF provides volume removal without meaningful solute clearance or acid–base control.' }
+    ]
+  },
+  {
+    prompt: '2. What did the ATN and RENAL trials demonstrate?',
+    opts: [
+      { text: 'More intensive RRT does not improve survival', correct: true,  explain: 'Neither multicenter trial showed a mortality benefit from higher-intensity renal replacement therapy.' },
+      { text: 'Higher effluent rates reduce mortality',        correct: false, explain: 'This was the finding in earlier single-center studies, not the multicenter trials.' },
+      { text: 'Intermittent HD is superior to CRRT',           correct: false, explain: 'Not the finding; modality was selected by hemodynamic stability in ATN.' }
+    ]
+  },
+  {
+    prompt: '3. Why is SCUF an inadequate choice here?',
+    opts: [
+      { text: 'It removes volume but does not provide solute clearance or acid–base control', correct: true,  explain: 'SCUF is for volume management in patients who already have adequate solute clearance.' },
+      { text: 'It causes hyperkalemia',                                                        correct: false, explain: 'The issue is failure to clear potassium, not causing hyperkalemia directly.' },
+      { text: 'It requires a higher effluent rate than CVVHDF',                                correct: false, explain: 'SCUF operates at low ultrafiltration rates; the problem is capability, not dose.' }
+    ]
+  },
+  {
+    prompt: '4. Why is IHD three times weekly at a target Kt/V of 0.9 inappropriate?',
+    opts: [
+      { text: 'The dose is inadequate and the patient is hemodynamically unstable', correct: true,  explain: 'Kt/V <1 per treatment is under-dialysis and associated with increased mortality; CRRT suits his pressor requirement.' },
+      { text: 'Kt/V of 0.9 per treatment is excessive',                             correct: false, explain: 'It is inadequate, not excessive.' },
+      { text: 'IHD cannot clear potassium',                                         correct: false, explain: 'IHD clears potassium well — the issues are dose and hemodynamic tolerance.' }
+    ]
+  },
+  {
+    prompt: '5. Why does a furosemide infusion not solve this patient\'s problem?',
+    opts: [
+      { text: 'It does not treat the metabolic or acid–base abnormalities', correct: true,  explain: 'Volume may shift, but potassium, bicarbonate, and uremia remain unaddressed.' },
+      { text: 'It causes hyperkalemia',                                     correct: false, explain: 'Loop diuretics tend to lower potassium; the issue is lack of adequate clearance.' },
+      { text: 'It is contraindicated in sepsis',                            correct: false, explain: 'Not contraindicated — simply insufficient as a substitute for RRT here.' }
+    ]
+  },
+  {
+    prompt: '6. How is the delivered CRRT dose calculated and why does it matter?',
+    opts: [
+      { text: 'Effluent rate divided by body weight; below 20 mL/kg/hr clearance is inadequate', correct: true,  explain: 'The dose is weight-based, and falling below the threshold impairs metabolic control.' },
+      { text: 'Dialysate rate alone, regardless of weight',                                       correct: false, explain: 'Total effluent (ultrafiltrate plus dialysate) relative to weight determines clearance.' },
+      { text: 'It does not matter as long as the filter is running',                              correct: false, explain: 'Underdosing is a common and clinically important error.' }
+    ]
+  }
+];
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.replaceChildren();
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    const p = document.createElement('p');
+    p.innerHTML = q.prompt;
+    qDiv.appendChild(p);
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, q, idx);
+      optsDiv.appendChild(btn);
+    });
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+    container.appendChild(qDiv);
+  });
+  document.getElementById('quizProgress').max = quizData.length;
+  updateScore();
+}
+
+function answerWithFeedback(btn, q, idx) {
+  const box = btn.closest('.q');
+  box.classList.add('answered');
+  box.dataset.correct = String(q.opts[idx].correct);
+  box.querySelectorAll('.opt').forEach((b, i) => {
+    b.classList.toggle('correct', q.opts[i].correct);
+    b.classList.toggle('wrong', i === idx && !q.opts[i].correct);
+    b.setAttribute('aria-pressed', String(i === idx));
+  });
+  const isCorrect = q.opts[idx].correct;
+  updateScore();
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  const correctOption = q.opts.find(o => o.correct);
+  explain.replaceChildren();
+  const heading = document.createElement('strong');
+  heading.textContent = isCorrect ? '✓ Correct answer' : '✗ Incorrect answer';
+  heading.className = isCorrect ? 'correct' : 'wrong';
+  explain.appendChild(heading);
+  const why = document.createElement('div');
+  why.className = isCorrect ? 'why-right' : 'why-wrong';
+  why.innerHTML = (isCorrect ? 'Why this is correct: ' : 'Why your answer is wrong: ') + q.opts[idx].explain;
+  explain.appendChild(why);
+  if (!isCorrect) {
+    const right = document.createElement('div');
+    right.className = 'why-right';
+    right.innerHTML = 'Correct answer: ' + correctOption.text + '. ' + correctOption.explain;
+    explain.appendChild(right);
+  }
+}
+
+function setInnerTab(tabId, event) {
+  document.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.inner-tab').forEach(t => {
+    t.setAttribute('aria-selected', String(t === event.currentTarget));
+    t.tabIndex = t === event.currentTarget ? 0 : -1;
+  });
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  document.getElementById('infoPanel').classList.toggle('collapsed', panelCollapsed);
+  const b = document.getElementById('toggleBtn');
+  b.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+  b.setAttribute('aria-expanded', String(!panelCollapsed));
+}
+
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+let isDragging = false, hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+  e.preventDefault();
+  isDragging = true; hasDragged = false;
+  startX = e.clientX; startY = e.clientY;
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  infoPanel.classList.add('dragging');
+  try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) hasDragged = true;
+  if (!hasDragged) return;
+  const parentRect = diagramStage.getBoundingClientRect();
+  let newLeft = e.clientX - offsetX - parentRect.left;
+  let newTop = e.clientY - offsetY - parentRect.top;
+  newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+  newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+  infoPanel.style.left = newLeft + 'px';
+  infoPanel.style.top = newTop + 'px';
+});
+
+function endDrag(e) {
+  if (!isDragging) return;
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+}
+dragHandle.addEventListener('pointerup', endDrag);
+dragHandle.addEventListener('pointercancel', endDrag);
+
+function updateScore() {
+  const answered = [...document.querySelectorAll('.q.answered')];
+  const correct = answered.filter(q => q.dataset.correct === 'true').length;
+  document.getElementById('quizScore').textContent =
+    'Score: ' + correct + ' / ' + quizData.length + ' · Answered: ' + answered.length;
+  document.getElementById('quizProgress').value = answered.length;
+}
+document.getElementById('resetQuiz').addEventListener('click', () => { renderQuiz(); updateScore(); });
+
+document.getElementById('themeToggle').addEventListener('click', e => {
+  const dark = document.body.classList.toggle('dark');
+  e.currentTarget.textContent = dark ? 'Light mode' : 'Dark mode';
+  e.currentTarget.setAttribute('aria-pressed', String(dark));
+});
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth <= 600) {
+    infoPanel.style.left = ''; infoPanel.style.top = ''; infoPanel.style.right = '';
+  } else if (infoPanel.style.left) {
+    infoPanel.style.left = Math.max(0, Math.min(parseFloat(infoPanel.style.left) || 0, diagramStage.clientWidth - infoPanel.offsetWidth)) + 'px';
+    infoPanel.style.top = Math.max(0, Math.min(parseFloat(infoPanel.style.top) || 0, diagramStage.clientHeight - infoPanel.offsetHeight)) + 'px';
+  }
+});
+
+const tabs = [...document.querySelectorAll('.inner-tab')];
+tabs.forEach((tab, i) => {
+  tab.setAttribute('role', 'tab');
+  tab.setAttribute('tabindex', i === 0 ? '0' : '-1');
+  tab.setAttribute('aria-selected', String(i === 0));
+  tab.addEventListener('keydown', e => {
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const n = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 :
+      (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    tabs[n].click(); tabs[n].focus();
+  });
+});
+
+renderQuiz();
+</script>
+</body>
+</html>

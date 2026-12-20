@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calcific Uremic Arteriolopathy — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b91c1c; /* Red theme for Critical Care / Nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fee2e2; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#fef2f2;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.red { border-left-color: var(--accent); background: #fef2f2; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#fef2f2,#fee2e2);
+    border:1px solid #fca5a5; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#991b1b;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#991b1b; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#7f1d1d); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(185,28,28,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fecaca;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fca5a5;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Calcific Uremic Arteriolopathy (CUA)</h1>
+      <p>Calciphylaxis · ESKD · Multimodal Therapy</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>An ESKD patient on hemodialysis for 8 years develops painful, ulcerating <strong>calcific uremic arteriolopathy (CUA)</strong> of the legs and abdomen. Labs: <strong>iPTH 215 pg/mL, Ca 9.2 mg/dL, Phos 6.1 mg/dL</strong>. In addition to aggressive wound care, which therapy is MOST appropriate?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">PTH 215</span>
+      <span class="lab-chip abn">Ca 9.2</span>
+      <span class="lab-chip abn">Phos 6.1</span>
+      <span class="lab-chip abn">Painful Ulcers</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="vesselGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fecaca"/>
+          <stop offset="100%" stop-color="#991b1b"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        CUA: A Multimodal Treatment Approach
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Calcification + Thrombosis + Ischemia · Treat the vessel, the mineral, and the wound
+      </text>
+
+      <!-- ============ PANEL 1: PATHOPHYSIOLOGY ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#b91c1c" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#7f1d1d">The Vessel</text>
+
+        <!-- Blood vessel cross-section -->
+        <circle cx="170" cy="120" r="70" fill="#ffffff" stroke="#991b1b" stroke-width="4"/>
+        <!-- Media calcification -->
+        <circle cx="170" cy="120" r="58" fill="none" stroke="#fca5a5" stroke-width="8" stroke-dasharray="10 5"/>
+        <!-- Lumen -->
+        <circle cx="170" cy="120" r="30" fill="url(#vesselGrad)"/>
+        <!-- Thrombus -->
+        <path d="M150 110 Q170 90 190 110 Q200 130 180 140 Q160 150 145 130 Z" fill="#7f1d1d" opacity="0.8"/>
+        <text x="170" y="125" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#fecaca">Thrombus</text>
+        <text x="170" y="140" text-anchor="middle" font-family="Arial" font-size="8" fill="#fecaca">Narrowed</text>
+
+        <text x="170" y="210" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#991b1b">Medial calcification</text>
+        <text x="170" y="226" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Vessel narrows and thromboses</text>
+
+        <line x1="170" y1="236" x2="170" y2="254" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Ischemia -->
+        <rect x="22" y="260" width="296" height="52" rx="8" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/>
+        <text x="38" y="280" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">1. Tissue ischemia</text>
+        <text x="38" y="296" font-family="Arial" font-size="10" fill="#7f1d1d">Pain out of proportion</text>
+
+        <line x1="170" y1="312" x2="170" y2="330" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Skin necrosis -->
+        <rect x="22" y="336" width="296" height="52" rx="8" fill="#fecaca" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="38" y="356" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">2. Skin necrosis</text>
+        <text x="38" y="372" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">Violaceous, retiform, ulcerating</text>
+
+        <!-- Note -->
+        <rect x="22" y="398" width="296" height="20" rx="5" fill="#ffffff" stroke="#b91c1c" stroke-width="1.2"/>
+        <text x="170" y="412" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#991b1b">High mortality (up to 80%)</text>
+      </g>
+
+      <!-- ============ PANEL 2: TREATMENT ARSENAL ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#166534">The Multimodal Arsenal</text>
+
+        <!-- IV Sodium Thiosulfate -->
+        <rect x="20" y="44" width="300" height="72" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.4"/>
+        <text x="34" y="64" font-family="Arial" font-size="12" font-weight="800" fill="#166534">1. IV Sodium Thiosulfate</text>
+        <text x="34" y="82" font-family="Arial" font-size="10" fill="#15803d">Vasodilator, antioxidant, calcium chelator</text>
+        <text x="34" y="98" font-family="Arial" font-size="10" fill="#15803d">Given 3x/week during HD</text>
+        <text x="34" y="112" font-family="Arial" font-size="10" font-weight="800" fill="#16a34a">✓ Key therapy for CUA</text>
+
+        <!-- Non-Ca Binders -->
+        <rect x="20" y="124" width="300" height="66" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="34" y="144" font-family="Arial" font-size="12" font-weight="800" fill="#334155">2. Lanthanum / Sevelamer</text>
+        <text x="34" y="162" font-family="Arial" font-size="10" fill="#475569">Non-calcium phosphate binders</text>
+        <text x="34" y="178" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">Avoid calcium-based binders</text>
+
+        <!-- Low Ca Dialysate -->
+        <rect x="20" y="198" width="300" height="66" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="34" y="218" font-family="Arial" font-size="12" font-weight="800" fill="#334155">3. Low Calcium Dialysate</text>
+        <text x="34" y="236" font-family="Arial" font-size="10" fill="#475569">Daily or more frequent HD</text>
+        <text x="34" y="252" font-family="Arial" font-size="10" font-weight="700" fill="#16a34a">Lowers Ca × P product</text>
+
+        <!-- Cinacalcet -->
+        <rect x="20" y="272" width="300" height="66" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="34" y="292" font-family="Arial" font-size="12" font-weight="800" fill="#334155">4. Cinacalcet / Parathyroidectomy</text>
+        <text x="34" y="310" font-family="Arial" font-size="10" fill="#475569">Lower PTH to &lt; 300 pg/mL</text>
+        <text x="34" y="326" font-family="Arial" font-size="10" font-weight="700" fill="#b45309">Avoid vitamin D analogs</text>
+
+        <!-- Wound Care -->
+        <rect x="20" y="346" width="300" height="66" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="34" y="366" font-family="Arial" font-size="12" font-weight="800" fill="#334155">5. Wound Care &amp; Pain Control</text>
+        <text x="34" y="384" font-family="Arial" font-size="10" fill="#475569">Aggressive debridement, opioids</text>
+        <text x="34" y="400" font-family="Arial" font-size="10" font-weight="700" fill="#16a34a">Hyperbaric oxygen if available</text>
+      </g>
+
+      <!-- ============ PANEL 3: OPTION ANALYSIS ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">The Four Options</text>
+
+        <!-- A -->
+        <rect x="18" y="44" width="304" height="66" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="64" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">A. Low Ca dialysate + lanthanum</text>
+        <text x="32" y="82" font-family="Arial" font-size="10" fill="#7f1d1d">+ low-dose IV paricalcitol</text>
+        <text x="32" y="98" font-family="Arial" font-size="10" font-weight="800" fill="#b91c1c">✕ Vitamin D can worsen CUA</text>
+
+        <!-- B -->
+        <rect x="18" y="118" width="304" height="66" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="138" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">B. Urgent subtotal parathyroidectomy</text>
+        <text x="32" y="156" font-family="Arial" font-size="10" fill="#7f1d1d">PTH is only 215 (target &lt;300)</text>
+        <text x="32" y="172" font-family="Arial" font-size="10" font-weight="800" fill="#b91c1c">✕ Not urgently indicated here</text>
+
+        <!-- C -->
+        <rect x="18" y="192" width="304" height="90" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="32" y="214" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">C. IV sodium thiosulfate + lanthanum</text>
+        <text x="32" y="232" font-family="Arial" font-size="10" fill="#15803d">+ daily dialysis with low Ca dialysate</text>
+        <text x="32" y="248" font-family="Arial" font-size="10" fill="#15803d">Multimodal approach addressing all mechanisms</text>
+        <text x="32" y="270" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT</text>
+
+        <!-- D -->
+        <rect x="18" y="290" width="304" height="66" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="310" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">D. IV pamidronate + cinacalcet</text>
+        <text x="32" y="328" font-family="Arial" font-size="10" fill="#7f1d1d">Pamidronate is not standard first-line</text>
+        <text x="32" y="344" font-family="Arial" font-size="10" font-weight="800" fill="#b91c1c">✕ Misses sodium thiosulfate and dialysate</text>
+
+        <!-- footer -->
+        <rect x="18" y="366" width="304" height="54" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="170" y="386" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#991b1b">The key is multimodal therapy</text>
+        <text x="170" y="404" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">No single agent is sufficient; combine STS,</text>
+        <text x="170" y="418" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">low-Ca dialysate, and non-Ca binders</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#7f1d1d">
+        Correct Answer: Intravenous Sodium Thiosulfate, Lanthanum, and Daily Dialysis with Low Calcium Dialysate
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        CUA is best treated with a multimodal approach: IV sodium thiosulfate (to chelate calcium), non-calcium binders (lanthanum), and frequent dialysis with low-calcium dialysate.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Avoid vitamin D analogs (worsen CUA) and calcium-based binders. Parathyroidectomy is reserved for refractory cases with very high PTH.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#b91c1c" opacity="0.9">Board trap: choosing a single intervention (like parathyroidectomy) instead of a multimodal strategy.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">CUA Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v">Calcific uremic arteriolopathy</span></div>
+        <div class="row"><span class="k">Key therapy</span><span class="v">IV Sodium Thiosulfate</span></div>
+        <div class="row"><span class="k">Binder</span><span class="v">Lanthanum (non-Ca)</span></div>
+        <div class="row"><span class="k">Dialysate</span><span class="v">Low calcium</span></div>
+        <div class="row"><span class="k">Avoid</span><span class="v">Vitamin D, Ca binders</span></div>
+        <div class="row"><span class="k">PTH target</span><span class="v">&lt; 300 pg/mL</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Pathophysiology</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">💊 Multimodal Therapy</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🚫 What to Avoid</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which therapy is MOST appropriate for this patient with CUA?</p>
+      <ul>
+        <li><strong>A. Low calcium dialysate, lanthanum, and low-dose intravenous paricalcitol</strong> — Incorrect. Vitamin D analogs (paricalcitol) can increase calcium absorption and worsen CUA.</li>
+        <li><strong>B. Urgent subtotal parathyroidectomy</strong> — Incorrect. Parathyroidectomy is an option for severe, refractory cases with very high PTH. This patient's PTH is 215 (target &lt;300), and it is not an emergency indication.</li>
+        <li><strong>C. Intravenous sodium thiosulfate, lanthanum with meals, and daily dialysis with low calcium dialysate</strong> — <strong>Correct.</strong></li>
+        <li><strong>D. Intravenous pamidronate, oral cinacalcet, and lanthanum</strong> — Incorrect. Pamidronate is not standard first-line; this regimen misses sodium thiosulfate and dialysate optimization.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why C wins</h5>
+        <p>CUA is a complex, multifactorial disorder involving vascular calcification, thrombosis, and ischemia. The most effective approach is <strong>multimodal</strong>. <strong>IV sodium thiosulfate</strong> acts as a calcium chelator and antioxidant. <strong>Lanthanum</strong> is a non-calcium phosphate binder. <strong>Daily dialysis with low-calcium dialysate</strong> helps correct the calcium and phosphate balance. This combination addresses the underlying pathophysiology more comprehensively than any single intervention.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: PATHOPHYSIOLOGY -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">What causes CUA?</p>
+
+      <div class="diff-card red">
+        <h5>1. Vascular calcification</h5>
+        <p>The hallmark of CUA is <strong>medial calcification of small arterioles</strong>. This is driven by an elevated calcium × phosphate product, often in the setting of secondary hyperparathyroidism and/or the use of calcium-based binders and vitamin D analogs.</p>
+      </div>
+
+      <div class="diff-card red">
+        <h5>2. Thrombosis</h5>
+        <p>Damaged endothelium and calcified vessels promote <strong>thrombus formation</strong>. This further narrows the lumen and reduces blood flow.</p>
+      </div>
+
+      <div class="diff-card red">
+        <h5>3. Tissue ischemia</h5>
+        <p>The narrowed, thrombosed vessels cannot supply enough blood to the skin and subcutaneous tissues. This leads to <strong>severe pain</strong> (often out of proportion to exam findings) and <strong>ischemic necrosis</strong>.</p>
+      </div>
+
+      <div class="diff-card red">
+        <h5>4. Skin necrosis and ulceration</h5>
+        <p>Ischemia progresses to <strong>violaceous, retiform purpura</strong> and eventually deep, painful <strong>ulcers with central eschar</strong>. Secondary infection is a major cause of morbidity and mortality.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>5. High mortality</h5>
+        <p>CUA has a very high mortality rate (up to 80%). It is a dermatologic and systemic emergency that requires aggressive, coordinated management.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: MULTIMODAL THERAPY -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">The pillars of CUA treatment</p>
+
+      <div class="diff-card right">
+        <h5>1. IV Sodium Thiosulfate</h5>
+        <p>Given during the last hour of hemodialysis, 3 times per week. It acts as a <strong>vasodilator, antioxidant, and calcium chelator</strong>, helping to dissolve calcific deposits and improve symptoms. It is a cornerstone of therapy.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>2. Non-calcium phosphate binders</h5>
+        <p><strong>Lanthanum carbonate</strong> or <strong>sevelamer</strong> are preferred. They lower phosphate without adding to the calcium load.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>3. Low-calcium dialysate</h5>
+        <p>Using a low-calcium bath (e.g., 1.0 or 1.25 mEq/L) during hemodialysis helps remove calcium and reduce the positive calcium balance.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>4. Intensified dialysis</h5>
+        <p><strong>Daily or more frequent hemodialysis</strong> improves clearance of phosphate and calcium and helps stabilize the metabolic derangements.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Aggressive wound care and pain control</h5>
+        <p><strong>Multidisciplinary wound care</strong> (debridement, infection control) and <strong>opioid analgesia</strong> are essential. <strong>Hyperbaric oxygen therapy</strong> may be considered if available.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>6. Lowering PTH</h5>
+        <p><strong>Cinacalcet</strong> or <strong>parathyroidectomy</strong> is recommended to achieve an intact PTH &lt; 300 pg/mL. Parathyroidectomy is reserved for severe, refractory cases.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: WHAT TO AVOID -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Harms to avoid in CUA</p>
+
+      <div class="diff-card wrong">
+        <h5>1. Calcium-based binders</h5>
+        <p>Calcium carbonate and calcium acetate increase the calcium load and worsen the Ca × P product. They should be avoided.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>2. Vitamin D analogs</h5>
+        <p>Active vitamin D (calcitriol, paricalcitol) increases intestinal calcium absorption and can worsen CUA. Avoid unless absolutely necessary for severe hypocalcemia.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>3. Warfarin</h5>
+        <p>Warfarin inhibits vitamin K-dependent carboxylation of matrix Gla protein (MGP), a natural inhibitor of vascular calcification. It is associated with CUA and should be stopped if possible.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. IV iron and subcutaneous injections</h5>
+        <p>IV iron and subcutaneous injections can cause tissue trauma and may precipitate new lesions. They should be avoided or minimized.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>5. Aggressive surgical debridement</h5>
+        <p>While gentle debridement is important, aggressive surgical debridement can cause new lesions and should be avoided. A conservative approach is preferred.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>The bottom line</h5>
+        <p>In CUA, <strong>less is often more</strong> when it comes to calcium and vitamin D. Avoid them, use non-calcium binders, and consider sodium thiosulfate.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · CHOOSING A SINGLE INTERVENTION</span>
+        <h5>“Just do a parathyroidectomy”</h5>
+        <p>Parathyroidectomy is an option, but only for severe cases with very high PTH. This patient's PTH is 215, which is actually <strong>below</strong> the target of 300. The most appropriate therapy is multimodal.</p>
+        <div class="reframe"><strong>Beat it:</strong> CUA requires a combination of therapies (STS + non-Ca binders + low-Ca dialysate), not a single procedure.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE VITAMIN D MISTAKE</span>
+        <h5>“Low-dose paricalcitol is safe”</h5>
+        <p>Vitamin D analogs can <strong>worsen CUA</strong> by increasing intestinal calcium absorption. Option A includes paricalcitol, which makes it incorrect.</p>
+        <div class="reframe"><strong>Beat it:</strong> Avoid vitamin D analogs in CUA unless absolutely necessary.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE BISPHOSPHONATE MISDIRECTION</span>
+        <h5>“Pamidronate is used in hypercalcemia, so it must work here”</h5>
+        <p>Pamidronate (a bisphosphonate) is not a standard first-line therapy for CUA. It can cause hypocalcemia and has limited evidence for this specific indication. The correct regimen focuses on sodium thiosulfate and dialysate optimization.</p>
+        <div class="reframe"><strong>Beat it:</strong> Know the standard CUA therapies; pamidronate is not one of them.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · IGNORING THE DIALYSATE</span>
+        <h5>“Dialysis bath doesn't matter”</h5>
+        <p>The calcium concentration of the dialysate directly affects the patient's calcium balance. Using a <strong>low-calcium dialysate</strong> is a key component of CUA management. Missing this means missing a critical aspect of therapy.</p>
+        <div class="reframe"><strong>Beat it:</strong> The dialysate is a therapeutic tool, especially in CUA.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE "HIGH PTH NEEDS SURGERY" REFLEX</span>
+        <h5>“PTH is 215 — that's high, so parathyroidectomy is needed”</h5>
+        <p>Actually, an intact PTH of 215 is relatively <strong>low</strong> for an ESKD patient with CUA (target is &lt;300). The focus should be on medical management with STS, non-calcium binders, and dialysate optimization, not urgent surgery.</p>
+        <div class="reframe"><strong>Beat it:</strong> Know the target PTH for CUA (&lt;300). This patient is already below the target.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE "JUST HEAL THE WOUND" APPROACH</span>
+        <h5>“Aggressive wound care is enough”</h5>
+        <p>Wound care is important but insufficient. CUA is a systemic disease with a high mortality rate. It requires aggressive medical and metabolic management in addition to wound care.</p>
+        <div class="reframe"><strong>Beat it:</strong> Treat the underlying metabolic and vascular causes, not just the skin lesions.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Recognize CUA</strong> as a serious complication of ESKD with high mortality.</li>
+          <li><strong>Know the multimodal treatment approach</strong>: IV sodium thiosulfate, non-calcium binders, and low-calcium dialysate.</li>
+          <li><strong>Know that vitamin D analogs should be avoided</strong> in CUA.</li>
+          <li><strong>Know that parathyroidectomy is reserved</strong> for severe, refractory cases with high PTH.</li>
+          <li><strong>Understand the role of sodium thiosulfate</strong> as a calcium chelator and antioxidant.</li>
+          <li><strong>Know the target PTH</strong> (&lt; 300 pg/mL) and recognize that this patient's PTH is already below it.</li>
+          <li><strong>Avoid missteps</strong>: calcium-based binders, warfarin, and IV iron should be stopped or avoided.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card red" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about CUA test whether you can <strong>integrate multiple therapeutic modalities</strong> and avoid harmful ones. The correct answer is usually the one that addresses the multifaceted pathophysiology — vascular calcification, mineral imbalance, and tissue ischemia — rather than a single intervention.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“STS + Low Ca + Non-Ca binder = CUA bundle.”</strong></li>
+        <li><strong>“Avoid calcium and vitamin D.”</strong> They worsen CUA.</li>
+        <li><strong>“Parathyroidectomy is a last resort, not first-line.”</strong></li>
+        <li><strong>“PTH target &lt; 300.”</strong> This patient's PTH is 215 — already below target.</li>
+        <li><strong>“Sodium thiosulfate is the CUA drug.”</strong> It chelates calcium and dilates vessels.</li>
+        <li><strong>“The dialysate matters.”</strong> Low calcium bath is therapeutic.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Calcific uremic arteriolopathy (CUA)</strong> requires a <strong>multimodal treatment approach</strong>. The most appropriate therapy includes <strong>IV sodium thiosulfate</strong>, <strong>non-calcium phosphate binders</strong> (lanthanum), and <strong>intensified dialysis with a low-calcium dialysate</strong>. <strong>Avoid</strong> calcium-based binders and vitamin D analogs, as they can worsen the disease. <strong>Parathyroidectomy</strong> is reserved for severe, refractory cases with high PTH; this patient's PTH (215) is already below the target of 300. Aggressive wound care and pain control are essential adjuncts.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. An ESKD patient on hemodialysis develops painful, ulcerating lesions on the legs. Labs: PTH 215, Ca 9.2, Phos 6.1. Which therapy is MOST appropriate?',
+    opts: [
+      { text: 'IV sodium thiosulfate, lanthanum, and low calcium dialysate', correct: true, explain: 'This multimodal approach addresses the calcification, phosphate, and calcium burden in CUA.' },
+      { text: 'Urgent parathyroidectomy', correct: false, explain: 'Parathyroidectomy is reserved for refractory cases with very high PTH; this patient\'s PTH is 215 (below target).' },
+      { text: 'IV paricalcitol and calcium-based binders', correct: false, explain: 'Vitamin D analogs and calcium binders can worsen CUA.' }
+    ]
+  },
+  {
+    prompt: '2. What is the mechanism of action of sodium thiosulfate in CUA?',
+    opts: [
+      { text: 'Vasodilation, antioxidant, and calcium chelation', correct: true, explain: 'Sodium thiosulfate acts through multiple mechanisms to improve symptoms of CUA.' },
+      { text: 'Direct inhibition of PTH', correct: false, explain: 'It does not directly inhibit PTH.' },
+      { text: 'Promotion of calcium absorption', correct: false, explain: 'It chelates calcium; it does not promote absorption.' }
+    ]
+  },
+  {
+    prompt: '3. Why should vitamin D analogs be avoided in CUA?',
+    opts: [
+      { text: 'They increase intestinal calcium absorption and worsen calcification', correct: true, explain: 'Vitamin D analogs can raise the calcium × phosphate product, worsening CUA.' },
+      { text: 'They cause hyperkalemia', correct: false, explain: 'They do not directly cause hyperkalemia.' },
+      { text: 'They increase PTH too much', correct: false, explain: 'They suppress PTH but worsen calcium deposition.' }
+    ]
+  },
+  {
+    prompt: '4. What is the recommended target PTH for a patient with CUA?',
+    opts: [
+      { text: '< 300 pg/mL', correct: true, explain: 'Lowering PTH to <300 is recommended in CUA management.' },
+      { text: '< 1000 pg/mL', correct: false, explain: 'The target is much lower.' },
+      { text: 'No target necessary', correct: false, explain: 'PTH control is important.' }
+    ]
+  },
+  {
+    prompt: '5. Which medication should be stopped in a patient with CUA because it inhibits MGP and worsens calcification?',
+    opts: [
+      { text: 'Warfarin', correct: true, explain: 'Warfarin inhibits vitamin K-dependent carboxylation of MGP, a natural calcification inhibitor.' },
+      { text: 'Lisinopril', correct: false, explain: 'Lisinopril does not worsen CUA.' },
+      { text: 'Cinacalcet', correct: false, explain: 'Cinacalcet helps lower PTH and is not stopped.' }
+    ]
+  },
+  {
+    prompt: '6. What is the role of low-calcium dialysate in CUA management?',
+    opts: [
+      { text: 'It helps remove calcium and reduce the Ca × P product', correct: true, explain: 'A low-calcium bath prevents further calcium loading and promotes calcium removal.' },
+      { text: 'It increases serum calcium', correct: false, explain: 'The goal is to lower calcium, not raise it.' },
+      { text: 'It has no effect on CUA', correct: false, explain: 'It is an important part of therapy.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose parathyroidectomy?',
+    opts: [
+      { text: 'Assuming any high PTH requires urgent surgery', correct: true, explain: 'This patient\'s PTH (215) is actually below the target of 300, so surgery is not indicated.' },
+      { text: 'Noticing the calciphylaxis', correct: false, explain: 'Recognizing CUA is correct and does not lead to the trap.' },
+      { text: 'Checking the calcium level', correct: false, explain: 'Checking calcium is appropriate.' }
+    ]
+  },
+  {
+    prompt: '8. Which of the following is a key component of wound care in CUA?',
+    opts: [
+      { text: 'Aggressive debridement and pain control', correct: true, explain: 'Multidisciplinary wound care with gentle debridement and opioid analgesia is essential.' },
+      { text: 'Immediate surgical amputation', correct: false, explain: 'Amputation is reserved for severe, refractory cases.' },
+      { text: 'Topical calcium supplements', correct: false, explain: 'Topical calcium is not a treatment for CUA.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

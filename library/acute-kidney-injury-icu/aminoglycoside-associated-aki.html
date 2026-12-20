@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aminoglycoside-Associated AKI — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0f766e; /* Teal theme for Nephrology / Pharmacology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#f0fdfa; border-color:#99f6e4; color:#115e59;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ccfbf1; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#f0fdfa;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.teal { border-left-color: var(--accent); background: #f0fdfa; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#f0fdfa,#ccfbf1);
+    border:1px solid #5eead4; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#115e59;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#115e59; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(15,118,110,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#5eead4;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Aminoglycoside-Associated AKI</h1>
+      <p>Timing is key · Gentamicin nephrotoxicity · Nonoliguric AKI</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>72-year-old man with T2DM, HTN, dyslipidemia, CAD, PVD, stage 3 CKD. Admitted for left foot ischemic ulcer. ED: ceftazidime, angiography with 50 mL low-osmolal contrast. Day 2: fever → switched to <strong>vancomycin + gentamicin</strong>. Day 3: afebrile, Cr baseline 1.5. Day 7: <strong>Cr 3.0</strong> with <strong>excellent urine output</strong>. UA: pH 5, trace protein, 0–1 RBC/hpf, 1–2 renal tubular epithelial cells/hpf, occasional granular casts. WBC 8500 (60% neut, 25% lymph, 2% eos). No rash.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Cr 3.0 (day 7)</span>
+      <span class="lab-chip abn">Nonoliguric</span>
+      <span class="lab-chip abn">Granular casts</span>
+      <span class="lab-chip abn">Recent gentamicin</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="tubGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#99f6e4"/>
+          <stop offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Timing of AKI: The Key Clue
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Contrast & atheroembolic → early (days 1–3) · Aminoglycoside → late (days 5–10) · AIN → 7–14 days
+      </text>
+
+      <!-- ============ PANEL 1: TIMELINE ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f0fdfa" stroke="#0f766e" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#115e59">The Timeline</text>
+
+        <!-- Day axis -->
+        <line x1="30" y1="66" x2="310" y2="66" stroke="#94a3b8" stroke-width="3"/>
+
+        <!-- Day 0 -->
+        <circle cx="50" cy="66" r="7" fill="#0f766e"/>
+        <text x="50" y="52" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#115e59">Day 0</text>
+        <text x="50" y="86" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#475569">Contrast</text>
+
+        <!-- Day 2 -->
+        <circle cx="120" cy="66" r="6" fill="#0f766e"/>
+        <text x="120" y="52" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#115e59">Day 2</text>
+        <text x="120" y="86" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#475569">Gentamicin</text>
+
+        <!-- Day 3 -->
+        <circle cx="160" cy="66" r="6" fill="#0f766e"/>
+        <text x="160" y="52" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#115e59">Day 3</text>
+        <text x="160" y="86" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#475569">Cr 1.5</text>
+
+        <!-- Day 7 -->
+        <circle cx="250" cy="66" r="9" fill="#b91c1c" stroke="#7f1d1d" stroke-width="2"/>
+        <text x="250" y="46" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#b91c1c">Day 7</text>
+        <text x="250" y="86" text-anchor="middle" font-family="Arial" font-size="8.5" font-weight="700" fill="#b91c1c">Cr 3.0</text>
+
+        <!-- Early AKI window -->
+        <rect x="40" y="104" width="100" height="18" rx="6" fill="#fecaca" stroke="#b91c1c" stroke-width="1.5"/>
+        <text x="90" y="117" text-anchor="middle" font-family="Arial" font-size="8" font-weight="800" fill="#991b1b">Contrast / Atheroembolic</text>
+
+        <!-- Late AKI window -->
+        <rect x="180" y="104" width="120" height="18" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="240" y="117" text-anchor="middle" font-family="Arial" font-size="8" font-weight="800" fill="#166534">Aminoglycoside (5–10 d)</text>
+
+        <!-- AIN window -->
+        <rect x="120" y="130" width="120" height="18" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+        <text x="180" y="143" text-anchor="middle" font-family="Arial" font-size="8" font-weight="800" fill="#78350f">AIN (7–14 d)</text>
+
+        <!-- Explanation blocks -->
+        <rect x="20" y="160" width="300" height="58" rx="8" fill="#ffffff" stroke="#b91c1c" stroke-width="1.8"/>
+        <text x="34" y="180" font-family="Arial" font-size="10" font-weight="800" fill="#991b1b">Contrast / Atheroembolic</text>
+        <text x="34" y="196" font-family="Arial" font-size="9.5" fill="#475569">AKI within 1–3 days of exposure</text>
+        <text x="34" y="210" font-family="Arial" font-size="9.5" fill="#475569">Would have appeared earlier, not day 7</text>
+
+        <rect x="20" y="228" width="300" height="58" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+        <text x="34" y="248" font-family="Arial" font-size="10" font-weight="800" fill="#166534">Aminoglycoside (gentamicin)</text>
+        <text x="34" y="264" font-family="Arial" font-size="9.5" fill="#475569">AKI typically 5–10 days after starting</text>
+        <text x="34" y="278" font-family="Arial" font-size="9.5" fill="#475569">Nonoliguric, granular casts, tubular cells</text>
+
+        <rect x="20" y="296" width="300" height="58" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+        <text x="34" y="316" font-family="Arial" font-size="10" font-weight="800" fill="#78350f">Ceftazidime (AIN)</text>
+        <text x="34" y="332" font-family="Arial" font-size="9.5" fill="#475569">Typically 7–14 days, with fever, rash,</text>
+        <text x="34" y="346" font-family="Arial" font-size="9.5" fill="#475569">eosinophilia, pyuria — mostly absent here</text>
+
+        <rect x="20" y="364" width="300" height="52" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+        <text x="170" y="384" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#115e59">Day 7 AKI = aminoglycoside</text>
+        <text x="170" y="402" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#0f766e">The timeline is the strongest discriminator</text>
+      </g>
+
+      <!-- ============ PANEL 2: MECHANISM ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">Gentamicin Nephrotoxicity</text>
+
+        <!-- Proximal tubule cell -->
+        <rect x="40" y="48" width="260" height="150" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+        <text x="170" y="68" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#115e59">Proximal tubule cell</text>
+
+        <!-- Drug entering -->
+        <circle cx="80" cy="110" r="6" fill="#b91c1c"/>
+        <text x="80" y="130" text-anchor="middle" font-family="Arial" font-size="7.5" fill="#991b1b">Gentamicin</text>
+
+        <!-- Megalin/cubilin -->
+        <rect x="110" y="100" width="50" height="12" rx="4" fill="#99f6e4" stroke="#0f766e" stroke-width="1.2"/>
+        <text x="135" y="94" text-anchor="middle" font-family="Arial" font-size="8" font-weight="800" fill="#115e59">Megalin</text>
+
+        <!-- Lysosomes -->
+        <circle cx="180" cy="120" r="14" fill="#fecaca" stroke="#b91c1c" stroke-width="1.5"/>
+        <text x="180" y="124" text-anchor="middle" font-family="Arial" font-size="7" font-weight="800" fill="#991b1b">Lysosome</text>
+        <circle cx="215" cy="110" r="10" fill="#fecaca" stroke="#b91c1c" stroke-width="1.5"/>
+
+        <!-- Mitochondria -->
+        <ellipse cx="230" cy="150" rx="16" ry="10" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+        <text x="230" y="154" text-anchor="middle" font-family="Arial" font-size="7" font-weight="800" fill="#78350f">Mito</text>
+
+        <!-- Injury -->
+        <text x="170" y="190" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">Accumulation → mitochondrial dysfunction → cell injury</text>
+
+        <!-- Consequences -->
+        <rect x="40" y="210" width="260" height="90" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="170" y="232" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#991b1b">Clinical consequences</text>
+        <text x="34" y="252" font-family="Arial" font-size="9.5" fill="#7f1d1d">• Nonoliguric AKI</text>
+        <text x="34" y="268" font-family="Arial" font-size="9.5" fill="#7f1d1d">• Granular casts, tubular epithelial cells</text>
+        <text x="34" y="284" font-family="Arial" font-size="9.5" fill="#7f1d1d">• Hypokalemia, hypomagnesemia, hypophosphatemia</text>
+
+        <!-- Risk factors -->
+        <rect x="40" y="312" width="260" height="90" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+        <text x="170" y="332" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#115e59">Risk factors</text>
+        <text x="34" y="352" font-family="Arial" font-size="9.5" fill="#0f766e">• Older age</text>
+        <text x="34" y="368" font-family="Arial" font-size="9.5" fill="#0f766e">• Underlying CKD</text>
+        <text x="34" y="384" font-family="Arial" font-size="9.5" fill="#0f766e">• Longer duration of therapy</text>
+        <text x="34" y="400" font-family="Arial" font-size="9.5" fill="#0f766e">• Concurrent nephrotoxins</text>
+      </g>
+
+      <!-- ============ PANEL 3: DIFFERENTIAL ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">Differential Diagnosis</text>
+
+        <!-- Contrast -->
+        <rect x="20" y="44" width="300" height="76" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="34" y="64" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">Contrast nephropathy</text>
+        <text x="34" y="82" font-family="Arial" font-size="9.5" fill="#475569">Onset: 24–72 hours after contrast</text>
+        <text x="34" y="98" font-family="Arial" font-size="9.5" fill="#475569">Usually oliguric, bland sediment</text>
+        <text x="34" y="114" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">✕ Would occur earlier</text>
+
+        <!-- Atheroembolic -->
+        <rect x="20" y="128" width="300" height="76" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="34" y="148" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">Atheroembolic disease</text>
+        <text x="34" y="166" font-family="Arial" font-size="9.5" fill="#475569">Onset: days to weeks after angiography</text>
+        <text x="34" y="182" font-family="Arial" font-size="9.5" fill="#475569">Eosinophiluria, livedo, blue toes, low C3</text>
+        <text x="34" y="198" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">✕ Usually earlier, embolic signs absent</text>
+
+        <!-- Ceftazidime -->
+        <rect x="20" y="212" width="300" height="76" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="34" y="232" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">Ceftazidime (AIN)</text>
+        <text x="34" y="250" font-family="Arial" font-size="9.5" fill="#475569">Onset: 7–14 days</text>
+        <text x="34" y="266" font-family="Arial" font-size="9.5" fill="#475569">Fever, rash, eosinophilia, pyuria, WBC casts</text>
+        <text x="34" y="282" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">✕ Rash and eosinophilia absent</text>
+
+        <!-- Gentamicin -->
+        <rect x="20" y="296" width="300" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="34" y="318" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">Gentamicin (ATN)</text>
+        <text x="34" y="336" font-family="Arial" font-size="9.5" fill="#15803d">Onset: 5–10 days after starting</text>
+        <text x="34" y="352" font-family="Arial" font-size="9.5" fill="#15803d">Nonoliguric, granular casts, tubular cells</text>
+        <text x="34" y="374" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT</text>
+
+        <!-- Note -->
+        <rect x="20" y="394" width="300" height="22" rx="5" fill="#ffffff" stroke="#dc2626" stroke-width="1.2"/>
+        <text x="170" y="409" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#991b1b">The timeline is the strongest clue</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#115e59">
+        Correct Answer: Gentamicin
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        The AKI occurs on day 7, classic for aminoglycoside toxicity (5–10 days). It is nonoliguric with granular casts and tubular cells.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Contrast and atheroembolic disease would cause AKI earlier (days 1–3). Ceftazidime AIN would show fever, rash, eosinophilia, and pyuria.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#0f766e" opacity="0.9">Board trap: anchoring on contrast or atheroembolic disease without considering the day-7 timing.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">AKI Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Most likely</span><span class="v">Gentamicin</span></div>
+        <div class="row"><span class="k">Onset</span><span class="v">Day 7 (5–10 d)</span></div>
+        <div class="row"><span class="k">Urine output</span><span class="v">Nonoliguric</span></div>
+        <div class="row"><span class="k">Sediment</span><span class="v">Granular casts, tubular cells</span></div>
+        <div class="row"><span class="k">Contrast</span><span class="v">Would be earlier (1–3 d)</span></div>
+        <div class="row"><span class="k">AIN</span><span class="v">Fever, rash, eosinophilia</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⏱ Timing</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Mechanism</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the most likely cause of this patient's AKI?</p>
+      <ul>
+        <li><strong>A. Ceftazidime</strong> — Can cause acute interstitial nephritis (AIN), but AIN typically presents with fever, rash, eosinophilia, and pyuria. This patient has no rash, only 2% eosinophils, and a bland sediment.</li>
+        <li><strong>B. IV contrast</strong> — Contrast nephropathy usually occurs within 24–72 hours. This patient's creatinine was still at baseline on day 3, making contrast less likely.</li>
+        <li><strong>C. Atheroembolic disease</strong> — Usually occurs days to weeks after angiography, but typically presents with eosinophiluria, livedo reticularis, blue toes, and low complement. None of these are present.</li>
+        <li><strong>D. Gentamicin</strong> — <strong>Correct.</strong> Aminoglycoside nephrotoxicity classically occurs 5–10 days after initiation, is nonoliguric, and produces granular casts and tubular epithelial cells.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why D wins</h5>
+        <p>The <strong>timing</strong> is the strongest clue. Gentamicin was started on day 2, and the creatinine rose on day 7 — a classic 5-day lag. The AKI is <strong>nonoliguric</strong> with <strong>granular casts</strong> and <strong>renal tubular epithelial cells</strong>, consistent with aminoglycoside-induced acute tubular injury. Contrast and atheroembolic disease would have caused earlier AKI, and ceftazidime-induced AIN would have additional features (rash, fever, eosinophilia) that are absent.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: TIMING -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Timing of AKI after different exposures</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Cause</th><th>Typical onset</th><th>Key features</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>IV contrast</td>
+            <td class="hl">24–72 hours</td>
+            <td>Oliguria, bland sediment</td>
+          </tr>
+          <tr>
+            <td>Atheroembolic</td>
+            <td class="hl">Days to weeks</td>
+            <td>Eosinophiluria, livedo, blue toes</td>
+          </tr>
+          <tr>
+            <td>Aminoglycoside</td>
+            <td class="hl">5–10 days</td>
+            <td>Nonoliguric, granular casts, tubular cells</td>
+          </tr>
+          <tr>
+            <td>AIN (e.g., ceftazidime)</td>
+            <td class="hl">7–14 days</td>
+            <td>Fever, rash, eosinophilia, pyuria, WBC casts</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>Applying the timeline</h5>
+        <p>The patient received contrast on day 0. If contrast nephropathy were the cause, creatinine would have risen by day 1–3. Instead, it was still at baseline on day 3 and rose on day 7 — after 5 days of gentamicin. This fits aminoglycoside toxicity perfectly.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: MECHANISM -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">How aminoglycosides injure the kidney</p>
+
+      <div class="diff-card teal">
+        <h5>1. Proximal tubular uptake</h5>
+        <p>Aminoglycosides are filtered by the glomerulus and taken up by proximal tubular cells via the <strong>megalin-cubilin</strong> receptor complex. This concentrates the drug intracellularly.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>2. Lysosomal accumulation and mitochondrial injury</h5>
+        <p>Inside the cell, aminoglycosides accumulate in lysosomes and mitochondria, causing <strong>mitochondrial dysfunction</strong>, ATP depletion, and apoptosis. This leads to <strong>acute tubular injury</strong>.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>3. Nonoliguric AKI</h5>
+        <p>Because tubular reabsorption is impaired but glomerular filtration is relatively preserved early, urine output may be normal or even increased — <strong>nonoliguric AKI</strong>.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. Electrolyte wasting</h5>
+        <p>Proximal tubular dysfunction leads to <strong>hypokalemia</strong>, <strong>hypomagnesemia</strong>, and <strong>hypophosphatemia</strong>. These are clues to aminoglycoside toxicity.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Risk factors</h5>
+        <p>Older age, underlying CKD, longer duration of therapy, and concurrent nephrotoxins all increase the risk. This patient has several risk factors.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: DIFFERENTIAL -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Why the other options are less likely</p>
+
+      <div class="diff-card wrong">
+        <h5>B. IV contrast</h5>
+        <p>Contrast nephropathy typically occurs within <strong>24–72 hours</strong>. This patient's creatinine was still at baseline on day 3, making contrast very unlikely. The volume of contrast (50 mL low-osmolal) is also relatively small.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Atheroembolic disease</h5>
+        <p>Cholesterol emboli can cause AKI after angiography, but typically present with <strong>eosinophiluria, livedo reticularis, blue toes, and low complement</strong>. The time course is usually days to weeks. This patient has none of the classic embolic signs.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Ceftazidime</h5>
+        <p>Ceftazidime can cause AIN, but AIN is typically associated with <strong>fever, rash, eosinophilia, and pyuria</strong>. This patient has no rash, only 2% eosinophils, and a bland sediment. The timing (day 7) could fit AIN, but the clinical features do not.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>D. Gentamicin — correct</h5>
+        <p>Gentamicin was started on day 2. The creatinine rose on day 7 — a classic 5-day lag. The AKI is nonoliguric with granular casts and tubular cells. This is the best fit.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE CONTRAST ANCHOR</span>
+        <h5>“He had contrast — that's the obvious cause”</h5>
+        <p>Contrast is a common cause of AKI, but the timing is wrong. Contrast nephropathy occurs within 1–3 days. This patient's creatinine was normal on day 3 and rose on day 7, ruling out contrast as the primary cause.</p>
+        <div class="reframe"><strong>Beat it:</strong> Check the timeline before blaming contrast.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · ATHEROEMBOLIC DISEASE</span>
+        <h5>“He had angiography — could be atheroembolic”</h5>
+        <p>Atheroembolic disease is possible after angiography, but it usually presents with embolic signs (blue toes, livedo, eosinophiluria) and occurs days to weeks later. The absence of these signs makes it less likely.</p>
+        <div class="reframe"><strong>Beat it:</strong> Look for embolic signs; the bland sediment argues against it.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE AIN MISREAD</span>
+        <h5>“Ceftazidime causes AIN — the timing fits”</h5>
+        <p>AIN typically presents with fever, rash, eosinophilia, and pyuria. This patient has no rash, only 2% eosinophils, and no pyuria. The clinical picture does not support AIN.</p>
+        <div class="reframe"><strong>Beat it:</strong> AIN = fever + rash + eosinophilia + pyuria. This patient doesn't have it.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · THE NONOLIGURIC MISUNDERSTANDING</span>
+        <h5>“Excellent urine output — can't be ATN”</h5>
+        <p>Aminoglycoside-induced ATN is classically <strong>nonoliguric</strong>. The preserved urine output does not rule out ATN; in fact, it supports aminoglycoside toxicity.</p>
+        <div class="reframe"><strong>Beat it:</strong> Nonoliguric AKI is a hallmark of aminoglycoside toxicity.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE TIMING DISTRACTOR</span>
+        <h5>“Day 7 is too late for contrast”</h5>
+        <p>This is correct — and that is the point. The late timing is precisely what points away from contrast and toward gentamicin. Do not ignore the timeline.</p>
+        <div class="reframe"><strong>Beat it:</strong> Late AKI after a new drug = think aminoglycoside.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE SEDIMENT CLUE</span>
+        <h5>“Granular casts and tubular cells are nonspecific”</h5>
+        <p>Granular casts and renal tubular epithelial cells are classic for <strong>acute tubular injury</strong>, which fits aminoglycoside toxicity. They are not typical of contrast nephropathy or atheroembolic disease.</p>
+        <div class="reframe"><strong>Beat it:</strong> Granular casts + tubular cells = ATN = aminoglycoside.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Know the timing of AKI after contrast</strong> (24–72 hours).</li>
+          <li><strong>Know the timing of aminoglycoside nephrotoxicity</strong> (5–10 days).</li>
+          <li><strong>Know that aminoglycoside AKI is nonoliguric</strong> with granular casts.</li>
+          <li><strong>Differentiate AIN</strong> (fever, rash, eosinophilia, pyuria) from ATN.</li>
+          <li><strong>Recognize that atheroembolic disease</strong> usually has embolic signs.</li>
+          <li><strong>Use the timeline as the strongest discriminator.</strong></li>
+          <li><strong>Know the risk factors for aminoglycoside toxicity</strong>: older age, CKD, prolonged therapy.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card teal" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about AKI in hospitalized patients test whether you can <strong>use the timeline and urinalysis to distinguish causes</strong>. Contrast causes early AKI; aminoglycosides cause late AKI. AIN has a distinctive clinical picture (fever, rash, eosinophilia) that is often absent. The correct answer is the one that fits both the timing and the sediment.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Contrast is early, gentamicin is late.”</strong> Days 1–3 vs. days 5–10.</li>
+        <li><strong>“Aminoglycoside = nonoliguric AKI.”</strong> Urine output can be normal.</li>
+        <li><strong>“Granular casts + tubular cells = ATN.”</strong></li>
+        <li><strong>“AIN = fever, rash, eosinophilia, pyuria.”</strong></li>
+        <li><strong>“Atheroembolic = blue toes, livedo, eosinophiluria.”</strong></li>
+        <li><strong>“Check the day.”</strong> The timing is the strongest clue.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Aminoglycoside (gentamicin) nephrotoxicity</strong> typically presents <strong>5–10 days</strong> after starting therapy with <strong>nonoliguric AKI</strong>, <strong>granular casts</strong>, and <strong>renal tubular epithelial cells</strong>. In this patient, the creatinine rise on day 7 (after starting gentamicin on day 2) is classic. Contrast nephropathy would occur earlier (24–72 h), and AIN would typically have fever, rash, eosinophilia, and pyuria. Atheroembolic disease would show embolic signs. The <strong>timing</strong> is the strongest discriminator.</p>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A 72-year-old man develops AKI on day 7 after starting gentamicin. Urine output is excellent. What is the most likely cause?',
+    opts: [
+      { text: 'Gentamicin', correct: true, explain: 'Aminoglycoside nephrotoxicity typically occurs 5–10 days after initiation and is nonoliguric.' },
+      { text: 'IV contrast', correct: false, explain: 'Contrast nephropathy occurs within 24–72 hours, not day 7.' },
+      { text: 'Ceftazidime', correct: false, explain: 'Ceftazidime AIN would typically have fever, rash, eosinophilia, and pyuria.' }
+    ]
+  },
+  {
+    prompt: '2. What is the typical onset of contrast nephropathy?',
+    opts: [
+      { text: '24–72 hours', correct: true, explain: 'Contrast nephropathy typically occurs within 1–3 days of contrast administration.' },
+      { text: '5–10 days', correct: false, explain: 'This is the typical onset of aminoglycoside nephrotoxicity.' },
+      { text: '2 weeks', correct: false, explain: 'This is more typical of AIN.' }
+    ]
+  },
+  {
+    prompt: '3. Which finding is most consistent with aminoglycoside-induced AKI?',
+    opts: [
+      { text: 'Nonoliguric AKI with granular casts', correct: true, explain: 'Aminoglycosides cause nonoliguric ATN with granular casts and tubular epithelial cells.' },
+      { text: 'Oliguric AKI with RBC casts', correct: false, explain: 'RBC casts suggest glomerulonephritis.' },
+      { text: 'Fever, rash, and eosinophilia', correct: false, explain: 'This is AIN.' }
+    ]
+  },
+  {
+    prompt: '4. Which electrolyte abnormalities are associated with aminoglycoside toxicity?',
+    opts: [
+      { text: 'Hypokalemia, hypomagnesemia, hypophosphatemia', correct: true, explain: 'Proximal tubular dysfunction causes wasting of these electrolytes.' },
+      { text: 'Hyperkalemia and hyperphosphatemia', correct: false, explain: 'These are more typical of other conditions.' },
+      { text: 'Hypernatremia and hypercalcemia', correct: false, explain: 'Not typical.' }
+    ]
+  },
+  {
+    prompt: '5. Which cause of AKI is characterized by fever, rash, eosinophilia, and pyuria?',
+    opts: [
+      { text: 'Acute interstitial nephritis (AIN)', correct: true, explain: 'AIN classically presents with these features.' },
+      { text: 'Aminoglycoside toxicity', correct: false, explain: 'Aminoglycosides cause ATN without these features.' },
+      { text: 'Contrast nephropathy', correct: false, explain: 'Contrast nephropathy does not cause rash or eosinophilia.' }
+    ]
+  },
+  {
+    prompt: '6. What is the strongest clue pointing to gentamicin as the cause of this patient\'s AKI?',
+    opts: [
+      { text: 'The timing of AKI (day 7)', correct: true, explain: 'The 5-day lag after starting gentamicin is classic for aminoglycoside toxicity.' },
+      { text: 'The presence of contrast exposure', correct: false, explain: 'Contrast would cause earlier AKI.' },
+      { text: 'The absence of rash', correct: false, explain: 'Absence of rash argues against AIN, but timing is the strongest clue.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose contrast?',
+    opts: [
+      { text: 'Anchoring on the contrast exposure without considering the timeline', correct: true, explain: 'Contrast nephropathy occurs within 24–72 hours, not day 7.' },
+      { text: 'Noticing the granular casts', correct: false, explain: 'Granular casts support ATN, not contrast.' },
+      { text: 'Checking the urine output', correct: false, explain: 'Nonoliguric AKI supports aminoglycoside toxicity.' }
+    ]
+  },
+  {
+    prompt: '8. Which of the following is a risk factor for aminoglycoside nephrotoxicity?',
+    opts: [
+      { text: 'Older age and underlying CKD', correct: true, explain: 'These are well-known risk factors for aminoglycoside toxicity.' },
+      { text: 'Young age', correct: false, explain: 'Older age is a risk factor, not young age.' },
+      { text: 'Female sex', correct: false, explain: 'Sex is not a major risk factor.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

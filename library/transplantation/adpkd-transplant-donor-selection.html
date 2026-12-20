@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADPKD Transplant Donor Selection — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0369a1; /* Sky Blue theme for Transplant / Genetics */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#f0f9ff; border-color:#bae6fd; color:#0369a1;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#e0f2fe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#f0f9ff;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.blue { border-left-color: var(--accent); background: #f0f9ff; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);
+    border:1px solid #7dd3fc; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#0369a1;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#0369a1; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#075985); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(3,105,161,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#bae6fd;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#7dd3fc;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>ADPKD: Selecting the Best Kidney Donor</h1>
+      <p>Autosomal Dominant Polycystic Kidney Disease · Genetics · Age-Dependent Penetrance</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>38-year-old man with ESKD due to ADPKD on dialysis. Potential living donors (all ABO compatible):</p>
+      <ul style="margin:8px 0 0; padding-left:18px; font-size:.85rem; color:#334155;">
+        <li><strong>19-year-old son:</strong> No known ADPKD.</li>
+        <li><strong>25-year-old brother:</strong> Normal kidney function, but has a single cyst in right kidney and two 1-cm cysts in left kidney. HLA-identical.</li>
+        <li><strong>52-year-old sister:</strong> No cysts, eGFR 70. Haploidentical.</li>
+        <li><strong>24-year-old nephew:</strong> Healthy.</li>
+      </ul>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">ADPKD</span>
+      <span class="lab-chip abn">4 Donors</span>
+      <span class="lab-chip abn">HLA-Identical Brother</span>
+      <span class="lab-chip abn">Healthy Nephew</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0369a1" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="kidneyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#bae6fd"/>
+          <stop offset="100%" stop-color="#0369a1"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        ADPKD Genetics and Donor Selection
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Autosomal dominant inheritance · Age-dependent cyst formation · Choosing the best donor
+      </text>
+
+      <!-- ============ PANEL 1: ADPKD GENETICS ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f0f9ff" stroke="#0369a1" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#0c4a6e">The Genetics</text>
+
+        <!-- PKD1/2 -->
+        <rect x="34" y="44" width="272" height="50" rx="8" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.8"/>
+        <text x="170" y="64" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#0c4a6e">Autosomal Dominant</text>
+        <text x="170" y="82" text-anchor="middle" font-family="Arial" font-size="10" fill="#0369a1">PKD1 or PKD2 mutation</text>
+
+        <line x1="170" y1="94" x2="170" y2="112" stroke="#0369a1" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+        <!-- 50% risk -->
+        <rect x="34" y="118" width="272" height="50" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
+        <text x="170" y="138" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#0c4a6e">50% risk to offspring</text>
+        <text x="170" y="156" text-anchor="middle" font-family="Arial" font-size="10" fill="#0369a1">If a parent carries the gene</text>
+
+        <line x1="170" y1="168" x2="170" y2="186" stroke="#0369a1" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+        <!-- Age dependence -->
+        <rect x="34" y="192" width="272" height="66" rx="8" fill="#ffffff" stroke="#0369a1" stroke-width="2"/>
+        <text x="170" y="212" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#0c4a6e">Age-dependent penetrance</text>
+        <text x="170" y="230" text-anchor="middle" font-family="Arial" font-size="10" fill="#0369a1">Cysts develop over decades</text>
+        <text x="170" y="246" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">Young donors may not show cysts yet</text>
+
+        <line x1="170" y1="258" x2="170" y2="276" stroke="#0369a1" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+        <!-- Implications -->
+        <rect x="34" y="282" width="272" height="76" rx="8" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.8"/>
+        <text x="170" y="302" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#0c4a6e">Donor Eligibility</text>
+        <text x="170" y="320" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#0369a1">• Older (e.g., 50+) without cysts → almost certainly negative</text>
+        <text x="170" y="336" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#0369a1">• Young (e.g., 19) without cysts → not yet ruled out</text>
+        <text x="170" y="352" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#0369a1">• Cysts present → likely affected</text>
+
+        <!-- note -->
+        <rect x="34" y="368" width="272" height="46" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="170" y="388" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#334155">Genetic testing can help</text>
+        <text x="170" y="404" text-anchor="middle" font-family="Arial" font-size="9" fill="#475569">But it is not always definitive (VUS, mutations missed)</text>
+      </g>
+
+      <!-- ============ PANEL 2: DONOR EVALUATION ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">Evaluating the Donors</text>
+
+        <!-- Son -->
+        <rect x="20" y="44" width="300" height="76" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="64" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">19-year-old son</text>
+        <text x="34" y="82" font-family="Arial" font-size="10" fill="#7f1d1d">No known ADPKD</text>
+        <text x="34" y="98" font-family="Arial" font-size="10" fill="#7f1d1d">Too young to exclude by imaging</text>
+        <text x="34" y="114" font-family="Arial" font-size="10" font-weight="800" fill="#b91c1c">✕ Not the best choice</text>
+
+        <!-- Brother -->
+        <rect x="20" y="128" width="300" height="76" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="148" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">25-year-old brother (HLA-identical)</text>
+        <text x="34" y="166" font-family="Arial" font-size="10" fill="#7f1d1d">Normal kidney function</text>
+        <text x="34" y="182" font-family="Arial" font-size="10" fill="#7f1d1d">Has 3 cysts (1 right, 2 left)</text>
+        <text x="34" y="198" font-family="Arial" font-size="10" font-weight="800" fill="#b91c1c">✕ Likely has ADPKD</text>
+
+        <!-- Sister -->
+        <rect x="20" y="212" width="300" height="76" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="34" y="232" font-family="Arial" font-size="12" font-weight="800" fill="#78350f">52-year-old sister (haploidentical)</text>
+        <text x="34" y="250" font-family="Arial" font-size="10" fill="#92400e">No cysts, eGFR 70</text>
+        <text x="34" y="266" font-family="Arial" font-size="10" fill="#92400e">Free of disease, but older than recipient</text>
+        <text x="34" y="282" font-family="Arial" font-size="10" font-weight="800" fill="#b45309">△ Acceptable, but not ideal</text>
+
+        <!-- Nephew -->
+        <rect x="20" y="296" width="300" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="34" y="316" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">24-year-old nephew</text>
+        <text x="34" y="334" font-family="Arial" font-size="10" fill="#15803d">Healthy</text>
+        <text x="34" y="350" font-family="Arial" font-size="10" fill="#15803d">Mother (sister) is disease-free</text>
+        <text x="34" y="366" font-family="Arial" font-size="10" font-weight="800" fill="#16a34a">✓ Best donor</text>
+
+        <!-- note -->
+        <rect x="20" y="390" width="300" height="28" rx="6" fill="#f0f9ff" stroke="#0369a1" stroke-width="1.4"/>
+        <text x="170" y="408" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#0369a1">Age + genetics make the nephew the best choice</text>
+      </g>
+
+      <!-- ============ PANEL 3: FOUR OPTIONS ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">The Four Options</text>
+
+        <!-- A -->
+        <rect x="18" y="44" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="64" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">A. 19-year-old son</text>
+        <text x="32" y="82" font-family="Arial" font-size="10" fill="#7f1d1d">Cannot exclude ADPKD at 19</text>
+        <text x="32" y="98" font-family="Arial" font-size="10" font-weight="800" fill="#b91c1c">✕ Too young</text>
+
+        <!-- B -->
+        <rect x="18" y="112" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="132" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">B. HLA-identical brother</text>
+        <text x="32" y="150" font-family="Arial" font-size="10" fill="#7f1d1d">Has cysts → likely affected</text>
+        <text x="32" y="166" font-family="Arial" font-size="10" font-weight="800" fill="#b91c1c">✕ Unsafe</text>
+
+        <!-- C -->
+        <rect x="18" y="180" width="304" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="32" y="202" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">C. 24-year-old nephew</text>
+        <text x="32" y="220" font-family="Arial" font-size="10" fill="#15803d">Healthy, young</text>
+        <text x="32" y="236" font-family="Arial" font-size="10" fill="#15803d">Mother (sister) is free of ADPKD</text>
+        <text x="32" y="258" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT</text>
+
+        <!-- D -->
+        <rect x="18" y="274" width="304" height="66" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="32" y="294" font-family="Arial" font-size="12" font-weight="800" fill="#78350f">D. 52-year-old sister</text>
+        <text x="32" y="312" font-family="Arial" font-size="10" fill="#92400e">Acceptable, but older than recipient</text>
+        <text x="32" y="328" font-family="Arial" font-size="10" font-weight="800" fill="#b45309">△ Acceptable, but not the best</text>
+
+        <!-- E -->
+        <rect x="18" y="348" width="304" height="46" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="170" y="368" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#334155">E. None of the above</text>
+        <text x="170" y="384" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#475569">False — the nephew is a good option</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#f0f9ff" stroke="#0369a1" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0c4a6e">
+        Correct Answer: The 24-Year-Old Nephew
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        The nephew is healthy, young, and has a mother (the sister) who is free of cysts at age 52—making her almost certainly free of the ADPKD gene.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        The brother has cysts (likely affected). The son is too young to exclude ADPKD by imaging. The sister is an acceptable but older donor.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#0369a1" opacity="0.9">Board trap: choosing the HLA-identical brother because of the match—but he has cysts and likely has the disease.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Donor Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Best donor</span><span class="v">24-year-old nephew</span></div>
+        <div class="row"><span class="k">Why?</span><span class="v">Young + genetically safe</span></div>
+        <div class="row"><span class="k">Brother</span><span class="v">Has cysts (unsafe)</span></div>
+        <div class="row"><span class="k">Son</span><span class="v">Too young (19)</span></div>
+        <div class="row"><span class="k">Sister</span><span class="v">Safe but older (52)</span></div>
+        <div class="row"><span class="k">Inheritance</span><span class="v">Autosomal dominant</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🧬 ADPKD Genetics</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Donor Evaluation</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">📊 Comparing Options</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Who would be the BEST donor?</p>
+      <ul>
+        <li><strong>A. The 19-year-old son</strong> — Incorrect. Too young to confidently exclude ADPKD by imaging; cysts may not have developed yet.</li>
+        <li><strong>B. The HLA-identical brother</strong> — Incorrect. He has cysts in both kidneys, making ADPKD highly likely.</li>
+        <li><strong>C. The 24-year-old nephew</strong> — <strong>Correct.</strong></li>
+        <li><strong>D. The haploidentical sister</strong> — Acceptable, but she is older than the recipient, making her a less ideal donor than the young, healthy nephew.</li>
+        <li><strong>E. None of the above</strong> — Incorrect. The nephew is a viable and preferred donor.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why C wins</h5>
+        <p>The nephew is 24 years old, healthy, and is the son of the <strong>52-year-old sister who has no cysts</strong>. Because ADPKD is autosomal dominant, an unaffected 52-year-old is almost certainly free of the mutation. Therefore, her son (the nephew) did not inherit the disease. He is young and healthy, making him the ideal donor. The brother has cysts (likely affected), the son is too young to exclude, and the sister is older.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: ADPKD GENETICS -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why age and genetics matter in donor selection</p>
+
+      <div class="diff-card blue">
+        <h5>1. Autosomal dominant inheritance</h5>
+        <p>ADPKD is caused by mutations in <strong>PKD1</strong> or <strong>PKD2</strong> and is inherited in an <strong>autosomal dominant</strong> pattern. Each child of an affected parent has a <strong>50% chance</strong> of inheriting the mutation.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>2. Age-dependent penetrance</h5>
+        <p>Cysts develop progressively over decades. A young person (e.g., 19) may have a normal ultrasound but still carry the gene. Conversely, an older person (e.g., 52) with no cysts is very likely free of the disease.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>3. Donor age matters</h5>
+        <p>Younger donors generally have better long-term kidney function and graft survival. The nephew is 24; the sister is 52. Even if the sister is disease-free, the nephew is the preferred donor based on age alone.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. What about genetic testing?</h5>
+        <p>Genetic testing can help, but it is not always definitive. Some mutations are not detected, and variants of unknown significance can complicate interpretation. Imaging plus age remains the first-line assessment.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Applying the rules</h5>
+        <p><strong>Brother (25):</strong> Has cysts → likely affected → cannot donate.<br>
+        <strong>Son (19):</strong> Too young → cannot exclude → defer.<br>
+        <strong>Sister (52):</strong> No cysts → safe → acceptable but older.<br>
+        <strong>Nephew (24):</strong> Mother is safe → he is genetically safe → young and healthy → best donor.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: DONOR EVALUATION -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Assessing each potential donor</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Donor</th><th>Age</th><th>Key Findings</th><th>Verdict</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Son</td>
+            <td>19</td>
+            <td>No known ADPKD</td>
+            <td class="hl">✕ Too young to exclude</td>
+          </tr>
+          <tr>
+            <td>Brother (HLA-identical)</td>
+            <td>25</td>
+            <td>Has 3 cysts in kidneys</td>
+            <td class="hl">✕ Likely has ADPKD</td>
+          </tr>
+          <tr>
+            <td>Sister (haploidentical)</td>
+            <td>52</td>
+            <td>No cysts, eGFR 70</td>
+            <td class="hl">△ Acceptable, but older</td>
+          </tr>
+          <tr>
+            <td>Nephew</td>
+            <td>24</td>
+            <td>Healthy; mother is unaffected</td>
+            <td class="hl">✓ Best option</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>The decision matrix</h5>
+        <p>Donor selection balances <strong>disease risk</strong> and <strong>organ quality</strong>. The nephew is the only donor who is both definitively free of the ADPKD gene (based on his mother's status) and young and healthy.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>Why the HLA-identical brother is not the answer</h5>
+        <p>Despite being HLA-identical, the brother has multiple cysts. This strongly suggests he carries the ADPKD mutation. Transplanting a kidney from someone with early ADPKD would be unsafe for the donor and the recipient.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: COMPARING OPTIONS -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Why the other options are less ideal</p>
+
+      <div class="diff-card wrong">
+        <h5>A. The 19-year-old son</h5>
+        <p>At 19, cysts may not have developed even if he carries the mutation. Imaging cannot exclude ADPKD with confidence. While genetic testing may help, it is not always definitive. The board typically avoids using young children as donors when older, definitively unaffected relatives are available.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. The HLA-identical brother</h5>
+        <p>The brother has cysts in both kidneys. In a family with ADPKD, this is highly suspicious for early disease. He should not donate.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>C. The 24-year-old nephew</h5>
+        <p>His mother (the 52-year-old sister) has no cysts, meaning she is almost certainly free of the ADPKD mutation. Therefore, the nephew did not inherit it. He is young and healthy—the ideal donor.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. The haploidentical sister</h5>
+        <p>She is disease-free and would be an acceptable donor. However, she is 52, which is older than the recipient (38). Age is an important factor in donor selection, and a younger donor is generally preferred. The nephew is the better choice.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE HLA-IDENTICAL BAIT</span>
+        <h5>“The brother is HLA-identical—he must be the best donor”</h5>
+        <p>HLA matching is important, but it is not the only factor. The brother has cysts, meaning he likely carries the ADPKD gene. Safety of the donor and the kidney outweighs HLA matching in this case.</p>
+        <div class="reframe"><strong>Beat it:</strong> Rule out ADPKD in the donor before considering HLA matching.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE YOUNG SON ASSUMPTION</span>
+        <h5>“He has no cysts, so he is safe”</h5>
+        <p>At 19, the absence of cysts is not sufficient to exclude ADPKD. Age-dependent penetrance means cysts may appear later. The board expects you to recognize this limitation.</p>
+        <div class="reframe"><strong>Beat it:</strong> A young age limits the negative predictive value of imaging for ADPKD.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE OLDER SISTER CHOICE</span>
+        <h5>“She is definitively disease-free, so she is the best donor”</h5>
+        <p>She is disease-free, but she is older. Donor age affects long-term outcomes. The nephew is also definitively disease-free (through his mother) and is much younger.</p>
+        <div class="reframe"><strong>Beat it:</strong> When two donors are both disease-free, choose the younger one.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · THE "NO GOOD DONOR" CONCLUSION</span>
+        <h5>“None of them are safe”</h5>
+        <p>The nephew is a safe and ideal donor. Option E is a distractor for those who overthink the genetics.</p>
+        <div class="reframe"><strong>Beat it:</strong> The nephew is genetically safe because his mother is unaffected.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · CONFUSING DONOR AGE WITH RECIPIENT AGE</span>
+        <h5>“The sister is older than the recipient—that's fine”</h5>
+        <p>While it may be acceptable, it is not optimal. Younger donor kidneys have better long-term graft survival. The nephew's young age is a significant advantage.</p>
+        <div class="reframe"><strong>Beat it:</strong> Prefer younger donors when all else is equal.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · IGNORING THE NEPHEW</span>
+        <h5>“He's just a nephew—not a first-degree relative”</h5>
+        <p>Relatedness matters for HLA matching, but the nephew is young, healthy, and genetically safe. HLA matching can still be assessed; the genetic safety and youth make him an excellent candidate.</p>
+        <div class="reframe"><strong>Beat it:</strong> Do not dismiss a donor based on the degree of relation alone.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Know that ADPKD is autosomal dominant</strong> with 50% transmission risk.</li>
+          <li><strong>Recognize that age affects cyst development</strong>—young donors cannot be cleared by imaging alone.</li>
+          <li><strong>Know that an older unaffected relative</strong> (52 with no cysts) is very likely free of the mutation.</li>
+          <li><strong>Apply this to the nephew</strong>: he is safe because his mother is unaffected.</li>
+          <li><strong>Prioritize a young, healthy donor</strong> over an older one when both are disease-free.</li>
+          <li><strong>Do not be swayed by HLA matching alone</strong> if the donor has signs of ADPKD.</li>
+          <li><strong>Rule out ADPKD in the brother</strong> because of the cysts.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card blue" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about transplant donor selection test whether you can <strong>integrate genetic risk, donor age, and HLA matching</strong>. The "best" donor is the one who is disease-free (genetically safe), young, and healthy. HLA matching is important but secondary to safety and organ quality.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“ADPKD is dominant: 50% risk.”</strong></li>
+        <li><strong>“Age matters for cysts.”</strong> Young donors may not show disease yet.</li>
+        <li><strong>“Old and cyst-free = safe.”</strong> The 52-year-old sister is the proof.</li>
+        <li><strong>“The nephew inherits her safety.”</strong> He is young and disease-free.</li>
+        <li><strong>“Don't be fooled by HLA.”</strong> The brother has cysts—he cannot donate.</li>
+        <li><strong>“Younger is better.”</strong> Between two safe donors, pick the younger one.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p>In ADPKD, donor selection requires ruling out the disease using <strong>age and imaging</strong>. An older relative (e.g., 52) with no cysts is very likely free of the mutation; their offspring are also safe. A young donor (e.g., 19) cannot be cleared by imaging alone. The <strong>24-year-old nephew</strong> is the best choice: he is genetically safe (his mother is unaffected), young, and healthy. The HLA-identical brother is unsuitable because he has cysts. The sister is safe but older.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Who is the best kidney donor for this patient with ADPKD?',
+    opts: [
+      { text: 'The 24-year-old nephew', correct: true, explain: 'He is young, healthy, and genetically safe because his mother (the sister) is free of ADPKD.' },
+      { text: 'The HLA-identical brother', correct: false, explain: 'He has cysts, making ADPKD likely.' },
+      { text: 'The 19-year-old son', correct: false, explain: 'He is too young to rule out ADPKD by imaging.' }
+    ]
+  },
+  {
+    prompt: '2. What is the inheritance pattern of ADPKD?',
+    opts: [
+      { text: 'Autosomal dominant', correct: true, explain: 'ADPKD is inherited in an autosomal dominant pattern with a 50% transmission risk.' },
+      { text: 'Autosomal recessive', correct: false, explain: 'ARPKD is recessive; ADPKD is dominant.' },
+      { text: 'X-linked', correct: false, explain: 'ADPKD is not X-linked.' }
+    ]
+  },
+  {
+    prompt: '3. Why is the 19-year-old son not the best choice?',
+    opts: [
+      { text: 'Too young to exclude ADPKD by imaging', correct: true, explain: 'Cysts may not have developed yet, so imaging cannot rule out the disease.' },
+      { text: 'He is not related to the recipient', correct: false, explain: 'He is the son.' },
+      { text: 'He has a history of kidney stones', correct: false, explain: 'No such history is given.' }
+    ]
+  },
+  {
+    prompt: '4. Why is the brother unsuitable as a donor?',
+    opts: [
+      { text: 'He has cysts in both kidneys', correct: true, explain: 'In a family with ADPKD, cysts strongly suggest he carries the mutation.' },
+      { text: 'He is HLA-identical', correct: false, explain: 'HLA matching is favorable, not a reason to exclude.' },
+      { text: 'He is too old', correct: false, explain: 'At 25, he is young.' }
+    ]
+  },
+  {
+    prompt: '5. Why is the nephew a safe donor?',
+    opts: [
+      { text: 'His mother (the sister) is free of ADPKD', correct: true, explain: 'Because the sister is unaffected at age 52, she almost certainly does not carry the mutation. Her son did not inherit it.' },
+      { text: 'He has no cysts on ultrasound', correct: false, explain: 'While likely, the primary reason is his mother\'s disease-free status.' },
+      { text: 'He is HLA-identical', correct: false, explain: 'The nephew is not stated to be HLA-identical.' }
+    ]
+  },
+  {
+    prompt: '6. Why is the sister not the best choice despite being disease-free?',
+    opts: [
+      { text: 'She is older than the recipient', correct: true, explain: 'Younger donors generally provide better long-term graft function.' },
+      { text: 'She is haploidentical', correct: false, explain: 'Haploidentical matching is acceptable; age is the deciding factor.' },
+      { text: 'She has a low eGFR', correct: false, explain: 'Her eGFR of 70 is acceptable for donation.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose the brother?',
+    opts: [
+      { text: 'Focusing on HLA matching without considering the cysts', correct: true, explain: 'The brother is HLA-identical but has cysts; safety outweighs HLA matching.' },
+      { text: 'Noticing the brother is 25', correct: false, explain: 'His age is favorable, but the cysts disqualify him.' },
+      { text: 'Reading the family history', correct: false, explain: 'The family history helps identify the nephew as the best donor.' }
+    ]
+  },
+  {
+    prompt: '8. What is the most important factor in excluding ADPKD in a potential donor?',
+    opts: [
+      { text: 'Age plus imaging (and sometimes genetic testing)', correct: true, explain: 'Older age with no cysts is strong evidence of being unaffected; young age requires caution.' },
+      { text: 'HLA matching alone', correct: false, explain: 'HLA matching does not assess ADPKD risk.' },
+      { text: 'Blood type', correct: false, explain: 'Blood type compatibility is necessary but does not assess disease risk.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

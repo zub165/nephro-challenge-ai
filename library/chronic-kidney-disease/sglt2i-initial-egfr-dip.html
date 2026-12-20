@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SGLT2i Initial eGFR Dip — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488; /* Teal theme for Nephrology/Endocrinology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ccfbf1; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Expected SGLT2i eGFR Dip</h1>
+      <p>Hemodynamic Effect vs. Acute Kidney Injury</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>62-year-old man with T2DM and CKD G3bA3 starts empagliflozin. At 3 weeks, eGFR drops from 42 to 35 mL/min/1.73 m². He is asymptomatic, euvolemic, and has no active urinary sediment. BP and albuminuria have improved.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">eGFR 42 → 35</span>
+      <span class="lab-chip abn">Cr 1.8 → 2.1</span>
+      <span class="lab-chip">UACR 820 → 650</span>
+      <span class="lab-chip">No symptoms</span>
+      <span class="lab-chip">Empagliflozin</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        The Expected SGLT2i eGFR Dip: Hemodynamic Effect
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Reducing intraglomerular pressure protects the kidney long-term
+      </text>
+
+      <!-- Left: Before SGLT2i -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Before SGLT2i</text>
+        
+        <!-- Glomerulus -->
+        <circle cx="150" cy="120" r="60" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="125" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Glomerulus</text>
+
+        <!-- Afferent dilated -->
+        <line x1="50" y1="120" x2="90" y2="120" stroke="#0284c7" stroke-width="8" marker-end="url(#arrow)"/>
+        <text x="60" y="100" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#0284c7">Afferent</text>
+
+        <!-- Efferent constricted -->
+        <line x1="210" y1="120" x2="250" y2="120" stroke="#dc2626" stroke-width="4" marker-end="url(#arrow)"/>
+        <text x="230" y="100" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#dc2626">Efferent</text>
+
+        <text x="150" y="220" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">High pressure inside</text>
+        <text x="150" y="245" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">the filter (hyperfiltration).</text>
+
+        <text x="150" y="300" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">eGFR = 42</text>
+      </g>
+
+      <!-- Middle: After SGLT2i -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">After SGLT2i</text>
+        
+        <!-- Glomerulus -->
+        <circle cx="150" cy="120" r="60" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="125" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Glomerulus</text>
+
+        <!-- Afferent constricted -->
+        <line x1="50" y1="120" x2="90" y2="120" stroke="#0284c7" stroke-width="4" marker-end="url(#arrow)"/>
+        <text x="60" y="100" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#0284c7">Afferent</text>
+
+        <!-- Efferent dilated -->
+        <line x1="210" y1="120" x2="250" y2="120" stroke="#dc2626" stroke-width="8" marker-end="url(#arrow)"/>
+        <text x="230" y="100" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#dc2626">Efferent</text>
+
+        <text x="150" y="220" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Restored tubuloglomerular</text>
+        <text x="150" y="245" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">feedback lowers pressure.</text>
+
+        <text x="150" y="300" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#166534">eGFR = 35</text>
+      </g>
+
+      <!-- Right: The Message -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e293b">The Bottom Line</text>
+        
+        <rect x="40" y="70" width="220" height="60" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Expected Dip</text>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Up to 30% drop in eGFR</text>
+
+        <rect x="40" y="145" width="220" height="60" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="170" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Not AKI</text>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">No structural damage</text>
+
+        <rect x="40" y="220" width="220" height="60" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="245" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Long-term Benefit</text>
+        <text x="150" y="265" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Slows CKD progression</text>
+
+        <rect x="40" y="295" width="220" height="60" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Continue the Drug</text>
+        <text x="150" y="340" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Monitor and reassure</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#115e59">Correct Answer: Continue empagliflozin with appropriate monitoring</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">The initial dip is a hemodynamic effect, not acute kidney injury.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Condition</span><span class="v" id="iVal1">SGLT2i eGFR Dip</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v" id="iVal2">Hemodynamic</span></div>
+        <div class="row"><span class="k">Expected Drop</span><span class="v" id="iVal3">Up to 30%</span></div>
+        <div class="row"><span class="k">Action</span><span class="v" id="iVal4">Continue Drug</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the most appropriate interpretation and management?</p>
+      <ul>
+        <li><strong>Patient:</strong> 62M with T2DM and CKD G3bA3. Started empagliflozin 3 weeks ago. eGFR dropped from 42 to 35. He is asymptomatic and euvolemic. Urinalysis is bland.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Discontinue empagliflozin permanently due to ATN</li>
+            <li>B. Discontinue losartan due to drug interaction</li>
+            <li>C. Increase empagliflozin to 25 mg daily</li>
+            <li>D. Continue empagliflozin with appropriate monitoring because the modest early eGFR decline is a hemodynamic effect</li>
+            <li>E. Initiate high-dose glucocorticoids for acute interstitial nephritis</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option D.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: SIMPLE ENGLISH -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The "Pressure Release" Effect</p>
+      <ul>
+        <li><strong>The Problem:</strong> In diabetes and CKD, the pressure inside the kidney's filters (glomeruli) is often too high. This high pressure damages the filters over time.</li>
+        <li><strong>The Drug:</strong> SGLT2 inhibitors (like empagliflozin) work by reducing the pressure inside these filters. Think of them as a "pressure release valve."</li>
+        <li><strong>The Dip:</strong> Because the pressure is lower, the kidney filters a little less blood at first. This causes the eGFR to drop slightly (usually by less than 30%). This is <strong>not</strong> kidney damage; it's a sign the drug is working!</li>
+        <li><strong>The Long Game:</strong> By lowering the pressure, the drug protects the kidney from further damage. Over months to years, this leads to better kidney function compared to not taking the drug.</li>
+        <li><strong>What to Do:</strong> As long as the patient feels well, is not dehydrated, and the drop is modest (less than 30%), you should <strong>continue the drug</strong>. This is a normal, expected effect.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>D. Continue empagliflozin with appropriate monitoring because the modest early eGFR decline is consistent with a hemodynamic effect and does not, by itself, require discontinuation</h5>
+        <p><strong>Correct.</strong> The initial eGFR dip is a well-documented physiological response to SGLT2 inhibitors. It is not a sign of acute tubular necrosis or interstitial nephritis.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Discontinue empagliflozin permanently</h5>
+        <p>Incorrect. The patient is asymptomatic with a modest eGFR decline (within the expected <30% range). Discontinuing the drug would deprive the patient of its long-term kidney and cardiovascular benefits.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Discontinue losartan</h5>
+        <p>Incorrect. Combining an SGLT2 inhibitor with an ARB is a highly recommended strategy for kidney protection in patients with albuminuric CKD. There is no contraindication; in fact, the combination provides additive benefits.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Increase empagliflozin to 25 mg daily</h5>
+        <p>Incorrect. Increasing the dose won't reverse the eGFR dip; it is a hemodynamic effect related to the drug's mechanism, not its dose. The goal is to maintain the current dose and monitor.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Initiate high-dose glucocorticoids</h5>
+        <p>Incorrect. There is no evidence of acute interstitial nephritis (no rash, fever, eosinophilia, or active urinary sediment). The eGFR dip is purely hemodynamic.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"SGLT2i = Pressure release valve."</strong></li>
+        <li><strong>"A small dip = Drug is working."</strong></li>
+        <li><strong>"Do not stop the drug for an expected dip."</strong></li>
+        <li><strong>"Continue the SGLT2i + ARB combo."</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>Expected eGFR Dip:</strong> SGLT2 inhibitors cause an initial, reversible decline in eGFR that is typically <strong>less than 30%</strong>. This occurs due to the restoration of tubuloglomerular feedback and afferent arteriolar vasoconstriction, which reduces intraglomerular pressure.</li>
+        <li><strong>Distinguishing from AKI:</strong> The dip is not associated with oliguria, volume depletion, active urinary sediment, or other signs of true acute kidney injury. If the patient is asymptomatic and the drop is modest, continue the drug.</li>
+        <li><strong>Long-term Benefit:</strong> Despite the initial dip, SGLT2 inhibitors significantly slow the long-term decline in kidney function and reduce cardiovascular events in patients with CKD (with or without diabetes).</li>
+        <li><strong>Combination Therapy:</strong> The combination of an SGLT2 inhibitor and an ACE inhibitor/ARB is the standard of care for albuminuric CKD and provides additive renoprotective benefits.</li>
+        <li><strong>When to Stop:</strong> Consider stopping or pausing the SGLT2 inhibitor if the eGFR drops >30%, the patient becomes volume-depleted (e.g., severe diarrhea, vomiting, surgery), or develops ketoacidosis.</li>
+      </ul>
+    </div>
+
+    <!-- TAB 6: DEEP DIVE -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Pathophysiology &amp; Management</p>
+      
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 The Hemodynamic Mechanism</h5>
+        <p>Under normal conditions, the macula densa senses sodium chloride delivery and regulates glomerular hemodynamics via tubuloglomerular feedback. In diabetes, increased proximal sodium reabsorption leads to decreased sodium delivery to the macula densa, causing afferent arteriolar vasodilation and increased intraglomerular pressure (hyperfiltration). SGLT2 inhibitors block proximal sodium reabsorption, increasing distal sodium delivery. This restores tubuloglomerular feedback, leading to afferent arteriolar vasoconstriction and a reduction in intraglomerular pressure. This is the mechanism behind the initial "dip" in eGFR and the long-term renoprotection.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Clinical Implications</h5>
+        <p>The initial eGFR dip is expected and is not a sign of kidney injury. It is important to distinguish it from acute kidney injury (AKI), which would be accompanied by other signs (e.g., hypovolemia, active urinary sediment, oliguria). The dip is usually seen within the first 2-4 weeks of starting the drug and stabilizes over time. Long-term trials (e.g., EMPA-KIDNEY, DAPA-CKD) have shown that despite the initial dip, SGLT2 inhibitors significantly reduce the risk of kidney disease progression and cardiovascular events.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Management</h5>
+        <p>Continue the SGLT2 inhibitor in asymptomatic patients with an eGFR decline of <30%. Monitor renal function and electrolytes. Reassure the patient that the dip is an expected effect and a sign that the drug is working. Consider holding the drug temporarily during acute illness (sick day rules) to prevent AKI or euglycemic DKA. Discontinue if the eGFR falls below 20 mL/min/1.73 m² (though it may be continued in some cases under specialist guidance).</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p>The initial eGFR dip with <strong>SGLT2 inhibitors</strong> is a normal, expected hemodynamic effect (usually <30%). It is not acute kidney injury. Do not discontinue the drug in an asymptomatic, euvolemic patient.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the mechanism behind the initial eGFR dip seen with SGLT2 inhibitors?',
+    opts: [
+      { text: 'Restoration of tubuloglomerular feedback causing afferent arteriolar vasoconstriction', correct: true, explain: 'SGLT2 inhibitors increase sodium delivery to the macula densa, restoring tubuloglomerular feedback and reducing intraglomerular pressure.' },
+      { text: 'Direct toxicity to the proximal tubule', correct: false, explain: 'The dip is hemodynamic, not toxic.' },
+      { text: 'Acute interstitial nephritis', correct: false, explain: 'No evidence of allergic interstitial nephritis.' }
+    ]
+  },
+  {
+    prompt: '2. How much of an eGFR decline is generally acceptable after starting an SGLT2 inhibitor?',
+    opts: [
+      { text: 'Up to 30%', correct: true, explain: 'A decline of up to 30% is considered an expected hemodynamic effect.' },
+      { text: 'Up to 50%', correct: false, explain: 'A >30% decline warrants evaluation for other causes.' },
+      { text: 'Any decline is unacceptable', correct: false, explain: 'The dip is expected and not harmful.' }
+    ]
+  },
+  {
+    prompt: '3. A patient on empagliflozin and losartan has a modest eGFR decline but is asymptomatic and euvolemic. What is the best next step?',
+    opts: [
+      { text: 'Continue both medications with monitoring', correct: true, explain: 'This is the expected effect. Both drugs are beneficial for kidney protection.' },
+      { text: 'Discontinue empagliflozin', correct: false, explain: 'Unnecessary if the patient is asymptomatic.' },
+      { text: 'Discontinue losartan', correct: false, explain: 'The combination is standard of care.' }
+    ]
+  },
+  {
+    prompt: '4. Which of the following indicates that the eGFR decline might NOT be a simple hemodynamic effect?',
+    opts: [
+      { text: 'Active urinary sediment with RBC casts', correct: true, explain: 'This suggests glomerulonephritis or another structural cause, not just a hemodynamic dip.' },
+      { text: 'No symptoms', correct: false, explain: 'Asymptomatic is typical of the expected dip.' },
+      { text: 'Improved albuminuria', correct: false, explain: 'This is a sign the drug is working.' }
+    ]
+  },
+  {
+    prompt: '5. When should an SGLT2 inhibitor be temporarily held?',
+    opts: [
+      { text: 'During acute illness with volume depletion (sick day rules)', correct: true, explain: 'Holding the drug during acute illness helps prevent AKI and euglycemic DKA.' },
+      { text: 'When eGFR drops by 5%', correct: false, explain: 'This is expected.' },
+      { text: 'When the patient has mild hyperkalemia', correct: false, explain: 'SGLT2 inhibitors may actually reduce hyperkalemia risk.' }
+    ]
+  },
+  {
+    prompt: '6. Why is it important to continue the SGLT2 inhibitor despite the initial dip?',
+    opts: [
+      { text: 'It provides long-term kidney and cardiovascular protection.', correct: true, explain: 'Long-term trials show significant benefits in slowing CKD progression and reducing CV events.' },
+      { text: 'It immediately improves eGFR.', correct: false, explain: 'The initial effect is a dip, not an increase.' },
+      { text: 'It cures diabetes.', correct: false, explain: 'It is a treatment, not a cure.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

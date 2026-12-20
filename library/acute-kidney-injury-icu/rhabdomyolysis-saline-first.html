@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhabdomyolysis: Saline First — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b91c1c; /* Red theme for Toxicology / Nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fee2e2; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#fef2f2;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.red { border-left-color: var(--accent); background: #fef2f2; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#fef2f2,#fee2e2);
+    border:1px solid #fca5a5; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#991b1b;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#991b1b; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#7f1d1d); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(185,28,28,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fecaca;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fca5a5;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Rhabdomyolysis: Saline First</h1>
+      <p>Crush injury · Myoglobinuric AKI · Volume repletion before everything else</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>29-year-old man found on the floor after several days. <strong>Somnolent, minimally responsive</strong>. Temp 37.2 °C, <strong>BP 93/60, HR 125</strong>. Skin <strong>mottled and edematous</strong> over legs, buttocks, and back. No focal neuro findings. Labs: <strong>BUN 122, Cr 5.9, CK 115,000</strong>, Ca 6.8, Na 149, K 5.7, HCO₃ 16, Phos 8.5. Urinalysis: SG 1.015, pH 6.5, <strong>3+ blood</strong>, 1+ protein, <strong>dark granular casts</strong>. Urine output 60 mL in 3 hours. EKG: sinus tachycardia, no ST/T changes.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">CK 115,000</span>
+      <span class="lab-chip abn">Cr 5.9</span>
+      <span class="lab-chip abn">Ca 6.8</span>
+      <span class="lab-chip abn">3+ blood · no RBCs</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <marker id="arrowSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0284c7" />
+        </marker>
+        <linearGradient id="myoGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#7f1d1d"/>
+          <stop offset="100%" stop-color="#450a0a"/>
+        </linearGradient>
+        <linearGradient id="bagGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#bae6fd"/>
+          <stop offset="100%" stop-color="#0284c7"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Rhabdomyolysis: The Cascade and the Fix
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Muscle necrosis → myoglobinuria → cast nephropathy · Aggressive isotonic saline is the first and best treatment
+      </text>
+
+      <!-- ============ PANEL 1: THE CASCADE ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#b91c1c" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#7f1d1d">The Rhabdo Cascade</text>
+
+        <!-- Muscle injury -->
+        <rect x="22" y="46" width="296" height="52" rx="9" fill="#ffffff" stroke="#f87171" stroke-width="1.8"/>
+        <text x="38" y="66" font-family="Arial" font-size="11.5" font-weight="800" fill="#7f1d1d">Prolonged immobility / crush</text>
+        <text x="38" y="84" font-family="Arial" font-size="10" fill="#991b1b">Muscle cell necrosis and lysis</text>
+
+        <line x1="170" y1="100" x2="170" y2="116" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Myoglobin release -->
+        <rect x="22" y="122" width="296" height="52" rx="9" fill="#ffffff" stroke="#f87171" stroke-width="1.8"/>
+        <text x="38" y="142" font-family="Arial" font-size="11.5" font-weight="800" fill="#7f1d1d">CK 115,000 → myoglobin release</text>
+        <text x="38" y="160" font-family="Arial" font-size="10" fill="#991b1b">K⁺, phosphate, uric acid also leak</text>
+
+        <line x1="170" y1="176" x2="170" y2="192" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Filtered myoglobin -->
+        <rect x="22" y="198" width="296" height="52" rx="9" fill="#ffffff" stroke="#f87171" stroke-width="1.8"/>
+        <text x="38" y="218" font-family="Arial" font-size="11.5" font-weight="800" fill="#7f1d1d">Glomerular filtration</text>
+        <text x="38" y="236" font-family="Arial" font-size="10" fill="#991b1b">Myoglobin enters the tubule</text>
+
+        <line x1="170" y1="252" x2="170" y2="268" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Cast formation -->
+        <rect x="22" y="274" width="296" height="62" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="38" y="294" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">Acidic, concentrated urine</text>
+        <text x="38" y="312" font-family="Arial" font-size="10" fill="#7f1d1d">Myoglobin + Tamm-Horsfall → casts</text>
+        <text x="38" y="328" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">Dark granular casts on UA</text>
+
+        <line x1="170" y1="338" x2="170" y2="354" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- AKI -->
+        <rect x="22" y="360" width="296" height="56" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.6"/>
+        <text x="170" y="382" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#991b1b">Obstruction + direct toxicity</text>
+        <text x="170" y="400" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#7f1d1d">AKI · Cr 5.9 · urine output 60 mL/3 h</text>
+      </g>
+
+      <!-- ============ PANEL 2: WHY SALINE ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f0f9ff" stroke="#0284c7" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#0c4a6e">Why Saline First</text>
+
+        <!-- IV bag -->
+        <rect x="130" y="46" width="80" height="64" rx="9" fill="url(#bagGrad)" stroke="#075985" stroke-width="2.5"/>
+        <rect x="150" y="110" width="40" height="14" rx="3" fill="#075985"/>
+        <line x1="170" y1="124" x2="170" y2="144" stroke="#075985" stroke-width="2.5"/>
+        <text x="170" y="86" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#ffffff">0.9%</text>
+        <text x="170" y="102" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#e0f2fe">NaCl</text>
+
+        <text x="170" y="166" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#0c4a6e">Rapid isotonic saline</text>
+
+        <!-- three effects -->
+        <rect x="22" y="180" width="296" height="52" rx="9" fill="#ffffff" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="38" y="200" font-family="Arial" font-size="11.5" font-weight="800" fill="#0369a1">1. Restores perfusion</text>
+        <text x="38" y="218" font-family="Arial" font-size="10" fill="#0284c7">Corrects hypovolemia (BP 93/60, HR 125)</text>
+
+        <rect x="22" y="240" width="296" height="52" rx="9" fill="#ffffff" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="38" y="260" font-family="Arial" font-size="11.5" font-weight="800" fill="#0369a1">2. Flushes the tubules</text>
+        <text x="38" y="278" font-family="Arial" font-size="10" fill="#0284c7">Increases urine flow, washes out casts</text>
+
+        <rect x="22" y="300" width="296" height="52" rx="9" fill="#ffffff" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="38" y="320" font-family="Arial" font-size="11.5" font-weight="800" fill="#0369a1">3. Dilutes myoglobin</text>
+        <text x="38" y="338" font-family="Arial" font-size="10" fill="#0284c7">Lowers tubular concentration below precipitation</text>
+
+        <!-- outcome -->
+        <rect x="22" y="362" width="296" height="56" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.4"/>
+        <text x="170" y="384" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">↓ Cast formation · ↓ AKI</text>
+        <text x="170" y="402" text-anchor="middle" font-family="Arial" font-size="10" fill="#15803d">Target urine output 200–300 mL/hr</text>
+      </g>
+
+      <!-- ============ PANEL 3: WHY NOT THE OTHERS ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e293b">Why Not the Others</text>
+
+        <!-- HD -->
+        <rect x="20" y="46" width="300" height="96" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="66" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">A. Hemodialysis</text>
+        <text x="34" y="84" font-family="Arial" font-size="10" fill="#7f1d1d">Reserved for refractory hyperkalemia,</text>
+        <text x="34" y="100" font-family="Arial" font-size="10" fill="#7f1d1d">severe acidosis, volume overload, uremia</text>
+        <text x="34" y="118" font-family="Arial" font-size="10" fill="#7f1d1d">K⁺ 5.7 · EKG normal · no fluid trial yet</text>
+        <text x="34" y="134" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">✕ Premature</text>
+
+        <!-- Bicarbonate -->
+        <rect x="20" y="152" width="300" height="96" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="34" y="172" font-family="Arial" font-size="12.5" font-weight="800" fill="#78350f">B. Bicarbonate infusion</text>
+        <text x="34" y="190" font-family="Arial" font-size="10" fill="#92400e">Controversial, not first-line</text>
+        <text x="34" y="206" font-family="Arial" font-size="10" fill="#92400e">↓ ionized Ca²⁺ → symptomatic hypocalcemia</text>
+        <text x="34" y="222" font-family="Arial" font-size="10" fill="#92400e">Ca-Phos precipitation in tubules</text>
+        <text x="34" y="238" font-family="Arial" font-size="10" font-weight="800" fill="#b45309">✕ Ca 6.8 · Phos 8.5 = high risk</text>
+
+        <!-- Calcium -->
+        <rect x="20" y="258" width="300" height="96" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="278" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">C. Intravenous calcium</text>
+        <text x="34" y="296" font-family="Arial" font-size="10" fill="#7f1d1d">Only for symptomatic hypocalcemia</text>
+        <text x="34" y="312" font-family="Arial" font-size="10" fill="#7f1d1d">or severe hyperkalemia with EKG changes</text>
+        <text x="34" y="328" font-family="Arial" font-size="10" fill="#7f1d1d">Risk of rebound hypercalcemia</text>
+        <text x="34" y="344" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">✕ Asymptomatic · EKG normal</text>
+
+        <!-- Saline -->
+        <rect x="20" y="364" width="300" height="54" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.6"/>
+        <text x="34" y="386" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">D. Rapid 0.9% saline</text>
+        <text x="34" y="404" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT — first and best step</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#7f1d1d">
+        Correct Answer: Rapid Infusion of Intravenous 0.9% Saline
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        He is hypovolemic (BP 93/60, HR 125, mottled skin) and has received minimal fluids. Aggressive isotonic saline prevents cast formation.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Dialysis is premature · bicarbonate risks hypocalcemia and Ca-Phos precipitation · calcium is only for symptomatic cases or EKG changes.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#b91c1c" opacity="0.9">Board trap: reaching for dialysis because the creatinine is 5.9 — but this patient has not yet had a fluid challenge.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Rhabdo Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v">Rhabdomyolysis</span></div>
+        <div class="row"><span class="k">Key lab</span><span class="v">CK 115,000</span></div>
+        <div class="row"><span class="k">UA clue</span><span class="v">3+ blood, no RBCs</span></div>
+        <div class="row"><span class="k">First-line</span><span class="v">Isotonic saline</span></div>
+        <div class="row"><span class="k">Target UOP</span><span class="v">200–300 mL/hr</span></div>
+        <div class="row"><span class="k">Dialysis</span><span class="v">Only if refractory</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Pathophysiology</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ The Four Options</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧪 Electrolytes</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the MOST appropriate treatment for this patient?</p>
+      <ul>
+        <li><strong>A. Hemodialysis</strong> — reserved for severe, refractory AKI complications. This patient has not yet received a fluid challenge.</li>
+        <li><strong>B. Rapid infusion of IV isotonic sodium bicarbonate in 5% glucose</strong> — controversial, and risky here given his severe hypocalcemia and hyperphosphatemia.</li>
+        <li><strong>C. Intravenous calcium infusion</strong> — only for symptomatic hypocalcemia or severe hyperkalemia with EKG changes. Neither is present.</li>
+        <li><strong>D. Rapid infusion of IV 0.9% saline</strong> — <strong>correct.</strong></li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why D wins</h5>
+        <p>This patient has <strong>rhabdomyolysis with myoglobinuric AKI</strong> and is <strong>clinically hypovolemic</strong> — BP 93/60, HR 125, mottled skin, and only 60 mL of urine in 3 hours despite minimal fluids. <strong>Aggressive volume repletion with isotonic saline</strong> restores renal perfusion, increases urine flow to flush the tubules, and dilutes myoglobin below its precipitation threshold. It is the <strong>first and most important treatment</strong>.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: PATHOPHYSIOLOGY -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">How muscle breakdown destroys the kidney</p>
+
+      <div class="diff-card red">
+        <h5>1. Muscle necrosis releases intracellular contents</h5>
+        <p>Prolonged immobility and pressure on the floor caused <strong>rhabdomyolysis</strong>. Damaged muscle releases <strong>myoglobin, potassium, phosphate, uric acid, and CK</strong> into the circulation. The CK of 115,000 U/L is the diagnostic marker.</p>
+      </div>
+
+      <div class="diff-card red">
+        <h5>2. Myoglobin is filtered and enters the tubule</h5>
+        <p>Myoglobin is a small heme protein that is freely filtered at the glomerulus. In the tubule it causes injury through three mechanisms:</p>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li><strong>Cast obstruction</strong> — binds Tamm-Horsfall protein and precipitates as dark granular casts</li>
+          <li><strong>Direct tubular toxicity</strong> — heme-mediated oxidative injury</li>
+          <li><strong>Renal vasoconstriction</strong> — myoglobin scavenges nitric oxide</li>
+        </ul>
+      </div>
+
+      <div class="diff-card red">
+        <h5>3. Acidic, concentrated urine accelerates cast formation</h5>
+        <p>In a volume-depleted patient, urine is concentrated and acidic. Both favor myoglobin precipitation. This is why <strong>volume repletion</strong> is the central intervention — it reverses both the concentration and the stasis.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>4. The urinalysis clue</h5>
+        <p>The dipstick is <strong>3+ positive for blood</strong> but microscopy shows <strong>0–5 RBCs/HPF</strong>. This discrepancy means the heme is <em>not</em> from intact red cells — it is from <strong>free myoglobin</strong>. The <strong>dark granular casts</strong> are the precipitates themselves. This is the classic rhabdo urinalysis.</p>
+      </div>
+
+      <div class="diff-card red">
+        <h5>5. The consequences</h5>
+        <p>Hyperkalemia (5.7), hyperphosphatemia (8.5), hypocalcemia (6.8, from calcium sequestration in damaged muscle), hyperuricemia, and a high anion gap acidosis (HCO₃ 16). These are all direct results of muscle cell lysis.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: THE FOUR OPTIONS -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why each option does or does not fit</p>
+
+      <div class="diff-card wrong">
+        <h5>A. Hemodialysis</h5>
+        <p>Dialysis is <strong>not</strong> first-line for rhabdomyolysis. It is reserved for refractory hyperkalemia, severe acidosis, volume overload, or uremic complications. This patient's K⁺ is 5.7 with a <strong>normal EKG</strong>, and he has <strong>not yet been fluid-challenged</strong>. Dialysis before volume resuscitation would be premature.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Bicarbonate infusion</h5>
+        <p>Urinary alkalinization is theoretically attractive — myoglobin is more soluble at higher pH — but it is <strong>controversial and not first-line</strong>. Two specific dangers apply to this patient:</p>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li>Bicarbonate <strong>lowers ionized calcium</strong>, which can precipitate <strong>symptomatic hypocalcemia</strong> in a patient whose Ca is already 6.8</li>
+          <li>In the setting of <strong>hyperphosphatemia (8.5)</strong>, alkalinization can promote <strong>calcium phosphate precipitation</strong> in the tubules</li>
+        </ul>
+        <p style="margin-top:8px;">Saline alone is the established first step; bicarbonate is an adjunct in selected cases, never the initial therapy.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Intravenous calcium infusion</h5>
+        <p>Hypocalcemia in rhabdomyolysis is caused by <strong>calcium sequestration in damaged muscle</strong>. It is usually <strong>asymptomatic</strong> and <strong>self-correcting</strong> as calcium is released during recovery. Giving calcium can cause <strong>rebound hypercalcemia</strong>. Calcium is indicated only for <strong>symptomatic hypocalcemia</strong> (tetany, seizures) or <strong>severe hyperkalemia with EKG changes</strong> (peaked T waves, widened QRS). This patient's EKG is normal.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>D. Rapid infusion of 0.9% saline — correct</h5>
+        <p>Isotonic saline rapidly restores intravascular volume, improves renal perfusion, and drives a high urine output. Target <strong>200–300 mL/hr</strong> (or 1–2 mL/kg/hr) to flush the tubules and dilute myoglobin. It is the single most effective intervention to prevent progression to established AKI.</p>
+      </div>
+
+      <table class="cmp-table" style="margin-top:14px;">
+        <thead>
+          <tr><th>Option</th><th>Indication</th><th>Appropriate here?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Saline</td><td>First-line in all rhabdo</td><td class="hl"><strong>Yes</strong></td></tr>
+          <tr><td>Hemodialysis</td><td>Refractory hyperkalemia, acidosis, volume overload</td><td class="hl">No — premature</td></tr>
+          <tr><td>Bicarbonate</td><td>Adjunct, selected cases</td><td class="hl">No — hypocalcemia, hyperphosphatemia</td></tr>
+          <tr><td>Calcium</td><td>Symptomatic hypocalcemia or EKG changes</td><td class="hl">No — asymptomatic, normal EKG</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB 4: ELECTROLYTES -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">The electrolyte derangements of rhabdomyolysis</p>
+
+      <div class="diff-card red">
+        <h5>Hyperkalemia (K⁺ 5.7)</h5>
+        <p>Potassium leaks from lysed muscle cells. It is the <strong>most immediately life-threatening</strong> electrolyte abnormality in rhabdomyolysis. Treat with <strong>calcium gluconate only if EKG changes are present</strong>, plus insulin/glucose, albuterol, and — for refractory cases — dialysis.</p>
+      </div>
+
+      <div class="diff-card red">
+        <h5>Hyperphosphatemia (Phos 8.5)</h5>
+        <p>Phosphate also leaks from muscle cells. It binds calcium, contributing to hypocalcemia and — if the patient is alkalinized — to <strong>calcium phosphate precipitation</strong> in the tubules. This is why <strong>bicarbonate is risky here</strong>.</p>
+      </div>
+
+      <div class="diff-card red">
+        <h5>Hypocalcemia (Ca 6.8)</h5>
+        <p>Calcium is sequestered in damaged muscle. The result is usually <strong>asymptomatic</strong> and <strong>self-limited</strong>. <strong>Do not treat</strong> unless the patient has symptoms (tetany, seizures, prolonged QT) or severe hyperkalemia with EKG changes. Calcium administration risks <strong>rebound hypercalcemia</strong> during recovery.</p>
+      </div>
+
+      <div class="diff-card red">
+        <h5>High anion gap metabolic acidosis (HCO₃ 16)</h5>
+        <p>Release of organic acids and impaired renal excretion produce an anion gap acidosis. It usually improves with volume resuscitation and restored renal perfusion.</p>
+      </div>
+
+      <div class="diff-card red">
+        <h5>Hyperuricemia</h5>
+        <p>Uric acid is released from muscle nucleic acids. It contributes to cast formation and tubular injury. Treat with volume repletion; allopurinol is not typically used in acute rhabdo.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>The one treatment that helps everything</h5>
+        <p><strong>Aggressive isotonic saline</strong> improves renal perfusion, increases urine output, dilutes all the released solutes, and reduces cast formation. It is the unifying therapy for the entire syndrome.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE CREATININE 5.9</span>
+        <h5>"Cr 5.9 means it's time for dialysis"</h5>
+        <p>The high creatinine screams "renal replacement therapy." But dialysis has specific indications — refractory hyperkalemia, severe acidosis, volume overload, uremic complications — and <strong>none are present</strong>. The patient has <strong>not yet had a fluid challenge</strong>. Saline comes first.</p>
+        <div class="reframe"><strong>Beat it:</strong> Ask "has this patient been adequately volume-resuscitated?" If not, fluids first. Dialysis is a later decision.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE HYPERKALEMIA 5.7</span>
+        <h5>"K⁺ 5.7 needs calcium right now"</h5>
+        <p>Calcium is indicated for severe hyperkalemia <strong>with EKG changes</strong> (peaked T waves, widened QRS). This patient's EKG shows <strong>only sinus tachycardia with no ST/T changes</strong>. Calcium is not indicated — and giving it risks rebound hypercalcemia later.</p>
+        <div class="reframe"><strong>Beat it:</strong> Look at the EKG before giving calcium. No EKG changes = no calcium for hyperkalemia.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE BICARBONATE REFLEX</span>
+        <h5>"Alkalinize the urine to keep myoglobin soluble"</h5>
+        <p>Urinary alkalinization is a real strategy, but it is <strong>controversial and not first-line</strong>. In this patient, it is actively dangerous: bicarbonate lowers ionized calcium (he is already at 6.8) and promotes <strong>calcium phosphate precipitation</strong> when phosphate is 8.5.</p>
+        <div class="reframe"><strong>Beat it:</strong> Saline is the first step. Bicarbonate is an adjunct for selected patients, never the initial therapy.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · THE HYPO CALCIUM REFLEX</span>
+        <h5>"Ca 6.8 is low — give calcium"</h5>
+        <p>Hypocalcemia in rhabdomyolysis is <strong>expected</strong> and usually <strong>asymptomatic</strong>. It is caused by calcium sequestration in damaged muscle and typically self-corrects during recovery. Giving calcium causes rebound hypercalcemia and is <strong>not indicated</strong> unless there are symptoms or EKG changes.</p>
+        <div class="reframe"><strong>Beat it:</strong> Treat the patient, not the number. Asymptomatic hypocalcemia in rhabdo is watched, not treated.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE "MINIMAL FLUIDS" LINE</span>
+        <h5>"He has received minimal fluids" is a deliberate clue</h5>
+        <p>The stem explicitly states he has received <strong>minimal fluids</strong> and has produced only <strong>60 mL of urine in 3 hours</strong>. This is the writer telling you he is <strong>undervolumed and under-resuscitated</strong> — the setup for "give fluids now."</p>
+        <div class="reframe"><strong>Beat it:</strong> When the stem emphasizes minimal fluids and low urine output, the answer is almost always volume resuscitation.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE "3+ BLOOD" MISREAD</span>
+        <h5>"3+ blood on dipstick means hematuria"</h5>
+        <p>The dipstick is 3+ for blood, but microscopy shows only <strong>0–5 RBCs/HPF</strong>. This discrepancy is the classic signature of <strong>myoglobinuria</strong>: the heme is from free myoglobin, not intact red cells. The dark granular casts confirm the diagnosis.</p>
+        <div class="reframe"><strong>Beat it:</strong> Blood-positive dipstick + few RBCs = think myoglobin (or hemoglobin) — not glomerulonephritis.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Diagnose rhabdomyolysis</strong> from the CK, the blood-positive dipstick with few RBCs, and the dark granular casts.</li>
+          <li><strong>Recognize hypovolemia</strong> and the need for aggressive volume repletion.</li>
+          <li><strong>Know that isotonic saline is first-line</strong> — it flushes casts and dilutes myoglobin.</li>
+          <li><strong>Know the indications for dialysis</strong> in rhabdomyolysis (refractory hyperkalemia, severe acidosis, volume overload, uremia) — none met here.</li>
+          <li><strong>Know why bicarbonate is risky</strong> here: hypocalcemia and hyperphosphatemia.</li>
+          <li><strong>Know when to give calcium</strong>: symptomatic hypocalcemia or severe hyperkalemia with EKG changes.</li>
+          <li><strong>Interpret the dipstick/microscopy discrepancy</strong> as myoglobinuria, not hematuria.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card red" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about rhabdomyolysis test whether you can <strong>resist the urge to treat numbers</strong> and instead treat the physiology. A creatinine of 5.9 and a calcium of 6.8 look alarming, but the correct answer is the <strong>least glamorous intervention</strong>: aggressive isotonic saline. The order of operations — volume first, everything else second — is the point.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"CK high + blood on dipstick + few RBCs = rhabdo."</strong></li>
+        <li><strong>"Saline first, always."</strong> Volume repletion is the only intervention that helps every aspect of the syndrome.</li>
+        <li><strong>"Flush the tubules."</strong> Target urine output 200–300 mL/hr.</li>
+        <li><strong>"No EKG changes, no calcium."</strong> Treat symptoms, not the number.</li>
+        <li><strong>"Bicarbonate is a maybe, not a must."</strong> And it is risky with low Ca and high Phos.</li>
+        <li><strong>"Dialysis is a last resort, not a first step."</strong> Refractory hyperkalemia, acidosis, volume overload, uremia.</li>
+        <li><strong>"Asymptomatic hypocalcemia in rhabdo is watched, not treated."</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p>In <strong>rhabdomyolysis with myoglobinuric AKI</strong>, the first and most important treatment is <strong>aggressive volume repletion with isotonic saline</strong> — it restores renal perfusion, flushes casts, and dilutes myoglobin. <strong>Dialysis</strong> is reserved for refractory hyperkalemia, severe acidosis, volume overload, or uremia. <strong>Bicarbonate</strong> is controversial and risky with hypocalcemia and hyperphosphatemia. <strong>Calcium</strong> is only for symptomatic hypocalcemia or severe hyperkalemia with EKG changes.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A patient with CK 115,000, Cr 5.9, and urine output 60 mL/3 h has received minimal fluids. What is the most appropriate initial treatment?',
+    opts: [
+      { text: 'Rapid infusion of IV 0.9% saline', correct: true, explain: 'Aggressive isotonic saline restores perfusion, flushes casts, and dilutes myoglobin — the first-line treatment in rhabdomyolysis.' },
+      { text: 'Hemodialysis', correct: false, explain: 'Dialysis is reserved for refractory hyperkalemia, severe acidosis, volume overload, or uremia — none present here.' },
+      { text: 'Intravenous calcium infusion', correct: false, explain: 'Calcium is only indicated for symptomatic hypocalcemia or severe hyperkalemia with EKG changes.' }
+    ]
+  },
+  {
+    prompt: '2. What is the urinalysis hallmark of rhabdomyolysis?',
+    opts: [
+      { text: 'Blood-positive dipstick with few RBCs on microscopy', correct: true, explain: 'The heme is from myoglobin, not intact red cells, so the dipstick is positive but microscopy shows few RBCs.' },
+      { text: 'RBC casts', correct: false, explain: 'RBC casts indicate glomerulonephritis, not rhabdomyolysis.' },
+      { text: 'White cell casts', correct: false, explain: 'These suggest pyelonephritis or acute interstitial nephritis.' }
+    ]
+  },
+  {
+    prompt: '3. Why is bicarbonate infusion risky in this patient?',
+    opts: [
+      { text: 'It lowers ionized calcium and can precipitate calcium phosphate in the tubules', correct: true, explain: 'With Ca 6.8 and Phos 8.5, alkalinization risks symptomatic hypocalcemia and calcium phosphate precipitation.' },
+      { text: 'It causes hyperkalemia', correct: false, explain: 'Bicarbonate shifts potassium into cells, which lowers serum K⁺.' },
+      { text: 'It is nephrotoxic', correct: false, explain: 'Bicarbonate is not directly nephrotoxic, but it has these specific risks.' }
+    ]
+  },
+  {
+    prompt: '4. When is intravenous calcium indicated in rhabdomyolysis?',
+    opts: [
+      { text: 'Symptomatic hypocalcemia or severe hyperkalemia with EKG changes', correct: true, explain: 'Asymptomatic hypocalcemia is expected and self-limited; calcium is only for symptoms or EKG changes.' },
+      { text: 'Whenever calcium is below 7.0', correct: false, explain: 'Treat symptoms and EKG findings, not the number alone.' },
+      { text: 'Routinely in all patients', correct: false, explain: 'Calcium is not routine and risks rebound hypercalcemia.' }
+    ]
+  },
+  {
+    prompt: '5. Which finding would prompt hemodialysis in rhabdomyolysis?',
+    opts: [
+      { text: 'Refractory hyperkalemia or severe acidosis unresponsive to medical therapy', correct: true, explain: 'Dialysis is reserved for complications that cannot be managed medically.' },
+      { text: 'A creatinine above 5.0', correct: false, explain: 'A creatinine threshold alone is not an indication for dialysis.' },
+      { text: 'A CK above 100,000', correct: false, explain: 'CK level alone does not determine the need for dialysis.' }
+    ]
+  },
+  {
+    prompt: '6. Why is hypocalcemia common in rhabdomyolysis?',
+    opts: [
+      { text: 'Calcium is sequestered in damaged muscle cells', correct: true, explain: 'Damaged muscle takes up calcium, lowering serum levels. It usually self-corrects during recovery.' },
+      { text: 'The kidneys waste calcium', correct: false, explain: 'Renal calcium wasting is not the primary mechanism.' },
+      { text: 'Vitamin D deficiency', correct: false, explain: 'Vitamin D deficiency is chronic, not an acute rhabdomyolysis mechanism.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose hemodialysis?',
+    opts: [
+      { text: 'Anchoring on the creatinine of 5.9 without noticing the patient has not been fluid-challenged', correct: true, explain: 'Dialysis is premature before adequate volume resuscitation.' },
+      { text: 'Noticing the CK of 115,000', correct: false, explain: 'High CK supports rhabdomyolysis but does not by itself indicate dialysis.' },
+      { text: 'Noticing the dark granular casts', correct: false, explain: 'Casts support rhabdomyolysis, not dialysis.' }
+    ]
+  },
+  {
+    prompt: '8. What is the target urine output during saline resuscitation in rhabdomyolysis?',
+    opts: [
+      { text: '200–300 mL/hr (or 1–2 mL/kg/hr)', correct: true, explain: 'A brisk urine output flushes the tubules and dilutes myoglobin to prevent cast formation.' },
+      { text: '50 mL/hr', correct: false, explain: 'This is too low to flush casts effectively.' },
+      { text: '500–600 mL/hr', correct: false, explain: 'This is higher than necessary and risks volume overload.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronic Respiratory Alkalosis — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#d97706; /* Amber theme for Hepatology/Acid-Base */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fef3c7; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#b45309); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(217,119,6,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fef3c7;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Chronic Respiratory Alkalosis</h1>
+      <p>Hepatic Encephalopathy &amp; Central Hyperventilation</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>52-year-old man with end-stage liver disease, intubated for altered mental status due to hepatic encephalopathy. Vitals show tachypnea (RR 26) and borderline hypotension. Labs show a high-normal pH (7.44), low PCO2 (30), low bicarbonate (20), and a normal anion gap (10).</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">pH 7.44</span>
+      <span class="lab-chip abn">PCO2 30</span>
+      <span class="lab-chip abn">HCO3 20</span>
+      <span class="lab-chip">Anion Gap = 10</span>
+      <span class="lab-chip">RR 26</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Chronic Respiratory Alkalosis
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Central hyperventilation with appropriate renal compensation
+      </text>
+
+      <!-- Left: Primary Disorder -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#92400e">Primary Disorder</text>
+        
+        <!-- Liver Failure -->
+        <rect x="70" y="70" width="160" height="34" rx="8" fill="#fff" stroke="#d97706" stroke-width="2"/>
+        <text x="150" y="92" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#92400e">Liver Failure</text>
+        
+        <line x1="150" y1="104" x2="150" y2="126" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- Encephalopathy -->
+        <rect x="60" y="128" width="180" height="34" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="150" y="150" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#92400e">Hepatic Encephalopathy</text>
+        
+        <line x1="150" y1="162" x2="150" y2="184" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- Hyperventilation -->
+        <rect x="60" y="186" width="180" height="34" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="150" y="208" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#92400e">Central Hyperventilation</text>
+
+        <text x="150" y="260" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Excessive blowing off of CO2</text>
+        <text x="150" y="285" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">leads to a low PCO2.</text>
+
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#92400e">PCO2 = 30</text>
+      </g>
+
+      <!-- Middle: Compensation -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#075985">Compensation</text>
+        
+        <!-- Kidneys -->
+        <rect x="70" y="80" width="160" height="34" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="102" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#075985">Kidneys</text>
+        
+        <line x1="150" y1="114" x2="150" y2="136" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- Excrete HCO3 -->
+        <rect x="60" y="138" width="180" height="34" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="160" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#075985">Excrete Bicarbonate (HCO3)</text>
+
+        <text x="150" y="220" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Chronic compensation takes</text>
+        <text x="150" y="245" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">2-3 days to fully develop.</text>
+
+        <text x="150" y="290" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#075985">Expected HCO3 drop:</text>
+        <text x="150" y="315" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">4-5 mEq/L per 10 mmHg PCO2 drop</text>
+        <text x="150" y="340" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">24 - 4 = 20 (Appropriate)</text>
+      </g>
+
+      <!-- Right: The "Normal" pH Trap -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e293b">The Normal pH Trap</text>
+        
+        <rect x="40" y="80" width="220" height="60" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="105" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">pH = 7.44</text>
+        <text x="150" y="125" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Upper limit of normal</text>
+
+        <text x="150" y="180" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Do not assume normal</text>
+        <text x="150" y="205" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">acid-base status.</text>
+
+        <text x="150" y="250" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Always calculate the</text>
+        <text x="150" y="275" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#0f172a">Anion Gap</text>
+        
+        <rect x="40" y="295" width="220" height="40" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">132 - (102 + 20) = 10</text>
+
+        <text x="150" y="365" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">No Metabolic Acidosis</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#92400e">Correct Answer: Respiratory Alkalosis</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Normal pH with a low PCO2 and appropriately low HCO3.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">Respiratory Alkalosis</span></div>
+        <div class="row"><span class="k">Cause</span><span class="v" id="iVal2">Hepatic Encephalopathy</span></div>
+        <div class="row"><span class="k">Compensation</span><span class="v" id="iVal3">Chronic (↓ HCO3)</span></div>
+        <div class="row"><span class="k">Anion Gap</span><span class="v" id="iVal4">10 (Normal)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Features</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which acid-base disturbance is MOST likely present?</p>
+      <ul>
+        <li><strong>Patient:</strong> 52M with end-stage liver disease, intubated for hepatic encephalopathy. Tachypneic (RR 26).</li>
+        <li><strong>Labs:</strong> pH 7.44, pCO2 30, HCO3 20. Na 132, Cl 102. Anion Gap = 10.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Respiratory alkalosis</li>
+            <li>B. Metabolic alkalosis</li>
+            <li>C. Metabolic acidosis/respiratory alkalosis</li>
+            <li>D. Metabolic alkalosis/respiratory acidosis</li>
+            <li>E. Metabolic acidosis/metabolic alkalosis/respiratory alkalosis</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option A — Respiratory alkalosis.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: DIFFERENTIAL -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>A. Respiratory alkalosis</h5>
+        <p><strong>Correct.</strong> The patient has central hyperventilation from hepatic encephalopathy, causing a low PCO2 (30). The kidneys chronically compensate by excreting bicarbonate, bringing the HCO3 down to 20. This compensation maintains the pH at the upper limit of normal (7.44).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Metabolic alkalosis</h5>
+        <p>Metabolic alkalosis would present with an elevated HCO3 and a pH > 7.45. This patient has a low HCO3 (20) and a pH of 7.44.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Metabolic acidosis/respiratory alkalosis</h5>
+        <p>While respiratory alkalosis is present, there is no metabolic acidosis. The anion gap is normal (10), and the HCO3 of 20 is perfectly explained by chronic respiratory compensation.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Metabolic alkalosis/respiratory acidosis</h5>
+        <p>This is incorrect on both counts. The PCO2 is low (indicating respiratory alkalosis, not acidosis), and the HCO3 is low (not elevated).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Metabolic acidosis/metabolic alkalosis/respiratory alkalosis</h5>
+        <p>This is overly complex and incorrect. There is no evidence of metabolic acidosis (normal anion gap) or metabolic alkalosis (HCO3 is low).</p>
+      </div>
+    </div>
+    
+    <!-- TAB 3: FEATURES -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Key features of Chronic Respiratory Alkalosis</p>
+      <ul>
+        <li><strong>Pathophysiology:</strong> Hyperventilation (due to anxiety, pain, hypoxia, hepatic encephalopathy, or sepsis) decreases PCO2. The kidneys compensate by decreasing H+ secretion and reducing bicarbonate reabsorption.</li>
+        <li><strong>Compensation Formulas:</strong>
+          <ul>
+            <li><strong>Acute:</strong> HCO3 drops by 2 mEq/L for every 10 mmHg drop in PCO2.</li>
+            <li><strong>Chronic:</strong> HCO3 drops by 4-5 mEq/L for every 10 mmHg drop in PCO2.</li>
+          </ul>
+        </li>
+        <li><strong>Normal pH Trap:</strong> A normal or high-normal pH (like 7.44) does not mean normal acid-base status. A compensated respiratory alkalosis will have a pH near the upper limit of normal, but the PCO2 and HCO3 will both be low.</li>
+        <li><strong>Anion Gap:</strong> Always calculate the anion gap to rule out a concurrent high anion gap metabolic acidosis (which would be indicated by an elevated AG).</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Liver failure = hyperventilation = respiratory alkalosis."</strong></li>
+        <li><strong>"Low PCO2 + Low HCO3 + Normal pH = Compensated Respiratory Alkalosis."</strong></li>
+        <li><strong>"Chronic compensation drops HCO3 by 4-5 per 10 mmHg PCO2."</strong></li>
+        <li><strong>"Always check the Anion Gap!"</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>The "Normal" pH Trap:</strong> The ABIM frequently tests your ability to spot a compensated acid-base disorder. A pH of 7.44 is technically normal, but the low PCO2 (30) and low HCO3 (20) reveal an underlying primary respiratory alkalosis with renal compensation.</li>
+        <li><strong>Chronic vs. Acute Compensation:</strong> It is crucial to know the difference in expected bicarbonate drops.
+          <ul>
+            <li><strong>Acute Respiratory Alkalosis:</strong> Drop 2 mEq/L per 10 mmHg PCO2 drop (expected HCO3 here would be ~22).</li>
+            <li><strong>Chronic Respiratory Alkalosis:</strong> Drop 4-5 mEq/L per 10 mmHg PCO2 drop (expected HCO3 here is ~19-20). The patient's HCO3 of 20 fits chronic compensation perfectly.</li>
+          </ul>
+        </li>
+        <li><strong>Clinical Context:</strong> Hepatic encephalopathy is a classic cause of central hyperventilation. Other causes of chronic respiratory alkalosis include high altitude, pregnancy (progesterone-driven), and chronic hypoxia.</li>
+        <li><strong>Calculating the Anion Gap:</strong> The ABIM expects you to calculate the anion gap (132 - [102 + 20] = 10). A normal anion gap rules out a concurrent high anion gap metabolic acidosis.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Chronic respiratory alkalosis</strong> presents with a low PCO2 and a low bicarbonate due to renal compensation. The pH may be normal or high-normal, which can be misleading. Always calculate the anion gap to rule out a mixed metabolic acidosis.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the primary acid-base disorder in this patient with hepatic encephalopathy?',
+    opts: [
+      { text: 'Respiratory alkalosis', correct: true, explain: 'Central hyperventilation causes a low PCO2, leading to respiratory alkalosis.' },
+      { text: 'Metabolic acidosis', correct: false, explain: 'The anion gap is normal, and the HCO3 is low due to compensation.' },
+      { text: 'Metabolic alkalosis', correct: false, explain: 'HCO3 is low, not high.' }
+    ]
+  },
+  {
+    prompt: '2. What is the expected bicarbonate level in chronic respiratory alkalosis with a PCO2 of 30?',
+    opts: [
+      { text: '20 mEq/L', correct: true, explain: 'For chronic respiratory alkalosis, HCO3 drops by 4-5 mEq/L per 10 mmHg drop in PCO2. 24 - 4 = 20.' },
+      { text: '22 mEq/L', correct: false, explain: 'This would be expected in acute respiratory alkalosis (drop of 2 mEq/L).' },
+      { text: '24 mEq/L', correct: false, explain: 'This would mean no compensation.' }
+    ]
+  },
+  {
+    prompt: '3. What is the calculated anion gap for this patient? (Na 132, Cl 102, HCO3 20)',
+    opts: [
+      { text: '10', correct: true, explain: 'Anion Gap = 132 - (102 + 20) = 10. This is normal.' },
+      { text: '25', correct: false, explain: 'Miscalculation. 102 + 20 = 122, 132 - 122 = 10.' },
+      { text: '15', correct: false, explain: 'Miscalculation.' }
+    ]
+  },
+  {
+    prompt: '4. Why does the patient have a pH of 7.44 despite a respiratory alkalosis?',
+    opts: [
+      { text: 'Renal compensation has lowered the bicarbonate, bringing the pH near normal.', correct: true, explain: 'Chronic compensation by the kidneys reduces HCO3, which offsets the low PCO2 and raises the pH toward normal.' },
+      { text: 'The patient has a concurrent metabolic acidosis.', correct: false, explain: 'The normal anion gap rules this out.' },
+      { text: 'The PCO2 is actually normal.', correct: false, explain: 'The PCO2 is 30, which is low.' }
+    ]
+  },
+  {
+    prompt: '5. Which of the following is a classic cause of central hyperventilation and respiratory alkalosis?',
+    opts: [
+      { text: 'Hepatic encephalopathy', correct: true, explain: 'Hepatic encephalopathy stimulates the respiratory center, causing hyperventilation.' },
+      { text: 'COPD', correct: false, explain: 'COPD typically causes respiratory acidosis.' },
+      { text: 'Oversedation', correct: false, explain: 'Oversedation causes hypoventilation and respiratory acidosis.' }
+    ]
+  },
+  {
+    prompt: '6. What is the key danger of a "normal" pH in acid-base analysis?',
+    opts: [
+      { text: 'It can mask a compensated mixed disorder or a concurrent primary disorder.', correct: true, explain: 'A normal pH does not rule out acid-base abnormalities. Always check the PCO2, HCO3, and anion gap.' },
+      { text: 'It means the patient is healthy.', correct: false, explain: 'It may indicate a fully compensated disorder.' },
+      { text: 'It always indicates a metabolic acidosis.', correct: false, explain: 'It depends on the PCO2 and HCO3.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

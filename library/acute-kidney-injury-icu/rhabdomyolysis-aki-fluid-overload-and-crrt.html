@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhabdomyolysis AKI: Fluid Overload and CRRT — Board Review</title>
+<style>
+  /* ============================================================
+     BOARD REVIEW TEMPLATE — Amber theme
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b45309; --accent-soft:#fef3c7;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;
+    justify-content:space-between;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55; max-width:720px;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:var(--accent-soft); transition:background .2s ease;
+    touch-action:none;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer; flex-shrink:0; border:0;}
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px;
+    margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.note  { border-left-color: var(--accent); background: #fffbeb; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .illustration-grid { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+  .ill-box { flex: 1; min-width: 280px; border-radius: 16px; padding: 20px; text-align: center;
+    display: flex; flex-direction: column; justify-content: space-between; }
+  .ill-box.red { border: 3px solid #dc2626; background: #fef2f2; }
+  .ill-box.green { border: 3px solid #16a34a; background: #f0fdf4; }
+  .ill-box h3 { margin: 0 0 8px 0; font-size: 1.1rem; }
+  .ill-box.red h3 { color: #991b1b; }
+  .ill-box.green h3 { color: #166534; }
+  .ill-box svg { width: 100%; height: auto; max-height: 250px; margin: 4px 0 8px; }
+  .ill-text { font-size: 0.88rem; line-height: 1.5; }
+  .ill-box.red .ill-text { color: #991b1b; }
+  .ill-box.green .ill-text { color: #166534; }
+  .ill-text strong { display: block; font-weight: 800; margin-bottom: 4px; }
+  .ill-formula { font-family:"JetBrains Mono",monospace; font-size:0.74rem;
+    background:rgba(255,255,255,.75); border:1px solid rgba(0,0,0,.08);
+    border-radius:6px; padding:5px 8px; margin:6px 0 8px; display:inline-block; }
+  .ill-box.red .ill-formula { color:#991b1b; }
+  .ill-box.green .ill-formula { color:#166534; }
+  .ill-note { font-size:0.75rem; color:#64748b; margin-top:16px; line-height:1.5; }
+
+  .data-table{width:100%; border-collapse:collapse; font-size:.78rem; margin-top:18px;}
+  .data-table th,.data-table td{border:1px solid var(--line); padding:8px 9px; text-align:center;}
+  .data-table th{background:#f8fafc; font-weight:800; color:#0f172a; font-size:.75rem;}
+  .data-table td:first-child,.data-table th:first-child{text-align:left; font-weight:700;}
+  .data-table tr.hl{background:#f0fdf4;}
+  .data-table tr.hl td{font-weight:800; color:#166534;}
+  .data-table caption{caption-side:top; text-align:left;
+    font-size:.78rem; color:var(--muted); font-weight:700; padding-bottom:8px;}
+  .yes{color:#166534; font-weight:800;}
+  .no{color:#991b1b; font-weight:800;}
+
+  .alert{background:linear-gradient(135deg,var(--accent),#78350f); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(180,83,9,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0; line-height:1;}
+  .alert > div:last-child{min-width:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534; border-width:2px; font-weight:800;}
+  .opt.wrong{background:#fecaca; border:2px solid #b91c1c; color:#7f1d1d; font-weight:800;}
+  .opt[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px;}
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  .why-right{color:#166534;font-weight:700;margin-top:7px;}
+  .why-wrong{color:#991b1b;font-weight:700;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fbbf24;}
+
+  :root{color-scheme:light;--focus:#2563eb}
+  body.dark{--ink:#e2e8f0;--muted:#a7b5c8;--line:#334155;--bg:#0b1220;color-scheme:dark}
+  body.dark .stage,body.dark .case-strip,body.dark .unified-panel,body.dark .quiz,
+  body.dark .q,body.dark .info-float{background:#172235;color:#e2e8f0}
+  body.dark .case-strip p,body.dark .q p,body.dark .inner-content ul,
+  body.dark .tagline{color:#cbd5e1}
+  body.dark .inner-tab{background:#273449;color:#e2e8f0}
+  body.dark .inner-tab.active{background:var(--accent);color:white}
+  body.dark .opt{background:#233047;color:#e2e8f0}
+  body.dark .info-header{background:#65400d}
+  body.dark .info-header h4,body.dark .info-float .v{color:#fff}
+  body.dark .info-float .k{color:#cbd5e1}
+  body.dark .data-table th{background:#233047;color:#e2e8f0}
+  body.dark .data-table tr.hl{background:#14532d}
+  body.dark .data-table tr.hl td{color:#dcfce7}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tool-btn{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:600 .8rem inherit;cursor:pointer;color:#0f172a}
+  .quiz-status{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-weight:700;font-size:.88rem}
+  .quiz-status progress{flex:1;min-width:120px;accent-color:var(--accent);height:12px}
+  @media(max-width:600px){.wrap{padding:10px 9px 28px}.stage{padding:5px}
+    .info-float{position:relative;top:auto!important;left:auto!important;right:auto!important;
+      width:100%;max-width:100%;margin-top:8px}
+    .quiz{padding:16px}.unified-panel{padding:14px}.ill-box{min-width:0;width:100%}
+    .alert{padding:15px}.inner-tab{padding:8px 10px}
+    .data-table{font-size:.7rem}
+    .data-table th,.data-table td{padding:5px 4px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media print{.toolbar,.quiz,.info-float{display:none!important}body{background:#fff}
+    .inner-content{display:block!important;break-inside:avoid}.stage,.unified-panel{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>Rhabdomyolysis AKI: Fluid Overload and CRRT</h1>
+      <p>Board Review · Myoglobinuric AKI, Volume Status &amp; Modality Claims</p>
+    </div>
+    <div class="toolbar">
+      <span class="badge">Question 194</span>
+      <button class="tool-btn" id="themeToggle" type="button" aria-pressed="false">Dark mode</button>
+      <button class="tool-btn" type="button" onclick="window.print()">Print / PDF</button>
+    </div>
+  </header>
+
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>A <strong>36-year-old man</strong> with hypertension develops <strong>severe rhabdomyolysis</strong> after a <strong>type B aortic dissection</strong>. Seen on <strong>hospital day 4</strong> for AKI. Admission weight <strong>72 kg</strong>, now <strong>84 kg</strong>. BP <strong>102/60</strong>, CVP <strong>17 cm</strong>. Mechanically ventilated, FiO₂ 50%. On <strong>dopamine 2.5 µg/kg/min</strong>, no other vasopressors. Urine output <strong>400 mL/24 h</strong>. The intensivist requests <strong>CRRT for volume management</strong>.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">+12 kg · 16.7% overload</span>
+      <span class="lab-chip abn">Cr 4.4 (baseline 0.9)</span>
+      <span class="lab-chip abn">BUN 66</span>
+      <span class="lab-chip abn">K⁺ 5.5 · HCO₃ 19</span>
+      <span class="lab-chip abn">Phos 8.5</span>
+      <span class="lab-chip abn">CK 80,000</span>
+      <span class="lab-chip">UO 400 mL/24h</span>
+    </div>
+  </div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <text x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Rhabdomyolysis AKI: What Is Actually True?
+      </text>
+      <text x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        The defensible statement is about volume — 12 kg of fluid accumulation, not a modality claim
+      </text>
+
+      <!-- COLUMN 1: THE ANSWER -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">1. The Answer</text>
+
+        <rect x="30" y="62" width="240" height="76" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="90" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Fluid overload ↑</text>
+        <text x="150" y="112" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">risk of death</text>
+        <text x="150" y="130" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#475569">Observational, pediatric + adult</text>
+
+        <rect x="30" y="150" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="176" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">+12 kg on 72 kg</text>
+        <text x="150" y="198" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">≈ 16.7% overload</text>
+
+        <rect x="30" y="228" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="150" y="254" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">The only supported claim</text>
+        <text x="150" y="276" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">among the five options</text>
+
+        <text x="150" y="326" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Volume status predicts</text>
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">outcome — the modality</text>
+        <text x="150" y="374" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">debate does not.</text>
+      </g>
+
+      <!-- COLUMN 2: THE TRAPS -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">2. The Traps</text>
+
+        <rect x="30" y="56" width="240" height="58" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="76" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">A · CVVH beats CVVHD</text>
+        <text x="150" y="94" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">Some myoglobin removal, but no</text>
+        <text x="150" y="106" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">modality shortens AKI</text>
+
+        <rect x="30" y="122" width="240" height="58" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="142" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">C · Start RRT at BUN &lt; 60</text>
+        <text x="150" y="160" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">Insufficient evidence that timing</text>
+        <text x="150" y="172" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">lowers mortality</text>
+
+        <rect x="30" y="188" width="240" height="58" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="208" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">D · SLED better for phosphate</text>
+        <text x="150" y="226" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">CRRT removes phosphate well;</text>
+        <text x="150" y="238" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">&gt;80% become hypophosphatemic</text>
+
+        <rect x="30" y="254" width="240" height="58" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="274" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">E · Will stay dialysis-dependent</text>
+        <text x="150" y="292" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">Young, normal baseline, no</text>
+        <text x="150" y="304" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">comorbidity → should recover</text>
+
+        <text x="150" y="342" text-anchor="middle" font-family="Arial" font-size="12.5" fill="#475569">Four plausible-sounding</text>
+        <text x="150" y="362" text-anchor="middle" font-family="Arial" font-size="12.5" fill="#475569">assertions — none is</text>
+        <text x="150" y="382" text-anchor="middle" font-family="Arial" font-size="12.5" fill="#475569">established.</text>
+      </g>
+
+      <!-- COLUMN 3: WHY -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#075985">3. His Numbers</text>
+
+        <rect x="30" y="62" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Arial" font-size="13.5" font-weight="700" fill="#075985">CVP 17 cm</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#475569">Venous congestion, not hypovolemia</text>
+
+        <rect x="30" y="142" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="168" text-anchor="middle" font-family="Arial" font-size="13.5" font-weight="700" fill="#075985">UO 400 mL / 24 h</text>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#475569">Oliguric — cannot offload volume</text>
+
+        <rect x="30" y="222" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="248" text-anchor="middle" font-family="Arial" font-size="13.5" font-weight="700" fill="#075985">K⁺ 5.5 · HCO₃ 19 · Phos 8.5</text>
+        <text x="150" y="270" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#475569">Indications for renal replacement</text>
+
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">CRRT is reasonable — but for</text>
+        <text x="150" y="344" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">volume and metabolic control,</text>
+        <text x="150" y="368" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">not for "washing out myoglobin."</text>
+      </g>
+
+      <!-- ANSWER BAR -->
+      <rect x="150" y="640" width="900" height="80" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <text x="600" y="672" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#78350f">Correct Answer: B. Fluid overload is associated with increased risk of death</text>
+      <text x="600" y="698" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#475569">Observational studies in pediatric and adult patients link fluid overload at dialysis initiation to increased mortality.</text>
+    </svg>
+
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Rhabdo AKI Summary</h4>
+        <button type="button" class="toggle-btn" id="toggleBtn" aria-expanded="true" onclick="togglePanel(event)">▲ Hide</button>
+      </div>
+      <div class="info-body">
+        <div class="row"><span class="k">Weight</span><span class="v">72 → 84 kg (+16.7%)</span></div>
+        <div class="row"><span class="k">CVP</span><span class="v">17 cm</span></div>
+        <div class="row"><span class="k">CK</span><span class="v">80,000 U/L</span></div>
+        <div class="row"><span class="k">Myoglobin removal</span><span class="v">Not shown to help</span></div>
+        <div class="row"><span class="k">Supported claim</span><span class="v">Overload → death risk</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs" role="tablist" aria-label="Teaching topics">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab-ill', event)">🖼️ Illustration</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is correct?</p>
+      <ul>
+        <li><strong>Patient:</strong> 36M, hypertension, severe rhabdomyolysis after type B aortic dissection. Day 4 AKI. 72 → 84 kg. BP 102/60, CVP 17. Ventilated, FiO₂ 50%. Dopamine 2.5 µg/kg/min. UO 400 mL/24 h. BUN 66, Cr 4.4 (baseline 0.9), K⁺ 5.5, HCO₃ 19, Phos 8.5, CK 80,000.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. CVVH is preferable to CVVHD to shorten myoglobinuric AKI</li>
+            <li>B. The degree of fluid overload is associated with increased risk of death</li>
+            <li>C. Initiating RRT when BUN is &lt;60 mg/dL decreases mortality</li>
+            <li>D. SLED is preferable to CRRT for phosphate removal</li>
+            <li>E. His renal failure indicates he will be dialysis dependent</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option B.</li>
+      </ul>
+    </div>
+
+    <!-- ILLUSTRATION: subject-specific myoglobin sieving + fluid overload risk -->
+    <div class="inner-content" id="tab-ill">
+      <p class="tagline">Why myoglobin removal doesn't shorten AKI — and why volume overload does matter</p>
+
+      <div class="illustration-grid">
+
+        <!-- LEFT: the modality claims -->
+        <div class="ill-box red">
+          <h3>Modality claims that don't hold</h3>
+
+          <svg viewBox="0 0 300 230" xmlns="http://www.w3.org/2000/svg" role="img"
+               aria-label="Cross-section of a high-flux dialysis membrane with small pores; small solute molecules pass through while large myoglobin molecules are reflected back, illustrating a low sieving coefficient; below, a crossed-out stopwatch indicates no modality shortens AKI">
+            <text x="150" y="12" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#991b1b">Conventional high-flux membrane</text>
+
+            <!-- blood side -->
+            <rect x="18" y="24" width="264" height="34" rx="4" fill="#fef2f2" stroke="#fecaca" stroke-width="1.2"/>
+            <text x="26" y="36" font-family="Arial" font-size="6.5" fill="#991b1b">blood side</text>
+
+            <!-- membrane -->
+            <rect x="18" y="62" width="264" height="16" fill="#fca5a5" stroke="#b91c1c" stroke-width="1.2"/>
+            <g fill="#7f1d1d">
+              <rect x="34" y="62" width="6" height="16"/>
+              <rect x="70" y="62" width="6" height="16"/>
+              <rect x="106" y="62" width="6" height="16"/>
+              <rect x="142" y="62" width="6" height="16"/>
+              <rect x="178" y="62" width="6" height="16"/>
+              <rect x="214" y="62" width="6" height="16"/>
+              <rect x="250" y="62" width="6" height="16"/>
+            </g>
+            <text x="150" y="90" text-anchor="middle" font-family="Arial" font-size="6.5" font-weight="700" fill="#991b1b">pores ~ small solute size</text>
+
+            <!-- large myoglobin reflected -->
+            <circle cx="52" cy="46" r="9" fill="#7f1d1d" opacity=".85"/>
+            <circle cx="118" cy="44" r="9" fill="#7f1d1d" opacity=".85"/>
+            <circle cx="184" cy="46" r="9" fill="#7f1d1d" opacity=".85"/>
+            <circle cx="244" cy="44" r="9" fill="#7f1d1d" opacity=".85"/>
+            <text x="52" y="49" text-anchor="middle" font-family="Arial" font-size="4.6" font-weight="700" fill="#fff">Mb</text>
+            <text x="118" y="47" text-anchor="middle" font-family="Arial" font-size="4.6" font-weight="700" fill="#fff">Mb</text>
+            <text x="184" y="49" text-anchor="middle" font-family="Arial" font-size="4.6" font-weight="700" fill="#fff">Mb</text>
+            <text x="244" y="47" text-anchor="middle" font-family="Arial" font-size="4.6" font-weight="700" fill="#fff">Mb</text>
+
+            <!-- reflected arrows -->
+            <path d="M52,32 L52,24" stroke="#b91c1c" stroke-width="1.6" marker-end="none"/>
+            <path d="M118,31 L118,23" stroke="#b91c1c" stroke-width="1.6"/>
+            <path d="M184,32 L184,24" stroke="#b91c1c" stroke-width="1.6"/>
+            <path d="M244,31 L244,23" stroke="#b91c1c" stroke-width="1.6"/>
+            <text x="150" y="20" text-anchor="middle" font-family="Arial" font-size="6.5" font-weight="700" fill="#991b1b">myoglobin (17.8 kDa) mostly reflected</text>
+
+            <!-- dialysate side -->
+            <rect x="18" y="84" width="264" height="30" rx="4" fill="#fff" stroke="#fecaca" stroke-width="1.2"/>
+            <text x="26" y="96" font-family="Arial" font-size="6.5" fill="#475569">dialysate side</text>
+            <circle cx="70" cy="104" r="3" fill="#94a3b8"/>
+            <circle cx="120" cy="102" r="3" fill="#94a3b8"/>
+            <circle cx="170" cy="106" r="3" fill="#94a3b8"/>
+            <circle cx="220" cy="103" r="3" fill="#94a3b8"/>
+            <text x="150" y="122" text-anchor="middle" font-family="Arial" font-size="6.5" fill="#475569">small solutes (urea, K⁺, phosphate) pass</text>
+
+            <!-- sieving coefficient box -->
+            <rect x="18" y="132" width="264" height="24" rx="4" fill="#fff" stroke="#b91c1c" stroke-width="1.4"/>
+            <text x="150" y="142" text-anchor="middle" font-family="Arial" font-size="7" font-weight="800" fill="#991b1b">sieving coefficient for myoglobin: LOW</text>
+            <text x="150" y="152" text-anchor="middle" font-family="Arial" font-size="6.5" fill="#475569">super high-flux membranes clear more — case reports only</text>
+
+            <!-- timing crossed out -->
+            <rect x="18" y="164" width="264" height="26" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+            <text x="30" y="181" font-family="Arial" font-size="7.5" font-weight="700" fill="#991b1b">Earlier RRT (BUN &lt; 60) lowers mortality?</text>
+            <line x1="250" y1="168" x2="274" y2="186" stroke="#b91c1c" stroke-width="2.4"/>
+            <line x1="274" y1="168" x2="250" y2="186" stroke="#b91c1c" stroke-width="2.4"/>
+
+            <!-- no shortening -->
+            <text x="150" y="208" text-anchor="middle" font-family="Arial" font-size="8" font-weight="800" fill="#991b1b">No RRT modality shortens myoglobinuric AKI</text>
+            <text x="150" y="222" text-anchor="middle" font-family="Arial" font-size="7" fill="#475569">CVVH vs CVVHD vs SLED — none is proven superior for this</text>
+          </svg>
+
+          <div class="ill-formula">low sieving · no modality shortens AKI · timing unproven</div>
+
+          <div class="ill-text">
+            <strong>Removing myoglobin is not the same as treating the kidney</strong>
+            Conventional high-flux membranes clear little myoglobin, and no modality has been shown to shorten or prevent the AKI of rhabdomyolysis.
+          </div>
+        </div>
+
+        <!-- RIGHT: fluid overload risk -->
+        <div class="ill-box green">
+          <h3>What is supported: volume matters</h3>
+
+          <svg viewBox="0 0 300 230" xmlns="http://www.w3.org/2000/svg" role="img"
+               aria-label="Bar chart showing weight rising from 72 kg at admission to 84 kg now, representing 16.7 percent fluid overload, with an arrow indicating increased risk of death; below, a phosphate panel showing that more than 80 percent of CRRT patients develop hypophosphatemia requiring supplementation">
+            <text x="150" y="12" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#166534">Fluid accumulation at dialysis initiation</text>
+
+            <!-- weight bars -->
+            <line x1="40" y1="118" x2="196" y2="118" stroke="#94a3b8" stroke-width="1.4"/>
+            <rect x="56" y="72" width="34" height="46" rx="3" fill="#bbf7d0" stroke="#15803d" stroke-width="1.4"/>
+            <rect x="118" y="34" width="34" height="84" rx="3" fill="#16a34a" stroke="#14532d" stroke-width="1.4"/>
+
+            <text x="73" y="66" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="800" fill="#166534">72 kg</text>
+            <text x="135" y="28" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="800" fill="#14532d">84 kg</text>
+            <text x="73" y="130" text-anchor="middle" font-family="Arial" font-size="6.5" fill="#475569">admission</text>
+            <text x="135" y="130" text-anchor="middle" font-family="Arial" font-size="6.5" fill="#475569">day 4</text>
+
+            <!-- delta bracket -->
+            <line x1="162" y1="34" x2="162" y2="72" stroke="#b91c1c" stroke-width="1.6"/>
+            <line x1="158" y1="34" x2="166" y2="34" stroke="#b91c1c" stroke-width="1.6"/>
+            <line x1="158" y1="72" x2="166" y2="72" stroke="#b91c1c" stroke-width="1.6"/>
+            <text x="186" y="50" font-family="Arial" font-size="8" font-weight="800" fill="#991b1b">+12 kg</text>
+            <text x="186" y="62" font-family="Arial" font-size="7.5" font-weight="800" fill="#991b1b">16.7%</text>
+
+            <!-- risk arrow -->
+            <line x1="222" y1="112" x2="222" y2="40" stroke="#b91c1c" stroke-width="3"/>
+            <polygon points="215,40 229,40 222,26" fill="#b91c1c"/>
+            <text x="252" y="52" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="800" fill="#991b1b">risk of</text>
+            <text x="252" y="64" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="800" fill="#991b1b">death ↑</text>
+
+            <text x="150" y="148" text-anchor="middle" font-family="Arial" font-size="8" font-weight="800" fill="#166534">Overload at RRT initiation → ↑ mortality</text>
+            <text x="150" y="160" text-anchor="middle" font-family="Arial" font-size="6.8" fill="#475569">observational data, pediatric and adult</text>
+
+            <!-- phosphate panel -->
+            <rect x="18" y="170" width="264" height="52" rx="5" fill="#fff" stroke="#15803d" stroke-width="1.4"/>
+            <text x="150" y="182" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="800" fill="#166534">CRRT clears phosphate well</text>
+            <text x="150" y="194" text-anchor="middle" font-family="Arial" font-size="7" fill="#475569">&gt;80% of CRRT patients become hypophosphatemic</text>
+            <text x="150" y="206" text-anchor="middle" font-family="Arial" font-size="7" fill="#475569">and require phosphate supplementation</text>
+            <text x="150" y="217" text-anchor="middle" font-family="Arial" font-size="6.8" font-weight="700" fill="#166534">→ SLED is not the better choice for phosphate</text>
+          </svg>
+
+          <div class="ill-formula">+12 kg / 72 kg = 16.7% overload → ↑ death risk</div>
+
+          <div class="ill-text">
+            <strong>Volume is the defensible variable</strong>
+            Fluid overload at the time dialysis begins is associated with increased mortality — and CRRT already handles phosphate well.
+          </div>
+        </div>
+
+      </div>
+
+      <table class="data-table">
+        <caption>The five options, checked against the evidence</caption>
+        <thead>
+          <tr>
+            <th scope="col">Option</th>
+            <th scope="col">Claim</th>
+            <th scope="col">Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>A</td>
+            <td>CVVH beats CVVHD for shortening myoglobinuric AKI</td>
+            <td class="no">False — some myoglobin removal occurs, but no modality shortens or prevents the AKI</td>
+          </tr>
+          <tr class="hl">
+            <td>B</td>
+            <td>Fluid overload is associated with increased risk of death</td>
+            <td class="yes">True — observational studies in pediatric and adult patients</td>
+          </tr>
+          <tr>
+            <td>C</td>
+            <td>Starting RRT at BUN &lt; 60 lowers mortality</td>
+            <td class="no">False — insufficient evidence for any timing strategy</td>
+          </tr>
+          <tr>
+            <td>D</td>
+            <td>SLED is better than CRRT for phosphate removal</td>
+            <td class="no">False — CRRT removes phosphate well; &gt;80% develop hypophosphatemia</td>
+          </tr>
+          <tr>
+            <td>E</td>
+            <td>He will remain dialysis dependent</td>
+            <td class="no">False — young, normal baseline function, no comorbidities → recovery expected</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="ill-note">
+        <strong>The question is testing epistemic humility.</strong> Three of the four wrong options describe physiologically plausible maneuvers — clear the myoglobin, start dialysis earlier, switch to a more efficient modality. Each sounds like it should help. None is supported. The one statement that is supported is the observational association between <strong>fluid overload at dialysis initiation and death</strong> — and this patient carries 12 kg of accumulated fluid (≈16.7% of admission weight), a CVP of 17 cm, and 400 mL of urine output per day. CRRT for volume management is reasonable; the reason is volume, not myoglobin clearance.
+      </p>
+    </div>
+
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The “Volume Is the Proven Variable” Rule</p>
+      <ul>
+        <li><strong>The Setup:</strong> A young man with rhabdomyolysis from an aortic dissection is now 12 kg heavier, oliguric, and volume-overloaded. The intensivist wants CRRT. Five statements are offered — four of them about modality and timing, one about volume.</li>
+        <li><strong>The Intuition Trap:</strong> The physiology of rhabdomyolysis is myoglobin-driven, so clearing myoglobin feels like the right target — and CVVH with high-flux membranes does remove some. Starting dialysis “before the numbers get worse” sounds like good critical care. SLED sounds more efficient than CRRT. And severe AKI with a creatinine of 4.4 feels permanent.</li>
+        <li><strong>The Answer:</strong> <strong>Fluid overload is associated with increased risk of death.</strong> In observational studies in pediatric and adult patients, <strong>fluid overload at the time of dialysis initiation has been associated with increased risk of death</strong>.</li>
+        <li><strong>Why not A:</strong> CRRT with conventional high-flux membranes may remove some myoglobin, but the <strong>sieving coefficients remain low</strong>. Isolated case reports show higher myoglobin clearance with super high-flux membranes — but <strong>no RRT modality has shown that removing myoglobin shortens or prevents the AKI</strong>.</li>
+        <li><strong>Why not C:</strong> There is <strong>insufficient evidence</strong> to support any management approach for the timing of RRT as associated with decreased mortality.</li>
+        <li><strong>Why not D:</strong> There are <strong>insufficient data</strong> to support SLED over CRRT for phosphate. In fact, CRRT is effective at removing phosphate — <strong>more than 80% of patients on CRRT develop hypophosphatemia and require phosphate supplementation</strong>.</li>
+        <li><strong>Why not E:</strong> Given his <strong>normal baseline kidney function, young age, and lack of significant comorbidities</strong>, he should recover kidney function and be dialysis independent.</li>
+        <li><strong>The Bottom Line:</strong> When four options describe unproven refinements and one describes a documented prognostic association, the documented association is the answer.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>B. The patient's degree of fluid overload is associated with an increased risk of death</h5>
+        <p><strong>Correct.</strong> Observational studies in pediatric and adult patients have shown that fluid overload at the time of dialysis initiation is associated with increased risk of death. With 12 kg of gain on a 72 kg baseline, a CVP of 17 cm, and 400 mL of urine output per 24 hours, this patient is substantially overloaded — making the prognostic statement both true and clinically relevant.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. CVVH is preferable to CVVHD to shorten the course of myoglobinuric AKI</h5>
+        <p>Incorrect. CRRT with conventional high-flux membranes may remove some myoglobin, but the <strong>sieving coefficients remain low</strong>. Super high-flux membranes clear more in isolated case reports, but <strong>no RRT modality has been shown to shorten or prevent the course of AKI from rhabdomyolysis</strong>. The choice of modality should be driven by hemodynamics and volume needs, not by a myoglobin-clearance claim.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Initiating RRT when the BUN is less than 60 mg/dL is associated with decreased mortality</h5>
+        <p>Incorrect. There is <strong>insufficient evidence</strong> to support any management approach for the timing of RRT as associated with decreased mortality. Early-versus-late initiation trials have not demonstrated a survival benefit from a specific BUN threshold.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Sustained low efficiency dialysis is preferable to CRRT for phosphate removal</h5>
+        <p>Incorrect. There are <strong>insufficient data</strong> to support this. CRRT is in fact effective at removing phosphate — so effective that <strong>more than 80% of patients on CRRT develop hypophosphatemia and require phosphate supplementation</strong>. That makes phosphate an argument for monitoring and repletion, not for choosing SLED.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. The patient's degree of renal failure indicates he will be dialysis dependent</h5>
+        <p>Incorrect. Given his <strong>normal baseline kidney function</strong> (creatinine 0.9 with normal urinalysis), <strong>young age</strong>, and <strong>lack of significant comorbidities</strong>, he should recover kidney function and be dialysis independent. A creatinine of 4.4 in acute rhabdomyolysis is not a prognosis of permanent failure — acute tubular injury from myoglobin is typically reversible.</p>
+      </div>
+    </div>
+
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Volume is the proven variable — modality is the debate.”</strong></li>
+        <li><strong>“Myoglobin is big; the pores are small.”</strong></li>
+        <li><strong>“No membrane shortens rhabdo AKI.”</strong></li>
+        <li><strong>“Timing of RRT: no mortality benefit proven.”</strong></li>
+        <li><strong>“CRRT eats phosphate — &gt;80% need repletion.”</strong></li>
+        <li><strong>“Young + normal baseline + no comorbidity = recovery.”</strong></li>
+        <li><strong>“+12 kg on 72 kg = 16.7% overload = risk.”</strong></li>
+        <li><strong>“Four plausible maneuvers, one documented association.”</strong></li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>Supported statement:</strong> Fluid overload at dialysis initiation is associated with increased risk of death — demonstrated in observational studies in both pediatric and adult patients.</li>
+        <li><strong>Myoglobin clearance:</strong> Conventional high-flux membranes have low sieving coefficients for myoglobin; super high-flux membranes clear more in case reports, but <strong>no modality has been shown to shorten or prevent rhabdomyolysis-associated AKI</strong>.</li>
+        <li><strong>RRT timing:</strong> Insufficient evidence that any specific timing strategy (including a BUN threshold of 60 mg/dL) reduces mortality.</li>
+        <li><strong>Phosphate:</strong> CRRT removes phosphate effectively; >80% of patients develop hypophosphatemia and require supplementation — so SLED is not preferred for phosphate removal.</li>
+        <li><strong>Renal recovery:</strong> Normal baseline function, young age, and absence of comorbidity predict recovery and dialysis independence in myoglobinuric AKI.</li>
+        <li><strong>Indications for RRT here:</strong> Refractory hyperkalemia (5.5 and rising), metabolic acidosis (HCO₃ 19), hyperphosphatemia (8.5), oliguria with volume overload, and uremia — not myoglobin clearance.</li>
+        <li><strong>Rhabdomyolysis pathophysiology:</strong> Myoglobin causes direct tubular toxicity, cast obstruction, and renal vasoconstriction; the initial management priority is aggressive volume repletion to prevent AKI, not extracorporeal myoglobin removal after it develops.</li>
+        <li><strong>Volume assessment:</strong> Weight change relative to baseline, cumulative fluid balance, CVP, and urine output together quantify overload — here 12 kg (~16.7%) with CVP 17 cm and 400 mL/day output.</li>
+        <li><strong>Compartment consideration:</strong> In aortic dissection, also consider renal artery involvement, and note that dopamine at 2.5 µg/kg/min is a renal-dose infusion with no proven benefit for AKI prevention.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Physiology &amp; Management</p>
+
+      <div class="diff-card note">
+        <h5>🧬 Why Myoglobin Damages the Kidney</h5>
+        <p>Rhabdomyolysis releases myoglobin into plasma, where it is filtered by the glomerulus and delivered to the proximal tubule. There, three mechanisms converge: <strong>direct tubular epithelial toxicity</strong> from heme-mediated oxidative injury, <strong>cast formation</strong> with tubular obstruction (worsened by acidic urine and low flow), and <strong>renal vasoconstriction</strong> with reduced renal perfusion. Volume depletion amplifies all three, which is why early aggressive isotonic fluid resuscitation is the intervention that actually prevents AKI. Once established, the injury is acute tubular necrosis — typically reversible if the patient survives the underlying illness.</p>
+      </div>
+
+      <div class="diff-card note">
+        <h5>📊 Why "Washing Out Myoglobin" Doesn't Work</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>Molecular size:</strong> Myoglobin is ~17.8 kDa. Conventional high-flux dialyzers have limited permeability in this range, so <strong>sieving coefficients remain low</strong>.</li>
+          <li><strong>Membrane advances:</strong> Super high-flux membranes achieve higher myoglobin clearance, but only in <strong>isolated case reports</strong> — not in trials with clinical endpoints.</li>
+          <li><strong>The missing link:</strong> Even if myoglobin could be removed efficiently, no study has shown that doing so <strong>shortens or prevents</strong> the AKI. The injury cascade is already underway, and the tubules must regenerate regardless.</li>
+          <li><strong>Practical conclusion:</strong> Choose the modality based on hemodynamics, volume control, and metabolic needs — not on a myoglobin-clearance rationale.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>💊 Practical Management of This Patient</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>Recognize CRRT indications:</strong> Oliguria with volume overload (12 kg, CVP 17), hyperkalemia (5.5), acidosis (HCO₃ 19), hyperphosphatemia (8.5), and uremia (BUN 66).</li>
+          <li><strong>Use CRRT for gentle volume removal:</strong> His BP is 102/60 on dopamine — intermittent HD risks hemodynamic instability; CRRT provides gradual ultrafiltration and metabolic control.</li>
+          <li><strong>Expect hypophosphatemia:</strong> With a phosphate of 8.5 before CRRT, anticipate a steep fall during treatment and replete proactively — >80% of CRRT patients become hypophosphatemic.</li>
+          <li><strong>Monitor potassium closely:</strong> Dialysate potassium prescription and frequent checks are essential during the catabolic phase of rhabdomyolysis.</li>
+          <li><strong>Do not rely on dopamine for renal protection:</strong> Low-dose dopamine has no proven benefit for AKI prevention or recovery and is not a substitute for volume and RRT management.</li>
+          <li><strong>Address the underlying cause:</strong> Ongoing muscle injury from the aortic dissection, compartment syndrome, or ischemia must be controlled — otherwise myoglobin continues to be released.</li>
+          <li><strong>Expect recovery:</strong> Counsel the family that with his normal baseline function and young age, renal recovery with dialysis independence is the expected outcome.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>⚠️ Interpretation Caveat</h5>
+        <p>The fluid-overload–mortality association is <strong>observational</strong>, not randomized — sicker patients accumulate more fluid, so causality is uncertain. That nuance does not undermine the exam answer: it is the only statement among the five that is actually supported. In clinical practice, the association still drives behavior — because the intervention (careful volume removal) is low-risk and the signal is consistent across pediatric and adult cohorts. Also note that weight-based fluid overload percentages depend on a reliable baseline weight; in this case the admission weight of 72 kg is available, which is what makes the 16.7% figure interpretable.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>The only supported statement is that fluid overload at dialysis initiation is associated with increased risk of death.</strong> Conventional high-flux membranes have low sieving coefficients for myoglobin, and <strong>no RRT modality has been shown to shorten myoglobinuric AKI</strong>. There is <strong>insufficient evidence</strong> that any RRT timing strategy reduces mortality, and CRRT already removes phosphate so effectively that <strong>&gt;80% of patients become hypophosphatemic</strong>. Given his <strong>normal baseline function, young age, and lack of comorbidity</strong>, he should recover and be dialysis independent.</p>
+    </div>
+  </div>
+
+  <p style="font-size:.82rem;color:var(--muted);margin:12px 4px">Educational use only. This is not medical advice. Management of rhabdomyolysis-associated AKI requires aggressive early volume resuscitation, monitoring for hyperkalemia, acidosis, and hyperphosphatemia, and individualized RRT modality selection based on hemodynamics and volume status. The fluid-overload–mortality association is observational; decisions about ultrafiltration targets must balance volume removal against hemodynamic tolerance.</p>
+
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-status">
+      <span id="quizScore" aria-live="polite">Score: 0 / 6</span>
+      <progress id="quizProgress" value="0" max="6" aria-label="Questions answered"></progress>
+      <button type="button" class="tool-btn" id="resetQuiz">Try again</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+const quizData = [
+  {
+    prompt: '1. Which statement about this patient with rhabdomyolysis-associated AKI is supported by the evidence?',
+    opts: [
+      { text: 'Fluid overload at dialysis initiation is associated with increased risk of death', correct: true,  explain: 'Observational studies in pediatric and adult patients link fluid overload at dialysis initiation to increased mortality.' },
+      { text: 'CVVH is superior to CVVHD for shortening myoglobinuric AKI',                      correct: false, explain: 'No modality has been shown to shorten or prevent rhabdomyolysis-associated AKI.' },
+      { text: 'Starting RRT at a BUN below 60 mg/dL reduces mortality',                           correct: false, explain: 'There is insufficient evidence that any timing strategy reduces mortality.' }
+    ]
+  },
+  {
+    prompt: '2. Why does conventional high-flux CRRT remove little myoglobin?',
+    opts: [
+      { text: 'Myoglobin is large (~17.8 kDa), so sieving coefficients remain low', correct: true,  explain: 'Conventional high-flux membranes have limited permeability for myoglobin; super high-flux membranes clear more, but only in case reports.' },
+      { text: 'Myoglobin is tightly bound to albumin',                               correct: false, explain: 'Myoglobin is not primarily albumin-bound; the issue is molecular size relative to membrane pores.' },
+      { text: 'Myoglobin is not filtered by the kidney',                             correct: false, explain: 'It is filtered and causes proximal tubular toxicity — that is central to the pathophysiology.' }
+    ]
+  },
+  {
+    prompt: '3. What happens to phosphate during CRRT in this patient?',
+    opts: [
+      { text: 'It is removed effectively; >80% of CRRT patients develop hypophosphatemia and need supplementation', correct: true,  explain: 'CRRT clears phosphate well, making hypophosphatemia common and repletion necessary.' },
+      { text: 'It is poorly cleared, so SLED is preferred',                                                         correct: false, explain: 'Insufficient data support SLED over CRRT for phosphate; CRRT clears it effectively.' },
+      { text: 'It is unaffected by CRRT',                                                                            correct: false, explain: 'Phosphate is dialyzable and falls substantially on CRRT.' }
+    ]
+  },
+  {
+    prompt: '4. What is the expected renal prognosis for this patient?',
+    opts: [
+      { text: 'Recovery with dialysis independence, given normal baseline function, young age, and no comorbidity', correct: true,  explain: 'These features predict recovery of kidney function after myoglobinuric AKI.' },
+      { text: 'Permanent dialysis dependence because creatinine reached 4.4',                                        correct: false, explain: 'The peak creatinine does not determine prognosis; acute tubular injury is typically reversible.' },
+      { text: 'Progression to CKD requiring transplant',                                                             correct: false, explain: 'Not expected given his baseline and clinical profile.' }
+    ]
+  },
+  {
+    prompt: '5. Which findings in this patient are indications for renal replacement therapy?',
+    opts: [
+      { text: 'Oliguria with volume overload, hyperkalemia, acidosis, hyperphosphatemia, and uremia', correct: true,  explain: 'These are standard indications; CRRT suits his hemodynamic profile.' },
+      { text: 'A creatine kinase of 80,000 U/L alone',                                                correct: false, explain: 'CK level alone is not an indication for RRT.' },
+      { text: 'A CVP of 17 cm alone',                                                                  correct: false, explain: 'CVP reflects volume status but is not itself an RRT indication.' }
+    ]
+  },
+  {
+    prompt: '6. What is the role of low-dose dopamine in this patient?',
+    opts: [
+      { text: 'No proven renal benefit — it is not a substitute for volume and RRT management', correct: true,  explain: 'Low-dose dopamine has not been shown to prevent or reverse AKI.' },
+      { text: 'It reliably improves renal recovery',                                            correct: false, explain: 'No proven benefit for renal outcomes.' },
+      { text: 'It is the preferred agent for myoglobin clearance',                               correct: false, explain: 'It does not clear myoglobin or treat the mechanism of injury.' }
+    ]
+  }
+];
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.replaceChildren();
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    const p = document.createElement('p');
+    p.innerHTML = q.prompt;
+    qDiv.appendChild(p);
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, q, idx);
+      optsDiv.appendChild(btn);
+    });
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+    container.appendChild(qDiv);
+  });
+  document.getElementById('quizProgress').max = quizData.length;
+  updateScore();
+}
+
+function answerWithFeedback(btn, q, idx) {
+  const box = btn.closest('.q');
+  box.classList.add('answered');
+  box.dataset.correct = String(q.opts[idx].correct);
+  box.querySelectorAll('.opt').forEach((b, i) => {
+    b.classList.toggle('correct', q.opts[i].correct);
+    b.classList.toggle('wrong', i === idx && !q.opts[i].correct);
+    b.setAttribute('aria-pressed', String(i === idx));
+  });
+  const isCorrect = q.opts[idx].correct;
+  updateScore();
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  const correctOption = q.opts.find(o => o.correct);
+  explain.replaceChildren();
+  const heading = document.createElement('strong');
+  heading.textContent = isCorrect ? '✓ Correct answer' : '✗ Incorrect answer';
+  heading.className = isCorrect ? 'correct' : 'wrong';
+  explain.appendChild(heading);
+  const why = document.createElement('div');
+  why.className = isCorrect ? 'why-right' : 'why-wrong';
+  why.innerHTML = (isCorrect ? 'Why this is correct: ' : 'Why your answer is wrong: ') + q.opts[idx].explain;
+  explain.appendChild(why);
+  if (!isCorrect) {
+    const right = document.createElement('div');
+    right.className = 'why-right';
+    right.innerHTML = 'Correct answer: ' + correctOption.text + '. ' + correctOption.explain;
+    explain.appendChild(right);
+  }
+}
+
+function setInnerTab(tabId, event) {
+  document.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.inner-tab').forEach(t => {
+    t.setAttribute('aria-selected', String(t === event.currentTarget));
+    t.tabIndex = t === event.currentTarget ? 0 : -1;
+  });
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  document.getElementById('infoPanel').classList.toggle('collapsed', panelCollapsed);
+  const b = document.getElementById('toggleBtn');
+  b.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+  b.setAttribute('aria-expanded', String(!panelCollapsed));
+}
+
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+let isDragging = false, hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+  e.preventDefault();
+  isDragging = true; hasDragged = false;
+  startX = e.clientX; startY = e.clientY;
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  infoPanel.classList.add('dragging');
+  try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) hasDragged = true;
+  if (!hasDragged) return;
+  const parentRect = diagramStage.getBoundingClientRect();
+  let newLeft = e.clientX - offsetX - parentRect.left;
+  let newTop = e.clientY - offsetY - parentRect.top;
+  newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+  newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+  infoPanel.style.left = newLeft + 'px';
+  infoPanel.style.top = newTop + 'px';
+});
+
+function endDrag(e) {
+  if (!isDragging) return;
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+}
+dragHandle.addEventListener('pointerup', endDrag);
+dragHandle.addEventListener('pointercancel', endDrag);
+
+function updateScore() {
+  const answered = [...document.querySelectorAll('.q.answered')];
+  const correct = answered.filter(q => q.dataset.correct === 'true').length;
+  document.getElementById('quizScore').textContent =
+    'Score: ' + correct + ' / ' + quizData.length + ' · Answered: ' + answered.length;
+  document.getElementById('quizProgress').value = answered.length;
+}
+document.getElementById('resetQuiz').addEventListener('click', () => { renderQuiz(); updateScore(); });
+
+document.getElementById('themeToggle').addEventListener('click', e => {
+  const dark = document.body.classList.toggle('dark');
+  e.currentTarget.textContent = dark ? 'Light mode' : 'Dark mode';
+  e.currentTarget.setAttribute('aria-pressed', String(dark));
+});
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth <= 600) {
+    infoPanel.style.left = ''; infoPanel.style.top = ''; infoPanel.style.right = '';
+  } else if (infoPanel.style.left) {
+    infoPanel.style.left = Math.max(0, Math.min(parseFloat(infoPanel.style.left) || 0, diagramStage.clientWidth - infoPanel.offsetWidth)) + 'px';
+    infoPanel.style.top = Math.max(0, Math.min(parseFloat(infoPanel.style.top) || 0, diagramStage.clientHeight - infoPanel.offsetHeight)) + 'px';
+  }
+});
+
+const tabs = [...document.querySelectorAll('.inner-tab')];
+tabs.forEach((tab, i) => {
+  tab.setAttribute('role', 'tab');
+  tab.setAttribute('tabindex', i === 0 ? '0' : '-1');
+  tab.setAttribute('aria-selected', String(i === 0));
+  tab.addEventListener('keydown', e => {
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const n = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 :
+      (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    tabs[n].click(); tabs[n].focus();
+  });
+});
+
+renderQuiz();
+</script>
+</body>
+</html>

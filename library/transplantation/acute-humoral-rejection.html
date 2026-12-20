@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acute Humoral Rejection — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#be123c; /* Rose theme for Transplant Pathology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fff1f2; border-color:#fecdd3; color:#9f1239;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ffe4e6; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#fff1f2;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.rose { border-left-color: var(--accent); background: #fff1f2; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#fff1f2,#ffe4e6);
+    border:1px solid #fda4af; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#881337;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#881337; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#7f1d1d); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(190,18,60,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fecdd3;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fda4af;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Acute Humoral Rejection</h1>
+      <p>Histologic hallmark · Neutrophilic capillaritis · C4d pattern</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>On kidney biopsy, by what is <strong>acute humoral rejection</strong> characterized?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Acute rejection</span>
+      <span class="lab-chip abn">Humoral / antibody-mediated</span>
+      <span class="lab-chip abn">Kidney biopsy</span>
+      <span class="lab-chip abn">Histologic hallmark?</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#be123c" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="glomGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fecdd3"/>
+          <stop offset="100%" stop-color="#be123c"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Acute Humoral Rejection: The Histologic Hallmark
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Neutrophils in peritubular and/or glomerular capillaries (capillaritis) · Linear C4d in PTCs
+      </text>
+
+      <!-- ============ PANEL 1: THE HALLMARK ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fff1f2" stroke="#be123c" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#881337">Acute Humoral Rejection</text>
+
+        <!-- Glomerulus -->
+        <circle cx="105" cy="105" r="52" fill="#fecdd3" stroke="#9f1239" stroke-width="2"/>
+        <path d="M70 95 Q85 75 105 90 Q125 75 140 95 Q150 112 135 127 Q115 142 95 130 Q75 122 70 108 Z"
+              fill="none" stroke="#be123c" stroke-width="2"/>
+        <path d="M85 108 Q100 94 115 108 Q130 122 116 134"
+              fill="none" stroke="#be123c" stroke-width="2"/>
+        <!-- neutrophils -->
+        <circle cx="90" cy="100" r="5" fill="#7f1d1d"/>
+        <circle cx="115" cy="92" r="5" fill="#7f1d1d"/>
+        <circle cx="132" cy="116" r="5" fill="#7f1d1d"/>
+        <circle cx="106" cy="122" r="5" fill="#7f1d1d"/>
+
+        <text x="105" y="175" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#991b1b">Neutrophils in glomerular capillaries</text>
+        <text x="105" y="190" text-anchor="middle" font-family="Arial" font-size="9" fill="#7f1d1d">(glomerulitis)</text>
+
+        <!-- Peritubular capillaries -->
+        <rect x="20" y="210" width="300" height="90" rx="9" fill="#ffffff" stroke="#fda4af" stroke-width="1.8"/>
+        <ellipse cx="70" cy="255" rx="28" ry="32" fill="#fecaca" stroke="#9f1239" stroke-width="1.5"/>
+        <ellipse cx="270" cy="255" rx="28" ry="32" fill="#fecaca" stroke="#9f1239" stroke-width="1.5"/>
+        <!-- capillaries -->
+        <rect x="110" y="230" width="120" height="12" rx="6" fill="#ffe4e6" stroke="#be123c" stroke-width="1.5"/>
+        <rect x="110" y="252" width="120" height="12" rx="6" fill="#ffe4e6" stroke="#be123c" stroke-width="1.5"/>
+        <rect x="110" y="274" width="120" height="12" rx="6" fill="#ffe4e6" stroke="#be123c" stroke-width="1.5"/>
+        <!-- neutrophils -->
+        <circle cx="130" cy="236" r="4" fill="#7f1d1d"/>
+        <circle cx="160" cy="236" r="4" fill="#7f1d1d"/>
+        <circle cx="200" cy="258" r="4" fill="#7f1d1d"/>
+        <circle cx="140" cy="280" r="4" fill="#7f1d1d"/>
+        <circle cx="210" cy="280" r="4" fill="#7f1d1d"/>
+        <!-- C4d linear -->
+        <line x1="110" y1="230" x2="230" y2="230" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4 3"/>
+        <line x1="110" y1="252" x2="230" y2="252" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4 3"/>
+        <line x1="110" y1="274" x2="230" y2="274" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4 3"/>
+
+        <text x="170" y="315" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#991b1b">Neutrophils in peritubular capillaries</text>
+        <text x="170" y="330" text-anchor="middle" font-family="Arial" font-size="9" fill="#7f1d1d">(capillaritis) + linear C4d staining</text>
+
+        <!-- Key box -->
+        <rect x="20" y="344" width="300" height="72" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.4"/>
+        <text x="170" y="364" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#166534">Hallmark of acute humoral rejection</text>
+        <text x="170" y="382" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#15803d">Neutrophils in peritubular and/or glomerular capillaries</text>
+        <text x="170" y="400" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#16a34a">→ Capillaritis</text>
+      </g>
+
+      <!-- ============ PANEL 2: WHY NOT OTHERS ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">Why Not the Others?</text>
+
+        <!-- Mesangial C4d -->
+        <rect x="20" y="44" width="300" height="72" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <circle cx="50" cy="80" r="20" fill="#fecaca" stroke="#9f1239" stroke-width="1.5"/>
+        <circle cx="50" cy="80" r="8" fill="#f59e0b"/>
+        <text x="80" y="68" font-family="Arial" font-size="10.5" font-weight="800" fill="#334155">Mesangial C4d staining</text>
+        <text x="80" y="84" font-family="Arial" font-size="9.5" fill="#475569">Present in all biopsies (positive control)</text>
+        <text x="80" y="100" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">Not specific for rejection</text>
+
+        <!-- Interstitial fibrosis -->
+        <rect x="20" y="124" width="300" height="72" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <path d="M36 150 Q50 140 64 150 Q78 160 92 150" fill="none" stroke="#64748b" stroke-width="2"/>
+        <path d="M36 164 Q50 154 64 164 Q78 174 92 164" fill="none" stroke="#64748b" stroke-width="2"/>
+        <text x="110" y="148" font-family="Arial" font-size="10.5" font-weight="800" fill="#334155">Interstitial fibrosis</text>
+        <text x="110" y="164" font-family="Arial" font-size="9.5" fill="#475569">Chronic, nonspecific change</text>
+        <text x="110" y="180" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">Does not define acute humoral rejection</text>
+
+        <!-- Interstitial nephritis -->
+        <rect x="20" y="204" width="300" height="72" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <circle cx="46" cy="240" r="6" fill="#f59e0b"/>
+        <circle cx="60" cy="232" r="6" fill="#f59e0b"/>
+        <circle cx="56" cy="250" r="6" fill="#f59e0b"/>
+        <text x="80" y="228" font-family="Arial" font-size="10.5" font-weight="800" fill="#334155">Interstitial nephritis</text>
+        <text x="80" y="244" font-family="Arial" font-size="9.5" fill="#475569">Drug hypersensitivity or infection</text>
+        <text x="80" y="260" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">Not the hallmark of humoral rejection</text>
+
+        <!-- Tubulitis -->
+        <rect x="20" y="284" width="300" height="72" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <ellipse cx="56" cy="320" rx="22" ry="28" fill="#fecaca" stroke="#9f1239" stroke-width="1.5"/>
+        <circle cx="50" cy="310" r="4" fill="#7c3aed"/>
+        <circle cx="62" cy="324" r="4" fill="#7c3aed"/>
+        <text x="90" y="308" font-family="Arial" font-size="10.5" font-weight="800" fill="#334155">Tubulitis</text>
+        <text x="90" y="324" font-family="Arial" font-size="9.5" fill="#475569">Lymphocytes invading tubular epithelium</text>
+        <text x="90" y="340" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">Acute T-cell mediated rejection</text>
+
+        <!-- Note -->
+        <rect x="20" y="366" width="300" height="50" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+        <text x="170" y="386" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#881337">The correct answer is neutrophils</text>
+        <text x="170" y="402" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#9f1239">in peritubular and/or glomerular capillaries</text>
+      </g>
+
+      <!-- ============ PANEL 3: FIVE OPTIONS ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">Five Options</text>
+
+        <!-- A -->
+        <rect x="18" y="42" width="304" height="62" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="62" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">A. Mesangial C4d staining</text>
+        <text x="32" y="80" font-family="Arial" font-size="9.5" fill="#7f1d1d">Present in all biopsies (positive control)</text>
+        <text x="32" y="96" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ Not specific for rejection</text>
+
+        <!-- B -->
+        <rect x="18" y="112" width="304" height="62" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="132" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">B. Interstitial fibrosis</text>
+        <text x="32" y="150" font-family="Arial" font-size="9.5" fill="#7f1d1d">Chronic, nonspecific change</text>
+        <text x="32" y="166" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ Not acute humoral rejection</text>
+
+        <!-- C -->
+        <rect x="18" y="182" width="304" height="62" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="202" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">C. Interstitial nephritis</text>
+        <text x="32" y="220" font-family="Arial" font-size="9.5" fill="#7f1d1d">Drug hypersensitivity or infection</text>
+        <text x="32" y="236" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ Different mechanism</text>
+
+        <!-- D -->
+        <rect x="18" y="252" width="304" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="32" y="274" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">D. Neutrophils in peritubular</text>
+        <text x="32" y="292" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">and/or glomerular capillaries</text>
+        <text x="32" y="310" font-family="Arial" font-size="9.5" fill="#15803d">Capillaritis — the hallmark</text>
+        <text x="32" y="330" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT</text>
+
+        <!-- E -->
+        <rect x="18" y="346" width="304" height="62" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="366" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">E. Tubulitis</text>
+        <text x="32" y="384" font-family="Arial" font-size="9.5" fill="#7f1d1d">Lymphocytes in tubular epithelium</text>
+        <text x="32" y="400" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ Acute T-cell mediated rejection</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#fff1f2" stroke="#be123c" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#881337">
+        Correct Answer: Neutrophils in Peritubular and/or Glomerular Capillaries
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Neutrophilic capillaritis is the histologic hallmark of acute humoral (antibody-mediated) rejection.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Mesangial C4d is nonspecific (positive control). Interstitial fibrosis is chronic. Interstitial nephritis is drug/infection. Tubulitis is T-cell rejection.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#be123c" opacity="0.9">Board trap: choosing mesangial C4d or tubulitis — one is nonspecific, the other is cellular rejection.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Rejection Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Humoral hallmark</span><span class="v">Neutrophils in PTCs/glomeruli</span></div>
+        <div class="row"><span class="k">C4d pattern</span><span class="v">Linear in PTCs</span></div>
+        <div class="row"><span class="k">Mesangial C4d</span><span class="v">Nonspecific (positive control)</span></div>
+        <div class="row"><span class="k">Tubulitis</span><span class="v">T-cell rejection</span></div>
+        <div class="row"><span class="k">Interstitial fibrosis</span><span class="v">Chronic change</span></div>
+        <div class="row"><span class="k">Interstitial nephritis</span><span class="v">Drug/infection</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Pathology</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧪 C4d Patterns</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">By what is acute humoral rejection characterized on kidney biopsy?</p>
+      <ul>
+        <li><strong>A. Mesangial staining for C4d</strong> — Incorrect. Mesangial C4d is present in essentially all biopsies and is used as an internal positive control; it is not diagnostic of rejection.</li>
+        <li><strong>B. Interstitial fibrosis</strong> — Incorrect. This is a chronic, nonspecific change seen in many forms of graft injury.</li>
+        <li><strong>C. Interstitial nephritis</strong> — Incorrect. This is typically seen with drug hypersensitivity or infection.</li>
+        <li><strong>D. Neutrophils in peritubular and/or glomerular capillaries</strong> — <strong>Correct.</strong></li>
+        <li><strong>E. Tubulitis</strong> — Incorrect. Tubulitis is a feature of acute T-cell mediated rejection.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why D wins</h5>
+        <p>The classic histologic finding of <strong>acute humoral (antibody-mediated) rejection</strong> is <strong>neutrophilic infiltration of peritubular capillaries (peritubular capillaritis)</strong> and/or <strong>glomerular capillaries (glomerulitis)</strong>. Donor-specific antibodies bind to graft endothelium, activate complement, and recruit neutrophils. This is frequently accompanied by <strong>linear C4d staining in peritubular capillaries</strong>. Tubulitis, by contrast, is the hallmark of T-cell mediated rejection.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: PATHOLOGY -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">How acute humoral rejection develops</p>
+
+      <div class="diff-card rose">
+        <h5>1. Donor-specific antibodies bind endothelium</h5>
+        <p>Preformed or de novo <strong>donor-specific antibodies (DSA)</strong> bind to HLA antigens on the graft capillary endothelium.</p>
+      </div>
+
+      <div class="diff-card rose">
+        <h5>2. Complement activation</h5>
+        <p>Antibody binding activates the classical complement pathway, generating split products including <strong>C4d</strong>. C4d covalently binds to the peritubular capillary endothelium.</p>
+      </div>
+
+      <div class="diff-card rose">
+        <h5>3. Neutrophil recruitment</h5>
+        <p>Complement fragments (e.g., C5a) and endothelial activation attract <strong>neutrophils</strong>, which marginate and infiltrate peritubular and glomerular capillaries — <strong>capillaritis</strong>.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. Tissue injury</h5>
+        <p>Neutrophils release proteases and reactive oxygen species, causing endothelial injury, capillary thrombosis, and fibrinoid necrosis. Severe cases can progress to graft dysfunction or loss.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Other associated findings</h5>
+        <p>Linear C4d in peritubular capillaries, glomerulitis, peritubular capillaritis, thrombotic microangiopathy, and (in chronic cases) transplant glomerulopathy.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Rejection types and their histologic signatures</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Feature</th><th>Acute humoral</th><th>Acute T-cell</th><th>Chronic changes</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Main site</td>
+            <td class="hl">Peritubular/glomerular capillaries</td>
+            <td>Interstitium and tubules</td>
+            <td>Interstitium, vessels, glomeruli</td>
+          </tr>
+          <tr>
+            <td>Key cells</td>
+            <td class="hl">Neutrophils</td>
+            <td>Lymphocytes (T cells)</td>
+            <td>Fibroblasts, matrix</td>
+          </tr>
+          <tr>
+            <td>C4d</td>
+            <td class="hl">Linear in PTCs</td>
+            <td>Negative</td>
+            <td>Variable</td>
+          </tr>
+          <tr>
+            <td>Tubulitis</td>
+            <td class="hl">Not typical</td>
+            <td>Yes</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td>Onset</td>
+            <td class="hl">Minutes to weeks</td>
+            <td>Days to weeks</td>
+            <td>Months to years</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>Putting it together</h5>
+        <p><strong>Neutrophils in capillaries</strong> = humoral. <strong>Lymphocytes around/in tubules</strong> = cellular. <strong>Fibrosis and atrophy</strong> = chronic. Use the cell type and the location to make the diagnosis.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: C4D PATTERNS -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">The right and wrong C4d patterns</p>
+
+      <div class="diff-card right">
+        <h5>1. Linear C4d in peritubular capillaries (diagnostic)</h5>
+        <p>Linear, circumferential staining of peritubular capillaries is the pattern associated with <strong>antibody-mediated rejection</strong>. It reflects complement activation on the capillary endothelium.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>2. Mesangial C4d (nonspecific)</h5>
+        <p>Mesangial C4d staining is seen in <strong>essentially all biopsies</strong> and is used as a <strong>positive control</strong> for the staining technique. It does <strong>not</strong> indicate rejection.</p>
+      </div>
+
+      <div class="diff-card rose">
+        <h5>3. Glomerular capillary C4d</h5>
+        <p>Glomerular capillary wall C4d may also be seen in ABMR, but the peritubular capillary pattern is the classic and most specific finding.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>4. Clinical use</h5>
+        <p>C4d staining is interpreted alongside <strong>DSA testing</strong>, <strong>histology</strong> (capillaritis, glomerulitis), and <strong>graft dysfunction</strong>. No single finding is sufficient in isolation.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · MESANGIAL C4D</span>
+        <h5>"C4d is positive, so it must be humoral rejection"</h5>
+        <p>Mesangial C4d is present in <strong>all biopsies</strong> as a positive control. It is not specific. The diagnostic pattern is <strong>linear C4d in peritubular capillaries</strong>, which correlates with antibody-mediated injury.</p>
+        <div class="reframe"><strong>Beat it:</strong> Location of C4d matters — PTCs, not mesangium.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · TUBULITIS</span>
+        <h5>"Tubulitis is the hallmark of rejection"</h5>
+        <p>Tubulitis is the hallmark of <strong>acute T-cell mediated rejection</strong>, not humoral rejection. Humoral rejection is characterized by <strong>capillaritis</strong>.</p>
+        <div class="reframe"><strong>Beat it:</strong> Tubulitis = T-cell. Capillaritis = humoral.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · INTERSTITIAL FIBROSIS</span>
+        <h5>"Fibrosis means chronic rejection"</h5>
+        <p>Interstitial fibrosis is a <strong>nonspecific chronic change</strong> that can result from any cause of graft injury. It is not the hallmark of acute humoral rejection.</p>
+        <div class="reframe"><strong>Beat it:</strong> Fibrosis = chronic scar, not acute humoral rejection.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · INTERSTITIAL NEPHRITIS</span>
+        <h5>"Interstitial inflammation = rejection"</h5>
+        <p>Interstitial nephritis is typically caused by <strong>drug hypersensitivity</strong> or <strong>infection</strong>. It can be seen in cellular rejection, but it is not the hallmark of humoral rejection.</p>
+        <div class="reframe"><strong>Beat it:</strong> Interstitial nephritis = think drugs or infection.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE "C4D ALONE" ASSUMPTION</span>
+        <h5>"C4d positivity alone diagnoses humoral rejection"</h5>
+        <p>C4d must be interpreted in the context of <strong>histology</strong> (capillaritis/glomerulitis), <strong>DSA</strong>, and graft dysfunction. Isolated C4d without other features may be nonspecific.</p>
+        <div class="reframe"><strong>Beat it:</strong> Combine C4d with histology and DSA.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · CONFUSING ACUTE VS CHRONIC</span>
+        <h5>"Any rejection finding = acute humoral"</h5>
+        <p>The question asks specifically about <strong>acute humoral rejection</strong>. Chronic changes (fibrosis, transplant glomerulopathy) and cellular changes (tubulitis) are different processes.</p>
+        <div class="reframe"><strong>Beat it:</strong> Focus on the cell type (neutrophils) and location (capillaries).</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Know that neutrophilic capillaritis is the hallmark of acute humoral rejection.</strong></li>
+          <li><strong>Know that tubulitis is the hallmark of acute T-cell mediated rejection.</strong></li>
+          <li><strong>Know that mesangial C4d is nonspecific (positive control).</strong></li>
+          <li><strong>Know that linear C4d in peritubular capillaries supports ABMR.</strong></li>
+          <li><strong>Know that interstitial fibrosis is a chronic nonspecific change.</strong></li>
+          <li><strong>Know that interstitial nephritis is typically drug- or infection-related.</strong></li>
+          <li><strong>Integrate histology, C4d, and DSA to diagnose antibody-mediated rejection.</strong></li>
+        </ol>
+      </div>
+
+      <div class="diff-card rose" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about transplant pathology test whether you can <strong>match the cell type and location to the rejection type</strong>. Neutrophils in capillaries = humoral. Lymphocytes in tubules = cellular. Fibrosis = chronic. Knowing these basic patterns is often enough to answer confidently.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Neutrophils in capillaries = humoral."</strong> Capillaritis is the hallmark.</li>
+        <li><strong>"Lymphocytes in tubules = cellular."</strong> Tubulitis is T-cell rejection.</li>
+        <li><strong>"Mesangial C4d lies."</strong> It is a positive control, not diagnostic.</li>
+        <li><strong>"PTC C4d tells the truth."</strong> Linear C4d in peritubular capillaries supports ABMR.</li>
+        <li><strong>"Fibrosis = old scar."</strong> Chronic, nonspecific.</li>
+        <li><strong>"Interstitial nephritis = drugs or infection."</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Acute humoral (antibody-mediated) rejection</strong> is characterized histologically by <strong>neutrophils in peritubular and/or glomerular capillaries (capillaritis)</strong>, often accompanied by <strong>linear C4d staining in peritubular capillaries</strong>. <strong>Tubulitis</strong> is the hallmark of acute T-cell mediated rejection. <strong>Mesangial C4d</strong> is nonspecific (positive control). <strong>Interstitial fibrosis</strong> is a chronic change, and <strong>interstitial nephritis</strong> is typically drug- or infection-related.</p>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. On kidney biopsy, acute humoral rejection is characterized by which finding?',
+    opts: [
+      { text: 'Neutrophils in peritubular and/or glomerular capillaries', correct: true, explain: 'Neutrophilic capillaritis is the histologic hallmark of acute humoral rejection.' },
+      { text: 'Tubulitis', correct: false, explain: 'Tubulitis is characteristic of acute T-cell mediated rejection.' },
+      { text: 'Mesangial C4d staining', correct: false, explain: 'Mesangial C4d is present in all biopsies as a positive control and is not specific.' }
+    ]
+  },
+  {
+    prompt: '2. Which pattern of C4d staining is diagnostic of antibody-mediated rejection?',
+    opts: [
+      { text: 'Linear staining in peritubular capillaries', correct: true, explain: 'Linear C4d in peritubular capillaries indicates antibody-mediated complement activation.' },
+      { text: 'Mesangial staining', correct: false, explain: 'Mesangial C4d is nonspecific and present in all biopsies.' },
+      { text: 'Granular staining in the tubular basement membrane', correct: false, explain: 'This is not the diagnostic pattern for ABMR.' }
+    ]
+  },
+  {
+    prompt: '3. Tubulitis on a kidney biopsy is most characteristic of which process?',
+    opts: [
+      { text: 'Acute T-cell mediated rejection', correct: true, explain: 'Tubulitis (lymphocytes invading tubular epithelium) defines acute cellular rejection.' },
+      { text: 'Acute humoral rejection', correct: false, explain: 'Humoral rejection is characterized by capillaritis and C4d, not tubulitis.' },
+      { text: 'Chronic allograft nephropathy', correct: false, explain: 'Chronic changes include fibrosis and atrophy, not active tubulitis.' }
+    ]
+  },
+  {
+    prompt: '4. Interstitial fibrosis on a kidney biopsy is best described as which of the following?',
+    opts: [
+      { text: 'A chronic, nonspecific change', correct: true, explain: 'Interstitial fibrosis is a chronic scar that can result from many causes.' },
+      { text: 'The hallmark of acute humoral rejection', correct: false, explain: 'The hallmark is neutrophilic capillaritis.' },
+      { text: 'A feature of acute T-cell mediated rejection', correct: false, explain: 'Tubulitis and interstitial inflammation are the acute features.' }
+    ]
+  },
+  {
+    prompt: '5. Which cells are typically found in peritubular capillaries in acute humoral rejection?',
+    opts: [
+      { text: 'Neutrophils', correct: true, explain: 'Neutrophils marginate and infiltrate peritubular capillaries (capillaritis).' },
+      { text: 'Eosinophils', correct: false, explain: 'Eosinophils suggest drug reaction or other processes.' },
+      { text: 'Plasma cells', correct: false, explain: 'Plasma cells are more typical of chronic inflammation.' }
+    ]
+  },
+  {
+    prompt: '6. Mesangial C4d staining in a renal allograft biopsy is best described as which of the following?',
+    opts: [
+      { text: 'Present in all biopsies and used as a positive control', correct: true, explain: 'Mesangial C4d is nonspecific and serves as an internal positive control.' },
+      { text: 'Diagnostic of acute humoral rejection', correct: false, explain: 'The diagnostic pattern is linear C4d in peritubular capillaries.' },
+      { text: 'A marker of BK nephropathy', correct: false, explain: 'BK nephropathy is diagnosed by viral inclusions and PCR, not mesangial C4d.' }
+    ]
+  },
+  {
+    prompt: '7. Which condition is most classically associated with interstitial nephritis on biopsy?',
+    opts: [
+      { text: 'Drug hypersensitivity or infection', correct: true, explain: 'Interstitial nephritis is typically caused by drugs or infections.' },
+      { text: 'Acute humoral rejection', correct: false, explain: 'Humoral rejection affects capillaries, not primarily the interstitium.' },
+      { text: 'Chronic allograft nephropathy', correct: false, explain: 'Chronic changes include fibrosis, not acute interstitial nephritis.' }
+    ]
+  },
+  {
+    prompt: '8. Which finding is NOT a feature of acute humoral rejection?',
+    opts: [
+      { text: 'Tubulitis', correct: true, explain: 'Tubulitis is a feature of T-cell mediated rejection, not humoral rejection.' },
+      { text: 'Neutrophils in peritubular capillaries', correct: false, explain: 'This is a feature of humoral rejection.' },
+      { text: 'Linear C4d in peritubular capillaries', correct: false, explain: 'This is a feature of humoral rejection.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

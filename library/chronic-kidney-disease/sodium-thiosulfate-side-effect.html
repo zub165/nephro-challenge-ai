@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sodium Thiosulfate Side Effect — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0f766e; /* Teal theme for Nephrology / Acid-Base */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#f0fdfa; border-color:#99f6e4; color:#115e59;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ccfbf1; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#f0fdfa;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.teal { border-left-color: var(--accent); background: #f0fdfa; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#f0fdfa,#ccfbf1);
+    border:1px solid #5eead4; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#115e59;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#115e59; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(15,118,110,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#5eead4;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Sodium Thiosulfate Side Effect</h1>
+      <p>Calciphylaxis · ESKD · Anion Gap Metabolic Acidosis</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>A patient with ESKD is diagnosed with <strong>calciphylaxis</strong>. All offending medications are discontinued. However, the skin lesions have worsened and developed a <strong>necrotic central area</strong>. The patient is prescribed <strong>IV sodium thiosulfate</strong> in an effort to improve these skin lesions. Which is a potential side effect?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">ESKD</span>
+      <span class="lab-chip abn">Calciphylaxis</span>
+      <span class="lab-chip abn">IV Sodium Thiosulfate</span>
+      <span class="lab-chip">Side Effect?</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="so4Grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#99f6e4"/>
+          <stop offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Why Sodium Thiosulfate Causes Anion Gap Acidosis
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Thiosulfate → Sulfate (unmeasured anion) · Reduced renal clearance in ESKD → accumulation → high AG
+      </text>
+
+      <!-- ============ PANEL 1: MECHANISM ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f0fdfa" stroke="#0f766e" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#115e59">The Mechanism</text>
+
+        <!-- Thiosulfate -->
+        <rect x="56" y="44" width="228" height="46" rx="8" fill="#ffffff" stroke="#5eead4" stroke-width="1.8"/>
+        <text x="170" y="64" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#115e59">Sodium thiosulfate (IV)</text>
+        <text x="170" y="80" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#0f766e">Used for calciphylaxis</text>
+
+        <line x1="170" y1="90" x2="170" y2="108" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+
+        <!-- Metabolism -->
+        <rect x="56" y="114" width="228" height="46" rx="8" fill="#ffffff" stroke="#5eead4" stroke-width="1.8"/>
+        <text x="170" y="134" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#115e59">Metabolized in liver / gut</text>
+        <text x="170" y="150" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#0f766e">Oxidation by bacteria / enzymes</text>
+
+        <line x1="170" y1="160" x2="170" y2="178" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+
+        <!-- Sulfate -->
+        <rect x="56" y="184" width="228" height="46" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.2"/>
+        <text x="170" y="204" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#115e59">Sulfate (SO₄²⁻)</text>
+        <text x="170" y="220" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#0f766e">An unmeasured anion</text>
+
+        <line x1="170" y1="230" x2="170" y2="248" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- ESKD -->
+        <rect x="56" y="254" width="228" height="52" rx="8" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/>
+        <text x="170" y="274" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">ESKD → ↓ renal clearance</text>
+        <text x="170" y="292" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">Sulfate accumulates in the blood</text>
+
+        <line x1="170" y1="306" x2="170" y2="324" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- AGMA -->
+        <rect x="56" y="330" width="228" height="56" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.6"/>
+        <text x="170" y="352" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#991b1b">Anion gap metabolic acidosis</text>
+        <text x="170" y="370" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">✓ The correct answer</text>
+
+        <!-- note -->
+        <rect x="46" y="394" width="248" height="24" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
+        <text x="170" y="410" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="800" fill="#115e59">Thiosulfate itself is not an acid</text>
+      </g>
+
+      <!-- ============ PANEL 2: ACID-BASE ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">The Anion Gap</text>
+
+        <!-- Formula -->
+        <rect x="30" y="44" width="280" height="54" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="170" y="64" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#334155">Anion Gap = Na⁺ − (Cl⁻ + HCO₃⁻)</text>
+        <text x="170" y="82" text-anchor="middle" font-family="Arial" font-size="10" fill="#475569">Normal ≈ 8–12 mEq/L</text>
+
+        <!-- Components -->
+        <text x="34" y="122" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">Unmeasured cations</text>
+        <rect x="34" y="130" width="272" height="28" rx="5" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.2"/>
+        <text x="170" y="148" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#3730a3">K⁺ · Ca²⁺ · Mg²⁺</text>
+
+        <text x="34" y="184" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">Unmeasured anions</text>
+        <rect x="34" y="192" width="272" height="42" rx="5" fill="#fecaca" stroke="#b91c1c" stroke-width="1.5"/>
+        <text x="170" y="210" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Albumin · Phosphate · Sulfate</text>
+        <text x="170" y="226" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#991b1b">Sulfate accumulates with thiosulfate</text>
+
+        <!-- MUDPILES -->
+        <rect x="30" y="246" width="280" height="86" rx="9" fill="#ffffff" stroke="#b91c1c" stroke-width="1.8"/>
+        <text x="170" y="266" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#991b1b">High Anion Gap Causes (MUDPILES)</text>
+        <text x="34" y="284" font-family="Arial" font-size="9" fill="#475569">Methanol · Uremia · DKA</text>
+        <text x="34" y="298" font-family="Arial" font-size="9" fill="#475569">Propylene glycol · Isoniazid</text>
+        <text x="34" y="312" font-family="Arial" font-size="9" fill="#475569">Lactate · Ethylene glycol · Salicylates</text>
+        <text x="34" y="326" font-family="Arial" font-size="9" font-weight="700" fill="#b91c1c">+ Sulfate (from thiosulfate)</text>
+
+        <!-- Treatment -->
+        <rect x="30" y="342" width="280" height="60" rx="9" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2"/>
+        <text x="170" y="362" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#166534">How to treat it</text>
+        <text x="170" y="380" text-anchor="middle" font-family="Arial" font-size="10" fill="#15803d">Use high-bicarbonate dialysate</text>
+        <text x="170" y="394" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#15803d">Dialysis clears the sulfate</text>
+
+        <!-- note -->
+        <rect x="30" y="410" width="280" height="12" rx="3" fill="#ffffff" stroke="#475569" stroke-width="1"/>
+        <text x="170" y="420" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#475569">HCO₃⁻ in dialysate helps correct the acidosis</text>
+      </g>
+
+      <!-- ============ PANEL 3: FOUR OPTIONS ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">The Five Options</text>
+
+        <!-- A -->
+        <rect x="18" y="44" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="64" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">A. Metabolic alkalosis</text>
+        <text x="32" y="82" font-family="Arial" font-size="10" fill="#7f1d1d">Thiosulfate does not cause alkalosis</text>
+        <text x="32" y="98" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">✕ Wrong direction</text>
+
+        <!-- B -->
+        <rect x="18" y="112" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="132" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">B. Non–anion gap metabolic acidosis</text>
+        <text x="32" y="150" font-family="Arial" font-size="10" fill="#7f1d1d">Sulfate is an unmeasured anion</text>
+        <text x="32" y="166" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">✕ The gap is elevated</text>
+
+        <!-- C -->
+        <rect x="18" y="180" width="304" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="32" y="202" font-family="Arial" font-size="13" font-weight="800" fill="#166534">C. Anion gap metabolic acidosis</text>
+        <text x="32" y="220" font-family="Arial" font-size="10" fill="#15803d">Sulfate accumulates from thiosulfate</text>
+        <text x="32" y="238" font-family="Arial" font-size="10" fill="#15803d">Reduced clearance in ESKD</text>
+        <text x="32" y="256" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT</text>
+
+        <!-- D -->
+        <rect x="18" y="274" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="294" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">D. Hypokalemia</text>
+        <text x="32" y="312" font-family="Arial" font-size="10" fill="#7f1d1d">Not a classic side effect of thiosulfate</text>
+        <text x="32" y="328" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">✕ Not the primary concern</text>
+
+        <!-- E -->
+        <rect x="18" y="342" width="304" height="60" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="32" y="362" font-family="Arial" font-size="12" font-weight="800" fill="#78350f">E. Hypernatremia</text>
+        <text x="32" y="380" font-family="Arial" font-size="10" fill="#92400e">Sodium load is possible, but AGMA is</text>
+        <text x="32" y="396" font-family="Arial" font-size="10" font-weight="700" fill="#b45309">the classic board-tested side effect</text>
+
+        <!-- footer -->
+        <rect x="18" y="408" width="304" height="16" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="1.2"/>
+        <text x="170" y="420" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#991b1b">Only C fits the mechanism</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#115e59">
+        Correct Answer: Anion Gap Metabolic Acidosis
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Sodium thiosulfate is metabolized to sulfate, an unmeasured anion. In ESKD, sulfate accumulates and causes an anion gap metabolic acidosis.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        This can be treated or prevented by using a high-bicarbonate dialysate during hemodialysis.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#0f766e" opacity="0.9">Board trap: assuming the sodium load causes hypernatremia — the high-yield effect is the anion gap acidosis.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Thiosulfate Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Drug</span><span class="v">Sodium thiosulfate</span></div>
+        <div class="row"><span class="k">Indication</span><span class="v">Calciphylaxis</span></div>
+        <div class="row"><span class="k">Metabolite</span><span class="v">Sulfate (SO₄²⁻)</span></div>
+        <div class="row"><span class="k">Side effect</span><span class="v">Anion gap acidosis</span></div>
+        <div class="row"><span class="k">Why in ESKD</span><span class="v">↓ clearance</span></div>
+        <div class="row"><span class="k">Treatment</span><span class="v">High-bicarb dialysate</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Mechanism</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Why Not Others</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">💊 Clinical Context</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is a potential side effect of IV sodium thiosulfate?</p>
+      <ul>
+        <li><strong>A. Metabolic alkalosis</strong> — incorrect. Thiosulfate does not cause alkalosis.</li>
+        <li><strong>B. Non–anion gap metabolic acidosis</strong> — incorrect. Sulfate is an unmeasured anion, so the gap is elevated.</li>
+        <li><strong>C. Anion gap metabolic acidosis</strong> — <strong>correct.</strong></li>
+        <li><strong>D. Hypokalemia</strong> — not a classic side effect of thiosulfate.</li>
+        <li><strong>E. Hypernatremia</strong> — possible due to the sodium load, but the classic board-tested adverse effect is the anion gap acidosis.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why C wins</h5>
+        <p>Sodium thiosulfate is metabolized to <strong>sulfate (SO₄²⁻)</strong>, an unmeasured anion. In a patient with ESKD, the kidneys cannot excrete sulfate efficiently, so it accumulates. The result is an <strong>increased anion gap metabolic acidosis</strong>. The thiosulfate molecule itself is not an acid — it is the sulfate metabolite that causes the acidosis.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: MECHANISM -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">How thiosulfate causes acidosis</p>
+
+      <div class="diff-card teal">
+        <h5>1. Sodium thiosulfate is administered</h5>
+        <p>IV sodium thiosulfate (Na₂S₂O₃) is used off-label to treat calciphylaxis. It acts as a vasodilator, antioxidant, and calcium chelator.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>2. It is oxidized to sulfate</h5>
+        <p>Thiosulfate is partially metabolized by the liver and intestinal bacteria to <strong>sulfate (SO₄²⁻)</strong>. This oxidation step generates an <strong>unmeasured anion</strong>.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>3. Sulfate accumulates in ESKD</h5>
+        <p>Normally, sulfate is excreted rapidly by the kidneys. In <strong>ESKD</strong>, renal clearance is severely reduced, so sulfate accumulates in the blood. The more nonmetabolized thiosulfate that is retained, the more is converted to sulfate.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. The anion gap rises</h5>
+        <p>Because sulfate is an unmeasured anion, its accumulation widens the <strong>anion gap</strong>. This produces a high anion gap metabolic acidosis. The acidosis can be severe.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. How to treat it</h5>
+        <p>The acidosis can be resolved or prevented by using a <strong>high-bicarbonate dialysate</strong> during hemodialysis. Dialysis also directly clears the sulfate.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: WHY NOT OTHERS -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card wrong">
+        <h5>A. Metabolic alkalosis</h5>
+        <p>Thiosulfate does not cause metabolic alkalosis. It produces an acidosis, not an alkalosis.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Non–anion gap metabolic acidosis</h5>
+        <p>Non-gap acidosis is caused by the loss of bicarbonate (e.g., diarrhea, renal tubular acidosis) or the addition of chloride (e.g., normal saline). Sulfate is an <strong>unmeasured anion</strong>, so the gap is elevated — not normal.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>C. Anion gap metabolic acidosis — correct</h5>
+        <p>Sulfate accumulation from thiosulfate metabolism in the setting of ESKD widens the anion gap and causes acidosis.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Hypokalemia</h5>
+        <p>Hypokalemia is not a classic adverse effect of sodium thiosulfate. It is more associated with other treatments used in ESKD, such as insulin or albuterol.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Hypernatremia</h5>
+        <p>Sodium thiosulfate does contain a significant sodium load, so hypernatremia is a theoretical risk. However, the <strong>high-yield, board-tested adverse effect is the anion gap metabolic acidosis</strong>. The question specifically asks for a potential side effect and highlights the acidosis in the explanation.</p>
+      </div>
+
+      <table class="cmp-table" style="margin-top:14px;">
+        <thead>
+          <tr><th>Option</th><th>Mechanism</th><th>Fits thiosulfate?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Metabolic alkalosis</td><td>Base gain or acid loss</td><td class="hl">No</td></tr>
+          <tr><td>Non-gap acidosis</td><td>Bicarbonate loss or chloride gain</td><td class="hl">No</td></tr>
+          <tr><td>Anion gap acidosis</td><td>Unmeasured anion (sulfate)</td><td class="hl"><strong>Yes</strong></td></tr>
+          <tr><td>Hypokalemia</td><td>Insulin, albuterol, etc.</td><td class="hl">No</td></tr>
+          <tr><td>Hypernatremia</td><td>Sodium load</td><td class="hl">Possible, but not the classic answer</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB 4: CLINICAL CONTEXT -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Sodium thiosulfate and calciphylaxis</p>
+
+      <div class="diff-card teal">
+        <h5>1. Why thiosulfate is used in calciphylaxis</h5>
+        <p>Sodium thiosulfate is used off-label for calciphylaxis. It is believed to work through several mechanisms:</p>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li><strong>Vasodilation</strong> — improves blood flow to ischemic tissue</li>
+          <li><strong>Antioxidant</strong> — reduces oxidative stress</li>
+          <li><strong>Calcium chelation</strong> — binds calcium and may help dissolve calcium deposits</li>
+        </ul>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>2. Dosing</h5>
+        <p>It is typically given intravenously at the end of hemodialysis (e.g., 25 g IV three times weekly). Because it is cleared by dialysis, giving it post-dialysis maximizes exposure.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>3. Other side effects</h5>
+        <p>Besides anion gap acidosis, sodium thiosulfate can cause:</p>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li><strong>Hypernatremia</strong> (due to the sodium load)</li>
+          <li><strong>Volume overload</strong> (due to sodium and water retention)</li>
+          <li><strong>Hypocalcemia</strong> (due to calcium chelation)</li>
+          <li>Nausea, vomiting, and headache</li>
+        </ul>
+      </div>
+
+      <div class="diff-card right">
+        <h5>4. Monitoring</h5>
+        <p>Patients receiving sodium thiosulfate should have their <strong>acid-base status</strong>, <strong>electrolytes</strong> (including sodium and calcium), and <strong>volume status</strong> monitored closely. The anion gap is a key parameter to follow.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE "NOT AN ACID" ASSUMPTION</span>
+        <h5>"Thiosulfate isn't an acid, so it can't cause acidosis"</h5>
+        <p>The statement is true but misleading. Thiosulfate itself does not donate protons. However, its <strong>metabolite, sulfate</strong>, is an unmeasured anion that accumulates and causes an anion gap acidosis.</p>
+        <div class="reframe"><strong>Beat it:</strong> Think about the metabolite, not just the parent drug.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE SODIUM LOAD DISTRACTOR</span>
+        <h5>"Thiosulfate has a lot of sodium — hypernatremia must be the answer"</h5>
+        <p>Hypernatremia is a real, potential side effect of the sodium load. But the <strong>classic board-tested adverse effect</strong> is the anion gap metabolic acidosis. The question and explanation are designed to steer you toward the acidosis.</p>
+        <div class="reframe"><strong>Beat it:</strong> When the board highlights acid-base disturbances in the context of thiosulfate, choose the anion gap acidosis.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE NON-GAP CONFUSION</span>
+        <h5>"Acidosis from a drug — must be a normal gap"</h5>
+        <p>Drug-induced acidoses can be high gap or normal gap depending on the mechanism. Sulfate is an unmeasured anion, so it <strong>widens the gap</strong>. Non-gap acidoses occur with bicarbonate loss or chloride gain.</p>
+        <div class="reframe"><strong>Beat it:</strong> Ask whether the offending substance is an unmeasured anion. If yes, the gap will be high.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · IGNORING THE ESKD SETTING</span>
+        <h5>"The kidneys will excrete the sulfate"</h5>
+        <p>In ESKD, the kidneys are not working. Sulfate accumulates because there is <strong>no renal clearance</strong>. This is why the acidosis is a risk specifically in dialysis patients.</p>
+        <div class="reframe"><strong>Beat it:</strong> Remember that ESKD is the setup for sulfate accumulation.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE METABOLIC ALKALOSIS MISREAD</span>
+        <h5>"Thiosulfate is a base — it should cause alkalosis"</h5>
+        <p>Thiosulfate is not a base. It is a salt that metabolizes to sulfate. The net effect is acidosis, not alkalosis.</p>
+        <div class="reframe"><strong>Beat it:</strong> Do not assume that a "thio" compound is alkaline. Focus on the metabolite.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE HYPERKALEMIA ASSUMPTION</span>
+        <h5>"ESKD patients get hyperkalemia — maybe thiosulfate causes it too"</h5>
+        <p>Hyperkalemia is common in ESKD, but it is not caused by sodium thiosulfate. The acidosis associated with thiosulfate can shift potassium out of cells and raise serum potassium, but hypokalemia is not a direct effect.</p>
+        <div class="reframe"><strong>Beat it:</strong> Focus on the direct metabolic effect of the drug — the anion gap acidosis.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Know the mechanism of sodium thiosulfate-induced acidosis</strong>: metabolism to sulfate, an unmeasured anion.</li>
+          <li><strong>Recognize that ESKD impairs sulfate clearance</strong>, leading to accumulation and a high anion gap.</li>
+          <li><strong>Distinguish high-gap from normal-gap acidosis</strong> based on the presence of unmeasured anions.</li>
+          <li><strong>Know the context</strong>: sodium thiosulfate is used for calciphylaxis, and this side effect is especially relevant in dialysis patients.</li>
+          <li><strong>Know the treatment</strong>: high-bicarbonate dialysate resolves the acidosis.</li>
+          <li><strong>Know that hypernatremia and hypocalcemia</strong> are also possible side effects, but the anion gap acidosis is the classic board answer.</li>
+          <li><strong>Remember that the parent drug is not an acid</strong>; the metabolite is the culprit.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card teal" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about drug side effects test whether you can <strong>trace the metabolic pathway</strong>. Thiosulfate is not an acid, but its sulfate metabolite is an unmeasured anion. In a patient who cannot excrete it, the anion gap widens. The winning move is to follow the drug to its metabolite and ask what that metabolite does.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Thiosulfate turns into sulfate.”</strong> Sulfate is an unmeasured anion.</li>
+        <li><strong>“Sulfate accumulates in ESKD.”</strong> No kidneys = no clearance.</li>
+        <li><strong>“High gap = unmeasured anion.”</strong> Sulfate widens the gap.</li>
+        <li><strong>“Thiosulfate is not the acid — the metabolite is.”</strong></li>
+        <li><strong>“Treat the acidosis with high-bicarb dialysate.”</strong></li>
+        <li><strong>“Hypernatremia is possible, but the gap acidosis is the board answer.”</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Sodium thiosulfate</strong> is metabolized to <strong>sulfate</strong>, an unmeasured anion. In patients with <strong>ESKD</strong>, sulfate cannot be excreted efficiently, so it accumulates and causes an <strong>anion gap metabolic acidosis</strong>. The thiosulfate molecule itself is not an acid. This acidosis can be treated or prevented with a <strong>high-bicarbonate dialysate</strong>. While hypernatremia and hypocalcemia are also possible, the anion gap acidosis is the classic board-tested side effect.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A patient with ESKD on IV sodium thiosulfate for calciphylaxis develops an acid-base disturbance. What is the most likely finding?',
+    opts: [
+      { text: 'Anion gap metabolic acidosis', correct: true, explain: 'Thiosulfate is metabolized to sulfate, an unmeasured anion that accumulates in ESKD.' },
+      { text: 'Non–anion gap metabolic acidosis', correct: false, explain: 'Sulfate widens the anion gap; it does not cause a normal-gap acidosis.' },
+      { text: 'Metabolic alkalosis', correct: false, explain: 'Thiosulfate causes acidosis, not alkalosis.' }
+    ]
+  },
+  {
+    prompt: '2. What is the mechanism of sodium thiosulfate-induced acidosis?',
+    opts: [
+      { text: 'Metabolism to sulfate, an unmeasured anion', correct: true, explain: 'Sulfate accumulation in ESKD widens the anion gap and causes acidosis.' },
+      { text: 'Direct proton donation by thiosulfate', correct: false, explain: 'Thiosulfate itself is not an acid.' },
+      { text: 'Bicarbonate loss in the urine', correct: false, explain: 'The mechanism is anion accumulation, not bicarbonate loss.' }
+    ]
+  },
+  {
+    prompt: '3. Why is this side effect more prominent in patients with ESKD?',
+    opts: [
+      { text: 'Impaired renal clearance leads to sulfate accumulation', correct: true, explain: 'The kidneys normally excrete sulfate; in ESKD, it accumulates.' },
+      { text: 'The liver metabolizes more thiosulfate in ESKD', correct: false, explain: 'The issue is impaired excretion, not increased metabolism.' },
+      { text: 'Dialysis removes bicarbonate', correct: false, explain: 'Dialysis can actually help correct the acidosis if a high-bicarb bath is used.' }
+    ]
+  },
+  {
+    prompt: '4. How can sodium thiosulfate-induced acidosis be treated?',
+    opts: [
+      { text: 'Use a high-bicarbonate dialysate during hemodialysis', correct: true, explain: 'High-bicarb dialysate helps correct the acidosis, and dialysis clears the sulfate.' },
+      { text: 'Give more sodium thiosulfate', correct: false, explain: 'This would worsen the acidosis.' },
+      { text: 'Give normal saline', correct: false, explain: 'Normal saline can cause a non-gap acidosis and does not treat the sulfate accumulation.' }
+    ]
+  },
+  {
+    prompt: '5. Which of the following is also a potential side effect of sodium thiosulfate?',
+    opts: [
+      { text: 'Hypernatremia', correct: true, explain: 'Thiosulfate contains a sodium load and can cause hypernatremia, though AGMA is the classic board answer.' },
+      { text: 'Hyperkalemia', correct: false, explain: 'Hyperkalemia is not a direct effect of thiosulfate.' },
+      { text: 'Metabolic alkalosis', correct: false, explain: 'Thiosulfate does not cause alkalosis.' }
+    ]
+  },
+  {
+    prompt: '6. Which statement about thiosulfate and its metabolite is correct?',
+    opts: [
+      { text: 'Thiosulfate is not an acid, but its metabolite sulfate is an unmeasured anion', correct: true, explain: 'The parent drug is not an acid; the sulfate metabolite causes the gap acidosis.' },
+      { text: 'Thiosulfate is a strong acid', correct: false, explain: 'Thiosulfate itself does not donate protons.' },
+      { text: 'Sulfate is a measured cation', correct: false, explain: 'Sulfate is an unmeasured anion.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose hypernatremia over anion gap acidosis?',
+    opts: [
+      { text: 'Focusing on the sodium content of the drug rather than its metabolism', correct: true, explain: 'Hypernatremia is possible, but the high-yield, classic side effect is the anion gap acidosis from sulfate accumulation.' },
+      { text: 'Noticing the ESKD', correct: false, explain: 'ESKD points toward the acidosis because of impaired sulfate clearance.' },
+      { text: 'Checking the anion gap', correct: false, explain: 'Checking the anion gap is the correct approach.' }
+    ]
+  },
+  {
+    prompt: '8. Which acid-base disorder matches the accumulation of an unmeasured anion?',
+    opts: [
+      { text: 'High anion gap metabolic acidosis', correct: true, explain: 'Unmeasured anions such as sulfate, lactate, and ketones widen the anion gap.' },
+      { text: 'Normal anion gap metabolic acidosis', correct: false, explain: 'Normal gap acidosis is caused by bicarbonate loss or chloride gain.' },
+      { text: 'Respiratory alkalosis', correct: false, explain: 'This is not related to unmeasured anions.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

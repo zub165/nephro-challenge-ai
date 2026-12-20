@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STEC-HUS: Supportive Care First — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#9f1239; /* Rose theme for Hematology / Nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fff1f2; border-color:#fecdd3; color:#9f1239;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ffe4e6; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#fff1f2;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.rose { border-left-color: var(--accent); background: #fff1f2; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#fff1f2,#ffe4e6);
+    border:1px solid #fda4af; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#881337;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#881337; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#4c0519); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(159,18,57,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fecdd3;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fda4af;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Diarrhea-Associated HUS (STEC-HUS)</h1>
+      <p>Thrombotic microangiopathy · Shiga toxin · Supportive care, not plasmapheresis</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>18-year-old college student returns from South America with <strong>5 days of bloody diarrhea and fever</strong>, now resolved, followed by <strong>oliguria</strong>. Afebrile, BP 100/60, HR 98. Over 4 hours becomes <strong>somnolent, then has a generalized tonic-clonic seizure</strong>. Labs: <strong>Cr 6, Hgb 7.5, Plt 20,000, LDH 1542</strong>. Stool culture pending. <strong>ADAMTS13 normal</strong>.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Plt 20,000</span>
+      <span class="lab-chip abn">Hgb 7.5 · LDH 1542</span>
+      <span class="lab-chip abn">Cr 6</span>
+      <span class="lab-chip abn">ADAMTS13 normal</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#9f1239" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <radialGradient id="rbcGrad" cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#fecdd3"/>
+          <stop offset="100%" stop-color="#9f1239"/>
+        </radialGradient>
+        <linearGradient id="bagGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#bae6fd"/>
+          <stop offset="100%" stop-color="#0284c7"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        STEC-HUS: A TMA That Does Not Respond to Plasma Exchange
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Shiga toxin → endothelial injury → microthrombi · Normal ADAMTS13 separates HUS from TTP
+      </text>
+
+      <!-- ============ PANEL 1: THE TMA TRIAD ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fff1f2" stroke="#9f1239" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#881337">The TMA Triad</text>
+
+        <!-- Anemia -->
+        <rect x="22" y="46" width="296" height="66" rx="9" fill="#ffffff" stroke="#fda4af" stroke-width="1.8"/>
+        <text x="38" y="66" font-family="Arial" font-size="12" font-weight="800" fill="#881337">Microangiopathic hemolysis</text>
+        <text x="38" y="84" font-family="Arial" font-size="10" fill="#9f1239">Hgb 7.5 · LDH 1542</text>
+        <text x="38" y="100" font-family="Arial" font-size="10" fill="#9f1239">Schistocytes on smear (fragmented RBCs)</text>
+
+        <line x1="170" y1="116" x2="170" y2="130" stroke="#9f1239" stroke-width="2" marker-end="url(#arrowRose)"/>
+
+        <!-- Thrombocytopenia -->
+        <rect x="22" y="136" width="296" height="66" rx="9" fill="#ffffff" stroke="#fda4af" stroke-width="1.8"/>
+        <text x="38" y="156" font-family="Arial" font-size="12" font-weight="800" fill="#881337">Thrombocytopenia</text>
+        <text x="38" y="174" font-family="Arial" font-size="10" fill="#9f1239">Plt 20,000/µL</text>
+        <text x="38" y="190" font-family="Arial" font-size="10" fill="#9f1239">Consumption in microthrombi</text>
+
+        <line x1="170" y1="206" x2="170" y2="220" stroke="#9f1239" stroke-width="2" marker-end="url(#arrowRose)"/>
+
+        <!-- AKI -->
+        <rect x="22" y="226" width="296" height="66" rx="9" fill="#ffffff" stroke="#fda4af" stroke-width="1.8"/>
+        <text x="38" y="246" font-family="Arial" font-size="12" font-weight="800" fill="#881337">Acute kidney injury</text>
+        <text x="38" y="264" font-family="Arial" font-size="10" fill="#9f1239">Cr 6 mg/dL</text>
+        <text x="38" y="280" font-family="Arial" font-size="10" fill="#9f1239">Oliguria → uremia</text>
+
+        <!-- arrow to Dx -->
+        <line x1="170" y1="296" x2="170" y2="318" stroke="#9f1239" stroke-width="2.5" marker-end="url(#arrowRose)"/>
+
+        <rect x="22" y="326" width="296" height="90" rx="9" fill="#ffe4e6" stroke="#9f1239" stroke-width="2.4"/>
+        <text x="170" y="348" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#881337">Thrombotic microangiopathy</text>
+        <text x="170" y="368" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#9f1239">ADAMTS13 normal → NOT TTP</text>
+        <text x="170" y="386" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="700" fill="#881337">Bloody diarrhea prodrome</text>
+        <text x="170" y="404" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#9f1239">→ STEC-HUS</text>
+      </g>
+
+      <!-- ============ PANEL 2: SHIGA TOXIN ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">The Shiga Toxin Pathway</text>
+
+        <!-- E. coli -->
+        <rect x="42" y="46" width="256" height="46" rx="9" fill="#ffffff" stroke="#f87171" stroke-width="1.8"/>
+        <text x="170" y="66" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#7f1d1d">E. coli O157:H7 (or Shigella)</text>
+        <text x="170" y="82" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#991b1b">Undercooked beef, contaminated water</text>
+
+        <line x1="170" y1="94" x2="170" y2="110" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Shiga toxin -->
+        <rect x="42" y="116" width="256" height="40" rx="8" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/>
+        <text x="170" y="141" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">Shiga toxin release</text>
+
+        <line x1="170" y1="158" x2="170" y2="174" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Endothelial injury -->
+        <rect x="42" y="180" width="256" height="52" rx="8" fill="#ffffff" stroke="#f87171" stroke-width="1.8"/>
+        <text x="170" y="200" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">Endothelial injury (glomerular)</text>
+        <text x="170" y="218" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Toxin binds Gb3 receptor on endothelium</text>
+
+        <line x1="170" y1="234" x2="170" y2="250" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Microthrombi -->
+        <rect x="42" y="256" width="256" height="52" rx="8" fill="#ffffff" stroke="#f87171" stroke-width="1.8"/>
+        <text x="170" y="276" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">Platelet-fibrin microthrombi</text>
+        <text x="170" y="294" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Consumption → thrombocytopenia</text>
+
+        <line x1="170" y1="310" x2="170" y2="326" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Consequences -->
+        <rect x="42" y="332" width="256" height="84" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.4"/>
+        <text x="170" y="354" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">Consequences</text>
+        <text x="170" y="372" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">RBC fragmentation (schistocytes)</text>
+        <text x="170" y="388" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">Renal ischemia → AKI · CNS ischemia → seizure</text>
+        <text x="170" y="406" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">Note: ADAMTS13 is normal</text>
+      </g>
+
+      <!-- ============ PANEL 3: TREATMENT COMPARISON ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e293b">Treatment Choices</text>
+
+        <!-- Fluids -->
+        <rect x="20" y="46" width="300" height="76" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.6"/>
+        <text x="34" y="66" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">E. Fluid resuscitation</text>
+        <text x="34" y="84" font-family="Arial" font-size="10" fill="#15803d">Careful volume &amp; electrolyte balance</text>
+        <text x="34" y="100" font-family="Arial" font-size="10" fill="#15803d">Supportive care · dialysis for uremia</text>
+        <text x="34" y="116" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT — the mainstay</text>
+
+        <!-- Antibiotics -->
+        <rect x="20" y="132" width="300" height="66" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="152" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">A. Ciprofloxacin</text>
+        <text x="34" y="170" font-family="Arial" font-size="10" fill="#7f1d1d">May ↑ Shiga toxin release</text>
+        <text x="34" y="186" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">✕ Not recommended · may harm</text>
+
+        <!-- Antiplatelet -->
+        <rect x="20" y="208" width="300" height="66" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="228" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">B. Antiplatelet therapy</text>
+        <text x="34" y="246" font-family="Arial" font-size="10" fill="#7f1d1d">Platelets already low (20,000)</text>
+        <text x="34" y="262" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">✕ ↑ Bleeding risk · no benefit</text>
+
+        <!-- Platelet transfusion -->
+        <rect x="20" y="284" width="300" height="66" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="34" y="304" font-family="Arial" font-size="12.5" font-weight="800" fill="#78350f">C. Platelet transfusion</text>
+        <text x="34" y="322" font-family="Arial" font-size="10" fill="#92400e">Fuel for microthrombi</text>
+        <text x="34" y="338" font-family="Arial" font-size="10.5" font-weight="800" fill="#b45309">✕ Only if active bleeding/procedure</text>
+
+        <!-- Plasmapheresis -->
+        <rect x="20" y="360" width="300" height="62" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="380" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">D. Plasmapheresis</text>
+        <text x="34" y="398" font-family="Arial" font-size="10" fill="#7f1d1d">Works in TTP (ADAMTS13 deficient)</text>
+        <text x="34" y="414" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">✕ ADAMTS13 normal → not useful</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#fff1f2" stroke="#9f1239" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#881337">
+        Correct Answer: Fluid Resuscitation (Supportive Care)
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        STEC-HUS is managed with careful volume and electrolyte balance, dialysis for uremia, and supportive care until recovery.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Antibiotics, antiplatelet agents, and platelet transfusion can worsen outcomes. Plasmapheresis is for TTP, not STEC-HUS.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#9f1239" opacity="0.9">Board trap: reaching for plasmapheresis because the patient has a TMA — but normal ADAMTS13 and a diarrhea prodrome mean STEC-HUS.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">STEC-HUS Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v">STEC-HUS</span></div>
+        <div class="row"><span class="k">Trigger</span><span class="v">Bloody diarrhea</span></div>
+        <div class="row"><span class="k">ADAMTS13</span><span class="v">Normal</span></div>
+        <div class="row"><span class="k">Treatment</span><span class="v">Supportive care</span></div>
+        <div class="row"><span class="k">Dialysis</span><span class="v">If uremia</span></div>
+        <div class="row"><span class="k">Avoid</span><span class="v">Antibiotics · antiplatelets</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Pathophysiology</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ TMA Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">💊 Treatment</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is appropriate treatment for his condition?</p>
+      <ul>
+        <li><strong>A. Intravenous ciprofloxacin</strong> — antibiotics are <strong>not recommended</strong> in STEC-HUS and may increase Shiga toxin release and worsen outcomes.</li>
+        <li><strong>B. Anti-platelet therapy</strong> — not indicated and may increase bleeding risk in a patient with platelets of 20,000.</li>
+        <li><strong>C. Platelet transfusion</strong> — generally <strong>avoided</strong> unless there is active bleeding or a procedure, because transfused platelets feed the microthrombi.</li>
+        <li><strong>D. Plasmapheresis</strong> — beneficial in <strong>TTP</strong> (ADAMTS13 deficiency), not in typical STEC-HUS. Normal ADAMTS13 points away from TTP.</li>
+        <li><strong>E. Fluid resuscitation</strong> — <strong>correct.</strong></li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why E wins</h5>
+        <p>The mainstay of STEC-HUS is <strong>supportive care</strong>: careful <strong>volume and electrolyte management</strong>, treatment of uremia, and <strong>dialysis if indicated</strong>. Fluid resuscitation is appropriate for the prerenal component and to support renal perfusion. The other options are either ineffective (cipro, plasmapheresis) or harmful (antiplatelet therapy, routine platelet transfusion).</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: PATHOPHYSIOLOGY -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">How Shiga toxin destroys red cells, platelets, and kidneys</p>
+
+      <div class="diff-card rose">
+        <h5>1. The trigger: Shiga toxin–producing E. coli</h5>
+        <p>Undercooked beef, contaminated water, or unpasteurized juice can carry <strong>Shiga toxin–producing E. coli (STEC)</strong>, most classically O157:H7. After an incubation of 3–4 days, patients develop <strong>watery diarrhea</strong>, which becomes <strong>bloody</strong> in many cases. The diarrhea typically resolves before the systemic complications begin.</p>
+      </div>
+
+      <div class="diff-card rose">
+        <h5>2. Shiga toxin binds Gb3 on endothelial cells</h5>
+        <p>Shiga toxin enters the circulation and binds the <strong>Gb3 receptor</strong>, which is highly expressed on <strong>glomerular endothelium</strong> and, less commonly, on CNS microvasculature. This triggers endothelial injury, apoptosis, and a prothrombotic state.</p>
+      </div>
+
+      <div class="diff-card rose">
+        <h5>3. Microthrombi consume platelets and fragment RBCs</h5>
+        <p>Damaged endothelium promotes platelet-fibrin <strong>microthrombi</strong> in small vessels. Platelets are consumed → <strong>thrombocytopenia</strong>. Red blood cells are sheared as they pass through the narrowed vessels → <strong>schistocytes</strong> and hemolysis (↑ LDH, ↓ Hgb).</p>
+      </div>
+
+      <div class="diff-card rose">
+        <h5>4. Renal and CNS ischemia</h5>
+        <p>Microthrombi in the kidney cause <strong>AKI</strong> (Cr 6, oliguria). When the CNS is involved, patients may develop <strong>somnolence, seizures, or coma</strong> — the severe neurologic manifestation described in this case.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. The key distinction from TTP</h5>
+        <p>TTP is caused by <strong>severe ADAMTS13 deficiency</strong> (&lt;10% activity), usually from autoantibodies. In STEC-HUS, <strong>ADAMTS13 is normal</strong>. This is why plasmapheresis (which replaces ADAMTS13 and removes autoantibodies) works in TTP but not in STEC-HUS.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: TMA DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">The thrombotic microangiopathies</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Feature</th><th>STEC-HUS</th><th>TTP</th><th>aHUS</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Trigger</td>
+            <td class="hl">Bloody diarrhea</td>
+            <td>None (autoimmune)</td>
+            <td>Complement dysregulation</td>
+          </tr>
+          <tr>
+            <td>ADAMTS13</td>
+            <td class="hl">Normal (&gt;10%)</td>
+            <td><strong>&lt;10%</strong></td>
+            <td>Normal</td>
+          </tr>
+          <tr>
+            <td>Renal failure</td>
+            <td class="hl">Prominent</td>
+            <td>Variable (often mild)</td>
+            <td>Prominent</td>
+          </tr>
+          <tr>
+            <td>Neurologic</td>
+            <td class="hl">Possible (severe cases)</td>
+            <td><strong>Prominent</strong></td>
+            <td>Variable</td>
+          </tr>
+          <tr>
+            <td>Treatment</td>
+            <td class="hl"><strong>Supportive care</strong></td>
+            <td>Plasmapheresis</td>
+            <td>Eculizumab</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>Why plasmapheresis does not help in STEC-HUS</h5>
+        <p>Plasmapheresis works in TTP by <strong>removing autoantibodies against ADAMTS13</strong> and <strong>replacing functional ADAMTS13</strong>. In STEC-HUS, ADAMTS13 is normal and the problem is <strong>Shiga toxin–mediated endothelial injury</strong>, which plasma exchange does not reverse. Randomized trials have not shown benefit, and it may cause harm (line infections, bleeding).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>What about eculizumab?</h5>
+        <p><strong>Eculizumab</strong> (a C5 inhibitor) is the standard treatment for <strong>atypical HUS</strong> (complement-mediated). Its use in STEC-HUS with severe neurologic involvement has been proposed but remains <strong>controversial</strong> — it is not standard first-line therapy. The board's answer here is supportive care.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: TREATMENT -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">What to do — and what to avoid</p>
+
+      <div class="diff-card right">
+        <h5>Do: supportive care</h5>
+        <p><strong>Fluid and electrolyte management</strong> is the cornerstone. Careful volume resuscitation supports renal perfusion. Correct electrolyte abnormalities. Monitor for uremia, hyperkalemia, and volume overload.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>Do: dialysis when indicated</h5>
+        <p><strong>Renal replacement therapy</strong> is appropriate for uremia, refractory hyperkalemia, severe acidosis, or volume overload. Many patients require at least temporary dialysis, but most recover renal function over weeks.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>Do: monitor and manage neurologic complications</h5>
+        <p>Seizures should be treated with antiepileptics. Monitor for signs of raised intracranial pressure. Severe CNS involvement carries a worse prognosis.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>Don't: antibiotics</h5>
+        <p>Antibiotics may <strong>increase Shiga toxin release</strong> by lysing bacteria and are not recommended in STEC-HUS. Some studies suggest worse outcomes with antibiotic use.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>Don't: antiplatelet agents or antimotility drugs</h5>
+        <p><strong>Antiplatelet agents</strong> increase bleeding risk in a patient already thrombocytopenic. <strong>Antimotility drugs</strong> (e.g., loperamide) prolong toxin exposure and are associated with worse outcomes.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>Don't: routine platelet transfusion</h5>
+        <p>Platelet transfusion is generally <strong>avoided</strong> because transfused platelets are consumed in the microthrombi and can worsen the underlying process. Reserve for <strong>active bleeding or procedures</strong>.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>Don't: plasmapheresis</h5>
+        <p>Plasma exchange is <strong>not recommended</strong> for STEC-HUS. It is the treatment of choice for TTP, but the mechanism is different (ADAMTS13 replacement vs. Shiga toxin injury).</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE PLASMAPHERESIS REFLEX</span>
+        <h5>"TMA with low platelets and hemolysis = plasmapheresis"</h5>
+        <p>The instinct is to treat any TMA like TTP and start plasma exchange. But the stem deliberately gives a <strong>bloody diarrhea prodrome</strong>, a <strong>South American vacation</strong>, and a <strong>normal ADAMTS13</strong> — all pointing to STEC-HUS, where plasmapheresis does not help.</p>
+        <div class="reframe"><strong>Beat it:</strong> Before starting plasmapheresis, ask "is ADAMTS13 &lt;10%?" If it is normal and there is a diarrheal prodrome, it is STEC-HUS — supportive care only.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE SEIZURE</span>
+        <h5>"He seized — this must be TTP with CNS involvement"</h5>
+        <p>Severe neurologic involvement is more classically associated with TTP, but STEC-HUS can also cause seizures and coma in severe cases. The <strong>diarrheal prodrome</strong> and <strong>normal ADAMTS13</strong> still make STEC-HUS the diagnosis.</p>
+        <div class="reframe"><strong>Beat it:</strong> Neurologic involvement does not automatically mean TTP. Look for the trigger and the ADAMTS13 level.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE ANTIBIOTIC INSTINCT</span>
+        <h5>"Bloody diarrhea + fever → give cipro"</h5>
+        <p>Giving antibiotics for the diarrheal illness feels instinctive, but in STEC-HUS, antibiotics can <strong>increase Shiga toxin release</strong> and may worsen the course. This is a high-yield harm signal.</p>
+        <div class="reframe"><strong>Beat it:</strong> Once STEC-HUS is suspected, avoid antibiotics. The diarrhea has already subsided here anyway.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · THE PLATELET TRANSFUSION REFLEX</span>
+        <h5>"Platelets 20,000 — transfuse!"</h5>
+        <p>Severe thrombocytopenia is expected in HUS. Transfused platelets are consumed in the microthrombi and may worsen the underlying process. Reserve transfusion for <strong>active bleeding or procedures</strong>.</p>
+        <div class="reframe"><strong>Beat it:</strong> In HUS/TTP, do not transfuse platelets unless there is life-threatening bleeding. The low count is not the problem to "fix" — the microthrombi are.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE "SEVERE NEURO" ECULIZUMAB BAIT</span>
+        <h5>"With a seizure, eculizumab is indicated"</h5>
+        <p>Eculizumab has been proposed for STEC-HUS with severe neurologic involvement, but its use is <strong>controversial</strong> and not standard first-line. The correct board answer remains supportive care.</p>
+        <div class="reframe"><strong>Beat it:</strong> Eculizumab is standard for aHUS, not STEC-HUS. Do not pick it as the answer in STEC-HUS.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE "SEVERE" CREATININE</span>
+        <h5>"Cr 6 with oliguria — start dialysis"</h5>
+        <p>Dialysis is appropriate for uremic complications, but it is not one of the answer choices. The correct answer here is <strong>fluid resuscitation</strong> as part of supportive care. Do not confuse the fluid question with the dialysis decision — both are part of supportive care, and the answer choices dictate which one is being asked.</p>
+        <div class="reframe"><strong>Beat it:</strong> Read the exact options. "Supportive care with fluids" is the right answer; dialysis is a separate decision that can be made later based on uremia, hyperkalemia, or volume overload.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Recognize the TMA triad</strong>: hemolytic anemia, thrombocytopenia, AKI.</li>
+          <li><strong>Use the diarrheal prodrome + normal ADAMTS13</strong> to diagnose STEC-HUS.</li>
+          <li><strong>Know that STEC-HUS is treated with supportive care</strong> — fluids, electrolytes, and dialysis if needed.</li>
+          <li><strong>Know that plasmapheresis is for TTP</strong>, not STEC-HUS.</li>
+          <li><strong>Know that antibiotics may worsen STEC-HUS</strong> by increasing Shiga toxin release.</li>
+          <li><strong>Know that antiplatelet agents and routine platelet transfusion are harmful</strong> in TMA.</li>
+          <li><strong>Know that eculizumab</strong> is standard for aHUS but controversial in STEC-HUS.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card rose" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about TMAs test whether you can <strong>separate TTP from HUS</strong> using the clinical trigger and the ADAMTS13 level. Once you identify STEC-HUS, the correct answer is almost always <strong>supportive care</strong> — the "do less" answer. Aggressive interventions (plasmapheresis, antibiotics, platelet transfusion) are the traps.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Bloody diarrhea + TMA + normal ADAMTS13 = STEC-HUS."</strong></li>
+        <li><strong>"STEC-HUS = support."</strong> Fluids, electrolytes, dialysis if uremic.</li>
+        <li><strong>"TTP = plasma exchange."</strong> Low ADAMTS13, no diarrhea prodrome.</li>
+        <li><strong>"No antibiotics."</strong> They increase Shiga toxin release.</li>
+        <li><strong>"No routine platelets."</strong> Only for active bleeding or procedures.</li>
+        <li><strong>"No antiplatelets."</strong> Bleeding risk without benefit.</li>
+        <li><strong>"Eculizumab = aHUS, not STEC-HUS."</strong> Controversial at best in STEC-HUS.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>STEC-HUS</strong> is a thrombotic microangiopathy triggered by Shiga toxin–producing E. coli, usually after a <strong>bloody diarrhea prodrome</strong>. The triad is <strong>microangiopathic hemolytic anemia, thrombocytopenia, and AKI</strong>. Crucially, <strong>ADAMTS13 is normal</strong>, which separates it from TTP. The treatment is <strong>supportive care</strong> — careful fluid and electrolyte management, dialysis if uremic, and monitoring for neurologic complications. <strong>Avoid antibiotics, antiplatelet agents, routine platelet transfusion, and plasmapheresis.</strong></p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A patient with bloody diarrhea, oliguria, Hgb 7.5, Plt 20,000, Cr 6, and normal ADAMTS13 has a seizure. What is the most appropriate treatment?',
+    opts: [
+      { text: 'Supportive care with fluid resuscitation', correct: true, explain: 'STEC-HUS is treated with supportive care, including careful volume and electrolyte management and dialysis if uremic.' },
+      { text: 'Plasmapheresis', correct: false, explain: 'Plasmapheresis is for TTP (low ADAMTS13), not STEC-HUS (normal ADAMTS13).' },
+      { text: 'Intravenous ciprofloxacin', correct: false, explain: 'Antibiotics may increase Shiga toxin release and worsen outcomes.' }
+    ]
+  },
+  {
+    prompt: '2. Which finding most strongly supports STEC-HUS over TTP?',
+    opts: [
+      { text: 'Normal ADAMTS13 with a bloody diarrhea prodrome', correct: true, explain: 'STEC-HUS has normal ADAMTS13 and typically follows a diarrheal illness; TTP has ADAMTS13 <10%.' },
+      { text: 'Severe thrombocytopenia', correct: false, explain: 'Thrombocytopenia occurs in both TTP and HUS.' },
+      { text: 'Neurologic involvement', correct: false, explain: 'Neurologic involvement is more prominent in TTP but can occur in severe STEC-HUS.' }
+    ]
+  },
+  {
+    prompt: '3. Why is plasmapheresis not effective in STEC-HUS?',
+    opts: [
+      { text: 'The problem is Shiga toxin–mediated endothelial injury, not ADAMTS13 deficiency', correct: true, explain: 'Plasmapheresis replaces ADAMTS13 and removes autoantibodies — neither is the issue in STEC-HUS.' },
+      { text: 'It causes too many allergic reactions', correct: false, explain: 'Allergic reactions are a risk but not the reason it is ineffective here.' },
+      { text: 'It removes too many platelets', correct: false, explain: 'Platelet loss is not the primary reason it is ineffective.' }
+    ]
+  },
+  {
+    prompt: '4. Why are antibiotics generally avoided in STEC-HUS?',
+    opts: [
+      { text: 'They can increase Shiga toxin release and worsen outcomes', correct: true, explain: 'Antibiotic-induced bacterial lysis releases more toxin, potentially worsening the disease.' },
+      { text: 'They cause nephrotoxicity', correct: false, explain: 'Some antibiotics are nephrotoxic, but the main reason to avoid them in STEC-HUS is toxin release.' },
+      { text: 'They interfere with dialysis', correct: false, explain: 'This is not the reason.' }
+    ]
+  },
+  {
+    prompt: '5. When is platelet transfusion appropriate in STEC-HUS?',
+    opts: [
+      { text: 'Only for active bleeding or before a procedure', correct: true, explain: 'Routine transfusion is avoided because platelets feed microthrombi; reserve for bleeding or procedures.' },
+      { text: 'Whenever platelets fall below 50,000', correct: false, explain: 'A threshold alone is not an indication in TMA.' },
+      { text: 'Routinely on admission', correct: false, explain: 'Routine transfusion is harmful in TMA.' }
+    ]
+  },
+  {
+    prompt: '6. Which statement about eculizumab in STEC-HUS is correct?',
+    opts: [
+      { text: 'Its use has been proposed for severe neurologic involvement but remains controversial', correct: true, explain: 'Eculizumab is standard for aHUS, but its role in STEC-HUS is controversial and not first-line.' },
+      { text: 'It is the standard first-line treatment', correct: false, explain: 'Supportive care is standard first-line in STEC-HUS.' },
+      { text: 'It is contraindicated in all patients', correct: false, explain: 'It is not contraindicated; its role is simply not established.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose plasmapheresis?',
+    opts: [
+      { text: 'Treating every TMA as if it were TTP', correct: true, explain: 'Not all TMAs are TTP. The diarrheal prodrome and normal ADAMTS13 identify STEC-HUS, where plasmapheresis is not indicated.' },
+      { text: 'Noticing the bloody diarrhea', correct: false, explain: 'Bloody diarrhea points toward STEC-HUS and away from plasmapheresis.' },
+      { text: 'Checking the ADAMTS13 level', correct: false, explain: 'Checking ADAMTS13 is the correct step and supports the STEC-HUS diagnosis.' }
+    ]
+  },
+  {
+    prompt: '8. What is the mainstay of treatment for STEC-HUS?',
+    opts: [
+      { text: 'Supportive care with fluid and electrolyte management', correct: true, explain: 'Supportive care — including dialysis for uremia — is the cornerstone of STEC-HUS management.' },
+      { text: 'Plasmapheresis', correct: false, explain: 'Plasmapheresis is for TTP, not STEC-HUS.' },
+      { text: 'Antibiotics', correct: false, explain: 'Antibiotics may worsen STEC-HUS.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

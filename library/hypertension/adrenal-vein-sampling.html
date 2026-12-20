@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adrenal Vein Sampling — Board Review</title>
+<!--
+  ============================================================================
+  HOW TO REUSE THIS TEMPLATE
+  ============================================================================
+  1. Edit ONLY the CONFIG object at the bottom of this file.
+  2. Everything else renders automatically.
+  3. Diagram text does not wrap — keep each line <= ~32 characters.
+  4. Re-skin with --accent in :root.
+  ============================================================================
+-->
+<style>
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:320px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none; touch-action:none;
+    background:#ccfbf1; transition:background .2s ease; outline-offset:2px;}
+  .info-header:active { cursor:grabbing; }
+  .info-header:focus-visible{ outline:2px solid var(--accent); }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between; align-items: flex-start;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0; max-width:45%;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; flex:1; padding-left:8px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit;
+    display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+  .inner-content table{border-collapse:collapse; width:100%; font-size:.82rem;
+    margin:8px 0 12px; color:#334155;}
+  .inner-content th{background:#f1f5f9; text-align:left; padding:8px 10px;
+    border:1px solid var(--line); font-weight:800; color:#0f172a;}
+  .inner-content td{padding:8px 10px; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz-head{display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .quiz-head h3{margin:0; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .reset-btn{background:#f8fafc; border:1px solid var(--line); color:var(--muted);
+    font:inherit; font-size:.78rem; font-weight:700; padding:6px 12px;
+    border-radius:8px; cursor:pointer;}
+  .reset-btn:hover{background:#e2e8f0; color:var(--ink);}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+  .opt.locked{cursor:default;}
+  .opt.locked:not(.correct):not(.wrong):hover{border-color:var(--line);}
+
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top" id="hdr"></header>
+
+  <div class="case-strip" id="caseStrip"></div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" id="diagramSvg" preserveAspectRatio="xMidYMid meet"
+         xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle" tabindex="0" role="button"
+           aria-expanded="true" aria-controls="infoBody"
+           title="Drag to move · Click to collapse">
+        <h4 id="infoTitle"></h4>
+        <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody"></div>
+    </div>
+  </section>
+
+  <div class="unified-panel">
+    <div class="inner-tabs" id="tabBar" role="tablist"></div>
+    <div id="tabPanels"></div>
+  </div>
+
+  <div id="alertMount"></div>
+
+  <section class="quiz">
+    <div class="quiz-head">
+      <h3 id="quizTitle"></h3>
+      <button class="reset-btn" id="resetQuiz" type="button">↺ Reset answers</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer" id="footer"></footer>
+
+</div>
+
+<script>
+/* ============================================================================
+   ██  CONFIG — EDIT EVERYTHING HERE  ██
+   ============================================================================ */
+const CONFIG = {
+
+  header: {
+    title:    'Adrenal Vein Sampling: Complete Board Review',
+    subtitle: 'Selectivity, Lateralization & Contralateral Suppression',
+    badge:    'Educational Gift'
+  },
+
+  vignette: {
+    title: 'The AVS Data',
+    text:  'Adrenal vein sampling performed for primary aldosteronism. Results: Right adrenal vein — aldosterone 1,800 ng/dL, cortisol 240 µg/dL. Left adrenal vein — aldosterone 4,800 ng/dL, cortisol 80 µg/dL. Inferior vena cava — aldosterone 25 ng/dL, cortisol 20 µg/dL. How do you interpret this study?'
+  },
+  chips: [
+    { text: 'Right A/C 7.5',   abn: false },
+    { text: 'Left A/C 60',     abn: true  },
+    { text: 'IVC A/C 1.25',    abn: false },
+    { text: 'LI = 8 (left)',   abn: true  },
+    { text: 'CSI = 6 (not suppressed)', abn: true }
+  ],
+
+  /* ---- DIAGRAM (auto-laid-out SVG; lines do not wrap) ---------------- */
+  diagram: {
+    title:    'Adrenal Vein Sampling: The Three Questions',
+    subtitle: 'Was the sample valid? Which side is loudest? Is the other side quiet?',
+    columns: [
+      {
+        tone: 'info',
+        title: '1. The A/C Ratios',
+        boxes: [
+          { lines: ['Right: 1,800 / 240 = 7.5'] },
+          { lines: ['Left: 4,800 / 80 = 60'] },
+          { lines: ['IVC: 25 / 20 = 1.25'] }
+        ],
+        notes: ['Correct aldosterone for', 'dilution using cortisol.', 'Left side is far higher.'],
+        highlight: 'Left Dominant'
+      },
+      {
+        tone: 'good',
+        title: '2. The Three Indices',
+        boxes: [
+          { lines: ['SI: 240/20 = 12', '80/20 = 4'] },
+          { lines: ['LI: 60 / 7.5 = 8'] },
+          { lines: ['CSI: 7.5 / 1.25 = 6'] }
+        ],
+        notes: ['Both samples selective.', 'LI >4 → lateralizes LEFT.', 'CSI >1 → NOT suppressed.'],
+        highlight: 'Lateralizes but No Suppression'
+      },
+      {
+        tone: 'bad',
+        title: '3. The Decision',
+        boxes: [
+          { lines: ['Bilateral Adrenalectomy?'] },
+          { lines: ['No — MRA is standard'] }
+        ],
+        notes: ['Bilateral adrenalectomy', 'cures <20% of bilateral PA', 'and needs lifelong', 'steroid replacement.', 'Unilateral = debulking only.'],
+        highlight: 'Treat Medically'
+      }
+    ],
+    banner: {
+      title: 'Interpretation: Left-dominant, but right side is not suppressed',
+      sub:   'Asymmetric bilateral disease. Unilateral adrenalectomy may help but cure rate is lower; bilateral adrenalectomy is not recommended.'
+    }
+  },
+
+  panel: {
+    title: 'Numbers at a Glance',
+    rows: [
+      { k: 'Right A/C',   v: '7.5' },
+      { k: 'Left A/C',    v: '60' },
+      { k: 'IVC A/C',     v: '1.25' },
+      { k: 'SI (right/left)', v: '12 / 4 — both selective' },
+      { k: 'LI',          v: '8 → left dominant' },
+      { k: 'CSI',         v: '6 → right not suppressed' }
+    ]
+  },
+
+  /* ---- TEACHING TABS (first tab is active) ---------------------------- */
+  tabs: [
+    { label: '📋 The Question', html: `
+      <p class="tagline">How do you interpret these AVS results, and what does it mean for management?</p>
+      <ul>
+        <li><strong>Why cortisol is measured:</strong> Adrenal vein cannulation is imperfect, and the sample can be diluted by non-adrenal blood. Because cortisol is produced only by the adrenal cortex, the <strong>aldosterone-to-cortisol ratio (A/C)</strong> corrects for dilution.</li>
+        <li><strong>Step 1 — Calculate the A/C ratios:</strong>
+          <table>
+            <tr><th>Site</th><th>Aldo</th><th>Cortisol</th><th>A/C</th></tr>
+            <tr><td>Right</td><td>1,800</td><td>240</td><td>7.5</td></tr>
+            <tr><td>Left</td><td>4,800</td><td>80</td><td>60</td></tr>
+            <tr><td>IVC</td><td>25</td><td>20</td><td>1.25</td></tr>
+          </table>
+        </li>
+        <li><strong>Step 2 — Selectivity (was the catheter in the vein?):</strong> Selectivity index = adrenal vein cortisol ÷ IVC cortisol. Right = <strong>12</strong>, Left = <strong>4</strong>. Both exceed the threshold (typically <strong>&gt;2 with cosyntropin</strong>, <strong>&gt;3 without</strong>). The study is technically adequate.</li>
+        <li><strong>Step 3 — Lateralization (which side is loudest?):</strong> Lateralization index = dominant A/C ÷ non-dominant A/C = 60 ÷ 7.5 = <strong>8.0</strong>. An LI <strong>&gt;4</strong> lateralizes — <strong>to the left</strong>.</li>
+        <li><strong>Step 4 — Contralateral suppression (is the other side quiet?):</strong> CSI = non-dominant A/C ÷ IVC A/C = 7.5 ÷ 1.25 = <strong>6.0</strong>. In true unilateral disease, the suppressed gland should sit at or below the peripheral ratio (<strong>CSI &lt;1</strong>). Here the right side is producing aldosterone at six times the peripheral ratio — <strong>it is not suppressed</strong>.</li>
+        <li><strong>The pattern:</strong> This <strong>lateralizes but does not suppress</strong> — the classic signature of <strong>bilateral disease with asymmetric aldosterone production</strong>.</li>
+      </ul>` },
+
+    { label: '🗣️ Simple English', html: `
+      <p class="tagline">"LI Tells You Who's Loudest. CSI Tells You if the Other Side Is Quiet."</p>
+      <ul>
+        <li><strong>Why we divide by cortisol:</strong> When the radiologist samples the adrenal vein, some non-adrenal blood can sneak in and dilute the sample. Cortisol comes only from the adrenal, so dividing aldosterone by cortisol corrects for the dilution.</li>
+        <li><strong>Are the samples valid?</strong> Yes. The cortisol in both adrenal veins is far higher than in the IVC — right by 12-fold, left by 4-fold. The catheter was in the right place.</li>
+        <li><strong>Which side is making the most aldosterone?</strong> The left. Its A/C ratio (60) is <strong>8 times</strong> the right side's (7.5). An LI above 4 is the usual cutoff for lateralization.</li>
+        <li><strong>But is the right side quiet?</strong> <strong>No.</strong> If the right side were truly suppressed by a left-sided adenoma, its A/C ratio should be around or below the IVC ratio of 1.25. Instead it is <strong>6 times</strong> that. The right gland is still making a lot of aldosterone on its own.</li>
+        <li><strong>What this means:</strong> This is not a clean unilateral adenoma. It looks like <strong>bilateral disease producing asymmetrically</strong> — the left side just dominates.</li>
+        <li><strong>What to do about it:</strong>
+          <ul>
+            <li><strong>Bilateral adrenalectomy?</strong> No. It cures fewer than 20% of bilateral PA and requires lifelong glucocorticoid and mineralocorticoid replacement.</li>
+            <li><strong>Medical therapy?</strong> Yes — a mineralocorticoid receptor antagonist (spironolactone or eplerenone) is the standard for bilateral disease.</li>
+            <li><strong>Unilateral adrenalectomy?</strong> Sometimes. Removing the dominant left gland can still help as a "debulking" procedure — but the cure rate is lower than in true unilateral disease, and the patient may still need an MRA afterward.</li>
+          </ul>
+        </li>
+      </ul>` },
+
+    { label: '⚖️ Differential', html: `
+      <p class="tagline">The three indices, and what each one answers</p>
+
+      <div class="diff-card right">
+        <h5>Selectivity index (SI) — "Did we get the vein?"</h5>
+        <p><strong>SI = adrenal vein cortisol ÷ IVC cortisol</strong></p>
+        <p>Right: 240 ÷ 20 = <strong>12</strong>. Left: 80 ÷ 20 = <strong>4</strong>.<br>
+        Threshold: <strong>&gt;2 with cosyntropin stimulation</strong>, <strong>&gt;3 without</strong>. Both sides pass — the study is technically adequate and does not need repeating.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>Lateralization index (LI) — "Which side is loudest?"</h5>
+        <p><strong>LI = dominant A/C ÷ non-dominant A/C</strong></p>
+        <p>60 ÷ 7.5 = <strong>8.0</strong>.<br>
+        Threshold: <strong>&gt;4</strong> without cosyntropin (<strong>&gt;2</strong> with). This lateralizes to the <strong>left</strong>.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>Contralateral suppression index (CSI) — "Is the other side quiet?"</h5>
+        <p><strong>CSI = non-dominant A/C ÷ IVC A/C</strong></p>
+        <p>7.5 ÷ 1.25 = <strong>6.0</strong>.<br>
+        In true unilateral disease, the suppressed gland should be at or below peripheral — <strong>CSI &lt;1</strong>. A value of 6 means the right gland is <strong>not suppressed</strong>. This is the finding that changes the management.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>The trap: stopping at the LI</h5>
+        <p>An LI of 8 is comfortably above the cutoff, and many readers stop there and send the patient to surgery. But lateralization only proves <strong>which side is louder</strong>. Without contralateral suppression, you cannot conclude the disease is unilateral. That distinction is exactly what this question tests.</p>
+      </div>` },
+
+    { label: '🧠 Memory Hook', html: `
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Cortisol corrects the dilution; aldosterone tells the story."</strong></li>
+        <li><strong>"SI = Is the catheter in? (>2 stimulated, >3 not)"</strong></li>
+        <li><strong>"LI = Which side wins? (>4)"</strong></li>
+        <li><strong>"CSI = Is the loser quiet? (<1)"</strong></li>
+        <li><strong>"Loud is not the same as lonely — LI without CSI is only half the answer."</strong></li>
+        <li><strong>"Bilateral adrenalectomy: cure under 20%, plus lifelong steroids. Don't."</strong></li>
+        <li><strong>"Bilateral disease → MRA. Unilateral disease → surgery."</strong></li>
+      </ul>` },
+
+    { label: '🎯 Board Focus', html: `
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>Why AVS exists:</strong> Imaging cannot reliably distinguish a unilateral aldosterone-producing adenoma from bilateral adrenal hyperplasia. AVS is the gold standard for lateralization before surgery.</li>
+        <li><strong>Why cortisol is in the ratio:</strong> To correct for dilution from non-adrenal blood during an imperfect cannulation.</li>
+        <li><strong>The three indices:</strong>
+          <ul>
+            <li><strong>Selectivity index</strong> — adrenal vein cortisol ÷ IVC cortisol. Confirms the sample is valid.</li>
+            <li><strong>Lateralization index</strong> — dominant A/C ÷ non-dominant A/C. Confirms which side dominates.</li>
+            <li><strong>Contralateral suppression index</strong> — non-dominant A/C ÷ IVC A/C. Confirms the other side is suppressed.</li>
+          </ul>
+        </li>
+        <li><strong>Typical thresholds:</strong> SI &gt;2 with cosyntropin (or &gt;3 without); LI &gt;4 (or &gt;2 with cosyntropin); CSI &lt;1 for true unilateral disease.</li>
+        <li><strong>This case:</strong> SI 12 and 4 (both selective); LI 8 (left dominant); CSI 6 (<strong>not suppressed</strong>). Pattern = <strong>bilateral disease with asymmetric production</strong>.</li>
+        <li><strong>Management of bilateral PA:</strong> <strong>Mineralocorticoid receptor antagonist</strong> is first-line. <strong>Bilateral adrenalectomy is not recommended</strong> — it cures fewer than 20% of bilateral cases and commits the patient to lifelong glucocorticoid and mineralocorticoid replacement.</li>
+        <li><strong>Unilateral adrenalectomy in asymmetric bilateral disease:</strong> Can be offered as a debulking procedure, with the understanding that the cure rate is lower and postoperative MRA therapy may still be needed.</li>
+        <li><strong>Test-taking heuristic:</strong> When AVS results show lateralization, always check the contralateral side before concluding "unilateral." The presence of a high LI does not exclude bilateral disease.</li>
+      </ul>` },
+
+    { label: '📖 Deep Dive', html: `
+      <p class="tagline">Technique, pitfalls, and the evidence behind the decision</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧪 How AVS Is Performed</h5>
+        <p>Catheters are advanced from the femoral vein into each adrenal vein under fluoroscopic guidance. The <strong>right adrenal vein</strong> is short and drains directly into the IVC — notoriously difficult to cannulate. The <strong>left adrenal vein</strong> drains into the left renal vein and is easier to reach. Because of this asymmetry, right-sided cannulation fails more often, which is why confirming selectivity is essential before interpreting lateralization.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💉 Cosyntropin: What It Does to the Numbers</h5>
+        <p>Many centers infuse cosyntropin during AVS. It maximizes adrenal steroid output, which improves the chance of confirming selectivity, and it reduces stress-related fluctuations in aldosterone secretion. However, it also <strong>stimulates the non-dominant gland</strong>, which can <strong>lower the lateralization index</strong> and make borderline cases harder to interpret. Thresholds therefore differ between stimulated and unstimulated protocols — which is why the exact cutoff should always be read in the context of the protocol used.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>⚖️ Why Contralateral Suppression Matters</h5>
+        <p>In a true unilateral adenoma, the autonomous aldosterone production suppresses renin, which in turn suppresses aldosterone production from the contralateral gland. That suppressed gland should therefore show an A/C ratio near or below the peripheral ratio. When the contralateral gland remains active — as here, with a CSI of 6 — the disease is more likely to be <strong>bilateral with asymmetric production</strong>. Studies of asymmetric bilateral disease consistently show <strong>lower biochemical cure rates after unilateral adrenalectomy</strong> than in true unilateral disease.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Treatment Options in Bilateral PA</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Mineralocorticoid receptor antagonists</strong> — spironolactone or eplerenone. First-line for bilateral disease. Spironolactone is more potent but causes gynecomastia and menstrual irregularities; eplerenone is more selective but less potent.</li>
+          <li><strong>Unilateral adrenalectomy (debulking)</strong> — may be considered when one gland clearly dominates and imaging is concordant. Partial clinical and biochemical benefit is common; complete cure is less likely than in true unilateral disease.</li>
+          <li><strong>Bilateral adrenalectomy</strong> — <strong>not recommended</strong> for bilateral PA. Cure rates are under 20%, and the patient requires lifelong glucocorticoid and mineralocorticoid replacement with the attendant risk of adrenal crisis.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Putting This Case Together</h5>
+        <p>The correct synthesis is not "the LI is 8, so operate on the left." It is: <strong>the study is technically valid, the left side dominates, but the right side remains active.</strong> That combination points to asymmetric bilateral disease. The conversation with the patient should cover MRA therapy as the default, the option of unilateral adrenalectomy as a debulking procedure with a lower expected cure rate, and the explicit exclusion of bilateral adrenalectomy as a routine option.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>⚠️ Common Pitfalls in AVS Interpretation</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Interpreting lateralization without confirming selectivity</strong> — a non-selective sample can produce a spurious ratio.</li>
+          <li><strong>Stopping at the LI</strong> — as this case shows, lateralization alone does not establish unilateral disease.</li>
+          <li><strong>Mixing stimulated and unstimulated thresholds</strong> — the cutoffs differ, so the protocol must be known.</li>
+          <li><strong>Ignoring imaging concordance</strong> — a dominant side without a corresponding nodule should raise doubt about the AVS interpretation.</li>
+          <li><strong>Assuming bilateral disease means bilateral surgery</strong> — medical therapy is the standard.</li>
+        </ul>
+      </div>` }
+  ],
+
+  alert: {
+    icon: '💡',
+    title: 'Key Teaching Point',
+    html: 'This AVS shows a <strong>lateralization index of 8</strong> (left dominant) but a <strong>contralateral suppression index of 6</strong> — the right gland is <strong>not suppressed</strong>. That pattern indicates <strong>bilateral disease with asymmetric production</strong>. <strong>Bilateral adrenalectomy is not the answer</strong>: it cures fewer than 20% of bilateral PA and requires lifelong steroid replacement. <strong>Medical therapy with an MRA</strong> is standard; <strong>unilateral adrenalectomy</strong> can be offered as a debulking procedure with a lower expected cure rate.'
+  },
+
+  quizTitle: '✅ Quick Check (8 Questions)',
+
+  quiz: [
+    {
+      prompt: '1. What is the selectivity index for the right adrenal vein?',
+      opts: [
+        { text: '12 (240 ÷ 20)', correct: true,  explain: 'Selectivity index = adrenal vein cortisol ÷ IVC cortisol = 240 ÷ 20 = 12.' },
+        { text: '4 (80 ÷ 20)',   correct: false, explain: 'That is the selectivity index for the left adrenal vein.' },
+        { text: '7.5',           correct: false, explain: 'That is the right-sided aldosterone-to-cortisol ratio, not the selectivity index.' }
+      ]
+    },
+    {
+      prompt: '2. Why is aldosterone divided by cortisol in AVS interpretation?',
+      opts: [
+        { text: 'To correct for dilution by non-adrenal blood', correct: true,  explain: 'Cortisol comes only from the adrenal cortex, so the A/C ratio corrects for imperfect cannulation.' },
+        { text: 'To convert aldosterone units',                 correct: false, explain: 'Unit conversion is not the purpose.' },
+        { text: 'To estimate renal aldosterone clearance',      correct: false, explain: 'The ratio is about dilution correction, not clearance.' }
+      ]
+    },
+    {
+      prompt: '3. What is the lateralization index in this case?',
+      opts: [
+        { text: '8.0 (60 ÷ 7.5)', correct: true,  explain: 'LI = dominant A/C ÷ non-dominant A/C = 60 ÷ 7.5 = 8.0, which lateralizes to the left.' },
+        { text: '3.0',            correct: false, explain: 'Not the value obtained from these data.' },
+        { text: '6.0',            correct: false, explain: 'That is the contralateral suppression index.' }
+      ]
+    },
+    {
+      prompt: '4. What is the contralateral suppression index here, and what does it mean?',
+      opts: [
+        { text: '6.0 — the right gland is NOT suppressed', correct: true,  explain: 'CSI = 7.5 ÷ 1.25 = 6.0. In true unilateral disease it should be below 1.' },
+        { text: '1.0 — the right gland is suppressed',     correct: false, explain: 'That would be the expected finding in true unilateral disease.' },
+        { text: '8.0 — the left gland is suppressed',      correct: false, explain: 'That is the lateralization index, and it concerns the dominant, not suppressed, side.' }
+      ]
+    },
+    {
+      prompt: '5. Which pattern does this AVS represent?',
+      opts: [
+        { text: 'Bilateral disease with asymmetric aldosterone production', correct: true,  explain: 'Lateralization to the left without contralateral suppression suggests bilateral disease with a dominant side.' },
+        { text: 'A classic unilateral left-sided adenoma',                  correct: false, explain: 'A true unilateral adenoma would suppress the right gland (CSI <1).' },
+        { text: 'Bilateral hyperplasia with equal production',              correct: false, explain: 'Production is clearly asymmetric — the left A/C ratio is 8 times the right.' }
+      ]
+    },
+    {
+      prompt: '6. Why is bilateral adrenalectomy NOT the recommended treatment?',
+      opts: [
+        { text: 'It cures fewer than 20% of bilateral PA and requires lifelong steroid replacement', correct: true,  explain: 'Both the poor cure rate and the burden of lifelong glucocorticoid and mineralocorticoid replacement argue against it.' },
+        { text: 'It is technically impossible to perform',                                            correct: false, explain: 'It is technically feasible; the objection is clinical.' },
+        { text: 'It has no effect on blood pressure',                                                  correct: false, explain: 'It can lower BP, but the cure rate is low and the cost is high.' }
+      ]
+    },
+    {
+      prompt: '7. What is the first-line treatment for bilateral primary aldosteronism?',
+      opts: [
+        { text: 'A mineralocorticoid receptor antagonist', correct: true,  explain: 'Spironolactone or eplerenone is the standard of care for bilateral disease.' },
+        { text: 'Bilateral adrenalectomy',                 correct: false, explain: 'Not recommended — cure is under 20% and lifelong replacement is required.' },
+        { text: 'Adrenal radiation',                       correct: false, explain: 'Not a treatment for primary aldosteronism.' }
+      ]
+    },
+    {
+      prompt: '8. If unilateral adrenalectomy were performed in this patient, what should be expected?',
+      opts: [
+        { text: 'Possible clinical benefit, but a lower cure rate than in true unilateral disease', correct: true,  explain: 'In asymmetric bilateral disease, removing the dominant gland can help as debulking, but complete cure is less likely.' },
+        { text: 'Guaranteed complete cure of hypertension',                                        correct: false, explain: 'Without contralateral suppression, cure is less likely.' },
+        { text: 'No benefit at all',                                                               correct: false, explain: 'Partial benefit is still possible and is why the option exists.' }
+      ]
+    }
+  ],
+
+  footer: '<strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice'
+};
+
+/* ============================================================================
+   RENDERERS — no need to edit below this line
+   ============================================================================ */
+const C = CONFIG;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+document.getElementById('hdr').innerHTML =
+  `<div><h1>${C.header.title}</h1><p>${C.header.subtitle}</p></div>
+   <div class="badge">${C.header.badge}</div>`;
+
+document.getElementById('caseStrip').innerHTML =
+  `<div><h2>${C.vignette.title}</h2><p>${C.vignette.text}</p></div>
+   <div class="labs">${C.chips.map(c =>
+     `<span class="lab-chip${c.abn ? ' abn' : ''}">${c.text}</span>`).join('')}</div>`;
+
+document.getElementById('infoTitle').textContent = C.panel.title;
+document.getElementById('infoBody').innerHTML = C.panel.rows.map(r =>
+  `<div class="row"><span class="k">${r.k}</span><span class="v">${r.v}</span></div>`).join('');
+
+(function renderTabs() {
+  const bar = document.getElementById('tabBar');
+  const panels = document.getElementById('tabPanels');
+
+  C.tabs.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'inner-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = t.label;
+    btn.id = 'tab-' + i;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(i === 0));
+    btn.setAttribute('aria-controls', 'panel-' + i);
+    btn.addEventListener('click', () => selectTab(i));
+    bar.appendChild(btn);
+
+    const panel = document.createElement('div');
+    panel.className = 'inner-content' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + i;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'tab-' + i);
+    panel.innerHTML = t.html;
+    panels.appendChild(panel);
+  });
+
+  function selectTab(idx) {
+    bar.querySelectorAll('.inner-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+      b.setAttribute('aria-selected', String(i === idx));
+    });
+    panels.querySelectorAll('.inner-content').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+    });
+  }
+  window.selectTab = selectTab;
+})();
+
+document.getElementById('alertMount').innerHTML =
+  `<div class="alert">
+     <div class="icon">${C.alert.icon}</div>
+     <div class="txt"><h3>${C.alert.title}</h3><p>${C.alert.html}</p></div>
+   </div>`;
+
+document.getElementById('quizTitle').innerHTML = C.quizTitle;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  C.quiz.forEach(q => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const prompt = document.createElement('p');
+    prompt.textContent = q.prompt;
+    qDiv.appendChild(prompt);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', () => answer(qDiv, q, idx));
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explain = document.createElement('div');
+    explain.className = 'explain';
+    qDiv.appendChild(explain);
+
+    container.appendChild(qDiv);
+  });
+}
+
+function answer(qEl, q, chosenIdx) {
+  if (qEl.dataset.answered) return;
+  qEl.dataset.answered = '1';
+
+  const btns = [...qEl.querySelectorAll('.opt')];
+  btns.forEach(b => b.classList.add('locked'));
+
+  const chosen = q.opts[chosenIdx];
+  const correctIdx = q.opts.findIndex(o => o.correct);
+
+  btns[chosenIdx].classList.add(chosen.correct ? 'correct' : 'wrong');
+  if (!chosen.correct) btns[correctIdx].classList.add('correct');
+
+  const ex = qEl.querySelector('.explain');
+  if (chosen.correct) {
+    ex.className = 'explain show correct-explain';
+    ex.innerHTML = `<strong class="correct">✔ Correct.</strong> ${chosen.explain}`;
+  } else {
+    ex.className = 'explain show wrong-explain';
+    ex.innerHTML =
+      `<strong class="wrong">✘ Incorrect.</strong> ${chosen.explain}<br>` +
+      `<strong class="correct">Correct answer:</strong> ${q.opts[correctIdx].text} — ${q.opts[correctIdx].explain}`;
+  }
+}
+
+document.getElementById('resetQuiz').addEventListener('click', renderQuiz);
+renderQuiz();
+
+document.getElementById('footer').innerHTML = C.footer;
+
+/* ---------- diagram (auto-layout SVG) ---------- */
+const TONES = {
+  good: { fill: '#dcfce7', stroke: '#16a34a', ink: '#166534' },
+  bad:  { fill: '#fef2f2', stroke: '#dc2626', ink: '#991b1b' },
+  info: { fill: '#e0f2fe', stroke: '#0284c7', ink: '#075985' }
+};
+const BODY_INK = '#475569';
+
+function svg(tag, attrs = {}, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+function renderDiagram(D) {
+  const root = document.getElementById('diagramSvg');
+  root.innerHTML = '';
+  if (!D || !D.columns || !D.columns.length) return;
+
+  const W = 1200, MARGIN = 100, GAP = 50, COL_Y = 150;
+  const n = D.columns.length;
+  const colW = (W - MARGIN * 2 - GAP * (n - 1)) / n;
+
+  const layouts = D.columns.map(col => {
+    const items = [];
+    let y = 70;
+
+    (col.boxes || []).forEach(b => {
+      const lines = b.lines || [];
+      const hgt = 40 + (lines.length - 1) * 22;
+      items.push({ kind: 'box', y, hgt, lines });
+      y += hgt + 15;
+    });
+
+    if (col.notes && col.notes.length) {
+      y += 10;
+      col.notes.forEach(t => { items.push({ kind: 'text', y, text: t }); y += 25; });
+    }
+
+    if (col.highlight) {
+      y += 18;
+      items.push({ kind: 'highlight', y, text: col.highlight });
+      y += 8;
+    }
+    return { items, bottom: y };
+  });
+
+  const colH = Math.max(400, ...layouts.map(l => l.bottom + 15));
+
+  root.appendChild(svg('text', { x: W / 2, y: 50, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 24, 'font-weight': 800, fill: '#0f172a' }, D.title));
+  root.appendChild(svg('text', { x: W / 2, y: 80, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 16, fill: '#64748b' }, D.subtitle));
+
+  D.columns.forEach((col, i) => {
+    const x = MARGIN + i * (colW + GAP);
+    const tone = TONES[col.tone] || TONES.info;
+    const g = svg('g', { transform: `translate(${x},${COL_Y})` });
+
+    g.appendChild(svg('rect', { x: 0, y: 0, width: colW, height: colH, rx: 16,
+      fill: tone.fill, stroke: tone.stroke, 'stroke-width': 3 }));
+    g.appendChild(svg('text', { x: colW / 2, y: 40, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: tone.ink }, col.title));
+
+    layouts[i].items.forEach(it => {
+      if (it.kind === 'box') {
+        g.appendChild(svg('rect', { x: 20, y: it.y, width: colW - 40, height: it.hgt,
+          rx: 6, fill: '#fff', stroke: tone.stroke, 'stroke-width': 2 }));
+        it.lines.forEach((ln, j) => {
+          const bold = j === 0;
+          g.appendChild(svg('text', {
+            x: colW / 2, y: it.y + 26 + j * 22, 'text-anchor': 'middle',
+            'font-family': 'Arial', 'font-size': bold ? 14 : 12,
+            'font-weight': bold ? 700 : 400,
+            fill: bold ? tone.ink : BODY_INK
+          }, ln));
+        });
+      } else if (it.kind === 'text') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, fill: BODY_INK }, it.text));
+      } else if (it.kind === 'highlight') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, 'font-weight': 800,
+          fill: col.highlightColor || '#16a34a' }, it.text));
+      }
+    });
+
+    root.appendChild(g);
+  });
+
+  let H = COL_Y + colH + 20;
+  if (D.banner) {
+    const bH = 80;
+    const bW = Math.min(800, W - 200);
+    const bY = COL_Y + colH + 50;
+    root.appendChild(svg('rect', { x: (W - bW) / 2, y: bY, width: bW, height: bH,
+      rx: 12, fill: '#ccfbf1', stroke: '#0d9488', 'stroke-width': 2 }));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 35, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: '#115e59' }, D.banner.title));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 60, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 16, fill: BODY_INK }, D.banner.sub));
+    H = bY + bH + 40;
+  }
+
+  root.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+renderDiagram(C.diagram);
+
+/* ============================================================================
+   DRAGGABLE PANEL — pointer events, no drift
+   ============================================================================ */
+(function initDrag() {
+  const panel  = document.getElementById('infoPanel');
+  const handle = document.getElementById('dragHandle');
+  const toggle = document.getElementById('toggleBtn');
+  const stage  = document.getElementById('diagramStage');
+
+  let dragging = false, moved = false;
+  let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+  function setToggleLabel() {
+    const collapsed = panel.classList.contains('collapsed');
+    toggle.textContent = collapsed ? '▼ Show' : '▲ Hide';
+    handle.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function togglePanel() {
+    panel.classList.toggle('collapsed');
+    setToggleLabel();
+  }
+
+  toggle.addEventListener('click', e => { e.stopPropagation(); togglePanel(); });
+
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('.toggle-btn')) return;
+
+    const sr = stage.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    startLeft = pr.left - (sr.left + stage.clientLeft);
+    startTop  = pr.top  - (sr.top  + stage.clientTop);
+
+    panel.style.right = 'auto';
+    panel.style.left  = startLeft + 'px';
+    panel.style.top   = startTop + 'px';
+
+    startX = e.clientX; startY = e.clientY;
+    dragging = true; moved = false;
+
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+    handle.focus({ preventScroll: true });
+  });
+
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!moved && Math.hypot(dx, dy) > 3) moved = true;
+    if (!moved) return;
+
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+
+    panel.style.left = Math.min(maxL, Math.max(0, startLeft + dx)) + 'px';
+    panel.style.top  = Math.min(maxT, Math.max(0, startTop  + dy)) + 'px';
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    if (!moved) togglePanel();
+  }
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', () => {
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  });
+
+  handle.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePanel();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (panel.style.left === '') return;
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+    panel.style.left = Math.min(parseFloat(panel.style.left), maxL) + 'px';
+    panel.style.top  = Math.min(parseFloat(panel.style.top),  maxT) + 'px';
+  });
+
+  setToggleLabel();
+})();
+</script>
+</body>
+</html>

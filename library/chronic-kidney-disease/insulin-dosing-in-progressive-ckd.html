@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insulin Dosing in Progressive CKD — Board Review</title>
+<!--
+  ============================================================================
+  HOW TO REUSE THIS TEMPLATE
+  ============================================================================
+  1. Edit ONLY the CONFIG object at the bottom of this file.
+  2. Everything else renders automatically.
+  3. Diagram text does not wrap — keep each line <= ~32 characters.
+  4. Re-skin with --accent in :root.
+  5. QUIZ BEHAVIOR:
+     - Click any option → ALL options lock.
+     - The CORRECT option ALWAYS turns green with its explanation shown below it.
+     - If you picked WRONG, your choice turns red with its explanation shown below it.
+  ============================================================================
+-->
+<style>
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+  .lab-chip.ok{background:#f0fdf4; border-color:#bbf7d0; color:#166534;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:320px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none; touch-action:none;
+    background:#ccfbf1; transition:background .2s ease; outline-offset:2px;}
+  .info-header:active { cursor:grabbing; }
+  .info-header:focus-visible{ outline:2px solid var(--accent); }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between; align-items: flex-start;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0; max-width:45%;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; flex:1; padding-left:8px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit;
+    display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+  .inner-content table{border-collapse:collapse; width:100%; font-size:.82rem;
+    margin:8px 0 12px; color:#334155;}
+  .inner-content th{background:#f1f5f9; text-align:left; padding:8px 10px;
+    border:1px solid var(--line); font-weight:800; color:#0f172a;}
+  .inner-content td{padding:8px 10px; border:1px solid var(--line);}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz-head{display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .quiz-head h3{margin:0; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .reset-btn{background:#f8fafc; border:1px solid var(--line); color:var(--muted);
+    font:inherit; font-size:.78rem; font-weight:700; padding:6px 12px;
+    border-radius:8px; cursor:pointer;}
+  .reset-btn:hover{background:#e2e8f0; color:var(--ink);}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q > p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px;}
+  .opt-wrap{display:flex; flex-direction:column;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;
+    width:100%;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+  .opt.locked{cursor:default;}
+  .opt.locked:not(.correct):not(.wrong):hover{border-color:var(--line);}
+
+  .opt-explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin:6px 0 4px;}
+  .opt-explain.show{display:block; animation:fade .25s ease;}
+  .opt-explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .opt-explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .opt-explain strong.correct{color:#166534;}
+  .opt-explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top" id="hdr"></header>
+  <div class="case-strip" id="caseStrip"></div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" id="diagramSvg" preserveAspectRatio="xMidYMid meet"
+         xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle" tabindex="0" role="button"
+           aria-expanded="true" aria-controls="infoBody"
+           title="Drag to move · Click to collapse">
+        <h4 id="infoTitle"></h4>
+        <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody"></div>
+    </div>
+  </section>
+
+  <div class="unified-panel">
+    <div class="inner-tabs" id="tabBar" role="tablist"></div>
+    <div id="tabPanels"></div>
+  </div>
+
+  <div id="alertMount"></div>
+
+  <section class="quiz">
+    <div class="quiz-head">
+      <h3 id="quizTitle"></h3>
+      <button class="reset-btn" id="resetQuiz" type="button">↺ Reset answers</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer" id="footer"></footer>
+</div>
+
+<script>
+/* ============================================================================
+   ██  CONFIG — EDIT EVERYTHING HERE  ██
+   ============================================================================ */
+const CONFIG = {
+
+  header: {
+    title:    'Insulin Dosing in Progressive CKD',
+    subtitle: 'Which Medication Needs Dose Adjustment?',
+    badge:    'Educational Gift'
+  },
+
+  vignette: {
+    title: 'Clinical Vignette',
+    text:  '68-year-old man with diabetic nephropathy. Over the last year, creatinine has risen from 2.0 mg/dL to 3.0 mg/dL due to progressive disease. He is adherent to allopurinol 100 mg daily, metoprolol 50 mg daily, amlodipine 10 mg daily, atorvastatin 20 mg daily, and insulin glargine 20 units at bedtime. Because of declining kidney function, which medication likely needs a dose adjustment?'
+  },
+  chips: [
+    { text: 'Cr 2.0 → 3.0',   abn: true  },
+    { text: 'Progressive CKD', abn: true  },
+    { text: 'Diabetic nephropathy', abn: false },
+    { text: 'Insulin glargine', abn: false },
+    { text: 'Allopurinol 100', abn: false },
+    { text: 'Metoprolol 50',   abn: false },
+    { text: 'Amlodipine 10',   abn: false },
+    { text: 'Atorvastatin 20', abn: false }
+  ],
+
+  /* ---- DIAGRAM (auto-laid-out SVG; lines do not wrap) ---------------- */
+  diagram: {
+    title:    'Progressive CKD: Which Drug Needs Adjustment?',
+    subtitle: 'Insulin requirements fall as kidney function declines',
+    columns: [
+      {
+        tone: 'good',
+        title: '1. The Answer: A',
+        boxes: [
+          { lines: ['Insulin'] },
+          { lines: ['↓ Metabolism, ↑ Sensitivity'] }
+        ],
+        notes: ['CKD slows insulin metabolism.', 'Progressive CKD also increases', 'insulin sensitivity and', 'prolongs its duration of action.', 'Result: hypoglycemia risk ↑.'],
+        highlight: 'Dose Usually ↓'
+      },
+      {
+        tone: 'bad',
+        title: '2. Why B–D Don\'t Need It',
+        boxes: [
+          { lines: ['B: Amlodipine'] },
+          { lines: ['C: Atorvastatin'] },
+          { lines: ['D: Metoprolol'] }
+        ],
+        notes: ['No dose adjustment is', 'required for any of these', 'in progressive CKD.'],
+        highlight: 'No Renal Adjustment'
+      },
+      {
+        tone: 'info',
+        title: '3. Why Not E',
+        boxes: [
+          { lines: ['Allopurinol'] },
+          { lines: ['Already on 100 mg (Low)'] }
+        ],
+        notes: ['Allopurinol DOES require', 'renal dose adjustment in', 'principle — but he is', 'already on a low dose,', 'so no further change.'],
+        highlight: 'Already Adjusted'
+      }
+    ],
+    banner: {
+      title: 'Correct Answer: A — Insulin',
+      sub:   'CKD slows insulin metabolism and increases sensitivity, raising hypoglycemia risk. Insulin needs typically fall.'
+    }
+  },
+
+  panel: {
+    title: 'Answer at a Glance',
+    rows: [
+      { k: 'Best answer',    v: 'A — Insulin' },
+      { k: 'Creatinine',     v: '2.0 → 3.0 over 1 year' },
+      { k: 'Insulin in CKD', v: '↓ metabolism, ↑ sensitivity' },
+      { k: 'Risk',           v: 'Hypoglycemia' },
+      { k: 'Allopurinol',    v: 'Needs adjustment — but 100 mg is low' },
+      { k: 'B–D',            v: 'No dose adjustment needed' }
+    ]
+  },
+
+  /* ---- TEACHING TABS (first tab is active) ---------------------------- */
+  tabs: [
+    { label: '📋 The Question', html: `
+      <p class="tagline">Which medication likely needs a dose adjustment because of declining kidney function?</p>
+      <ul>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Insulin</li>
+            <li>B. Amlodipine</li>
+            <li>C. Atorvastatin</li>
+            <li>D. Metoprolol</li>
+            <li>E. Allopurinol</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option A — <strong>insulin</strong>.</li>
+        <li><strong>Why insulin:</strong> CKD <strong>slows insulin metabolism</strong>, so insulin persists longer in circulation. Progressive CKD also <strong>increases insulin sensitivity</strong> and <strong>prolongs the drug's duration of action</strong>. Together these <strong>decrease the need for insulin</strong> — and raise the risk of <strong>hypoglycemia</strong>.</li>
+        <li><strong>Why not allopurinol:</strong> Allopurinol <em>does</em> require dose adjustment in CKD — that part is true. But this patient is <strong>already on 100 mg daily</strong>, which is a low dose. <strong>No further adjustment is needed</strong> at his current level of kidney function.</li>
+        <li><strong>Why not the others:</strong> No dose adjustments are required for <strong>amlodipine, atorvastatin, or metoprolol</strong> in progressive CKD.</li>
+        <li><strong>The clinical priority:</strong> as kidney function declines, insulin regimens often need to be <em>reduced</em>, not increased. Watch for hypoglycemia rather than assuming hyperglycemia is the main risk.</li>
+      </ul>` },
+
+    { label: '🗣️ Simple English', html: `
+      <p class="tagline">"The Kidney Clears Insulin — When It Fails, Insulin Lasts Longer"</p>
+      <ul>
+        <li><strong>The setup:</strong> Insulin is partly cleared by the kidney. As kidney function declines, insulin stays in the body longer.</li>
+        <li><strong>The double whammy:</strong>
+          <ul>
+            <li><strong>Slower metabolism</strong> → insulin lasts longer.</li>
+            <li><strong>Increased insulin sensitivity</strong> → the body responds more strongly to the same dose.</li>
+          </ul>
+          Both effects mean <strong>the same insulin dose can now cause hypoglycemia</strong>.
+        </li>
+        <li><strong>Why A is right:</strong> <strong>Insulin</strong> is the medication that most likely needs dose adjustment as his kidney function declines. His dose may need to come down.</li>
+        <li><strong>Why E is a near-miss:</strong> <strong>Allopurinol</strong> genuinely does require dose adjustment in CKD — it accumulates and can cause toxicity. But this patient is <strong>already on 100 mg daily</strong>, a low dose, so nothing further needs to change.</li>
+        <li><strong>Why B, C, D are wrong:</strong> <strong>Amlodipine, atorvastatin, and metoprolol</strong> do not require dose adjustment in progressive CKD.</li>
+        <li><strong>The Bottom Line:</strong> In advancing CKD, the drug that most commonly needs adjustment among this list is <strong>insulin</strong> — and the direction is usually <em>down</em>, because the risk shifts toward hypoglycemia.</li>
+      </ul>` },
+
+    { label: '⚖️ Differential', html: `
+      <p class="tagline">Why the other options are wrong — or already handled</p>
+
+      <div class="diff-card right">
+        <h5>A. Insulin</h5>
+        <p><strong>Correct.</strong> CKD slows the metabolism of insulin, resulting in an increased incidence of <strong>hypoglycemia</strong>. Progressive CKD causes <strong>increased insulin sensitivity</strong> and <strong>prolonged duration of action</strong>, which decreases the need for insulin.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Amlodipine</h5>
+        <p><strong>Incorrect.</strong> No dose adjustment is required for amlodipine in progressive CKD. It is extensively metabolized by the liver, and its pharmacokinetics are not meaningfully altered by declining kidney function.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Atorvastatin</h5>
+        <p><strong>Incorrect.</strong> No dose adjustment is required for atorvastatin in progressive CKD. It is hepatically metabolized and renally excreted only minimally.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Metoprolol</h5>
+        <p><strong>Incorrect.</strong> No dose adjustment is required for metoprolol in progressive CKD. It is hepatically metabolized (primarily by CYP2D6) and does not require renal adjustment.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Allopurinol</h5>
+        <p><strong>Incorrect — but for a subtle reason.</strong> Allopurinol <em>does</em> need dose adjustment in CKD. However, this patient is <strong>already receiving a low dose (100 mg daily)</strong>, so no further adjustment is needed at his current level of kidney function. If his dose were higher, reduction would be warranted.</p>
+      </div>` },
+
+    { label: '🧠 Memory Hook', html: `
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Failing kidney → insulin lingers → sugar drops."</strong></li>
+        <li><strong>"CKD insulin dose usually goes DOWN, not up."</strong></li>
+        <li><strong>"Allopurinol needs adjustment — but 100 mg is already low."</strong></li>
+        <li><strong>"Amlodipine, atorvastatin, metoprolol — liver handles them."</strong></li>
+        <li><strong>"When CKD worsens, watch for hypoglycemia, not just hyperglycemia."</strong></li>
+      </ul>` },
+
+    { label: '🎯 Board Focus', html: `
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>The answer:</strong> <strong>Insulin</strong> — the medication on this list that most likely needs dose adjustment as kidney function declines.</li>
+        <li><strong>The mechanism:</strong> CKD <strong>slows insulin metabolism</strong>, and progressive CKD <strong>increases insulin sensitivity</strong> and <strong>prolongs the duration of action</strong>.</li>
+        <li><strong>The clinical consequence:</strong> <strong>Hypoglycemia</strong> — the risk rises even when the patient's diet and insulin dose are unchanged.</li>
+        <li><strong>The direction of adjustment:</strong> Insulin requirements typically <strong>decrease</strong> as CKD progresses.</li>
+        <li><strong>Why allopurinol is a near-miss:</strong> it does require renal dose adjustment, but the patient is already on 100 mg daily — a low dose — so no further adjustment is needed.</li>
+        <li><strong>Why the others need no adjustment:</strong> <strong>Amlodipine</strong>, <strong>atorvastatin</strong>, and <strong>metoprolol</strong> are hepatically metabolized and do not require renal dose adjustment.</li>
+        <li><strong>Test-taking heuristic:</strong> when a "no adjustment needed" option appears alongside a drug that genuinely accumulates, check whether the patient's current dose has <em>already</em> been adjusted. That is exactly the allopurinol trap here.</li>
+      </ul>` },
+
+    { label: '📖 Deep Dive', html: `
+      <p class="tagline">Pharmacokinetics and clinical management</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 Why Insulin Requirements Fall in CKD</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Reduced renal clearance:</strong> the kidney is a major site of insulin degradation (proximal tubule), so declining GFR means insulin stays in circulation longer.</li>
+          <li><strong>Increased insulin sensitivity:</strong> uremia alters glucose metabolism and reduces hepatic gluconeogenesis, so the same dose produces a greater glucose-lowering effect.</li>
+          <li><strong>Reduced renal gluconeogenesis:</strong> the kidney contributes significantly to endogenous glucose production; when that falls, fasting glucose can drop.</li>
+          <li><strong>Reduced insulin clearance by the liver</strong> in advanced disease further prolongs exposure.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩸 The Hypoglycemia Risk</h5>
+        <p>Hypoglycemia is a well-documented and under-recognized problem in diabetic patients with advanced CKD. It is often compounded by:</p>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Reduced renal clearance of insulin</strong> and of some oral hypoglycemics (e.g., glyburide — best avoided; glipizide is preferred).</li>
+          <li><strong>Reduced food intake</strong> from uremic anorexia or dietary restrictions.</li>
+          <li><strong>Impaired counter-regulation</strong> — reduced glucagon and epinephrine responses.</li>
+          <li><strong>Masked symptoms</strong> from autonomic neuropathy.</li>
+        </ul>
+        <p style="margin-top:8px; font-size:0.85rem;">Practical implication: <strong>assume insulin requirements will fall</strong> and titrate proactively rather than waiting for symptomatic hypoglycemia.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Drug-by-Drug Review</h5>
+        <table>
+          <tr><th>Drug</th><th>Metabolism / clearance</th><th>Adjust for CKD?</th></tr>
+          <tr><td>Insulin</td><td>Renally degraded</td><td><strong>Yes — dose usually ↓</strong></td></tr>
+          <tr><td>Allopurinol</td><td>Renal excretion of oxypurinol</td><td><strong>Yes — but already at 100 mg</strong></td></tr>
+          <tr><td>Amlodipine</td><td>Hepatic</td><td>No</td></tr>
+          <tr><td>Atorvastatin</td><td>Hepatic</td><td>No</td></tr>
+          <tr><td>Metoprolol</td><td>Hepatic (CYP2D6)</td><td>No</td></tr>
+        </table>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>⚠️ The Allopurinol Near-Miss</h5>
+        <p>Allopurinol is renally excreted, and its active metabolite <strong>oxypurinol</strong> accumulates in CKD. This is why standard guidance calls for dose reduction based on creatinine clearance. But the patient in this vignette is <strong>already on 100 mg daily</strong> — the low end of the dosing range. No further adjustment is needed. The question rewards recognizing that the principle (allopurinol needs adjustment) and the application (this patient is already adjusted) are different steps.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Practical Approach</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Track glucose trends</strong> as eGFR falls — fasting glucose often drops before patients report symptoms.</li>
+          <li><strong>Reduce insulin doses proactively</strong> when GFR declines substantially; basal insulin often needs the largest reduction.</li>
+          <li><strong>Choose oral agents carefully:</strong> prefer glipizide over glyburide; avoid metformin below eGFR 30; consider SGLT2 inhibitors where appropriate.</li>
+          <li><strong>Review all renally cleared medications</strong> as part of CKD care, not just glucose-lowering agents.</li>
+          <li><strong>Educate the patient</strong> about hypoglycemia symptoms and treatment, especially if autonomic neuropathy is present.</li>
+        </ul>
+        <p style="margin-top:8px; font-size:0.85rem;">Note: this card is clinical context; the source explanation addresses only the five options.</p>
+      </div>` }
+  ],
+
+  alert: {
+    icon: '💡',
+    title: 'Key Teaching Point',
+    html: '<strong>Insulin</strong> is the medication most likely to need dose adjustment as CKD progresses. CKD <strong>slows insulin metabolism</strong> and increases insulin sensitivity and duration of action, raising <strong>hypoglycemia</strong> risk — insulin requirements usually <strong>decrease</strong>. <strong>Allopurinol</strong> does require renal adjustment in principle, but this patient is already on a low dose (<strong>100 mg daily</strong>). <strong>Amlodipine, atorvastatin, and metoprolol</strong> need no adjustment.'
+  },
+
+  quizTitle: '✅ Quick Check (8 Questions)',
+
+  quiz: [
+    {
+      prompt: '1. Which medication likely needs a dose adjustment because of declining kidney function?',
+      opts: [
+        { text: 'Insulin',    correct: true,  explain: 'CKD slows insulin metabolism and increases insulin sensitivity, raising hypoglycemia risk and lowering insulin requirements.' },
+        { text: 'Allopurinol', correct: false, explain: 'It does require renal adjustment in principle, but this patient is already on 100 mg daily — a low dose.' },
+        { text: 'Metoprolol',  correct: false, explain: 'Metoprolol is hepatically metabolized and requires no renal dose adjustment.' }
+      ]
+    },
+    {
+      prompt: '2. What is the main mechanism by which CKD increases hypoglycemia risk?',
+      opts: [
+        { text: 'Slowed insulin metabolism plus increased insulin sensitivity', correct: true,  explain: 'Reduced renal degradation of insulin and greater peripheral sensitivity both lower glucose more than expected.' },
+        { text: 'Increased hepatic gluconeogenesis',                             correct: false, explain: 'Renal and hepatic gluconeogenesis typically fall in CKD, not rise.' },
+        { text: 'Decreased insulin receptor expression',                          correct: false, explain: 'The issue is increased sensitivity, not decreased receptors.' }
+      ]
+    },
+    {
+      prompt: '3. What direction of dose change is typical for insulin as CKD progresses?',
+      opts: [
+        { text: 'The dose usually decreases', correct: true,  explain: 'Because insulin lingers and sensitivity increases, requirements typically fall.' },
+        { text: 'The dose usually increases', correct: false, explain: 'That would worsen hypoglycemia risk.' },
+        { text: 'No change is ever needed',   correct: false, explain: 'Progressive CKD often requires insulin dose reduction.' }
+      ]
+    },
+    {
+      prompt: '4. Why is allopurinol not the best answer despite needing renal adjustment?',
+      opts: [
+        { text: 'The patient is already on a low dose of 100 mg daily, so no further adjustment is needed', correct: true,  explain: 'The principle applies, but the current dose has already been adjusted downward.' },
+        { text: 'Allopurinol does not require renal dose adjustment',                                       correct: false, explain: 'It does — its active metabolite oxypurinol accumulates in CKD.' },
+        { text: 'The patient is not actually taking allopurinol',                                           correct: false, explain: 'He is on 100 mg daily per the medication list.' }
+      ]
+    },
+    {
+      prompt: '5. Which of the following requires no renal dose adjustment?',
+      opts: [
+        { text: 'Amlodipine', correct: true,  explain: 'Amlodipine is hepatically metabolized and needs no adjustment in progressive CKD.' },
+        { text: 'Insulin',    correct: false, explain: 'Insulin requirements usually fall in CKD, so adjustment is needed.' },
+        { text: 'Allopurinol', correct: false, explain: 'Allopurinol requires renal adjustment in principle, though this patient is already at a low dose.' }
+      ]
+    },
+    {
+      prompt: '6. Which statin on this list requires no dose adjustment in CKD?',
+      opts: [
+        { text: 'Atorvastatin', correct: true,  explain: 'Atorvastatin is hepatically metabolized and requires no renal dose adjustment.' },
+        { text: 'Rosuvastatin', correct: false, explain: 'Rosuvastatin does require dose limitation in advanced CKD, unlike atorvastatin.' },
+        { text: 'Simvastatin',  correct: false, explain: 'This question asks about atorvastatin specifically, which needs no adjustment.' }
+      ]
+    },
+    {
+      prompt: '7. Which oral hypoglycemic agent should be avoided in advanced CKD because of accumulation?',
+      opts: [
+        { text: 'Glyburide', correct: true,  explain: 'Glyburide has renally cleared active metabolites that accumulate and cause prolonged hypoglycemia; glipizide is preferred.' },
+        { text: 'Glipizide', correct: false, explain: 'Glipizide is the preferred sulfonylurea in CKD because its metabolites are inactive.' },
+        { text: 'Insulin',   correct: false, explain: 'Insulin is not an oral agent, though its dose does need adjustment.' }
+      ]
+    },
+    {
+      prompt: '8. What is the best summary of the clinical lesson?',
+      opts: [
+        { text: 'As CKD progresses, insulin requirements typically fall — anticipate hypoglycemia and reduce doses proactively', correct: true,  explain: 'Both slowed insulin clearance and increased sensitivity reduce the dose needed.' },
+        { text: 'Insulin requirements rise as CKD progresses',                                                                      correct: false, explain: 'This is the opposite of the usual pattern.' },
+        { text: 'All renally cleared medications need adjustment at every visit',                                                  correct: false, explain: 'Allopurinol is already at a low dose here; not every drug needs repeated adjustment.' }
+      ]
+    }
+  ],
+
+  footer: '<strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice'
+};
+
+/* ============================================================================
+   RENDERERS — no need to edit below this line
+   ============================================================================ */
+const C = CONFIG;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+document.getElementById('hdr').innerHTML =
+  `<div><h1>${C.header.title}</h1><p>${C.header.subtitle}</p></div>
+   <div class="badge">${C.header.badge}</div>`;
+
+document.getElementById('caseStrip').innerHTML =
+  `<div><h2>${C.vignette.title}</h2><p>${C.vignette.text}</p></div>
+   <div class="labs">${C.chips.map(c =>
+     `<span class="lab-chip${c.abn ? ' abn' : (c.ok ? ' ok' : '')}">${c.text}</span>`).join('')}</div>`;
+
+document.getElementById('infoTitle').textContent = C.panel.title;
+document.getElementById('infoBody').innerHTML = C.panel.rows.map(r =>
+  `<div class="row"><span class="k">${r.k}</span><span class="v">${r.v}</span></div>`).join('');
+
+(function renderTabs() {
+  const bar = document.getElementById('tabBar');
+  const panels = document.getElementById('tabPanels');
+
+  C.tabs.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'inner-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = t.label;
+    btn.id = 'tab-' + i;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(i === 0));
+    btn.setAttribute('aria-controls', 'panel-' + i);
+    btn.addEventListener('click', () => selectTab(i));
+    bar.appendChild(btn);
+
+    const panel = document.createElement('div');
+    panel.className = 'inner-content' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + i;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'tab-' + i);
+    panel.innerHTML = t.html;
+    panels.appendChild(panel);
+  });
+
+  function selectTab(idx) {
+    bar.querySelectorAll('.inner-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+      b.setAttribute('aria-selected', String(i === idx));
+    });
+    panels.querySelectorAll('.inner-content').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+    });
+  }
+  window.selectTab = selectTab;
+})();
+
+document.getElementById('alertMount').innerHTML =
+  `<div class="alert">
+     <div class="icon">${C.alert.icon}</div>
+     <div class="txt"><h3>${C.alert.title}</h3><p>${C.alert.html}</p></div>
+   </div>`;
+
+document.getElementById('quizTitle').innerHTML = C.quizTitle;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  C.quiz.forEach((q, qIndex) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const prompt = document.createElement('p');
+    prompt.textContent = q.prompt;
+    qDiv.appendChild(prompt);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, optIndex) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'opt-wrap';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.dataset.qIndex = qIndex;
+      btn.dataset.optIndex = optIndex;
+      btn.addEventListener('click', () => handleAnswer(qDiv, q, optIndex));
+      wrap.appendChild(btn);
+
+      const exp = document.createElement('div');
+      exp.className = 'opt-explain';
+      exp.dataset.qIndex = qIndex;
+      exp.dataset.optIndex = optIndex;
+      wrap.appendChild(exp);
+
+      optsDiv.appendChild(wrap);
+    });
+
+    qDiv.appendChild(optsDiv);
+    container.appendChild(qDiv);
+  });
+}
+
+function handleAnswer(qEl, q, chosenIdx) {
+  if (qEl.dataset.answered) return;
+  qEl.dataset.answered = '1';
+
+  const btns = [...qEl.querySelectorAll('.opt')];
+  const exps = [...qEl.querySelectorAll('.opt-explain')];
+  const correctIdx = q.opts.findIndex(o => o.correct);
+
+  btns.forEach((btn, i) => {
+    btn.classList.add('locked');
+
+    if (i === correctIdx) {
+      btn.classList.add('correct');
+      if (exps[i]) {
+        exps[i].className = 'opt-explain show correct-explain';
+        exps[i].innerHTML = `<strong class="correct">✔ Correct answer.</strong> ${q.opts[i].explain}`;
+      }
+    }
+
+    if (i === chosenIdx && i !== correctIdx) {
+      btn.classList.add('wrong');
+      if (exps[i]) {
+        exps[i].className = 'opt-explain show wrong-explain';
+        exps[i].innerHTML = `<strong class="wrong">✘ Your answer — incorrect.</strong> ${q.opts[i].explain}`;
+      }
+    }
+  });
+}
+
+document.getElementById('resetQuiz').addEventListener('click', renderQuiz);
+renderQuiz();
+
+document.getElementById('footer').innerHTML = C.footer;
+
+/* ---------- diagram (auto-layout SVG) ---------- */
+const TONES = {
+  good: { fill: '#dcfce7', stroke: '#16a34a', ink: '#166534' },
+  bad:  { fill: '#fef2f2', stroke: '#dc2626', ink: '#991b1b' },
+  info: { fill: '#e0f2fe', stroke: '#0284c7', ink: '#075985' }
+};
+const BODY_INK = '#475569';
+
+function svg(tag, attrs = {}, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+function renderDiagram(D) {
+  const root = document.getElementById('diagramSvg');
+  root.innerHTML = '';
+  if (!D || !D.columns || !D.columns.length) return;
+
+  const W = 1200, MARGIN = 100, GAP = 50, COL_Y = 150;
+  const n = D.columns.length;
+  const colW = (W - MARGIN * 2 - GAP * (n - 1)) / n;
+
+  const layouts = D.columns.map(col => {
+    const items = [];
+    let y = 70;
+
+    (col.boxes || []).forEach(b => {
+      const lines = b.lines || [];
+      const hgt = 40 + (lines.length - 1) * 22;
+      items.push({ kind: 'box', y, hgt, lines });
+      y += hgt + 15;
+    });
+
+    if (col.notes && col.notes.length) {
+      y += 10;
+      col.notes.forEach(t => { items.push({ kind: 'text', y, text: t }); y += 25; });
+    }
+
+    if (col.highlight) {
+      y += 18;
+      items.push({ kind: 'highlight', y, text: col.highlight });
+      y += 8;
+    }
+    return { items, bottom: y };
+  });
+
+  const colH = Math.max(400, ...layouts.map(l => l.bottom + 15));
+
+  root.appendChild(svg('text', { x: W / 2, y: 50, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 24, 'font-weight': 800, fill: '#0f172a' }, D.title));
+  root.appendChild(svg('text', { x: W / 2, y: 80, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 16, fill: '#64748b' }, D.subtitle));
+
+  D.columns.forEach((col, i) => {
+    const x = MARGIN + i * (colW + GAP);
+    const tone = TONES[col.tone] || TONES.info;
+    const g = svg('g', { transform: `translate(${x},${COL_Y})` });
+
+    g.appendChild(svg('rect', { x: 0, y: 0, width: colW, height: colH, rx: 16,
+      fill: tone.fill, stroke: tone.stroke, 'stroke-width': 3 }));
+    g.appendChild(svg('text', { x: colW / 2, y: 40, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: tone.ink }, col.title));
+
+    layouts[i].items.forEach(it => {
+      if (it.kind === 'box') {
+        g.appendChild(svg('rect', { x: 20, y: it.y, width: colW - 40, height: it.hgt,
+          rx: 6, fill: '#fff', stroke: tone.stroke, 'stroke-width': 2 }));
+        it.lines.forEach((ln, j) => {
+          const bold = j === 0;
+          g.appendChild(svg('text', {
+            x: colW / 2, y: it.y + 26 + j * 22, 'text-anchor': 'middle',
+            'font-family': 'Arial', 'font-size': bold ? 14 : 12,
+            'font-weight': bold ? 700 : 400,
+            fill: bold ? tone.ink : BODY_INK
+          }, ln));
+        });
+      } else if (it.kind === 'text') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, fill: BODY_INK }, it.text));
+      } else if (it.kind === 'highlight') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, 'font-weight': 800,
+          fill: col.highlightColor || '#16a34a' }, it.text));
+      }
+    });
+
+    root.appendChild(g);
+  });
+
+  let H = COL_Y + colH + 20;
+  if (D.banner) {
+    const bH = 80;
+    const bW = Math.min(800, W - 200);
+    const bY = COL_Y + colH + 50;
+    root.appendChild(svg('rect', { x: (W - bW) / 2, y: bY, width: bW, height: bH,
+      rx: 12, fill: '#ccfbf1', stroke: '#0d9488', 'stroke-width': 2 }));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 35, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: '#115e59' }, D.banner.title));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 60, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 16, fill: BODY_INK }, D.banner.sub));
+    H = bY + bH + 40;
+  }
+
+  root.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+renderDiagram(C.diagram);
+
+/* ============================================================================
+   DRAGGABLE PANEL — pointer events, no drift
+   ============================================================================ */
+(function initDrag() {
+  const panel  = document.getElementById('infoPanel');
+  const handle = document.getElementById('dragHandle');
+  const toggle = document.getElementById('toggleBtn');
+  const stage  = document.getElementById('diagramStage');
+
+  let dragging = false, moved = false;
+  let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+  function setToggleLabel() {
+    const collapsed = panel.classList.contains('collapsed');
+    toggle.textContent = collapsed ? '▼ Show' : '▲ Hide';
+    handle.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function togglePanel() {
+    panel.classList.toggle('collapsed');
+    setToggleLabel();
+  }
+
+  toggle.addEventListener('click', e => { e.stopPropagation(); togglePanel(); });
+
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('.toggle-btn')) return;
+
+    const sr = stage.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    startLeft = pr.left - (sr.left + stage.clientLeft);
+    startTop  = pr.top  - (sr.top  + stage.clientTop);
+
+    panel.style.right = 'auto';
+    panel.style.left  = startLeft + 'px';
+    panel.style.top   = startTop + 'px';
+
+    startX = e.clientX; startY = e.clientY;
+    dragging = true; moved = false;
+
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+    handle.focus({ preventScroll: true });
+  });
+
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!moved && Math.hypot(dx, dy) > 3) moved = true;
+    if (!moved) return;
+
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+
+    panel.style.left = Math.min(maxL, Math.max(0, startLeft + dx)) + 'px';
+    panel.style.top  = Math.min(maxT, Math.max(0, startTop  + dy)) + 'px';
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    if (!moved) togglePanel();
+  }
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', () => {
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  });
+
+  handle.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePanel();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (panel.style.left === '') return;
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+    panel.style.left = Math.min(parseFloat(panel.style.left), maxL) + 'px';
+    panel.style.top  = Math.min(parseFloat(panel.style.top),  maxT) + 'px';
+  });
+
+  setToggleLabel();
+})();
+</script>
+</body>
+</html>

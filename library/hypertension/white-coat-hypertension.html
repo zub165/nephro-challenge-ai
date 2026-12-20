@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>White Coat Hypertension — Board Review</title>
+<style>
+  /* ============================================================
+     BOARD REVIEW TEMPLATE — Amber theme
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b45309; /* Amber-700 */
+    --accent-soft:#fef3c7;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;
+    justify-content:space-between;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55; max-width:720px;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:var(--accent-soft); transition:background .2s ease;
+    touch-action:none;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer; flex-shrink:0;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px;
+    margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.note  { border-left-color: var(--accent); background: #fffbeb; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ILLUSTRATION TAB */
+  .illustration-grid { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+  .ill-box { flex: 1; min-width: 280px; border-radius: 16px; padding: 24px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+  .ill-box.red { border: 3px solid #dc2626; background: #fef2f2; }
+  .ill-box.green { border: 3px solid #16a34a; background: #f0fdf4; }
+  .ill-box h3 { margin: 0 0 10px 0; font-size: 1.15rem; }
+  .ill-box.red h3 { color: #991b1b; }
+  .ill-box.green h3 { color: #166534; }
+  .ill-box svg { width: 100%; height: auto; max-height: 160px; margin: 10px 0; }
+  .ill-text { font-size: 0.9rem; line-height: 1.5; }
+  .ill-box.red .ill-text { color: #991b1b; }
+  .ill-box.green .ill-text { color: #166534; }
+  .ill-text strong { display: block; font-weight: 800; margin-bottom: 4px; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#78350f); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(180,83,9,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0; line-height:1;}
+  .alert > div:last-child{min-width:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fecaca; border:2px solid #b91c1c; color:#7f1d1d; font-weight:800;}
+  .opt.correct{border-width:2px;font-weight:800;}
+  .explain .why-wrong{color:#991b1b;font-weight:700;}
+  .explain .why-right{color:#166534;font-weight:700;margin-top:7px;}
+  .opt[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fbbf24;}
+
+  :root{color-scheme:light;--focus:#2563eb}
+  body.dark{--ink:#e2e8f0;--muted:#a7b5c8;--line:#334155;--bg:#0b1220;color-scheme:dark}
+  body.dark .stage,body.dark .case-strip,body.dark .unified-panel,body.dark .quiz,body.dark .q,body.dark .info-float{background:#172235;color:#e2e8f0}
+  body.dark .case-strip p,body.dark .q p,body.dark .inner-content ul,body.dark .tagline{color:#cbd5e1}
+  body.dark .inner-tab{background:#273449;color:#e2e8f0}
+  body.dark .inner-tab.active{background:var(--accent);color:white}
+  body.dark .opt{background:#233047;color:#e2e8f0}
+  body.dark .info-header{background:#65400d}
+  body.dark .info-header h4,body.dark .info-float .v{color:#fff}
+  body.dark .info-float .k{color:#cbd5e1}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tool-btn{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:600 .8rem inherit;cursor:pointer;color:#0f172a}
+  .quiz-status{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-weight:700;font-size:.88rem}
+  .quiz-status progress{flex:1;min-width:120px;accent-color:var(--accent);height:12px}
+  @media(max-width:600px){.wrap{padding:10px 9px 28px}.stage{padding:5px}.info-float{position:relative;top:auto!important;left:auto!important;right:auto!important;width:100%;max-width:100%;margin-top:8px}.quiz{padding:16px}.unified-panel{padding:14px}.ill-box{min-width:0;width:100%}.alert{padding:15px}.inner-tab{padding:8px 10px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media print{.toolbar,.quiz,.info-float{display:none!important}body{background:#fff}.inner-content{display:block!important;break-inside:avoid}.stage,.unified-panel{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>White Coat Hypertension</h1>
+      <p>Board Review · Hypertension Diagnosis &amp; Ambulatory Monitoring</p>
+    </div>
+    <div class="toolbar">
+      <span class="badge">Question 173</span>
+      <button class="tool-btn" id="themeToggle" type="button" aria-pressed="false">Dark mode</button>
+      <button class="tool-btn" type="button" onclick="window.print()">Print / PDF</button>
+    </div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>A newly referred <strong>45-year-old woman</strong> has a BP of <strong>150/90 mm Hg</strong> in your office. She reports that her BP was <strong>normal last month at the gynecologist's office</strong> and <strong>3 months ago when she donated blood</strong>. BMI 26 kg/m². ECG is normal without evidence of left ventricular hypertrophy (LVH).</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Office BP 150/90</span>
+      <span class="lab-chip">Prior BP normal</span>
+      <span class="lab-chip">BMI 26</span>
+      <span class="lab-chip">ECG: no LVH</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <text x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        One High Office Reading: Confirm Before You Treat
+      </text>
+      <text x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Normal readings elsewhere + no target-organ damage = white coat hypertension until proven otherwise
+      </text>
+
+      <!-- LEFT: THE ANSWER -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">1. The Answer</text>
+
+        <rect x="30" y="62" width="240" height="70" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="90" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#166534">Ambulatory BP</text>
+        <text x="150" y="112" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#166534">Monitoring</text>
+
+        <rect x="30" y="144" width="240" height="64" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="170" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Gold standard</text>
+        <text x="150" y="192" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">for white coat hypertension</text>
+
+        <rect x="30" y="220" width="240" height="64" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="150" y="246" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Readings outside clinic</text>
+        <text x="150" y="268" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">including during sleep</text>
+
+        <text x="150" y="318" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Confirm the diagnosis</text>
+        <text x="150" y="342" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">before committing to</text>
+        <text x="150" y="366" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">lifelong medication.</text>
+      </g>
+
+      <!-- MIDDLE: THE TRAPS -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">2. The Traps</text>
+
+        <rect x="30" y="62" width="240" height="64" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="86" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Start a diuretic</text>
+        <text x="150" y="106" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Treats a diagnosis not yet made</text>
+
+        <rect x="30" y="140" width="240" height="64" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="164" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Return in 1 year</text>
+        <text x="150" y="184" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Delays clarification — she may be HTN</text>
+
+        <rect x="30" y="218" width="240" height="64" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="242" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Echocardiogram now</text>
+        <text x="150" y="262" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">ECG already shows no LVH</text>
+
+        <text x="150" y="318" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Both the drug and the</text>
+        <text x="150" y="342" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">delay skip the step</text>
+        <text x="150" y="366" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">that actually matters.</text>
+      </g>
+
+      <!-- RIGHT: DEFINE IT -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#075985">3. Define White Coat</text>
+
+        <rect x="30" y="62" width="240" height="64" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="86" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">Office ≥140/90</text>
+        <text x="150" y="106" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">on at least 3 separate visits</text>
+
+        <rect x="30" y="140" width="240" height="64" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="164" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">≥2 sets &lt;140/90</text>
+        <text x="150" y="184" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">outside the clinic</text>
+
+        <rect x="30" y="218" width="240" height="64" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="242" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">No target-organ</text>
+        <text x="150" y="262" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">damage</text>
+
+        <text x="150" y="318" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Lower CV risk than</text>
+        <text x="150" y="342" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">sustained HTN — but</text>
+        <text x="150" y="366" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">higher risk of progression.</text>
+      </g>
+
+      <!-- ANSWER BAR -->
+      <rect x="150" y="640" width="900" height="80" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#78350f">Correct Answer: C. Ambulatory BP Monitoring</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="15" fill="#475569">ABPM is the gold standard for diagnosing white coat hypertension — multiple readings outside the clinic, including sleep.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">BP Diagnosis Summary</h4>
+        <button type="button" class="toggle-btn" id="toggleBtn" aria-expanded="true" onclick="togglePanel(event)">▲ Hide</button>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Office BP</span><span class="v">150/90 mm Hg</span></div>
+        <div class="row"><span class="k">Elsewhere</span><span class="v">Normal ×2</span></div>
+        <div class="row"><span class="k">Target organ</span><span class="v">No LVH on ECG</span></div>
+        <div class="row"><span class="k">Likely diagnosis</span><span class="v">White coat hypertension</span></div>
+        <div class="row"><span class="k">Next step</span><span class="v">24-h ABPM</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs" role="tablist" aria-label="Teaching topics">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab-ill', event)">🖼️ Illustration</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the BEST management option?</p>
+      <ul>
+        <li><strong>Patient:</strong> 45F, office BP 150/90. BP normal at the gynecologist last month and at a blood donation 3 months ago. BMI 26. ECG normal, no LVH.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Begin diuretic therapy</li>
+            <li>B. Schedule return visit in 1 year</li>
+            <li>C. Schedule patient for ambulatory BP monitoring</li>
+            <li>D. Schedule echocardiogram</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option C — ambulatory BP monitoring.</li>
+      </ul>
+    </div>
+
+    <!-- ILLUSTRATION TAB -->
+    <div class="inner-content" id="tab-ill">
+      <p class="tagline">Treat now vs. confirm first</p>
+
+      <div class="illustration-grid">
+
+        <!-- Left Box: the trap -->
+        <div class="ill-box red">
+          <h3>Treat or wait — both skip a step</h3>
+
+          <svg viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">
+            <text x="150" y="18" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">One office reading of 150/90</text>
+
+            <rect x="30" y="32" width="240" height="62" rx="10" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/>
+            <text x="150" y="58" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Diuretic now → unnecessary drug</text>
+            <text x="150" y="80" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">1-year wait → missed HTN</text>
+
+            <line x1="60" y1="112" x2="240" y2="112" stroke="#b91c1c" stroke-width="3"/>
+            <polygon points="240,105 260,112 240,119" fill="#b91c1c"/>
+            <text x="150" y="134" text-anchor="middle" font-family="Arial" font-size="12" fill="#991b1b">Both act without knowing the true BP</text>
+          </svg>
+
+          <div class="ill-text">
+            <strong>Prescribing blind or waiting blind</strong>
+            White coat hypertension has not been shown to benefit from drug treatment — and she may genuinely be hypertensive
+          </div>
+        </div>
+
+        <!-- Right Box: the answer -->
+        <div class="ill-box green">
+          <h3>Measure outside the office</h3>
+
+          <svg viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">
+            <rect x="30" y="25" width="240" height="70" rx="35" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+
+            <text x="90" y="58" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Day</text>
+            <text x="150" y="58" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Night</text>
+            <text x="210" y="58" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Work</text>
+            <text x="150" y="82" text-anchor="middle" font-family="Arial" font-size="12" fill="#166534">24-hour ambulatory BP monitoring</text>
+
+            <line x1="50" y1="120" x2="220" y2="120" stroke="#15803d" stroke-width="4"/>
+            <polygon points="220,110 245,120 220,130" fill="#15803d"/>
+            <text x="150" y="112" text-anchor="middle" font-family="Arial" font-size="12" fill="#166534">Gold standard diagnosis</text>
+          </svg>
+
+          <div class="ill-text">
+            <strong>Multiple readings, including sleep</strong>
+            ABPM tells you whether the elevation is real and sustained, or confined to the office
+          </div>
+        </div>
+
+      </div>
+      <p style="font-size:0.75rem; color:#64748b; margin-top:20px;">Schematic only, not to scale.</p>
+    </div>
+
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The “Two Normal Readings Beat One High Reading” Rule</p>
+      <ul>
+        <li><strong>The Setup:</strong> A 45-year-old woman has one elevated office BP — 150/90. Her BP was normal at the gynecologist last month and at a blood donation 3 months ago. Her ECG shows no LVH. What do you do?</li>
+        <li><strong>The Intuition Trap:</strong> Two reflexes pull you the wrong way. One says “150/90 is hypertension — start a diuretic.” The other says “she's probably fine — see her next year.” Both act before the diagnosis is actually established.</li>
+        <li><strong>The Answer:</strong> <strong>Ambulatory BP monitoring (ABPM).</strong> White coat hypertension is defined as office BP &gt;140/90 on at least 3 separate visits, with at least 2 sets of measurements &lt;140/90 in non-clinic settings, plus absence of target-organ damage. ABPM is the gold-standard test because it gives multiple readings outside the clinic — including during sleep.</li>
+        <li><strong>Why you don't just treat:</strong> Drug treatment of white coat hypertension has not been shown to reduce morbid events, so exposing her to a drug with potential adverse effects may be unnecessary.</li>
+        <li><strong>Why you don't just wait a year:</strong> She may genuinely have hypertension. You need to clarify it now — and if confirmed, start lifestyle modification and medication.</li>
+        <li><strong>Why not an echocardiogram now:</strong> Her ECG is normal and there is no evidence of LVH. Echo is more sensitive for LVH and diastolic dysfunction and would be reasonable <em>later</em> — for example if her 24-hour average is borderline, such as 128/80 mm Hg — to help decide whether to start therapy.</li>
+        <li><strong>The Bottom Line:</strong> One high office reading is a hypothesis, not a diagnosis. <strong>ABPM is how you test it.</strong></li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>C. Schedule patient for ambulatory BP monitoring</h5>
+        <p><strong>Correct.</strong> ABPM is the gold standard for diagnosing white coat hypertension, providing multiple non-clinic measurements including during sleep. It clarifies the diagnosis before committing to lifelong therapy.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Begin diuretic therapy</h5>
+        <p>Incorrect. There is uncertainty about the diagnosis, and prescribing a medication with potential adverse effects that might be unnecessary is inappropriate. Drug treatment of white coat hypertension has not been shown to reduce morbid events.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Schedule return visit in 1 year</h5>
+        <p>Incorrect. Although the diagnosis is uncertain, it is still possible she has elevated BP. It is important to clarify the issue now; if hypertension is conclusively diagnosed, she should be treated with lifestyle modifications and antihypertensive medication.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Schedule echocardiogram</h5>
+        <p>Incorrect. There is no evidence of LVH on physical examination or ECG. Echocardiography is more sensitive for LVH or diastolic dysfunction and would be a reasonable test if her ambulatory BP were just under the treatment threshold — e.g. average 24-hour systolic/diastolic of 128/80 mm Hg — to help decide whether to initiate therapy. It is not the best next step here.</p>
+      </div>
+    </div>
+
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“One high reading is a question, not an answer.”</strong></li>
+        <li><strong>“Normal at the gynecologist, normal at the blood bank → get ABPM.”</strong></li>
+        <li><strong>“Don't treat the cuff, treat the patient.”</strong></li>
+        <li><strong>“White coat = office high, home normal, organs clean.”</strong></li>
+        <li><strong>“ABPM is the gold standard — it even measures sleep.”</strong></li>
+        <li><strong>“Echo is for borderline cases, not for the first visit.”</strong></li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>Definition of white coat hypertension:</strong> Office BP &gt;140/90 mm Hg on at least three separate visits, with at least two sets of measurements &lt;140/90 mm Hg in non-clinic settings, plus absence of target-organ damage.</li>
+        <li><strong>Diagnostic gold standard:</strong> Ambulatory BP monitoring — multiple non-clinic measurements, including during sleep.</li>
+        <li><strong>Prognosis:</strong> White coat hypertension carries lower cardiovascular risk than sustained hypertension, but a greater risk of progressing to sustained hypertension.</li>
+        <li><strong>Treatment evidence:</strong> Drug treatment of white coat hypertension has not been shown to reduce morbid events.</li>
+        <li><strong>When echocardiography helps:</strong> If ambulatory BP is just under the treatment threshold (e.g. 24-hour average 128/80 mm Hg), echo may detect LVH or diastolic dysfunction and tip the decision toward therapy.</li>
+        <li><strong>What not to do:</strong> Do not start antihypertensives on a single office reading when out-of-office readings are normal; do not defer evaluation for a year when hypertension remains possible.</li>
+        <li><strong>Practical framing:</strong> Consider ABPM or home BP monitoring whenever office BP is elevated but out-of-office readings are normal, or when there is variability between visits.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Physiology &amp; Management</p>
+
+      <div class="diff-card note">
+        <h5>🧬 Why Office BP Can Mislead</h5>
+        <p>Office measurement captures a single point in time under conditions that reliably raise BP: the alerting response to a clinical setting, white-coat effect, talking, full bladder, caffeine, and improper technique. Ambulatory monitoring samples the same patient across sleep, work, and home — averaging out transient pressor surges and revealing the true 24-hour burden.</p>
+      </div>
+
+      <div class="diff-card note">
+        <h5>📊 White Coat vs. Masked Hypertension</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>White coat hypertension:</strong> office high, out-of-office normal. Lower CV risk than sustained hypertension, but higher risk of progression.</li>
+          <li><strong>Masked hypertension:</strong> office normal, out-of-office high. Carries risk closer to sustained hypertension and is easily missed — another reason out-of-office measurement matters.</li>
+          <li><strong>Sustained hypertension:</strong> elevated in both settings.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>💊 Practical Approach to This Patient</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>Step 1:</strong> Confirm technique and repeat office measurement properly (seated, rested, correct cuff size, averaged readings).</li>
+          <li><strong>Step 2:</strong> Arrange 24-hour ABPM (or structured home BP monitoring if ABPM is unavailable).</li>
+          <li><strong>Step 3:</strong> If out-of-office average is normal and there is no target-organ damage: diagnose white coat hypertension, avoid drugs, counsel on lifestyle, and monitor annually for progression.</li>
+          <li><strong>Step 4:</strong> If out-of-office average is elevated: diagnose sustained hypertension and begin lifestyle modification plus pharmacotherapy.</li>
+          <li><strong>Step 5:</strong> If the ambulatory average is borderline (e.g. 128/80 mm Hg): consider echocardiography to look for LVH or diastolic dysfunction to guide the treatment decision.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>⚠️ Interpretation Caveat</h5>
+        <p>ABPM results must be interpreted with attention to recording quality, number of valid readings, sleep period, and shift work. A study with few valid readings or an incomplete sleep period can misclassify patients. Home BP monitoring is a reasonable alternative when ABPM is unavailable, but ABPM remains the reference standard.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>One elevated office BP does not equal hypertension.</strong> When out-of-office readings have been normal and there is no target-organ damage, suspect <strong>white coat hypertension</strong> and confirm with <strong>ambulatory BP monitoring</strong> — the gold standard. Do not start a diuretic on a single reading, and do not defer evaluation for a year: she may genuinely be hypertensive. Reserve echocardiography for borderline ambulatory results.</p>
+    </div>
+  </div>
+
+  <p style="font-size:.82rem;color:var(--muted);margin:12px 4px">Educational use only. This is not medical advice. Hypertension diagnosis and treatment decisions require repeated, properly measured blood pressure readings and individual clinical assessment. Where ABPM is unavailable, structured home BP monitoring is a reasonable alternative. Interpret ambulatory results with attention to recording quality and the sleep period.</p>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-status">
+      <span id="quizScore" aria-live="polite">Score: 0 / 6</span>
+      <progress id="quizProgress" value="0" max="6" aria-label="Questions answered"></progress>
+      <button type="button" class="tool-btn" id="resetQuiz">Try again</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A 45-year-old woman has an office BP of 150/90 with normal readings elsewhere and no LVH on ECG. What is the BEST next step?',
+    opts: [
+      { text: 'Ambulatory BP monitoring', correct: true,  explain: 'ABPM is the gold standard for diagnosing white coat hypertension and clarifies the diagnosis before treatment.' },
+      { text: 'Begin diuretic therapy',   correct: false, explain: 'Diagnosis is uncertain; unnecessary drug exposure with potential adverse effects is inappropriate.' },
+      { text: 'Return visit in 1 year',   correct: false, explain: 'She may genuinely have hypertension — the issue should be clarified now, not deferred.' }
+    ]
+  },
+  {
+    prompt: '2. Which best defines white coat hypertension?',
+    opts: [
+      { text: 'Office BP &gt;140/90 on at least 3 visits, with ≥2 non-clinic sets &lt;140/90, and no target-organ damage', correct: true,  explain: 'This is the standard definition, and it requires absence of target-organ damage.' },
+      { text: 'Office BP &gt;140/90 on a single visit with a normal ECG',                                               correct: false, explain: 'A single reading is not sufficient to define the condition.' },
+      { text: 'Normal office BP with elevated home readings',                                                          correct: false, explain: 'That describes masked hypertension, not white coat hypertension.' }
+    ]
+  },
+  {
+    prompt: '3. Why is starting a diuretic inappropriate at this visit?',
+    opts: [
+      { text: 'Drug treatment of white coat hypertension has not been shown to reduce morbid events', correct: true,  explain: 'Prescribing unnecessarily exposes her to adverse effects without demonstrated benefit.' },
+      { text: 'Diuretics are contraindicated in women of this age',                                  correct: false, explain: 'There is no such contraindication; the issue is diagnostic uncertainty.' },
+      { text: 'Diuretics are ineffective in stage 1 hypertension',                                    correct: false, explain: 'Diuretics are effective antihypertensives — the problem is that she may not need one.' }
+    ]
+  },
+  {
+    prompt: '4. What is the prognosis of white coat hypertension compared with sustained hypertension?',
+    opts: [
+      { text: 'Lower cardiovascular risk, but greater risk of progressing to sustained hypertension', correct: true,  explain: 'Patients with white coat hypertension are at lower CV risk but are more likely to develop sustained hypertension over time.' },
+      { text: 'Higher cardiovascular risk than sustained hypertension',                                correct: false, explain: 'Risk is lower, not higher, than sustained hypertension.' },
+      { text: 'Identical cardiovascular risk',                                                         correct: false, explain: 'Risk is lower than in sustained hypertension, though still requiring monitoring.' }
+    ]
+  },
+  {
+    prompt: '5. In which situation would echocardiography be a reasonable next test?',
+    opts: [
+      { text: 'When ambulatory BP is borderline, e.g. 24-hour average 128/80 mm Hg', correct: true,  explain: 'Echo is more sensitive for LVH and diastolic dysfunction and can help decide whether to start therapy.' },
+      { text: 'As the first test whenever office BP is elevated',                     correct: false, explain: 'ABPM clarifies the diagnosis first; echo is a later, targeted test.' },
+      { text: 'When the ECG already shows clear LVH',                                 correct: false, explain: 'If LVH is already established on ECG, that finding is known and echo is not the decision-point test.' }
+    ]
+  },
+  {
+    prompt: '6. A patient has normal office BP but elevated home readings. What is this called?',
+    opts: [
+      { text: 'Masked hypertension',     correct: true,  explain: 'Masked hypertension is normal office BP with elevated out-of-office readings, and it carries risk closer to sustained hypertension.' },
+      { text: 'White coat hypertension', correct: false, explain: 'That is the opposite pattern: elevated office BP with normal out-of-office readings.' },
+      { text: 'Normotension',            correct: false, explain: 'Elevated out-of-office readings mean this is not normotension.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER QUIZ
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.replaceChildren();
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.innerHTML = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, q, idx);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+
+  document.getElementById('quizProgress').max = quizData.length;
+  updateScore();
+}
+
+function answerWithFeedback(btn, q, idx) {
+  const box = btn.closest('.q');
+  box.classList.add('answered');
+  box.dataset.correct = String(q.opts[idx].correct);
+
+  const buttons = box.querySelectorAll('.opt');
+
+  buttons.forEach((b, i) => {
+    b.classList.toggle('correct', q.opts[i].correct);
+    b.classList.toggle('wrong', i === idx && !q.opts[i].correct);
+    b.setAttribute('aria-pressed', String(i === idx));
+  });
+
+  const isCorrect = q.opts[idx].correct;
+  updateScore();
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  const correctOption = q.opts.find(option => option.correct);
+  explain.replaceChildren();
+  const heading = document.createElement('strong');
+  heading.textContent = isCorrect ? '✓ Correct answer' : '✗ Incorrect answer';
+  heading.className = isCorrect ? 'correct' : 'wrong';
+  explain.appendChild(heading);
+  const why = document.createElement('div');
+  why.className = isCorrect ? 'why-right' : 'why-wrong';
+  why.innerHTML = (isCorrect ? 'Why this is correct: ' : 'Why your answer is wrong: ') + q.opts[idx].explain;
+  explain.appendChild(why);
+  if (!isCorrect) {
+    const right = document.createElement('div');
+    right.className = 'why-right';
+    right.innerHTML = 'Correct answer: ' + correctOption.text + '. ' + correctOption.explain;
+    explain.appendChild(right);
+  }
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function setInnerTab(tabId, event) {
+  document.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.inner-tab').forEach(t=>{t.setAttribute('aria-selected',String(t===event.currentTarget));t.tabIndex=t===event.currentTarget?0:-1});
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+/* ============================================================
+   FLOATING PANEL
+   ============================================================ */
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  document.getElementById('infoPanel').classList.toggle('collapsed', panelCollapsed);
+  document.getElementById('toggleBtn').textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+  document.getElementById('toggleBtn').setAttribute('aria-expanded',String(!panelCollapsed));
+}
+
+const infoPanel   = document.getElementById('infoPanel');
+const dragHandle  = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false, hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+  e.preventDefault();
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top  = (rect.top  - parentRect.top)  + 'px';
+  infoPanel.classList.add('dragging');
+
+  try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  if (!hasDragged) return;
+
+  const parentRect = diagramStage.getBoundingClientRect();
+  let newLeft = e.clientX - offsetX - parentRect.left;
+  let newTop  = e.clientY - offsetY - parentRect.top;
+
+  newLeft = Math.max(0, Math.min(newLeft, parentRect.width  - infoPanel.offsetWidth));
+  newTop  = Math.max(0, Math.min(newTop,  parentRect.height - infoPanel.offsetHeight));
+
+  infoPanel.style.left = newLeft + 'px';
+  infoPanel.style.top  = newTop  + 'px';
+});
+
+function endDrag(e) {
+  if (!isDragging) return;
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+}
+dragHandle.addEventListener('pointerup', endDrag);
+dragHandle.addEventListener('pointercancel', endDrag);
+
+function updateScore(){
+  const answered=[...document.querySelectorAll('.q.answered')];
+  const correct=answered.filter(q=>q.dataset.correct==='true').length;
+  document.getElementById('quizScore').textContent=`Score: ${correct} / ${quizData.length} · Answered: ${answered.length}`;
+  document.getElementById('quizProgress').value=answered.length;
+}
+document.getElementById('resetQuiz').addEventListener('click',()=>{renderQuiz();updateScore()});
+document.getElementById('themeToggle').addEventListener('click',e=>{
+ const dark=document.body.classList.toggle('dark');
+ e.currentTarget.textContent=dark?'Light mode':'Dark mode';
+ e.currentTarget.setAttribute('aria-pressed',String(dark));
+});
+window.addEventListener('resize',()=>{
+ if(window.innerWidth<=600){infoPanel.style.left='';infoPanel.style.top='';infoPanel.style.right=''}
+ else if(infoPanel.style.left){
+  infoPanel.style.left=Math.max(0,Math.min(parseFloat(infoPanel.style.left)||0,diagramStage.clientWidth-infoPanel.offsetWidth))+'px';
+  infoPanel.style.top=Math.max(0,Math.min(parseFloat(infoPanel.style.top)||0,diagramStage.clientHeight-infoPanel.offsetHeight))+'px';
+ }
+});
+// Keyboard-accessible tab navigation
+const tabs=[...document.querySelectorAll('.inner-tab')];
+tabs.forEach((tab,i)=>{
+ tab.setAttribute('role','tab');tab.setAttribute('tabindex',i===0?'0':'-1');
+ tab.setAttribute('aria-selected',String(i===0));
+ tab.addEventListener('keydown',e=>{
+  if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+  tabs[n].click();tabs[n].focus();
+ });
+});
+renderQuiz();
+</script>
+</body>
+</html>

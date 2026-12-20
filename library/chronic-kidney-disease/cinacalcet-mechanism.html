@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinacalcet Mechanism — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0284c7; /* Sky blue theme for Nephrology / Pharmacology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#e0f2fe; border-color:#bae6fd; color:#0369a1;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#e0f2fe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#f0f9ff;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.blue { border-left-color: var(--accent); background: #f0f9ff; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);
+    border:1px solid #7dd3fc; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#0369a1;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#0369a1; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#075985); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(2,132,199,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#bae6fd;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#7dd3fc;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Cinacalcet: Mechanism and Effects</h1>
+      <p>Calcimimetic · Secondary Hyperparathyroidism · CaSR Upregulation</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>75-year-old man with ESKD (polycystic kidney disease) on hemodialysis. Labs: <strong>PTH 825 pg/mL</strong>, <strong>Ca 9.7 mg/dL</strong>, <strong>Phos 5.2 mg/dL</strong>. He is on high doses of non-calcium phosphate binders and <strong>8 µg of paricalcitol</strong> per treatment. You decide to add <strong>cinacalcet</strong>. Which statement about cinacalcet is TRUE?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">PTH 825</span>
+      <span class="lab-chip abn">Ca 9.7</span>
+      <span class="lab-chip abn">Phos 5.2</span>
+      <span class="lab-chip abn">Adding Cinacalcet</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0284c7" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="cellGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#e0f2fe"/>
+          <stop offset="100%" stop-color="#0284c7"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        How Cinacalcet Works
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Increases CaSR sensitivity → ↓ PTH · Also upregulates CaSR and VDR
+      </text>
+
+      <!-- ============ PANEL 1: MECHANISM ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f0f9ff" stroke="#0284c7" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#0c4a6e">The Calcimimetic Mechanism</text>
+
+        <!-- Parathyroid Cell -->
+        <rect x="40" y="44" width="260" height="100" rx="12" fill="url(#cellGrad)" stroke="#0369a1" stroke-width="2"/>
+        <text x="170" y="84" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#ffffff">Parathyroid Chief Cell</text>
+        <text x="170" y="104" text-anchor="middle" font-family="Arial" font-size="10" fill="#e0f2fe">Produces PTH</text>
+
+        <!-- CaSR Receptor -->
+        <rect x="140" y="44" width="60" height="12" rx="4" fill="#ffffff" stroke="#0369a1" stroke-width="1.5"/>
+        <text x="170" y="40" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#0c4a6e">CaSR</text>
+
+        <!-- Cinacalcet binding -->
+        <circle cx="170" cy="30" r="6" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+        <text x="170" y="24" text-anchor="middle" font-family="Arial" font-size="8" font-weight="800" fill="#b45309">Cinacalcet</text>
+
+        <!-- Arrow down -->
+        <line x1="170" y1="50" x2="170" y2="64" stroke="#ffffff" stroke-width="2.5" marker-end="url(#arrow)"/>
+        
+        <text x="170" y="130" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#0c4a6e">↑ Sensitivity to Calcium</text>
+
+        <line x1="170" y1="144" x2="170" y2="164" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+        <!-- PTH drop -->
+        <rect x="40" y="170" width="260" height="54" rx="9" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+        <text x="170" y="192" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">↓ PTH Secretion</text>
+        <text x="170" y="210" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">Average 47% reduction</text>
+
+        <line x1="170" y1="224" x2="170" y2="244" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+
+        <!-- Receptor upregulation -->
+        <rect x="40" y="250" width="260" height="70" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.2"/>
+        <text x="170" y="272" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#166534">Upregulates CaSR &amp; VDR</text>
+        <text x="170" y="290" text-anchor="middle" font-family="Arial" font-size="10" fill="#15803d">In the parathyroid gland</text>
+        <text x="170" y="308" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#16a34a">More receptors = more sensitive</text>
+
+        <!-- note -->
+        <rect x="40" y="336" width="260" height="70" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="170" y="356" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#334155">Clinical consequence</text>
+        <text x="170" y="374" text-anchor="middle" font-family="Arial" font-size="10" fill="#475569">Lowers PTH even in severe HPT</text>
+        <text x="170" y="390" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#b45309">Watch for hypocalcemia</text>
+      </g>
+
+      <!-- ============ PANEL 2: CLINICAL EFFECTS ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">What Cinacalcet Does</text>
+
+        <!-- PTH Reduction -->
+        <circle cx="90" cy="110" r="46" fill="#fecaca" stroke="#b91c1c" stroke-width="3"/>
+        <text x="90" y="108" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#991b1b">47%</text>
+        <text x="90" y="124" text-anchor="middle" font-family="Arial" font-size="8" font-weight="700" fill="#7f1d1d">↓ PTH</text>
+
+        <!-- Phosphorus Reduction -->
+        <circle cx="250" cy="110" r="46" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="250" y="108" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#0369a1">7%</text>
+        <text x="250" y="124" text-anchor="middle" font-family="Arial" font-size="8" font-weight="700" fill="#075985">↓ Phos</text>
+
+        <text x="170" y="184" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#334155">PTH drops significantly; Phos only slightly</text>
+
+        <!-- Calcium Effect -->
+        <rect x="24" y="204" width="292" height="66" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="34" y="224" font-family="Arial" font-size="11.5" font-weight="800" fill="#78350f">Calcium effect</text>
+        <text x="34" y="242" font-family="Arial" font-size="10" fill="#92400e">↓ Serum calcium (due to ↓ PTH)</text>
+        <text x="34" y="258" font-family="Arial" font-size="10" font-weight="700" fill="#b45309">Can cause hypocalcemia</text>
+
+        <!-- other effects -->
+        <rect x="24" y="284" width="292" height="56" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+        <text x="170" y="304" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#334155">Other effects</text>
+        <text x="170" y="322" text-anchor="middle" font-family="Arial" font-size="10" fill="#475569">↓ PTH-mediated bone resorption</text>
+        <text x="170" y="336" text-anchor="middle" font-family="Arial" font-size="10" fill="#475569">May improve bone histology</text>
+
+        <!-- note -->
+        <rect x="24" y="354" width="292" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+        <text x="170" y="374" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#166534">Effective even in severe HPT</text>
+        <text x="170" y="392" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#15803d">This is the key clinical takeaway</text>
+      </g>
+
+      <!-- ============ PANEL 3: FOUR OPTIONS ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">The Four Options</text>
+
+        <!-- A -->
+        <rect x="18" y="44" width="304" height="66" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="64" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">A. Decreases Phos by 25-50%</text>
+        <text x="32" y="82" font-family="Arial" font-size="10" fill="#7f1d1d">Phos drops by ~7%, not 25-50%</text>
+        <text x="32" y="98" font-family="Arial" font-size="10" font-weight="800" fill="#b91c1c">✕ False</text>
+
+        <!-- B -->
+        <rect x="18" y="118" width="304" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="32" y="140" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">B. Decreases PTH even in severe HPT</text>
+        <text x="32" y="158" font-family="Arial" font-size="10" fill="#15803d">Average 47% reduction</text>
+        <text x="32" y="174" font-family="Arial" font-size="10" fill="#15803d">Works in dialysis patients with high PTH</text>
+        <text x="32" y="192" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT</text>
+
+        <!-- C -->
+        <rect x="18" y="212" width="304" height="66" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="232" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">C. Reduces sensitivity of PTH receptor</text>
+        <text x="32" y="250" font-family="Arial" font-size="10" fill="#7f1d1d">Cinacalcet increases CaSR sensitivity</text>
+        <text x="32" y="266" font-family="Arial" font-size="10" font-weight="800" fill="#b91c1c">✕ False (opposite effect)</text>
+
+        <!-- D -->
+        <rect x="18" y="286" width="304" height="66" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="306" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">D. Downregulates CaSR and VDR</text>
+        <text x="32" y="324" font-family="Arial" font-size="10" fill="#7f1d1d">Cinacalcet UPREGULATES both receptors</text>
+        <text x="32" y="340" font-family="Arial" font-size="10" font-weight="800" fill="#b91c1c">✕ False (opposite effect)</text>
+
+        <!-- footer -->
+        <rect x="18" y="362" width="304" height="52" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="170" y="382" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#991b1b">Only B is consistent with the data</text>
+        <text x="170" y="400" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Cinacalcet works by activating CaSR, not reducing it</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0c4a6e">
+        Correct Answer: Cinacalcet Decreases PTH Even in Severe Secondary Hyperparathyroidism
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Cinacalcet is a calcimimetic that increases the sensitivity of the calcium-sensing receptor (CaSR) to calcium, suppressing PTH by an average of 47%.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        It also upregulates CaSR and vitamin D receptors in the parathyroid gland. Serum phosphorus drops only modestly (~7%), not 25-50%.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#0284c7" opacity="0.9">Board trap: assuming cinacalcet is a potent phosphate-lowering agent—it is primarily a PTH-lowering drug.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Cinacalcet Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Drug class</span><span class="v">Calcimimetic</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v">↑ CaSR sensitivity</span></div>
+        <div class="row"><span class="k">PTH effect</span><span class="v">↓ ~47%</span></div>
+        <div class="row"><span class="k">Phos effect</span><span class="v">↓ ~7%</span></div>
+        <div class="row"><span class="k">Receptors</span><span class="v">Upregulates CaSR &amp; VDR</span></div>
+        <div class="row"><span class="k">Risk</span><span class="v">Hypocalcemia</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Mechanism</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">📊 Clinical Effects</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧬 Receptor Regulation</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which statement about cinacalcet is TRUE?</p>
+      <ul>
+        <li><strong>A. Decreases serum phosphorus by 25-50%</strong> — <strong>FALSE.</strong> Cinacalcet lowers phosphorus by an average of only <strong>7%</strong>.</li>
+        <li><strong>B. Decreases PTH even in severe secondary hyperparathyroidism</strong> — <strong>TRUE.</strong> It lowers PTH by an average of <strong>47%</strong>, even in patients with severe disease.</li>
+        <li><strong>C. Reduces the sensitivity of the PTH receptor to calcium</strong> — <strong>FALSE.</strong> Cinacalcet <strong>increases</strong> the sensitivity of the calcium-sensing receptor (CaSR) to calcium.</li>
+        <li><strong>D. Causes downregulation of the calcium-sensing and vitamin D receptors</strong> — <strong>FALSE.</strong> Cinacalcet <strong>upregulates</strong> both receptors in the parathyroid gland.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why B wins</h5>
+        <p>Cinacalcet is a <strong>calcimimetic</strong> that allosterically activates the calcium-sensing receptor (CaSR) on parathyroid chief cells, increasing its sensitivity to extracellular calcium. This leads to a dose-dependent decrease in PTH secretion, with an average reduction of <strong>47%</strong> even in patients with severe secondary hyperparathyroidism. The effect on phosphorus is much more modest (~7%).</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: MECHANISM -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">How cinacalcet works</p>
+
+      <div class="diff-card blue">
+        <h5>1. Calcimimetic action</h5>
+        <p>Cinacalcet is not a calcium supplement. It is a <strong>calcimimetic</strong>—a drug that mimics the effect of calcium on the parathyroid gland. It binds to the <strong>calcium-sensing receptor (CaSR)</strong> and increases its affinity for calcium, making the receptor more sensitive to the ambient calcium concentration.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>2. Suppression of PTH</h5>
+        <p>When the CaSR is more sensitive, the parathyroid cells "think" calcium levels are higher than they actually are. This suppresses PTH secretion and reduces PTH gene expression. The result is a significant drop in serum PTH.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>3. Reduction in serum calcium</h5>
+        <p>Because PTH is reduced, bone resorption decreases, and less calcium is released into the blood. This can lead to <strong>hypocalcemia</strong>, which is the most important adverse effect to monitor.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. What cinacalcet does NOT do</h5>
+        <p>Cinacalcet is <strong>not</strong> a potent phosphate binder. It lowers phosphorus only modestly (~7%) because it reduces PTH-driven phosphate release from bone, but it does not bind dietary phosphate in the gut.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Clinical use</h5>
+        <p>Cinacalcet is used for secondary hyperparathyroidism in dialysis patients, especially when PTH is very high despite other therapies. It reduces the risk of parathyroidectomy but must be monitored closely for hypocalcemia.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: CLINICAL EFFECTS -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">What the numbers show</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Parameter</th><th>Effect of Cinacalcet</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>PTH</td>
+            <td class="hl"><strong>↓ ~47%</strong> (even in severe HPT)</td>
+          </tr>
+          <tr>
+            <td>Phosphorus</td>
+            <td class="hl"><strong>↓ ~7%</strong> (modest)</td>
+          </tr>
+          <tr>
+            <td>Calcium</td>
+            <td class="hl"><strong>↓</strong> (risk of hypocalcemia)</td>
+          </tr>
+          <tr>
+            <td>Ca × P product</td>
+            <td class="hl">↓ (due to both PTH and Phos reduction)</td>
+          </tr>
+          <tr>
+            <td>Bone turnover</td>
+            <td class="hl">↓ (reduced PTH-mediated resorption)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>The key distinction</h5>
+        <p>Cinacalcet is often grouped with phosphate binders in the management of CKD-MBD, but its primary effect is on <strong>PTH</strong>, not phosphorus. The modest 7% reduction in phosphorus is secondary to reduced bone resorption, not intestinal binding.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: RECEPTOR REGULATION -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Upregulation, not downregulation</p>
+
+      <div class="diff-card right">
+        <h5>1. Upregulation of CaSR</h5>
+        <p>Cinacalcet increases the expression of the <strong>calcium-sensing receptor (CaSR)</strong> on parathyroid cells. This is a form of positive feedback: more receptors mean greater sensitivity to calcium, which further suppresses PTH.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>2. Upregulation of VDR</h5>
+        <p>Cinacalcet also increases the expression of the <strong>vitamin D receptor (VDR)</strong> in the parathyroid gland. This enhances the inhibitory effect of active vitamin D on PTH secretion, further contributing to PTH suppression.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>3. Why option D is false</h5>
+        <p>Option D states that cinacalcet causes <strong>downregulation</strong> of CaSR and VDR. This is the opposite of the truth. Cinacalcet <strong>upregulates</strong> both receptors, which is part of its therapeutic mechanism.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>4. Clinical significance</h5>
+        <p>The upregulation of both receptors helps explain why cinacalcet remains effective even in severe secondary hyperparathyroidism. It not only activates the receptor but also increases the number of receptors available.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE PHOSPHORUS OVERSTATEMENT</span>
+        <h5>“Cinacalcet lowers phosphorus significantly”</h5>
+        <p>Cinacalcet is often listed alongside phosphate binders, which creates the false impression that it is a potent phosphate-lowering agent. In reality, it lowers phosphorus by only <strong>7%</strong>, not 25-50%.</p>
+        <div class="reframe"><strong>Beat it:</strong> Remember that cinacalcet is a PTH-lowering drug with only a modest effect on phosphorus.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE RECEPTOR DIRECTION</span>
+        <h5>“Cinacalcet reduces receptor sensitivity”</h5>
+        <p>Cinacalcet is a calcimimetic—it <strong>increases</strong> the sensitivity of the CaSR to calcium. Option C states the opposite and is therefore false.</p>
+        <div class="reframe"><strong>Beat it:</strong> Calcimimetic = increases calcium sensitivity. Do not reverse it.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · DOWNREGULATION VS UPREGULATION</span>
+        <h5>“Cinacalcet causes receptor downregulation”</h5>
+        <p>Many drugs cause receptor downregulation as a form of tachyphylaxis. Cinacalcet is different: it <strong>upregulates</strong> both CaSR and VDR. Option D is false because it reverses this fact.</p>
+        <div class="reframe"><strong>Beat it:</strong> Cinacalcet upregulates both receptors.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · THE SEVERE HPT DOUBT</span>
+        <h5>“Cinacalcet doesn't work in severe HPT”</h5>
+        <p>Some students assume that severe secondary hyperparathyroidism is refractory to medical therapy. While parathyroidectomy may ultimately be needed, cinacalcet is effective even in severe disease, with a 47% reduction in PTH.</p>
+        <div class="reframe"><strong>Beat it:</strong> Cinacalcet works even in severe HPT.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · CONFUSING PTH AND CALCIUM</span>
+        <h5>“Cinacalcet increases calcium”</h5>
+        <p>Because cinacalcet lowers PTH, it <strong>lowers</strong> serum calcium, not raises it. The main adverse effect is hypocalcemia. This is a common misconception.</p>
+        <div class="reframe"><strong>Beat it:</strong> Cinacalcet lowers PTH and calcium; monitor for hypocalcemia.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE "NEWER DRUG" BIAS</span>
+        <h5>“The newest drug must have the biggest effect on everything”</h5>
+        <p>Cinacalcet is not a broad-spectrum mineral regulator. It is a targeted calcimimetic with a specific effect on PTH and a modest effect on phosphorus. Knowing its specific profile is key.</p>
+        <div class="reframe"><strong>Beat it:</strong> Know the specific pharmacodynamic profile of cinacalcet—PTH ↓ 47%, Phos ↓ 7%.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Know that cinacalcet lowers PTH by ~47%</strong> even in severe HPT.</li>
+          <li><strong>Know that it lowers phosphorus by only ~7%</strong>, not 25-50%.</li>
+          <li><strong>Know that it increases the sensitivity of the CaSR</strong> to calcium.</li>
+          <li><strong>Know that it upregulates CaSR and VDR</strong> in the parathyroid gland.</li>
+          <li><strong>Understand the mechanism</strong>: calcimimetic action on the parathyroid gland.</li>
+          <li><strong>Recognize that it causes hypocalcemia</strong> due to reduced PTH.</li>
+          <li><strong>Avoid the common traps</strong>: receptor directionality and phosphorus overestimation.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card blue" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about cinacalcet test whether you can <strong>separate its primary effect (PTH reduction) from its secondary effects (modest phosphorus reduction and upregulation of receptors)</strong>. The correct answer is the one that accurately describes the drug's mechanism and magnitude of effect.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Cinacalcet: PTH ↓ 47%, Phos ↓ 7%.”</strong> The numbers tell the story.</li>
+        <li><strong>“Calcimimetic = increases CaSR sensitivity.”</strong> Not reduces.</li>
+        <li><strong>“Upregulates CaSR and VDR.”</strong> Not downregulates.</li>
+        <li><strong>“Works even in severe HPT.”</strong> It is not just for mild disease.</li>
+        <li><strong>“Watch for hypocalcemia.”</strong> Because PTH is reduced.</li>
+        <li><strong>“It is not a phosphate binder.”</strong> The phosphorus drop is modest.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Cinacalcet</strong> is a calcimimetic that increases the sensitivity of the calcium-sensing receptor (CaSR) to calcium, leading to a <strong>47% average reduction in PTH</strong>—even in patients with severe secondary hyperparathyroidism. It also <strong>upregulates CaSR and vitamin D receptors</strong> in the parathyroid gland. Its effect on phosphorus is modest (<strong>~7% reduction</strong>), not 25-50%. The main adverse effect is <strong>hypocalcemia</strong>.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which statement about cinacalcet is TRUE?',
+    opts: [
+      { text: 'It decreases PTH even in severe secondary hyperparathyroidism', correct: true, explain: 'Cinacalcet lowers PTH by an average of 47%, even in severe cases.' },
+      { text: 'It decreases serum phosphorus by 25-50%', correct: false, explain: 'It decreases phosphorus by only about 7%.' },
+      { text: 'It reduces the sensitivity of the calcium-sensing receptor', correct: false, explain: 'It increases the sensitivity of the CaSR.' }
+    ]
+  },
+  {
+    prompt: '2. What is the approximate reduction in PTH with cinacalcet therapy?',
+    opts: [
+      { text: '47%', correct: true, explain: 'Cinacalcet decreases PTH by an average of 47%.' },
+      { text: '7%', correct: false, explain: 'This is the reduction in phosphorus, not PTH.' },
+      { text: '90%', correct: false, explain: 'This is too high; the average is 47%.' }
+    ]
+  },
+  {
+    prompt: '3. What is the approximate reduction in serum phosphorus with cinacalcet?',
+    opts: [
+      { text: '7%', correct: true, explain: 'Cinacalcet lowers phosphorus by only about 7%.' },
+      { text: '47%', correct: false, explain: 'This is the reduction in PTH, not phosphorus.' },
+      { text: '25-50%', correct: false, explain: 'This is a common trap; the effect on phosphorus is much smaller.' }
+    ]
+  },
+  {
+    prompt: '4. How does cinacalcet affect the calcium-sensing receptor (CaSR)?',
+    opts: [
+      { text: 'It increases its sensitivity to calcium', correct: true, explain: 'Cinacalcet is a calcimimetic that increases CaSR sensitivity.' },
+      { text: 'It reduces its sensitivity to calcium', correct: false, explain: 'This is the opposite of its action.' },
+      { text: 'It has no effect on the CaSR', correct: false, explain: 'The CaSR is the primary target of cinacalcet.' }
+    ]
+  },
+  {
+    prompt: '5. What is the effect of cinacalcet on receptor expression in the parathyroid gland?',
+    opts: [
+      { text: 'It upregulates both CaSR and vitamin D receptors', correct: true, explain: 'Cinacalcet increases the expression of both receptors, enhancing PTH suppression.' },
+      { text: 'It downregulates both CaSR and vitamin D receptors', correct: false, explain: 'This is the opposite of the actual effect.' },
+      { text: 'It has no effect on receptor expression', correct: false, explain: 'It does upregulate these receptors.' }
+    ]
+  },
+  {
+    prompt: '6. Why does cinacalcet cause hypocalcemia?',
+    opts: [
+      { text: 'It lowers PTH, which reduces bone resorption and calcium release', correct: true, explain: 'Less PTH means less bone resorption and lower serum calcium.' },
+      { text: 'It binds to calcium in the gut', correct: false, explain: 'Cinacalcet does not bind calcium in the gut.' },
+      { text: 'It increases renal calcium excretion', correct: false, explain: 'The main mechanism is reduced bone resorption.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose a 25-50% phosphorus reduction?',
+    opts: [
+      { text: 'Assuming that a drug used in CKD-MBD must have a large effect on phosphorus', correct: true, explain: 'Cinacalcet is primarily a PTH-lowering drug; its effect on phosphorus is modest.' },
+      { text: 'Noticing the high PTH', correct: false, explain: 'Recognizing high PTH is correct and points toward cinacalcet use.' },
+      { text: 'Checking the calcium level', correct: false, explain: 'Checking calcium is appropriate and helps monitor for hypocalcemia.' }
+    ]
+  },
+  {
+    prompt: '8. In which clinical setting is cinacalcet most appropriate?',
+    opts: [
+      { text: 'Secondary hyperparathyroidism in ESKD, especially with high PTH', correct: true, explain: 'Cinacalcet is used for secondary HPT in dialysis patients with elevated PTH.' },
+      { text: 'Primary hyperparathyroidism', correct: false, explain: 'Cinacalcet is not first-line for primary HPT; surgery is preferred.' },
+      { text: 'Hyperphosphatemia as monotherapy', correct: false, explain: 'It is not a primary phosphate-lowering agent.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

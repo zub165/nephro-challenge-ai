@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrast-AKI: When to Do Nothing — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#15803d; /* Green theme for Nephrology / Radiology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#f0fdf4; border-color:#bbf7d0; color:#166534;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#dcfce7; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#f0fdf4;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.green { border-left-color: var(--accent); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#f0fdf4,#dcfce7);
+    border:1px solid #86efac; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#166534;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#166534; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#14532d); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(21,128,61,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#bbf7d0;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#86efac;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Contrast-AKI: When to Do Nothing</h1>
+      <p>Low-risk CKD · Anatomic single kidney · Surveillance CT after lymphoma</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>37-year-old man with history of non-Hodgkin lymphoma, 5 years post-chemotherapy. Prior bulky retroperitoneal adenopathy caused <strong>severe right hydronephrosis with persistent loss of right kidney function</strong>. Baseline Cr was 0.8; now stable at <strong>1.0–1.2 mg/dL for 5 years</strong>. Urine <strong>ACR 7.8 µg/mg</strong> (normal). Scheduled for <strong>surveillance contrast-enhanced CT</strong>. What is the most appropriate AKI prevention recommendation?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip">Cr 1.0–1.2 (stable)</span>
+      <span class="lab-chip">UACR 7.8 (normal)</span>
+      <span class="lab-chip abn">Single functioning kidney</span>
+      <span class="lab-chip">Surveillance CT</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#15803d" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <radialGradient id="kidneyGrad" cx="45%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#bbf7d0"/>
+          <stop offset="100%" stop-color="#15803d"/>
+        </radialGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Risk Stratification: Who Needs Prophylaxis?
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Contrast-AKI risk &lt;1% · normal albuminuria · stable creatinine · no diabetes · young age → no prophylaxis
+      </text>
+
+      <!-- ============ PANEL 1: THE KIDNEYS ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f0fdf4" stroke="#15803d" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#14532d">Anatomic, Not Intrinsic</text>
+
+        <!-- right kidney (atrophic) -->
+        <text x="94" y="58" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#7f1d1d">RIGHT</text>
+        <ellipse cx="94" cy="120" rx="44" ry="58" fill="#fecaca" stroke="#b91c1c" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="94" y="112" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#991b1b">Atrophic</text>
+        <text x="94" y="128" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">"persistent loss"</text>
+        <text x="94" y="196" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">from prior obstruction</text>
+
+        <!-- left kidney (normal) -->
+        <text x="246" y="58" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#166534">LEFT</text>
+        <ellipse cx="246" cy="120" rx="46" ry="60" fill="url(#kidneyGrad)" stroke="#14532d" stroke-width="2.5"/>
+        <ellipse cx="246" cy="120" rx="24" ry="36" fill="#86efac" opacity="0.55"/>
+        <text x="246" y="118" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#ffffff">Normal</text>
+        <text x="246" y="134" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#dcfce7">compensatory</text>
+        <text x="246" y="196" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#166534">hypertrophy</text>
+
+        <!-- divider -->
+        <line x1="50" y1="212" x2="290" y2="212" stroke="#bbf7d0" stroke-width="1.5" stroke-dasharray="5 4"/>
+
+        <!-- key concepts -->
+        <rect x="22" y="222" width="296" height="48" rx="9" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+        <text x="170" y="243" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#166534">Single functioning kidney</text>
+        <text x="170" y="260" text-anchor="middle" font-family="Arial" font-size="10" fill="#15803d">≠ intrinsic renal disease</text>
+
+        <rect x="22" y="278" width="296" height="48" rx="9" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+        <text x="170" y="299" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#166534">Stable Cr for 5 years</text>
+        <text x="170" y="316" text-anchor="middle" font-family="Arial" font-size="10" fill="#15803d">No progressive renal disease</text>
+
+        <rect x="22" y="334" width="296" height="48" rx="9" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+        <text x="170" y="355" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#166534">UACR 7.8 µg/mg</text>
+        <text x="170" y="372" text-anchor="middle" font-family="Arial" font-size="10" fill="#15803d">Normal (&lt;30) · no glomerular disease</text>
+
+        <!-- bottom takeaway -->
+        <rect x="22" y="390" width="296" height="30" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="170" y="410" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#166534">Anatomic CKD, not high-risk CKD</text>
+      </g>
+
+      <!-- ============ PANEL 2: RISK STRATIFICATION ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e293b">Contrast-AKI Risk Profile</text>
+
+        <!-- risk factors checklist -->
+        <text x="34" y="58" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">Risk factors — present?</text>
+
+        <!-- each risk -->
+        <rect x="24" y="68" width="296" height="34" rx="7" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="40" y="90" font-family="Arial" font-size="10.5" fill="#166534">eGFR &lt; 45 (CKD G3b+)</text>
+        <text x="290" y="90" text-anchor="end" font-family="Arial" font-size="12" font-weight="800" fill="#b91c1c">NO</text>
+
+        <rect x="24" y="108" width="296" height="34" rx="7" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="40" y="130" font-family="Arial" font-size="10.5" fill="#166534">Diabetes mellitus</text>
+        <text x="290" y="130" text-anchor="end" font-family="Arial" font-size="12" font-weight="800" fill="#b91c1c">NO</text>
+
+        <rect x="24" y="148" width="296" height="34" rx="7" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="40" y="170" font-family="Arial" font-size="10.5" fill="#166534">Heart failure / low EF</text>
+        <text x="290" y="170" text-anchor="end" font-family="Arial" font-size="12" font-weight="800" fill="#b91c1c">NO</text>
+
+        <rect x="24" y="188" width="296" height="34" rx="7" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="40" y="210" font-family="Arial" font-size="10.5" fill="#166534">Age &gt; 75</text>
+        <text x="290" y="210" text-anchor="end" font-family="Arial" font-size="12" font-weight="800" fill="#b91c1c">NO</text>
+
+        <rect x="24" y="228" width="296" height="34" rx="7" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="40" y="250" font-family="Arial" font-size="10.5" fill="#166534">Albuminuria (UACR &gt; 30)</text>
+        <text x="290" y="250" text-anchor="end" font-family="Arial" font-size="12" font-weight="800" fill="#b91c1c">NO</text>
+
+        <rect x="24" y="268" width="296" height="34" rx="7" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="40" y="290" font-family="Arial" font-size="10.5" fill="#166534">Nephrotoxic drugs (NSAIDs)</text>
+        <text x="290" y="290" text-anchor="end" font-family="Arial" font-size="12" font-weight="800" fill="#b91c1c">NO*</text>
+
+        <!-- bottom -->
+        <rect x="24" y="316" width="296" height="48" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.4"/>
+        <text x="170" y="338" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#166534">Risk of contrast-AKI &lt; 1%</text>
+        <text x="170" y="356" text-anchor="middle" font-family="Arial" font-size="10" fill="#15803d">Low-risk profile</text>
+
+        <rect x="24" y="372" width="296" height="48" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
+        <text x="170" y="392" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#334155">* NSAID avoidance is a general</text>
+        <text x="170" y="408" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">precaution, not a specific prophylaxis</text>
+      </g>
+
+      <!-- ============ PANEL 3: FOUR OPTIONS ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">The Four Options</text>
+
+        <!-- A -->
+        <rect x="20" y="48" width="300" height="70" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="68" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">A. Sodium bicarbonate protocol</text>
+        <text x="34" y="86" font-family="Arial" font-size="10" fill="#7f1d1d">3 mL/kg bolus + 1.5 mL/kg infusion</text>
+        <text x="34" y="103" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">✕ Not indicated · no benefit in low risk</text>
+
+        <!-- B -->
+        <rect x="20" y="128" width="300" height="70" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="148" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">B. N-acetylcysteine</text>
+        <text x="34" y="166" font-family="Arial" font-size="10" fill="#7f1d1d">1200 mg PO BID × 4 doses</text>
+        <text x="34" y="183" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">✕ No proven benefit · not indicated</text>
+
+        <!-- C -->
+        <rect x="20" y="208" width="300" height="70" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="34" y="228" font-family="Arial" font-size="12" font-weight="800" fill="#78350f">C. Rosuvastatin 20 mg × 5 days</text>
+        <text x="34" y="246" font-family="Arial" font-size="10" fill="#92400e">Statins for contrast-AKI prevention</text>
+        <text x="34" y="263" font-family="Arial" font-size="10.5" font-weight="800" fill="#b45309">✕ Not standard · not for low risk</text>
+
+        <!-- D -->
+        <rect x="20" y="288" width="300" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="34" y="310" font-family="Arial" font-size="13" font-weight="800" fill="#166534">D. No specific prophylaxis</text>
+        <text x="34" y="328" font-family="Arial" font-size="10" fill="#15803d">Reassure — risk &lt; 1%</text>
+        <text x="34" y="346" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT for this patient</text>
+        <text x="34" y="362" font-family="Arial" font-size="10" fill="#15803d">Continue routine care · monitor clinically</text>
+
+        <rect x="20" y="386" width="300" height="38" rx="7" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="170" y="402" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#991b1b">Prophylaxis is for high-risk patients</text>
+        <text x="170" y="416" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">A low-risk patient needs no specific intervention</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#14532d">
+        Correct Answer: No Specific Preventative Interventions Required
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        This patient has anatomic CKD (single kidney) but a normal GFR, normal albuminuria, no diabetes, and stable creatinine for 5 years.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        His contrast-AKI risk is &lt;1%. Bicarbonate, NAC, and statins are not indicated — they offer no benefit in low-risk patients.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#15803d" opacity="0.9">Board trap: reacting to the CKD label or single-kidney history instead of calculating the actual risk profile.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Risk Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v">Anatomic single kidney</span></div>
+        <div class="row"><span class="k">eGFR</span><span class="v">Preserved</span></div>
+        <div class="row"><span class="k">UACR</span><span class="v">7.8 (normal)</span></div>
+        <div class="row"><span class="k">Cr stability</span><span class="v">5 years</span></div>
+        <div class="row"><span class="k">Contrast-AKI risk</span><span class="v">&lt;1%</span></div>
+        <div class="row"><span class="k">Prophylaxis</span><span class="v">None needed</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Risk Stratification</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ The Four Options</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">💊 Prophylaxis Evidence</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which recommendation to prevent contrast-associated AKI is MOST appropriate?</p>
+      <ul>
+        <li><strong>A. Sodium bicarbonate protocol</strong> — not indicated; no benefit in low-risk patients.</li>
+        <li><strong>B. N-acetylcysteine</strong> — no proven benefit; not indicated.</li>
+        <li><strong>C. Rosuvastatin 20 mg daily for 5 days</strong> — not standard of care; not for low-risk patients.</li>
+        <li><strong>D. Reassurance that no specific preventative interventions are required</strong> — <strong>correct.</strong></li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why D wins</h5>
+        <p>This patient has <strong>anatomic CKD</strong> (single functioning kidney from prior obstruction), but his <strong>overall GFR is preserved</strong> (Cr 1.0–1.2), his <strong>albuminuria is normal</strong> (UACR 7.8), he has <strong>no diabetes</strong>, and his creatinine has been <strong>stable for 5 years</strong>. His risk of contrast-associated AKI is <strong>&lt;1%</strong>. No specific prophylaxis is indicated.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: RISK STRATIFICATION -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Who actually needs contrast-AKI prophylaxis?</p>
+
+      <div class="diff-card green">
+        <h5>The major risk factors for contrast-AKI</h5>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li><strong>eGFR &lt; 30–45</strong> (CKD G3b or worse) — the strongest predictor</li>
+          <li><strong>Diabetes mellitus</strong></li>
+          <li><strong>Heart failure / reduced EF</strong></li>
+          <li><strong>Age &gt; 75</strong></li>
+          <li><strong>Albuminuria</strong> (UACR &gt; 30 mg/g)</li>
+          <li><strong>Concurrent nephrotoxins</strong> (NSAIDs, aminoglycosides, amphotericin)</li>
+          <li><strong>Volume depletion</strong> or hemodynamic instability</li>
+        </ul>
+      </div>
+
+      <div class="diff-card green">
+        <h5>This patient's profile</h5>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li><strong>eGFR:</strong> Preserved (Cr 1.0–1.2 in a 37-year-old man) — not CKD G3b</li>
+          <li><strong>Diabetes:</strong> None</li>
+          <li><strong>Heart failure:</strong> None</li>
+          <li><strong>Age:</strong> 37 — young</li>
+          <li><strong>Albuminuria:</strong> UACR 7.8 — normal</li>
+          <li><strong>Kidney function:</strong> Stable for 5 years</li>
+        </ul>
+      </div>
+
+      <div class="diff-card right">
+        <h5>The key insight: "CKD" is not one risk category</h5>
+        <p>This patient's "CKD" is <strong>anatomic</strong> (one kidney lost to prior obstruction), not <strong>intrinsic renal disease</strong>. His remaining kidney has undergone compensatory hypertrophy, and his overall GFR is normal. Labeling him "CKD" and automatically giving prophylaxis is the trap.</p>
+      </div>
+
+      <div class="diff-card green">
+        <h5>What about the single kidney?</h5>
+        <p>Having one kidney does <strong>not</strong> independently increase contrast-AKI risk if the overall GFR is preserved and there is no albuminuria. The risk is determined by <strong>overall kidney function and comorbidity</strong>, not by the number of kidneys.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: THE FOUR OPTIONS -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why each option does or does not fit this patient</p>
+
+      <div class="diff-card wrong">
+        <h5>A. Sodium bicarbonate protocol</h5>
+        <p>The bicarbonate protocol (3 mL/kg bolus, then 1.5 mL/kg/hr infusion) was popularized by the Merten trial, but subsequent larger trials and meta-analyses <strong>did not confirm superiority</strong> over saline. Even in high-risk patients, it is not clearly superior. In <strong>low-risk patients</strong>, it offers no benefit and adds cost and complexity.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. N-acetylcysteine</h5>
+        <p>NAC has been studied extensively for contrast-AKI prevention. Most large trials and meta-analyses show <strong>no consistent benefit</strong>. It is no longer recommended for routine prophylaxis. In a low-risk patient, there is no indication at all.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Rosuvastatin 20 mg daily for 5 days</h5>
+        <p>The <strong>PRATO-ACS trial</strong> suggested that high-dose rosuvastatin may reduce contrast-AKI in statin-naïve patients with ACS undergoing angiography. However, this is <strong>not standard of care</strong>, has not been consistently replicated, and is certainly not indicated in a low-risk patient with normal kidney function.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>D. No specific preventative interventions — correct</h5>
+        <p>With a risk of &lt;1%, the best "intervention" is <strong>reassurance</strong>. Continue routine care, ensure adequate hydration (oral is fine), and avoid nephrotoxins like NSAIDs. No bicarbonate, NAC, or statin is indicated.</p>
+      </div>
+
+      <table class="cmp-table" style="margin-top:14px;">
+        <thead>
+          <tr><th>Option</th><th>Indication</th><th>Appropriate here?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Bicarbonate</td><td>High-risk CKD (G3b+)</td><td class="hl">No — low risk</td></tr>
+          <tr><td>N-acetylcysteine</td><td>Not recommended routinely</td><td class="hl">No — no benefit</td></tr>
+          <tr><td>Rosuvastatin</td><td>Selected ACS patients (investigational)</td><td class="hl">No — not standard</td></tr>
+          <tr><td>No prophylaxis</td><td>Low-risk patients</td><td class="hl"><strong>Yes — correct</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB 4: PROPHYLAXIS EVIDENCE -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">What the evidence actually supports</p>
+
+      <div class="diff-card green">
+        <h5>1. Volume expansion with isotonic crystalloid — the only established strategy</h5>
+        <p>In <strong>high-risk patients</strong>, isotonic crystalloid at 1 mL/kg/hr for 6–12 hours before and after contrast is the standard. It is the only strategy with consistent supporting evidence. In <strong>low-risk patients</strong>, even this is not necessary.</p>
+      </div>
+
+      <div class="diff-card green">
+        <h5>2. Bicarbonate — no consistent benefit</h5>
+        <p>Initial enthusiasm from the Merten trial (2004) was not confirmed by larger trials (e.g., the MAISA, ACT, and PRESERVE trials). Most meta-analyses show <strong>no significant difference</strong> between bicarbonate and saline. Bicarbonate is not first-line even in high-risk patients.</p>
+      </div>
+
+      <div class="diff-card green">
+        <h5>3. N-acetylcysteine — no consistent benefit</h5>
+        <p>Multiple large trials and meta-analyses have failed to show a consistent benefit of NAC for contrast-AKI prevention. It is <strong>not recommended</strong> by major guidelines (KDIGO, ACR).</p>
+      </div>
+
+      <div class="diff-card green">
+        <h5>4. Statins — investigational, not standard</h5>
+        <p>The PRATO-ACS trial suggested a benefit for rosuvastatin in ACS patients undergoing angiography, but this has not been consistently replicated. Statins are <strong>not standard of care</strong> for contrast-AKI prevention.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. The bottom line</h5>
+        <p>In <strong>low-risk patients</strong>, no specific pharmacologic prophylaxis is indicated. The best approach is <strong>reassurance, adequate hydration, and avoidance of nephrotoxins</strong>. The board wants you to recognize that not every patient with a "CKD" label needs prophylaxis.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE CKD LABEL</span>
+        <h5>"He has CKD, so he needs prophylaxis"</h5>
+        <p>The stem tells you he has "CKD stage 2." But CKD stage 2 means <strong>eGFR 60–89 with evidence of kidney damage</strong> — in this case, the "damage" is anatomic (one atrophic kidney). His <strong>overall GFR is preserved</strong>, and his risk of contrast-AKI is low.</p>
+        <div class="reframe"><strong>Beat it:</strong> CKD stage alone does not determine contrast-AKI risk. Look at the <strong>overall GFR, albuminuria, and comorbidities</strong> — not just the stage label.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE SINGLE-KIDNEY FALLACY</span>
+        <h5>"Only one kidney = higher risk = give prophylaxis"</h5>
+        <p>Having a single kidney does <strong>not</strong> independently increase contrast-AKI risk if the remaining kidney has normal function and there is no albuminuria. The remaining kidney undergoes compensatory hypertrophy and maintains normal overall GFR.</p>
+        <div class="reframe"><strong>Beat it:</strong> Risk is determined by <strong>overall kidney function</strong>, not by the number of kidneys. A single normal kidney is not a high-risk kidney.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE CANCER HISTORY DISTRACTOR</span>
+        <h5>"He had lymphoma and chemo — he must be high risk"</h5>
+        <p>The history of lymphoma and chemotherapy is a distractor. His <strong>kidney function has been stable for 5 years</strong>, and he is not currently receiving nephrotoxic therapy. Prior chemo does not automatically confer high contrast-AKI risk.</p>
+        <div class="reframe"><strong>Beat it:</strong> Focus on the <strong>current</strong> kidney function and comorbidities, not on the distant history.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · THE "MORE IS BETTER" BIAS</span>
+        <h5>"Doing something is safer than doing nothing"</h5>
+        <p>The options A, B, and C all involve <strong>active interventions</strong> that sound sophisticated. The trap is to assume that more intervention is always better. In low-risk patients, interventions add <strong>cost, complexity, and potential harm</strong> without benefit.</p>
+        <div class="reframe"><strong>Beat it:</strong> "Do nothing" is a valid and often correct answer when the risk is low. Reassurance is the right intervention.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE STABLE CREATININE CLUE</span>
+        <h5>Five years of stability is a deliberate signal</h5>
+        <p>The stem emphasizes that his creatinine has been <strong>stable at 1.0–1.2 for 5 years</strong>. That is not background noise — it is a signal that he has <strong>no progressive renal disease</strong>. A patient with stable function is not the same as a patient with active CKD.</p>
+        <div class="reframe"><strong>Beat it:</strong> Stability over years is a reassuring finding. It supports the "no prophylaxis needed" answer.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE NORMAL ACR CLUE</span>
+        <h5>UACR 7.8 is not "borderline" — it is normal</h5>
+        <p>The normal UACR (&lt;30 mg/g) is a key piece of evidence that this patient does <strong>not</strong> have intrinsic glomerular disease. Students who do not know the normal range may underestimate its significance.</p>
+        <div class="reframe"><strong>Beat it:</strong> UACR &lt; 30 = normal. It rules out albuminuric CKD and supports a low-risk classification.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Stratify contrast-AKI risk</strong> using GFR, albuminuria, diabetes, heart failure, and age — not just the "CKD" label.</li>
+          <li><strong>Recognize that anatomic CKD (single kidney) with preserved GFR is low risk.</strong></li>
+          <li><strong>Know that a normal UACR and stable creatinine are reassuring.</strong></li>
+          <li><strong>Know that bicarbonate and NAC have no proven benefit</strong> for contrast-AKI prevention.</li>
+          <li><strong>Know that statins are not standard of care</strong> for contrast-AKI prevention.</li>
+          <li><strong>Recognize that "do nothing" is the correct answer</strong> for low-risk patients.</li>
+          <li><strong>Resist the "more is better" bias</strong> — unnecessary interventions can cause harm.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card green" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions increasingly test <strong>when NOT to intervene</strong>. The most sophisticated answer is sometimes the least aggressive one. In this case, the patient's risk is low enough that the best "prevention" is reassurance and avoidance of nephrotoxins — not bicarbonate, NAC, or statins.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"One kidney ≠ high risk."</strong> Overall GFR matters, not kidney count.</li>
+        <li><strong>"CKD stage is a label, not a risk score."</strong> Look at GFR, albuminuria, and comorbidities.</li>
+        <li><strong>"UACR &lt; 30 = normal."</strong> No albuminuria, no glomerular disease.</li>
+        <li><strong>"Stable for 5 years = reassuring."</strong> Stability means no progressive disease.</li>
+        <li><strong>"Bicarbonate and NAC: no benefit."</strong> They don't help, even in high-risk patients.</li>
+        <li><strong>"No prophylaxis is prophylaxis"</strong> in low-risk patients.</li>
+        <li><strong>"Do less, harm less."</strong> Unnecessary interventions add cost and risk without benefit.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p>This patient has <strong>anatomic CKD</strong> (single functioning kidney from prior obstruction), but his <strong>overall GFR is preserved</strong>, his <strong>albuminuria is normal</strong> (UACR 7.8), he has <strong>no diabetes</strong>, and his creatinine has been <strong>stable for 5 years</strong>. His risk of contrast-associated AKI is <strong>&lt;1%</strong>. No specific prophylaxis is indicated — <strong>reassurance</strong> is the correct answer. Bicarbonate, NAC, and statins offer no proven benefit in this setting.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A 37-year-old man with a single functioning kidney (Cr 1.0, stable for 5 years), normal UACR, no diabetes, is scheduled for contrast CT. What is the most appropriate AKI prevention strategy?',
+    opts: [
+      { text: 'No specific preventative interventions', correct: true, explain: 'His overall GFR is preserved, albuminuria is normal, and his risk is <1%. Reassurance is the correct answer.' },
+      { text: 'Sodium bicarbonate protocol', correct: false, explain: 'Bicarbonate offers no benefit in low-risk patients and no consistent benefit even in high-risk patients.' },
+      { text: 'N-acetylcysteine', correct: false, explain: 'NAC has no proven benefit for contrast-AKI prevention.' }
+    ]
+  },
+  {
+    prompt: '2. Why is this patient at low risk for contrast-associated AKI?',
+    opts: [
+      { text: 'Preserved overall GFR, normal albuminuria, no diabetes, and stable creatinine', correct: true, explain: 'Risk is determined by overall kidney function and comorbidities, not by the number of kidneys.' },
+      { text: 'He has a single kidney, which is protective', correct: false, explain: 'A single kidney is not protective; it is simply not a risk factor when overall GFR is normal.' },
+      { text: 'He is young, which eliminates all risk', correct: false, explain: 'Young age is favorable, but risk is multifactorial.' }
+    ]
+  },
+  {
+    prompt: '3. What does a UACR of 7.8 µg/mg indicate?',
+    opts: [
+      { text: 'Normal albuminuria', correct: true, explain: 'UACR < 30 mg/g is normal. 7.8 is well within the normal range.' },
+      { text: 'Microalbuminuria', correct: false, explain: 'Microalbuminuria is UACR 30–300 mg/g.' },
+      { text: 'Macroalbuminuria', correct: false, explain: 'Macroalbuminuria is UACR > 300 mg/g.' }
+    ]
+  },
+  {
+    prompt: '4. Which statement about sodium bicarbonate for contrast-AKI prevention is correct?',
+    opts: [
+      { text: 'It has no consistent benefit over saline, even in high-risk patients', correct: true, explain: 'Larger trials and meta-analyses failed to confirm the initial promise of bicarbonate.' },
+      { text: 'It is clearly superior and should be used in all patients', correct: false, explain: 'This was the early hope, but subsequent evidence did not confirm superiority.' },
+      { text: 'It is harmful and should never be used', correct: false, explain: 'It is not harmful, but it is not superior to saline.' }
+    ]
+  },
+  {
+    prompt: '5. What is the role of N-acetylcysteine in contrast-AKI prevention?',
+    opts: [
+      { text: 'No proven benefit; not recommended routinely', correct: true, explain: 'Most large trials and meta-analyses show no consistent benefit of NAC.' },
+      { text: 'First-line prophylaxis for all patients', correct: false, explain: 'NAC is not first-line and is not recommended by major guidelines.' },
+      { text: 'Beneficial only in low-risk patients', correct: false, explain: 'It is not beneficial in any group and is certainly not indicated in low-risk patients.' }
+    ]
+  },
+  {
+    prompt: '6. Which board trap is most likely to make a test-taker choose an unnecessary prophylaxis?',
+    opts: [
+      { text: 'Reacting to the CKD label or single-kidney history without calculating the actual risk', correct: true, explain: 'The risk depends on overall GFR, albuminuria, and comorbidities, not on the CKD label or kidney count.' },
+      { text: 'Noticing the normal UACR', correct: false, explain: 'The normal UACR supports the low-risk answer, not the wrong one.' },
+      { text: 'Noticing the stable creatinine', correct: false, explain: 'Stability supports the low-risk answer.' }
+    ]
+  },
+  {
+    prompt: '7. A patient with CKD G3b and diabetes is scheduled for contrast CT. Which intervention is most appropriate?',
+    opts: [
+      { text: 'Isotonic crystalloid at 1 mL/kg/hr for 6–12 h before/after', correct: true, explain: 'Volume expansion with isotonic crystalloid is the established strategy for high-risk patients.' },
+      { text: 'No prophylaxis — reassurance only', correct: false, explain: 'This patient is high-risk and does need prophylaxis.' },
+      { text: 'N-acetylcysteine alone', correct: false, explain: 'NAC is not recommended; volume expansion is the standard.' }
+    ]
+  },
+  {
+    prompt: '8. What is the most important lesson from this question?',
+    opts: [
+      { text: 'Risk stratification determines the need for prophylaxis — not the CKD label', correct: true, explain: 'A low-risk patient needs no prophylaxis, even if labeled "CKD." The opposite is true for high-risk patients.' },
+      { text: 'All patients with CKD need bicarbonate', correct: false, explain: 'Bicarbonate is not indicated even in all high-risk patients, and certainly not in low-risk patients.' },
+      { text: 'A single kidney always requires prophylaxis', correct: false, explain: 'A single kidney with preserved overall GFR is not a high-risk situation.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

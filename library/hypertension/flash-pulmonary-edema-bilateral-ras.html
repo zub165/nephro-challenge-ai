@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flash Pulmonary Edema &amp; Bilateral RAS — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#dc2626; /* Red theme for Cardiology/Nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fee2e2; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#b91c1c); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(220,38,38,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fecaca;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Flash Pulmonary Edema &amp; Bilateral RAS</h1>
+      <p>Atherosclerotic Renal Artery Stenosis &amp; Revascularization</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>71-year-old man with recurrent acute pulmonary edema despite medications. BP 176/94, bilateral abdominal bruits. Cr 2.1 (baseline 1.5). Imaging shows 90% left and 85% right ostial renal artery stenosis. Normal LVEF.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">BP 176/94</span>
+      <span class="lab-chip abn">Cr 1.5→2.1</span>
+      <span class="lab-chip abn">Bilateral Bruits</span>
+      <span class="lab-chip abn">90% / 85% RAS</span>
+      <span class="lab-chip">Flash Edema</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Flash Pulmonary Edema: Bilateral Renal Artery Stenosis
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Severe narrowing activates the RAAS, causing sudden massive fluid overload
+      </text>
+
+      <!-- Left: The Problem -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Bilateral Narrowing</text>
+        
+        <!-- Kidney -->
+        <rect x="80" y="70" width="140" height="80" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Kidneys</text>
+
+        <!-- Narrowed arteries -->
+        <path d="M 100 70 L 100 30 L 200 30 L 200 70" fill="none" stroke="#dc2626" stroke-width="6"/>
+        <line x1="120" y1="40" x2="120" y2="60" stroke="#000" stroke-width="4"/>
+        <line x1="180" y1="40" x2="180" y2="60" stroke="#000" stroke-width="4"/>
+        
+        <text x="150" y="180" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">The kidneys think the body</text>
+        <text x="150" y="205" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">is severely dehydrated.</text>
+
+        <!-- Renin -->
+        <text x="150" y="250" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Massive Renin Release</text>
+
+        <text x="150" y="300" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Extreme vasoconstriction</text>
+        <text x="150" y="325" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">and sodium retention.</text>
+      </g>
+
+      <!-- Middle: The Result -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#92400e">Flash Pulmonary Edema</text>
+        
+        <!-- Lungs -->
+        <path d="M 100 80 Q 50 120 60 200 Q 100 220 150 200 Q 200 220 240 200 Q 250 120 200 80 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="150" y="150" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#92400e">Lungs</text>
+        
+        <!-- Fluid -->
+        <text x="150" y="230" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Fluid Backs Up</text>
+
+        <text x="150" y="280" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Sudden severe dyspnea</text>
+        <text x="150" y="305" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">and hypertension.</text>
+
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#92400e">Flash Edema</text>
+      </g>
+
+      <!-- Right: The Treatment -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">Revascularization</text>
+        
+        <!-- Stent -->
+        <path d="M 100 70 L 100 30 L 200 30 L 200 70" fill="none" stroke="#16a34a" stroke-width="6"/>
+        <rect x="110" y="30" width="20" height="30" fill="#16a34a"/>
+        <rect x="170" y="30" width="20" height="30" fill="#16a34a"/>
+
+        <text x="150" y="130" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#166534">Angioplasty &amp; Stenting</text>
+
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Restores blood flow</text>
+        <text x="150" y="215" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">to the kidneys.</text>
+
+        <text x="150" y="270" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Stops the false alarm</text>
+        <text x="150" y="295" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">and renin release.</text>
+
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">Cures Edema &amp; HTN</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Correct Answer: Consider Renal Artery Angioplasty and Stenting</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Severe bilateral RAS with flash edema is a high-risk indication for revascularization.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">Bilateral RAS</span></div>
+        <div class="row"><span class="k">Presentation</span><span class="v" id="iVal2">Flash Pulmonary Edema</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v" id="iVal3">RAAS Activation</span></div>
+        <div class="row"><span class="k">Treatment</span><span class="v" id="iVal4">Stenting</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the most appropriate next management strategy?</p>
+      <ul>
+        <li><strong>Patient:</strong> 71M with recurrent flash pulmonary edema, BP 176/94, Cr 2.1 (baseline 1.5), bilateral 90%/85% ostial RAS, preserved LVEF.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Continue medical therapy alone</li>
+            <li>B. Bilateral nephrectomy</li>
+            <li>C. High-dose ACE inhibitor without monitoring</li>
+            <li>D. Renal artery angioplasty and stenting</li>
+            <li>E. Renal sympathetic denervation</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option D — Consider renal artery angioplasty and stenting.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: SIMPLE ENGLISH -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why Stenting is the Answer</p>
+      <ul>
+        <li><strong>The Problem:</strong> Both of the patient's kidney arteries are severely narrowed (90% and 85%). Because the kidneys aren't getting enough blood, they mistakenly think the entire body is dangerously dehydrated.</li>
+        <li><strong>The False Alarm:</strong> The kidneys release a hormone called <strong>renin</strong>, which tells the body to hold onto salt and water and squeeze the blood vessels tight. This causes blood pressure to skyrocket.</li>
+        <li><strong>The Result:</strong> The extreme high blood pressure forcefully pushes fluid out of the blood vessels and into the lungs, causing sudden (flash) pulmonary edema. This is a life-threatening emergency.</li>
+        <li><strong>The Treatment:</strong> While medications usually help high blood pressure, this specific situation (severe bilateral narrowing + flash edema) is a classic indication to fix the pipes. <strong>Angioplasty and stenting</strong> open the narrowed arteries, restoring blood flow to the kidneys. The kidneys stop releasing renin, and the fluid overload resolves.</li>
+        <li><strong>Why not ACE inhibitors?</strong> ACE inhibitors (like lisinopril) block the effects of renin. However, in <strong>bilateral</strong> renal artery stenosis, the kidneys rely on that high renin to keep their own filters working. Blocking it can cause sudden, severe kidney failure.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>D. Consider renal artery angioplasty and stenting</h5>
+        <p><strong>Correct.</strong> Recurrent flash pulmonary edema in the setting of severe bilateral RAS is a high-risk presentation that warrants revascularization. The goal is to restore perfusion and stop the RAAS activation.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Continue medical therapy alone</h5>
+        <p>While medical therapy is the foundation, patients with "flash pulmonary edema" and severe bilateral stenosis have a high mortality risk if not revascularized. Clinical trials (like ASTRAL and CORAL) showed no *overall* benefit for revascularization in *all* patients with RAS, but specific high-risk subgroups (flash edema, refractory HTN, rapid decline in renal function) do benefit.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Bilateral nephrectomy</h5>
+        <p>Extreme and incorrect. Nephrectomy is reserved for end-stage renal disease with complications, not as a treatment for RAS.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. High-dose ACE inhibitor without monitoring</h5>
+        <p>Contraindicated in bilateral RAS. ACE inhibitors can precipitate acute kidney injury in these patients because the kidney's GFR becomes dependent on angiotensin II-mediated efferent arteriolar constriction.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Renal sympathetic denervation</h5>
+        <p>This is an experimental therapy for resistant hypertension and is not standard of care for bilateral RAS causing flash edema.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Flash Pulmonary Edema + Bilateral RAS = Stent."</strong></li>
+        <li><strong>"ACEi is contraindicated in BILATERAL RAS."</strong></li>
+        <li><strong>"Narrow pipes = False alarm = Renin release."</strong></li>
+        <li><strong>"Stenting fixes the pipes, stops the renin, saves the lungs."</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>Flash Pulmonary Edema and RAS:</strong> Recurrent episodes of sudden pulmonary edema with severe hypertension (often with preserved LVEF) in a patient with bilateral RAS or RAS in a solitary kidney is a classic indication for revascularization (angioplasty and stenting).</li>
+        <li><strong>Medical Therapy vs. Revascularization:</strong> Large trials (ASTRAL, CORAL) showed no overall benefit of stenting over medical therapy in *unselected* patients. However, high-risk features (flash pulmonary edema, rapidly declining GFR, refractory hypertension) remain clear indications for stenting.</li>
+        <li><strong>ACE Inhibitor Contraindication:</strong> ACE inhibitors and ARBs are contraindicated in <strong>bilateral</strong> renal artery stenosis (or stenosis in a solitary kidney) because they cause acute kidney injury by blocking the compensatory efferent arteriolar constriction.</li>
+        <li><strong>Clinical Clues:</strong> Abdominal bruits, worsening renal function after starting an ACE inhibitor, and recurrent pulmonary edema in the setting of severe hypertension.</li>
+      </ul>
+    </div>
+
+    <!-- TAB 6: DEEP DIVE -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Pathophysiology &amp; Indications for Revascularization</p>
+      
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 The Pathophysiology of Flash Edema</h5>
+        <p>Atherosclerotic renal artery stenosis (ARAS) causes hypoperfusion of the kidneys. The juxtaglomerular apparatus senses this drop in pressure and releases renin. Renin converts angiotensinogen to angiotensin I, which is converted by ACE to angiotensin II. Angiotensin II is a potent vasoconstrictor and stimulates aldosterone, leading to sodium and water retention. In severe bilateral RAS, this RAAS activation becomes extreme, causing acute, severe hypertension and volume overload. The left ventricle, even if it has a normal ejection fraction (as in this patient), cannot handle the sudden massive increase in afterload, leading to a rapid backup of fluid into the lungs (flash pulmonary edema).</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Indications for Revascularization in ARAS</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Flash Pulmonary Edema:</strong> Recurrent episodes of acute pulmonary edema in the setting of severe bilateral RAS or RAS in a solitary kidney.</li>
+          <li><strong>Refractory Hypertension:</strong> Hypertension that cannot be controlled with maximum medical therapy (including diuretics).</li>
+          <li><strong>Rapidly Declining Renal Function:</strong> Progressive decline in eGFR, especially if it worsens after starting an ACE inhibitor or ARB.</li>
+          <li><strong>Preserved Kidney Size:</strong> The kidney should be viable (usually > 8-9 cm).</li>
+        </ul>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 The Danger of ACE Inhibitors</h5>
+        <p>In normal kidneys, angiotensin II constricts the efferent arteriole to maintain glomerular filtration pressure. In bilateral RAS, this angiotensin II-mediated constriction is the only thing keeping the GFR up. Giving an ACE inhibitor or ARB removes this compensatory mechanism, causing a precipitous drop in GFR and acute kidney injury. Therefore, ACE inhibitors are relatively contraindicated in bilateral RAS and must be used with extreme caution and close monitoring if at all.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Recurrent flash pulmonary edema</strong> in a patient with <strong>severe bilateral renal artery stenosis</strong> is a classic indication for <strong>revascularization</strong> (angioplasty and stenting). ACE inhibitors should be avoided as they can precipitate acute kidney injury in this setting.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the classic clinical presentation that indicates revascularization in a patient with bilateral renal artery stenosis?',
+    opts: [
+      { text: 'Flash pulmonary edema', correct: true, explain: 'Recurrent flash pulmonary edema with severe bilateral RAS is a high-risk presentation warranting revascularization.' },
+      { text: 'Chronic stable angina', correct: false, explain: 'Not a direct indication for RAS revascularization.' },
+      { text: 'Peripheral neuropathy', correct: false, explain: 'Not related to RAS.' }
+    ]
+  },
+  {
+    prompt: '2. Why should ACE inhibitors be used with caution or avoided in bilateral renal artery stenosis?',
+    opts: [
+      { text: 'They can precipitate acute kidney injury by blocking compensatory efferent arteriolar constriction.', correct: true, explain: 'In bilateral RAS, GFR is maintained by angiotensin II-mediated efferent arteriolar constriction. Blocking this can cause acute kidney injury.' },
+      { text: 'They cause hyperkalemia only in unilateral RAS.', correct: false, explain: 'Hyperkalemia can occur, but the acute kidney injury is the major concern.' },
+      { text: 'They increase renin release excessively.', correct: false, explain: 'They block the effects of renin, not increase its release.' }
+    ]
+  },
+  {
+    prompt: '3. What is the primary mechanism of hypertension in bilateral RAS?',
+    opts: [
+      { text: 'Activation of the renin-angiotensin-aldosterone system (RAAS)', correct: true, explain: 'Hypoperfusion of the kidneys triggers renin release, leading to vasoconstriction and sodium retention.' },
+      { text: 'Volume depletion', correct: false, explain: 'The RAAS activation causes volume expansion, not depletion.' },
+      { text: 'Increased sympathetic tone', correct: false, explain: 'Sympathetic tone may be increased, but the primary driver is RAAS.' }
+    ]
+  },
+  {
+    prompt: '4. What is the preferred treatment for a patient with recurrent flash pulmonary edema and bilateral RAS?',
+    opts: [
+      { text: 'Renal artery angioplasty and stenting', correct: true, explain: 'Revascularization is indicated for high-risk presentations like flash pulmonary edema.' },
+      { text: 'Aggressive diuresis alone', correct: false, explain: 'Diuresis alone does not address the underlying stenosis and renin release.' },
+      { text: 'Bilateral nephrectomy', correct: false, explain: 'Too extreme for this setting.' }
+    ]
+  },
+  {
+    prompt: '5. Which imaging modality can demonstrate the degree of renal artery stenosis?',
+    opts: [
+      { text: 'CT angiography', correct: true, explain: 'CTA is excellent for visualizing the renal arteries and grading stenosis.' },
+      { text: 'Renal ultrasound', correct: false, explain: 'Ultrasound can suggest RAS (e.g., elevated velocities) but is less precise for grading.' },
+      { text: 'Plain abdominal radiograph', correct: false, explain: 'Cannot visualize the arteries.' }
+    ]
+  },
+  {
+    prompt: '6. What is the underlying pathophysiology that leads to flash pulmonary edema in bilateral RAS?',
+    opts: [
+      { text: 'Extreme RAAS activation causing severe hypertension and volume overload.', correct: true, explain: 'The sudden massive increase in afterload and volume overload backs up fluid into the lungs.' },
+      { text: 'Direct infection of the lungs.', correct: false, explain: 'Not an infectious process.' },
+      { text: 'Allergic reaction.', correct: false, explain: 'Not allergic.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endocarditis-Associated GN — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#be123c; /* Rose theme for Cardiology/Infectious Disease */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ffe4e6; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#881337); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(190,18,60,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fecdd3;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Endocarditis-Associated GN</h1>
+      <p>Immune Complex Glomerulonephritis &amp; The ANCA Trap</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>48-year-old man, 6 weeks post mitral valve replacement. Presents with fever, new murmur, AKI, and active urine sediment. Blood cultures grow MSSA. TEE shows a vegetation. Biopsy shows endocapillary hypercellularity with crescents and C3-dominant deposits. PR3-ANCA is positive.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Cr 3.1</span>
+      <span class="lab-chip abn">MSSA Bacteremia</span>
+      <span class="lab-chip abn">C3 Low</span>
+      <span class="lab-chip abn">PR3-ANCA Positive</span>
+      <span class="lab-chip abn">C3-Dominant IF</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Endocarditis-Associated Glomerulonephritis
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Treat the infection, not the false-positive ANCA
+      </text>
+
+      <!-- Left: The Source -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#ffe4e6" stroke="#be123c" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#881337">1. The Source</text>
+        
+        <!-- Prosthetic Valve -->
+        <rect x="80" y="70" width="140" height="80" rx="10" fill="#fff" stroke="#be123c" stroke-width="2"/>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#881337">Prosthetic Valve</text>
+
+        <!-- Vegetation -->
+        <circle cx="150" cy="140" r="20" fill="#fecdd3" stroke="#be123c" stroke-width="2"/>
+        <text x="150" y="145" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#881337">MSSA</text>
+
+        <text x="150" y="210" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Bacteria form a vegetation</text>
+        <text x="150" y="235" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">and release antigens into</text>
+        <text x="150" y="260" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">the bloodstream.</text>
+
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Endocarditis</text>
+      </g>
+
+      <!-- Middle: The Kidney -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">2. The Kidney</text>
+        
+        <!-- Immune Complexes -->
+        <rect x="40" y="70" width="220" height="50" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="90" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Immune Complexes</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Deposit in the glomerulus</text>
+
+        <text x="150" y="160" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Activates complement (low C3),</text>
+        <text x="150" y="185" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">attracts neutrophils, and</text>
+        <text x="150" y="210" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">causes endocapillary GN.</text>
+
+        <text x="150" y="260" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">The ANCA Trap:</text>
+        <text x="150" y="285" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Severe infections can cause</text>
+        <text x="150" y="310" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">a <strong>false-positive</strong> PR3-ANCA.</text>
+
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#dc2626">Infection-Associated GN</text>
+      </g>
+
+      <!-- Right: The Treatment -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">3. Treatment</text>
+        
+        <rect x="40" y="70" width="220" height="60" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Antibiotics + Surgery</text>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Treat the endocarditis</text>
+
+        <rect x="40" y="145" width="220" height="60" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="170" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Supportive Care</text>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">BP control, dialysis if needed</text>
+
+        <rect x="40" y="220" width="220" height="60" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="245" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#991b1b">NO Immunosuppression</text>
+        <text x="150" y="265" text-anchor="middle" font-family="Arial" font-size="12" fill="#991b1b">Steroids/Cyclo will worsen infection</text>
+
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Do not be fooled by the</text>
+        <text x="150" y="355" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">positive ANCA.</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#ffe4e6" stroke="#be123c" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#881337">Correct Answer: Treat the Infection (Antibiotics)</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">The ANCA is a false positive. Immunosuppression is contraindicated.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">Endocarditis-Associated GN</span></div>
+        <div class="row"><span class="k">Trigger</span><span class="v" id="iVal2">MSSA PVE</span></div>
+        <div class="row"><span class="k">ANCA Trap</span><span class="v" id="iVal3">False Positive</span></div>
+        <div class="row"><span class="k">Treatment</span><span class="v" id="iVal4">Antibiotics Only</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which of the following is the most appropriate initial management of his kidney disease?</p>
+      <ul>
+        <li><strong>Patient:</strong> 48M with MSSA prosthetic valve endocarditis, AKI, active sediment. PR3-ANCA positive. Biopsy shows C3-dominant immune complex GN.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. IV methylprednisolone and cyclophosphamide</li>
+            <li>B. Appropriate IV antistaphylococcal antibiotics and urgent multidisciplinary evaluation for valve surgery</li>
+            <li>C. Rituximab monotherapy</li>
+            <li>D. Plasma exchange</li>
+            <li>E. Defer treatment until >50% crescents</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option B.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: SIMPLE ENGLISH -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The "False Positive" Trap</p>
+      <ul>
+        <li><strong>The Setup:</strong> The patient has a severe infection on his new heart valve (endocarditis). The bacteria are constantly shedding proteins into his blood.</li>
+        <li><strong>The Distractor:</strong> Severe, long-standing infections like endocarditis can confuse the immune system and trigger a positive blood test for <strong>PR3-ANCA</strong>. This is a classic "red herring" on board exams. It makes you think the patient has an autoimmune vasculitis (like granulomatosis with polyangiitis).</li>
+        <li><strong>The Truth:</strong> The kidney biopsy proves the real cause. The presence of "immune complexes" (C3 deposits) and "subepithelial humps" shows that the kidney injury is caused by the infection itself (Infection-Associated Glomerulonephritis), not autoimmune vasculitis.</li>
+        <li><strong>The Treatment:</strong> If you treat this with steroids or cyclophosphamide (immunosuppression), you will make the infection worse, and the patient could die. The cure is to <strong>kill the bacteria</strong> with antibiotics (and likely replace the infected valve).</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>B. Initiate appropriate intravenous antistaphylococcal antibiotics and obtain urgent multidisciplinary evaluation for prosthetic valve endocarditis, while monitoring kidney function and urinary findings</h5>
+        <p><strong>Correct.</strong> Treating the underlying infection is the cornerstone of therapy for infection-associated GN. Immunosuppression is contraindicated.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Initiate high-dose intravenous methylprednisolone and cyclophosphamide immediately because PR3-ANCA positivity establishes primary ANCA-associated vasculitis</h5>
+        <p>Incorrect. The PR3-ANCA is a false positive. Treating with immunosuppressants will worsen the endocarditis and can be fatal.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Begin rituximab monotherapy without antibiotic therapy to suppress glomerular inflammation</h5>
+        <p>Incorrect. Rituximab is an immunosuppressant. The primary issue is the infection.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Initiate plasma exchange as the primary treatment because low C3 and cellular crescents indicate anti-GBM disease</h5>
+        <p>Incorrect. Anti-GBM is negative. The GN is driven by infection-related immune complexes.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Defer treatment until repeat kidney biopsy demonstrates more than 50% cellular crescents</h5>
+        <p>Incorrect. Treatment for the infection should start immediately.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Endocarditis can cause a false-positive ANCA."</strong></li>
+        <li><strong>"Immune complexes on biopsy = treat the infection."</strong></li>
+        <li><strong>"Do not give steroids/cyclophosphamide to a patient with an active infection."</strong></li>
+        <li><strong>"Low C3 + active sediment + bacteremia = Infection-Associated GN."</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>Infection-Associated Glomerulonephritis (IRGN):</strong> Can occur with endocarditis, deep-seated abscesses, or shunt infections. It is caused by immune complex deposition. Biopsy shows endocapillary proliferative GN, sometimes with crescents, and C3-dominant staining on IF (often with IgG).</li>
+        <li><strong>The ANCA Pitfall:</strong> Subacute infective endocarditis can induce a positive ANCA (usually PR3 or MPO). If the clinical picture is ambiguous, a kidney biopsy is essential. If the biopsy shows immune complexes (IRGN), the ANCA is presumed to be a false positive, and immunosuppression must be avoided.</li>
+        <li><strong>Treatment:</strong> The only effective treatment is eradication of the underlying infection (antibiotics, drainage/surgery). Immunosuppressive therapy (steroids, cyclophosphamide, rituximab) is generally contraindicated and can be catastrophic.</li>
+        <li><strong>Clinical Clues:</strong> Low complement (C3, C4 or both) is common in IRGN but rare in ANCA vasculitis (which is typically pauci-immune and complement levels are normal).</li>
+      </ul>
+    </div>
+
+    <!-- TAB 6: DEEP DIVE -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Pathophysiology &amp; Management</p>
+      
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 Pathophysiology of IRGN</h5>
+        <p>Infective endocarditis can lead to glomerulonephritis via several mechanisms. The most common is the deposition of circulating immune complexes (bacterial antigens bound to host antibodies) in the glomerulus. This activates the complement system (causing low C3/C4) and recruits neutrophils, leading to an acute proliferative GN. Less commonly, in situ immune complex formation or direct bacterial invasion can occur. The biopsy typically shows diffuse endocapillary hypercellularity, neutrophils, and C3-dominant immunofluorescence.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 The ANCA Trap in Endocarditis</h5>
+        <p>Up to 20-30% of patients with subacute infective endocarditis can have a positive ANCA (usually PR3-ANCA). This is thought to be due to the chronic immune stimulation. Because both endocarditis-associated GN and ANCA vasculitis can present with rapidly progressive glomerulonephritis (RPGN) and crescents on biopsy, they are easily confused. However, ANCA vasculitis is "pauci-immune" (little to no staining on IF) and complement levels are usually normal, whereas IRGN shows strong immune complex deposition and often low complement. Treating a patient with endocarditis with immunosuppression can be fatal.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Management</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Antibiotics:</strong> Prolonged courses of targeted IV antibiotics are the mainstay of therapy.</li>
+          <li><strong>Surgery:</strong> Valve replacement or debridement is often necessary, especially for prosthetic valve endocarditis or fungal infections.</li>
+          <li><strong>Supportive Care:</strong> Manage hypertension and volume overload with diuretics. Dialysis may be needed temporarily for severe AKI.</li>
+          <li><strong>Avoid Immunosuppression:</strong> Steroids, cyclophosphamide, and rituximab should be avoided unless there is overwhelming evidence of a concurrent autoimmune process (which is rare).</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Endocarditis-associated GN</strong> can present with a <strong>false-positive ANCA</strong>. The key differentiator is the kidney biopsy, which shows immune-complex deposition (IRGN) rather than pauci-immune vasculitis. <strong>Treat the infection with antibiotics, NOT with immunosuppression.</strong></p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the most appropriate initial management for a patient with endocarditis-associated glomerulonephritis?',
+    opts: [
+      { text: 'Appropriate antibiotics and evaluation for valve surgery', correct: true, explain: 'Treating the underlying infection is the primary therapy for infection-associated GN.' },
+      { text: 'High-dose steroids and cyclophosphamide', correct: false, explain: 'Immunosuppression is contraindicated and can worsen the infection.' },
+      { text: 'Rituximab', correct: false, explain: 'Not indicated; this is not an autoimmune process.' }
+    ]
+  },
+  {
+    prompt: '2. Why can endocarditis cause a false-positive PR3-ANCA?',
+    opts: [
+      { text: 'Chronic immune stimulation from the infection', correct: true, explain: 'Subacute infections can trigger the production of autoantibodies, leading to a false-positive ANCA.' },
+      { text: 'Direct production of ANCA by the bacteria', correct: false, explain: 'Bacteria do not produce human antibodies.' },
+      { text: 'It is a laboratory error', correct: false, explain: 'It is a true false-positive, not a lab error.' }
+    ]
+  },
+  {
+    prompt: '3. Which biopsy finding would differentiate infection-associated GN from ANCA-associated vasculitis?',
+    opts: [
+      { text: 'Granular C3 and immune complex deposition', correct: true, explain: 'IRGN shows immune complexes and C3 on IF, while ANCA vasculitis is pauci-immune (negative IF).' },
+      { text: 'Cellular crescents', correct: false, explain: 'Crescents can be seen in both.' },
+      { text: 'Endocapillary hypercellularity', correct: false, explain: 'Can be seen in both.' }
+    ]
+  },
+  {
+    prompt: '4. What is a common lab finding in IRGN that is often normal in ANCA vasculitis?',
+    opts: [
+      { text: 'Low complement levels (C3/C4)', correct: true, explain: 'IRGN activates complement, leading to low C3/C4. ANCA vasculitis usually has normal complement levels.' },
+      { text: 'Elevated ESR', correct: false, explain: 'Elevated in both.' },
+      { text: 'Anemia', correct: false, explain: 'Can be seen in both.' }
+    ]
+  },
+  {
+    prompt: '5. What is the primary mechanism of kidney injury in endocarditis-associated GN?',
+    opts: [
+      { text: 'Deposition of circulating immune complexes', correct: true, explain: 'The immune complexes formed against bacterial antigens deposit in the glomerulus.' },
+      { text: 'Direct bacterial invasion of the glomerulus', correct: false, explain: 'Less common.' },
+      { text: 'Autoantibody production against the GBM', correct: false, explain: 'Anti-GBM is negative.' }
+    ]
+  },
+  {
+    prompt: '6. Why is immunosuppression contraindicated in IRGN?',
+    opts: [
+      { text: 'It can exacerbate the underlying infection and increase mortality.', correct: true, explain: 'Immunosuppression does not treat the infection and can lead to sepsis.' },
+      { text: 'It causes immediate kidney failure.', correct: false, explain: 'The primary concern is worsening the infection.' },
+      { text: 'It is not contraindicated.', correct: false, explain: 'It is generally contraindicated.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

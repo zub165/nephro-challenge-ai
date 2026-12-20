@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDMA: Hyponatremia &amp; AKI — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#6d28d9; /* Violet theme for Toxicology / Nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:285px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ede9fe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:160px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#f5f3ff;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.violet { border-left-color: var(--accent); background: #f5f3ff; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#4c1d95); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(109,40,217,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#ddd6fe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#c4b5fd;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>MDMA (Ecstasy): Hyponatremia &amp; AKI</h1>
+      <p>Toxicology · Sodium disorders · Myoglobinuric renal failure</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>A 21-year-old woman is brought from a dance festival with confusion, vomiting, and a generalized seizure. She was dancing for hours in a hot venue and drank several liters of water. Temp 39.8&nbsp;°C, HR 132, BP 104/62. She is agitated and diaphoretic; urine is dark brown.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Na⁺ 118</span>
+      <span class="lab-chip abn">Cr 2.4</span>
+      <span class="lab-chip abn">CK 42,000</span>
+      <span class="lab-chip abn">Urine myoglobin +</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#6d28d9" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Two Ways MDMA Injures the Kidney
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Dilutional hyponatremia (oxytocin/ADH + polydipsia) and myoglobinuric AKI from rhabdomyolysis
+      </text>
+
+      <!-- ============ PANEL 1: MDMA NEUROBIOLOGY ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f5f3ff" stroke="#6d28d9" stroke-width="3"/>
+        <text x="170" y="34" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#4c1d95">The Drug</text>
+
+        <!-- presynaptic terminal -->
+        <ellipse cx="170" cy="112" rx="84" ry="46" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.5"/>
+        <text x="170" y="108" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="700" fill="#4c1d95">Presynaptic</text>
+        <text x="170" y="124" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="700" fill="#4c1d95">terminal</text>
+
+        <!-- vesicles -->
+        <circle cx="140" cy="90" r="7" fill="#a78bfa" stroke="#6d28d9" stroke-width="1.2"/>
+        <circle cx="170" cy="84" r="7" fill="#a78bfa" stroke="#6d28d9" stroke-width="1.2"/>
+        <circle cx="198" cy="92" r="7" fill="#a78bfa" stroke="#6d28d9" stroke-width="1.2"/>
+        <circle cx="152" cy="132" r="7" fill="#a78bfa" stroke="#6d28d9" stroke-width="1.2"/>
+        <circle cx="190" cy="136" r="7" fill="#a78bfa" stroke="#6d28d9" stroke-width="1.2"/>
+
+        <!-- transporter -->
+        <rect x="146" y="152" width="48" height="12" rx="3" fill="#c4b5fd" stroke="#6d28d9" stroke-width="1.5"/>
+        <text x="170" y="182" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="700" fill="#5b21b6">Transporter</text>
+
+        <!-- synaptic cleft -->
+        <rect x="70" y="190" width="200" height="26" rx="4" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="170" y="208" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#7c3aed">Synaptic cleft</text>
+
+        <!-- postsynaptic membrane -->
+        <rect x="70" y="216" width="200" height="11" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.5"/>
+
+        <!-- released neurotransmitter dots -->
+        <circle cx="112" cy="204" r="4" fill="#f59e0b"/>
+        <circle cx="132" cy="196" r="4" fill="#f59e0b"/>
+        <circle cx="218" cy="200" r="4" fill="#f59e0b"/>
+        <circle cx="238" cy="208" r="4" fill="#f59e0b"/>
+
+        <!-- MDMA pill -->
+        <rect x="92" y="248" width="156" height="40" rx="20" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
+        <text x="170" y="274" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#78350f">MDMA</text>
+
+        <!-- effect list -->
+        <text x="170" y="316" text-anchor="middle" font-family="Arial" font-size="13.5" font-weight="800" fill="#4c1d95">↑ Serotonin · ↑ Dopamine</text>
+        <text x="170" y="338" text-anchor="middle" font-family="Arial" font-size="13.5" font-weight="800" fill="#4c1d95">↑ Oxytocin · ↑ ADH</text>
+        <text x="170" y="360" text-anchor="middle" font-family="Arial" font-size="13.5" font-weight="800" fill="#4c1d95">↑ Body temperature</text>
+
+        <rect x="42" y="378" width="256" height="36" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+        <text x="170" y="401" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="700" fill="#5b21b6">CYP2D6 polymorphism alters risk</text>
+      </g>
+
+      <!-- ============ PANEL 2: HYPONATREMIA ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+        <text x="170" y="34" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e3a8a">Hyponatremia (Dilutional)</text>
+
+        <!-- arm 1 -->
+        <rect x="24" y="52" width="292" height="62" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="170" y="76" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#1e3a8a">↑ Oxytocin / ↑ ADH</text>
+        <text x="170" y="97" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#1e40af">Kidney reabsorbs free water (aquaporin-2)</text>
+
+        <line x1="170" y1="118" x2="170" y2="140" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <!-- arm 2 -->
+        <rect x="24" y="146" width="292" height="62" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="170" y="170" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#1e3a8a">Polydipsia</text>
+        <text x="170" y="191" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#1e40af">Excess free-water intake ("drink water!")</text>
+
+        <line x1="170" y1="212" x2="170" y2="234" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <!-- convergence -->
+        <rect x="34" y="240" width="272" height="58" rx="9" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2.5"/>
+        <text x="170" y="264" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#1e3a8a">Water retention + water intake</text>
+        <text x="170" y="285" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="700" fill="#1e40af">Free water excess, not sodium loss</text>
+
+        <line x1="170" y1="302" x2="170" y2="324" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- outcome -->
+        <rect x="34" y="330" width="272" height="82" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.5"/>
+        <text x="170" y="355" text-anchor="middle" font-family="Arial" font-size="14.5" font-weight="800" fill="#991b1b">Dilutional Hyponatremia</text>
+        <text x="170" y="378" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#7f1d1d">Cerebral edema · seizure · coma</text>
+        <text x="170" y="397" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="700" fill="#991b1b">Rx: fluid restriction (± hypertonic saline)</text>
+      </g>
+
+      <!-- ============ PANEL 3: RHABDOMYOLYSIS / AKI ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="34" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Rhabdomyolysis → AKI</text>
+
+        <rect x="24" y="52" width="292" height="58" rx="9" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="170" y="76" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">Hyperthermia · agitation</text>
+        <text x="170" y="96" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">seizures · extreme exertion</text>
+
+        <line x1="170" y1="114" x2="170" y2="136" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrowRed)"/>
+
+        <rect x="24" y="142" width="292" height="58" rx="9" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="170" y="166" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">Muscle breakdown</text>
+        <text x="170" y="186" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#7f1d1d">Myoglobin + CK released into blood</text>
+
+        <line x1="170" y1="204" x2="170" y2="226" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrowRed)"/>
+
+        <rect x="24" y="232" width="292" height="58" rx="9" fill="#fecaca" stroke="#dc2626" stroke-width="2"/>
+        <text x="170" y="256" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">Myoglobinuria</text>
+        <text x="170" y="276" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#7f1d1d">Heme casts · direct tubular injury</text>
+
+        <line x1="170" y1="294" x2="170" y2="316" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrowRed)"/>
+
+        <rect x="24" y="322" width="292" height="90" rx="9" fill="#fca5a5" stroke="#b91c1c" stroke-width="2.5"/>
+        <text x="170" y="346" text-anchor="middle" font-family="Arial" font-size="14.5" font-weight="800" fill="#7f1d1d">AKI</text>
+        <text x="170" y="368" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#7f1d1d">+ volume depletion from sweating</text>
+        <text x="170" y="386" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#7f1d1d">+ hyperuricemia, hyperphosphatemia</text>
+        <text x="170" y="403" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="700" fill="#991b1b">Rx: aggressive IV fluids</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="106" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#4c1d95">
+        Most Common Cause of AKI in Ecstasy Users: Rhabdomyolysis
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Hyponatremia is the other classic renal syndrome — but it is dilutional, driven by oxytocin/ADH-mediated water retention plus polydipsia.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Direct tubular toxicity, acute interstitial nephritis, and hemolysis are <tspan font-weight="800">not</tspan> described with MDMA.
+      </text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">MDMA Toxicity</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Compound</span><span class="v">MDMA</span></div>
+        <div class="row"><span class="k">AKI cause</span><span class="v">Rhabdomyolysis</span></div>
+        <div class="row"><span class="k">Na⁺ mechanism</span><span class="v">Dilutional</span></div>
+        <div class="row"><span class="k">Hormones</span><span class="v">Oxytocin / ADH</span></div>
+        <div class="row"><span class="k">Na⁺ treatment</span><span class="v">Fluid restriction</span></div>
+        <div class="row"><span class="k">AKI treatment</span><span class="v">IV fluids</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">💧 Hyponatremia</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🩸 AKI &amp; Rhabdo</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">💊 The Compound</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">In those who ingest ecstasy, which is the MOST common cause of AKI?</p>
+      <ul>
+        <li><strong>A. Volume depletion</strong> — possible, but usually these patients are <em>over</em>-hydrated, not depleted; the net problem is free water excess.</li>
+        <li><strong>B. Direct tubular toxicity</strong> — not described with MDMA.</li>
+        <li><strong>C. Acute interstitial nephritis</strong> — not described with MDMA.</li>
+        <li><strong>D. Rhabdomyolysis</strong> — <strong>correct.</strong> Most commonly reported cause of AKI in ecstasy users.</li>
+        <li><strong>E. Hemolysis</strong> — not described with MDMA.</li>
+      </ul>
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why D wins</h5>
+        <p>MDMA drives hyperthermia, agitation, seizures, and sustained physical exertion (dancing). The resulting muscle breakdown releases myoglobin and CK, producing myoglobinuric acute tubular injury. <strong>Polymorphisms in CYP2D6</strong> explain why some users develop far more severe complications than others.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: HYPONATREMIA -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why MDMA dilutes the sodium — the "dual hit"</p>
+
+      <div class="diff-card violet">
+        <h5>1. Water retention (the ADH/oxytocin arm)</h5>
+        <p>MDMA stimulates massive release of <strong>oxytocin</strong> and vasopressin. Oxytocin is <strong>structurally very similar to ADH</strong> and can activate the same renal V2 receptors, driving aquaporin-2–mediated free-water reabsorption. Older teaching emphasized SIADH; newer data point to oxytocin as a major mediator.</p>
+      </div>
+
+      <div class="diff-card violet">
+        <h5>2. Polydipsia (the intake arm)</h5>
+        <p>MDMA causes intense thirst and a compulsion to drink. This is amplified by harm-reduction advice at raves to "drink plenty of water" to avoid overheating — leading to several liters of free water intake.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>The result</h5>
+        <p>Water retention <strong>plus</strong> excess water intake = <strong>dilutional hyponatremia</strong>. This is <em>not</em> a sodium-deficient state. Severe acute hyponatremia causes cerebral edema, seizures, coma, and death.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>Treatment implication</h5>
+        <p>Because the problem is free water excess, the mainstay is <strong>fluid restriction</strong>. Severe symptomatic hyponatremia with neurologic findings warrants <strong>hypertonic (3%) saline</strong>. Note this is the opposite instinct from a patient who "looks" volume-depleted after sweating.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: AKI -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">The rhabdomyolysis pathway</p>
+      <ul>
+        <li><strong>Triggers:</strong> hyperthermia, psychomotor agitation, seizures, and hours of dancing without rest.</li>
+        <li><strong>Muscle injury:</strong> myoglobin and creatine kinase leak into the circulation — CK is often in the tens of thousands.</li>
+        <li><strong>Renal injury:</strong> myoglobin is filtered and precipitates in tubules (especially in acidic urine), causing <strong>pigment nephropathy / acute tubular injury</strong>. Heme casts may be seen on urinalysis, and the dipstick is blood-positive without RBCs.</li>
+        <li><strong>Contributors:</strong> volume depletion from sweating and poor intake, hyperuricemia, hyperphosphatemia, and possible disseminated intravascular coagulation.</li>
+        <li><strong>Management:</strong> <strong>aggressive intravenous isotonic fluids</strong> to maintain high urine output; monitor and treat hyperkalemia; consider urine alkalinization in selected cases; renal replacement therapy if refractory.</li>
+      </ul>
+    </div>
+
+    <!-- TAB 4: THE COMPOUND -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">What is the compound, and how do people get it?</p>
+
+      <div class="diff-card violet">
+        <h5>What it is</h5>
+        <p><strong>MDMA</strong> — 3,4-methylenedioxymethamphetamine — is a synthetic stimulant chemically related to amphetamine, with "empathogenic" effects. First synthesized by <strong>Merck in 1912</strong>, it was never marketed as a medicine and is now an internationally controlled substance. It acts by forcing release of serotonin, dopamine, and norepinephrine, and by reversing their transporters.</p>
+      </div>
+
+      <div class="diff-card">
+        <h5>How it is obtained</h5>
+        <p>It is <strong>not a pharmaceutical product</strong>. It is made in <strong>illicit laboratories</strong> — with major production historically centered in the Netherlands and Belgium — and distributed through criminal networks.</p>
+      </div>
+
+      <table class="cmp-table" style="margin-top:10px;">
+        <thead>
+          <tr><th>Form</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Tablets ("ecstasy")</td>
+            <td class="hl">The iconic form — small colored pills stamped with a logo. Potency varies widely and has risen over the years.</td>
+          </tr>
+          <tr>
+            <td>Crystals ("molly")</td>
+            <td>Crystalline form of the drug.</td>
+          </tr>
+          <tr>
+            <td>Powder</td>
+            <td>White to off-white powder — the hydrochloride salt.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="tagline" style="margin-top:14px;">Routes: usually <strong>swallowed</strong> (often diluted in a drink or wrapped in cigarette paper — "parachuting"), sometimes <strong>snorted</strong>, and less commonly smoked or injected.</p>
+    </div>
+
+    <!-- TAB 5: MEMORY HOOK -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Ecstasy AKI = Rhabdo."</strong> Hot room + dancing + seizures → muscle breakdown → myoglobinuria.</li>
+        <li><strong>"Sweating does not mean depleted."</strong> The sodium problem is dilutional, not depletional.</li>
+        <li><strong>"Oxytocin is ADH's look-alike."</strong> Same receptor, same water retention.</li>
+        <li><strong>"Two taps fill the tub":</strong> kidneys stop draining water (ADH/oxytocin) <em>and</em> the patient keeps pouring water in (polydipsia).</li>
+        <li><strong>Not described:</strong> direct tubular toxicity, AIN, hemolysis.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p>The <strong>most common cause of AKI</strong> after ecstasy ingestion is <strong>rhabdomyolysis</strong>. Ecstasy also causes <strong>dilutional hyponatremia</strong> via oxytocin/ADH-mediated water retention <em>plus</em> polydipsia — treated with <strong>fluid restriction</strong>, not saline boluses. Direct tubular toxicity, AIN, and hemolysis are not described with this drug.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. In patients who ingest ecstasy (MDMA), what is the MOST common reported cause of AKI?',
+    opts: [
+      { text: 'Rhabdomyolysis', correct: true, explain: 'Hyperthermia, agitation, seizures, and exertion cause muscle breakdown and myoglobinuric acute tubular injury.' },
+      { text: 'Volume depletion', correct: false, explain: 'Possible, but these patients are often over-hydrated; the net sodium problem is dilutional.' },
+      { text: 'Acute interstitial nephritis', correct: false, explain: 'AIN has not been described with MDMA.' }
+    ]
+  },
+  {
+    prompt: '2. Which best explains the hyponatremia seen with MDMA?',
+    opts: [
+      { text: 'Water retention plus excessive free-water intake', correct: true, explain: 'A dual hit: oxytocin/ADH-mediated water retention plus polydipsia produces dilutional hyponatremia.' },
+      { text: 'Renal sodium wasting', correct: false, explain: 'The problem is free water excess, not sodium loss.' },
+      { text: 'Hemolysis-induced hyponatremia', correct: false, explain: 'Hemolysis is not described with MDMA.' }
+    ]
+  },
+  {
+    prompt: '3. Which hormone, structurally similar to vasopressin, has been implicated as a major mediator of MDMA-induced water retention?',
+    opts: [
+      { text: 'Oxytocin', correct: true, explain: 'Oxytocin resembles ADH closely enough to activate renal V2 receptors, promoting free-water reabsorption.' },
+      { text: 'Aldosterone', correct: false, explain: 'Aldosterone promotes sodium retention, not free-water retention.' },
+      { text: 'Atrial natriuretic peptide', correct: false, explain: 'ANP promotes natriuresis and would not cause dilutional hyponatremia.' }
+    ]
+  },
+  {
+    prompt: '4. A patient with MDMA-induced hyponatremia (Na⁺ 118) seizes in the ED. What is the most appropriate initial sodium-directed therapy?',
+    opts: [
+      { text: 'Hypertonic (3%) saline with fluid restriction', correct: true, explain: 'Severe symptomatic hyponatremia with seizures requires hypertonic saline; maintenance therapy is fluid restriction.' },
+      { text: 'Rapid infusion of 0.9% normal saline', correct: false, explain: 'Isotonic saline worsens dilutional hyponatremia by adding more free water relative to sodium.' },
+      { text: 'Oral free water to flush the drug', correct: false, explain: 'This would dangerously worsen the hyponatremia.' }
+    ]
+  },
+  {
+    prompt: '5. Which laboratory finding best supports rhabdomyolysis as the cause of this patient\'s AKI?',
+    opts: [
+      { text: 'Markedly elevated creatine kinase with heme-positive urine and few RBCs', correct: true, explain: 'CK elevation plus a blood-positive dipstick without RBCs indicates myoglobinuria.' },
+      { text: 'Eosinophiluria with sterile pyuria', correct: false, explain: 'This suggests acute interstitial nephritis.' },
+      { text: 'Schistocytes on peripheral smear', correct: false, explain: 'This suggests microangiopathic hemolysis, not rhabdomyolysis.' }
+    ]
+  },
+  {
+    prompt: '6. Which statement about the compound in ecstasy is correct?',
+    opts: [
+      { text: 'It is an illicitly manufactured synthetic stimulant, most often encountered as stamped tablets, crystals, or powder.', correct: true, explain: 'MDMA is produced in clandestine laboratories and distributed as tablets ("ecstasy"), crystals ("molly"), or powder.' },
+      { text: 'It is a prescription amphetamine available at pharmacies.', correct: false, explain: 'MDMA is a controlled substance with no approved medical marketing.' },
+      { text: 'It is a naturally occurring plant alkaloid.', correct: false, explain: 'MDMA is fully synthetic, first made by Merck in 1912.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

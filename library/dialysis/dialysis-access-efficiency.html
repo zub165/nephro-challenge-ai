@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialysis Access Efficiency — Board Review</title>
+<!--
+  ============================================================================
+  HOW TO REUSE THIS TEMPLATE
+  ============================================================================
+  1. Edit ONLY the CONFIG object at the bottom of this file.
+  2. Everything else renders automatically.
+  3. Diagram text does not wrap — keep each line <= ~32 characters.
+  4. Re-skin with --accent in :root.
+  5. QUIZ BEHAVIOR:
+     - Click any option → ALL options lock.
+     - The CORRECT option ALWAYS turns green with its explanation shown below it.
+     - If you picked WRONG, your choice turns red with its explanation shown below it.
+  ============================================================================
+-->
+<style>
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+  .lab-chip.ok{background:#f0fdf4; border-color:#bbf7d0; color:#166534;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:320px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none; touch-action:none;
+    background:#ccfbf1; transition:background .2s ease; outline-offset:2px;}
+  .info-header:active { cursor:grabbing; }
+  .info-header:focus-visible{ outline:2px solid var(--accent); }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between; align-items: flex-start;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0; max-width:45%;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; flex:1; padding-left:8px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit;
+    display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+  .inner-content table{border-collapse:collapse; width:100%; font-size:.82rem;
+    margin:8px 0 12px; color:#334155;}
+  .inner-content th{background:#f1f5f9; text-align:left; padding:8px 10px;
+    border:1px solid var(--line); font-weight:800; color:#0f172a;}
+  .inner-content td{padding:8px 10px; border:1px solid var(--line);}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz-head{display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .quiz-head h3{margin:0; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .reset-btn{background:#f8fafc; border:1px solid var(--line); color:var(--muted);
+    font:inherit; font-size:.78rem; font-weight:700; padding:6px 12px;
+    border-radius:8px; cursor:pointer;}
+  .reset-btn:hover{background:#e2e8f0; color:var(--ink);}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q > p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px;}
+  .opt-wrap{display:flex; flex-direction:column;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;
+    width:100%;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+  .opt.locked{cursor:default;}
+  .opt.locked:not(.correct):not(.wrong):hover{border-color:var(--line);}
+
+  .opt-explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin:6px 0 4px;}
+  .opt-explain.show{display:block; animation:fade .25s ease;}
+  .opt-explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .opt-explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .opt-explain strong.correct{color:#166534;}
+  .opt-explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top" id="hdr"></header>
+  <div class="case-strip" id="caseStrip"></div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" id="diagramSvg" preserveAspectRatio="xMidYMid meet"
+         xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle" tabindex="0" role="button"
+           aria-expanded="true" aria-controls="infoBody"
+           title="Drag to move · Click to collapse">
+        <h4 id="infoTitle"></h4>
+        <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody"></div>
+    </div>
+  </section>
+
+  <div class="unified-panel">
+    <div class="inner-tabs" id="tabBar" role="tablist"></div>
+    <div id="tabPanels"></div>
+  </div>
+
+  <div id="alertMount"></div>
+
+  <section class="quiz">
+    <div class="quiz-head">
+      <h3 id="quizTitle"></h3>
+      <button class="reset-btn" id="resetQuiz" type="button">↺ Reset answers</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer" id="footer"></footer>
+</div>
+
+<script>
+/* ============================================================================
+   ██  CONFIG — EDIT EVERYTHING HERE  ██
+   ============================================================================ */
+const CONFIG = {
+
+  header: {
+    title:    'Dialysis Access Efficiency',
+    subtitle: 'Cardiopulmonary Recirculation Decides the Answer',
+    badge:    'Educational Gift'
+  },
+
+  vignette: {
+    title: 'Clinical Question',
+    text:  'Assuming the dialysis blood flow is the same for all access options, which is used for the MOST efficient dialysis?'
+  },
+  chips: [
+    { text: 'Same Qb for all',   abn: false },
+    { text: 'Efficiency matters', abn: true  },
+    { text: 'No access recirc.', abn: false }
+  ],
+
+  /* ---- DIAGRAM (auto-laid-out SVG; lines do not wrap) ---------------- */
+  diagram: {
+    title:    'Access Efficiency: The Hidden Recirculation',
+    subtitle: 'AVF/AVG can have cardiopulmonary recirculation; CVC avoids it',
+    columns: [
+      {
+        tone: 'good',
+        title: '1. The Answer: C',
+        boxes: [
+          { lines: ['Central Venous Catheter'] },
+          { lines: ['No Cardiopulmonary Recirc.'] }
+        ],
+        notes: ['Blood returns centrally.', 'Cannot be drawn back into', 'the dialyzer via the', 'cardiopulmonary circuit.', 'Most efficient if no', 'access recirculation.'],
+        highlight: 'Most Efficient'
+      },
+      {
+        tone: 'bad',
+        title: '2. Why AVF/AVG Are Less',
+        boxes: [
+          { lines: ['A: AVF 1 L/min'] },
+          { lines: ['B: AVF 500 mL/min'] }
+        ],
+        notes: ['No access recirculation', 'needed for cardiopulmonary', 'recirculation to occur.', 'Returned blood can re-enter', 'the dialyzer before tissue', 'distribution.'],
+        highlight: 'Cardiopulmonary Recirculation'
+      },
+      {
+        tone: 'info',
+        title: '3. Key Distinction',
+        boxes: [
+          { lines: ['Access Recirculation', 'vs. Cardiopulmonary'] }
+        ],
+        notes: ['Access recirculation =', 'blood returning to the', 'needle. Cardiopulmonary =', 'blood returning via the', 'heart and lungs.']
+      }
+    ],
+    banner: {
+      title: 'Correct Answer: C — Central venous catheter',
+      sub:   'Assuming no access recirculation, the CVC avoids cardiopulmonary recirculation entirely.'
+    }
+  },
+
+  panel: {
+    title: 'Answer at a Glance',
+    rows: [
+      { k: 'Best answer',       v: 'C — Central venous catheter' },
+      { k: 'Key concept',       v: 'Cardiopulmonary recirculation' },
+      { k: 'AVF/AVG',           v: 'Can have cardiopulmonary recirc.' },
+      { k: 'CVC',               v: 'Avoids cardiopulmonary recirc.' },
+      { k: 'A (AVF 1 L/min)',   v: 'Higher access flow ≠ efficiency' },
+      { k: 'B (AVF 500 mL/min)', v: 'Same issue as A' }
+    ]
+  },
+
+  /* ---- TEACHING TABS (first tab is active) ---------------------------- */
+  tabs: [
+    { label: '📋 The Question', html: `
+      <p class="tagline">Assuming the dialysis blood flow is the same for all access options, which is used for the MOST efficient dialysis?</p>
+      <ul>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. AV fistula with blood flow of 1 L/min with normal venous pressure</li>
+            <li>B. AV fistula with blood flow of 500 mL/min with normal venous pressure</li>
+            <li>C. Central venous catheter in a patient with cardiac output of 6 L/min (assuming no access recirculation occurs)</li>
+            <li>D. All of the above options are equivalent in efficiency</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option C.</li>
+        <li><strong>The teaching point:</strong> Normally, AV fistula (AVF) or AV graft (AVG) provide the most efficient hemodialysis — but that assumes the absence of recirculation. There is usually little <strong>access recirculation</strong> with AVF or AVG unless there is outflow obstruction (indicated by high venous return pressure).</li>
+        <li><strong>However:</strong> <strong>cardiopulmonary recirculation</strong> can still occur with both AVF and AVG, even when there is no access recirculation at all. This is blood that returns from the dialyzer, passes through the cardiopulmonary circulation, and is drawn back into the dialyzer before it distributes to the tissues.</li>
+        <li><strong>Why C wins:</strong> The most efficient treatment uses a <strong>central venous catheter</strong>, where there is <strong>no cardiopulmonary recirculation</strong>, <em>as long as no access recirculation occurs</em> — which is stipulated in the option.</li>
+      </ul>` },
+
+    { label: '🗣️ Simple English', html: `
+      <p class="tagline">"With an AV Fistula, Some Cleaned Blood Comes Right Back"</p>
+      <ul>
+        <li><strong>The Setup:</strong> Every access type can suffer from <strong>recirculation</strong> — cleaned blood going straight back into the dialyzer before it has done its work in the body.</li>
+        <li><strong>Two types of recirculation:</strong>
+          <ul>
+            <li><strong>Access recirculation</strong> — blood returning through the access is pulled back into the arterial needle. Usually small with a good AVF/AVG unless there is outflow obstruction.</li>
+            <li><strong>Cardiopulmonary recirculation</strong> — blood returns from the dialyzer, circulates through the heart and lungs, and <em>then</em> comes back to the dialyzer. This happens even with a perfectly functioning AVF/AVG.</li>
+          </ul>
+        </li>
+        <li><strong>Why C is more efficient:</strong> A <strong>central venous catheter</strong> returns blood directly into the central circulation. This eliminates <strong>cardiopulmonary recirculation</strong>. With no access recirculation (as stipulated in the option), the CVC delivers the most efficient clearance.</li>
+        <li><strong>Why A and B lose:</strong> Both are AV fistulas, and even with <strong>normal venous pressure</strong> and <strong>no access recirculation</strong>, cardiopulmonary recirculation still occurs. Access blood flow (1 L/min vs. 500 mL/min) does not change this — the problem is the circuit, not the flow rate.</li>
+        <li><strong>Why D is wrong:</strong> The options are not equivalent — the mechanism of recirculation differs between access types.</li>
+        <li><strong>The Bottom Line:</strong> In terms of pure clearance, and ignoring the real-world downsides of catheters (infection, thrombosis), the CVC is the most efficient because it eliminates cardiopulmonary recirculation.</li>
+      </ul>` },
+
+    { label: '⚖️ Differential', html: `
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>C. Central venous catheter in a patient with cardiac output of 6 L/min (assuming no access recirculation)</h5>
+        <p><strong>Correct.</strong> A CVC returns blood centrally, so <strong>cardiopulmonary recirculation does not occur</strong>. With no access recirculation stipulated, the CVC achieves the highest effective clearance among these options.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. AV fistula with blood flow of 1 L/min with normal venous pressure</h5>
+        <p><strong>Incorrect.</strong> Despite high access flow and normal venous pressure, an AV fistula is still subject to <strong>cardiopulmonary recirculation</strong>. The higher access flow does not eliminate this; it only rules out access recirculation from outflow obstruction.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. AV fistula with blood flow of 500 mL/min with normal venous pressure</h5>
+        <p><strong>Incorrect.</strong> Same issue as option A — normal venous pressure does not prevent cardiopulmonary recirculation. The lower access flow also matters only for access recirculation, not for cardiopulmonary recirculation.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. All of the above options are equivalent in efficiency</h5>
+        <p><strong>Incorrect.</strong> The access types are not equivalent — cardiopulmonary recirculation is present with AVF/AVG and absent with CVC.</p>
+      </div>` },
+
+    { label: '🧠 Memory Hook', html: `
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"AVF/AVG: cardiopulmonary recirculation happens even when access recirculation doesn't."</strong></li>
+        <li><strong>"CVC bypasses the cardiopulmonary circuit entirely."</strong></li>
+        <li><strong>"Access flow ≠ efficiency — the circuit matters more."</strong></li>
+        <li><strong>"Two kinds of recirculation: access and cardiopulmonary."</strong></li>
+        <li><strong>"Catheters are most efficient in theory but worst in practice."</strong></li>
+      </ul>` },
+
+    { label: '🎯 Board Focus', html: `
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>The answer:</strong> <strong>Central venous catheter</strong> — assuming no access recirculation — gives the most efficient dialysis among these options.</li>
+        <li><strong>Why AVF/AVG are traditionally preferred:</strong> they generally provide the most efficient hemodialysis and have far lower infection and thrombosis risk.</li>
+        <li><strong>The caveat:</strong> even a well-functioning AVF/AVG is subject to <strong>cardiopulmonary recirculation</strong>, which a CVC avoids.</li>
+        <li><strong>Normal venous pressure:</strong> this rules out access recirculation from outflow stenosis. It does <em>not</em> rule out cardiopulmonary recirculation.</li>
+        <li><strong>Access blood flow:</strong> higher access flow (1 L/min vs. 500 mL/min) does not improve efficiency when the dialysis blood flow is held constant — efficiency depends on effective clearance, not on the access's capacity.</li>
+        <li><strong>Why this question matters clinically:</strong> catheters are actually associated with higher mortality than AVF/AVG in practice — due to infection, thrombosis, and central venous stenosis. This question tests the <em>theoretical</em> clearance efficiency, not real-world outcomes.</li>
+        <li><strong>Test-taking heuristic:</strong> when "assume no recirculation" appears in an option, the question is testing whether you know which access <em>can</em> have recirculation and which <em>cannot</em>.</li>
+      </ul>` },
+
+    { label: '📖 Deep Dive', html: `
+      <p class="tagline">Access recirculation vs. cardiopulmonary recirculation</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🔄 Access Recirculation</h5>
+        <p>Access recirculation occurs when blood that has just returned from the dialyzer flows backward through the access and is drawn back into the arterial needle. It happens with:</p>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Outflow obstruction</strong> — indicated by high venous return pressure</li>
+          <li><strong>Inadequate access blood flow</strong> relative to the prescribed dialysis blood flow</li>
+          <li><strong>Needles placed too close together</strong> in an AVF/AVG</li>
+          <li><strong>Catheter dysfunction or reversed lines</strong></li>
+        </ul>
+        <p style="margin-top:8px; font-size:0.85rem;">Normal venous pressure and adequate access flow make access recirculation unlikely — which is why the AVF options in this question do not have access recirculation.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>❤️ Cardiopulmonary Recirculation</h5>
+        <p>Cardiopulmonary recirculation happens when blood returns from the dialyzer, travels through the systemic circulation to the heart and lungs, and is drawn back into the dialyzer before it has distributed to the peripheral tissues. This occurs because the AV access is a <strong>low-resistance circuit</strong> in the systemic circulation. Even a perfect AVF/AVG cannot avoid it. It is essentially the fraction of cardiac output that passes through the dialyzer and returns to the arterial needle.</p>
+        <p style="margin-top:8px; font-size:0.85rem;">A <strong>central venous catheter</strong> returns blood into the central veins, which are downstream of the cardiopulmonary circuit. That is why a CVC — with no access recirculation — is theoretically the most efficient access.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>📊 Why Access Flow Does Not Determine Efficiency</h5>
+        <p>Access blood flow is the maximum flow the vascular access can support. Dialysis blood flow is what the pump actually pulls. As long as access flow exceeds dialysis blood flow by a sufficient margin, access recirculation is avoided. But the higher access flow of 1 L/min versus 500 mL/min does not improve clearance when the pump is held constant — the extra capacity is simply unused. Efficiency is determined by effective clearance, which depends on the whole circuit, not just the access's maximum flow.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 The Clinical Caveat</h5>
+        <p>This question asks about theoretical clearance efficiency, not real-world outcomes. In practice, <strong>AVF/AVG are strongly preferred</strong> over catheters because:</p>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Infections</strong> — catheter-related bloodstream infections are far more common than access infections.</li>
+          <li><strong>Thrombosis and dysfunction</strong> — catheters fail more often.</li>
+          <li><strong>Central venous stenosis</strong> — an important long-term complication of catheters.</li>
+          <li><strong>Mortality</strong> — observational data consistently show higher mortality with catheters versus AVF/AVG.</li>
+        </ul>
+        <p style="margin-top:8px; font-size:0.85rem;">So the exam answer is C, but the clinical practice is "fistula first."</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧪 A Note on the "No Access Recirculation" Stipulation</h5>
+        <p>The option C explicitly states "assuming no access recirculation occurs." This is important because catheters can have significant access recirculation if lines are reversed, the catheter is poorly positioned, or flow is inadequate. The question is testing whether you can isolate the <em>cardiopulmonary</em> component from the <em>access</em> component of recirculation.</p>
+      </div>` }
+  ],
+
+  alert: {
+    icon: '💡',
+    title: 'Key Teaching Point',
+    html: 'With dialysis blood flow held constant, a <strong>central venous catheter</strong> provides the most efficient clearance — assuming no access recirculation — because it avoids <strong>cardiopulmonary recirculation</strong>. AVF/AVG can have cardiopulmonary recirculation even with normal venous pressure and no access recirculation. Higher access flow (1 L/min vs. 500 mL/min) does not improve efficiency. In practice, however, AVF/AVG remain preferred due to lower infection, thrombosis, and mortality.'
+  },
+
+  quizTitle: '✅ Quick Check (8 Questions)',
+
+  quiz: [
+    {
+      prompt: '1. Which access provides the most efficient dialysis, assuming the same blood flow and no access recirculation?',
+      opts: [
+        { text: 'Central venous catheter',                       correct: true,  explain: 'A CVC avoids cardiopulmonary recirculation, so with no access recirculation it provides the highest effective clearance.' },
+        { text: 'AV fistula with blood flow of 1 L/min',         correct: false, explain: 'Despite high access flow and normal venous pressure, AVF is subject to cardiopulmonary recirculation.' },
+        { text: 'AV fistula with blood flow of 500 mL/min',      correct: false, explain: 'Same issue as the 1 L/min AVF — cardiopulmonary recirculation still occurs.' }
+      ]
+    },
+    {
+      prompt: '2. What is cardiopulmonary recirculation?',
+      opts: [
+        { text: 'Cleaned blood returns through the heart and lungs and is redrawn into the dialyzer before tissue distribution', correct: true,  explain: 'This is the recirculation that occurs with AVF/AVG even without access recirculation.' },
+        { text: 'Blood flows backward through the arterial needle into the dialyzer',                                            correct: false, explain: 'That is access recirculation, a different phenomenon.' },
+        { text: 'Blood passes through the dialyzer twice in the same pass',                                                       correct: false, explain: 'That describes access recirculation, not cardiopulmonary recirculation.' }
+      ]
+    },
+    {
+      prompt: '3. Why does higher access blood flow (1 L/min vs. 500 mL/min) NOT improve efficiency?',
+      opts: [
+        { text: 'Access flow is maximum capacity; efficiency depends on the whole circuit, not just access capacity', correct: true,  explain: 'When the pump flow is fixed, extra access capacity is unused.' },
+        { text: 'Access flow is not related to dialysis at all',                                                     correct: false, explain: 'Access flow matters for access recirculation, just not for cardiopulmonary recirculation.' },
+        { text: 'The AVF actually has less efficient clearance than a catheter regardless of flow',                  correct: false, explain: 'This is the point of the question, but the reason is cardiopulmonary recirculation, not access flow per se.' }
+      ]
+    },
+    {
+      prompt: '4. What does normal venous pressure tell you about an AV fistula?',
+      opts: [
+        { text: 'Access recirculation from outflow obstruction is unlikely', correct: true,  explain: 'High venous pressure suggests outflow stenosis and access recirculation; normal pressure makes access recirculation unlikely.' },
+        { text: 'Cardiopulmonary recirculation is eliminated',               correct: false, explain: 'Normal venous pressure does not eliminate cardiopulmonary recirculation.' },
+        { text: 'The AVF will be more efficient than a CVC',                 correct: false, explain: 'Cardiopulmonary recirculation makes the AVF less efficient in theory.' }
+      ]
+    },
+    {
+      prompt: '5. Which of the following is a real-world reason AVF/AVG are preferred over catheters despite the theoretical efficiency?',
+      opts: [
+        { text: 'Lower infection and thrombosis risk, and lower mortality', correct: true,  explain: 'Catheters carry higher infection, thrombosis, and mortality in practice.' },
+        { text: 'Catheters cannot achieve adequate blood flow',              correct: false, explain: 'Catheters can achieve adequate flow, but have other disadvantages.' },
+        { text: 'Catheters are always associated with access recirculation', correct: false, explain: 'Not always — access recirculation in catheters depends on positioning and flow.' }
+      ]
+    },
+    {
+      prompt: '6. What causes access recirculation in an AV fistula or AV graft?',
+      opts: [
+        { text: 'Outflow obstruction or inadequate access flow relative to pump flow', correct: true,  explain: 'Both can cause cleaned blood to be drawn back into the arterial needle.' },
+        { text: 'Cardiopulmonary circulation alone',                                    correct: false, explain: 'Cardiopulmonary recirculation is a separate phenomenon.' },
+        { text: 'Normal venous pressure',                                               correct: false, explain: 'Normal venous pressure suggests access recirculation is unlikely.' }
+      ]
+    },
+    {
+      prompt: '7. Which of the following statements about access efficiency is TRUE?',
+      opts: [
+        { text: 'A central venous catheter without access recirculation avoids cardiopulmonary recirculation entirely', correct: true,  explain: 'This is the mechanism behind the answer choice.' },
+        { text: 'AV fistulas never have recirculation',                                                                 correct: false, explain: 'They can have both access and cardiopulmonary recirculation.' },
+        { text: 'All access types are equivalent',                                                                      correct: false, explain: 'They differ based on the type of recirculation present.' }
+      ]
+    },
+    {
+      prompt: '8. Why is this question tricky in clinical practice?',
+      opts: [
+        { text: 'The most efficient access in theory (CVC) is the least preferred in practice due to infection and mortality', correct: true,  explain: 'Catheters give the best clearance but carry the worst risks, which is why AVF/AVG are still preferred.' },
+        { text: 'Theoretical efficiency and real-world outcomes always match',                                                   correct: false, explain: 'They do not — catheters highlight this gap.' },
+        { text: 'AV fistulas are always superior in every way',                                                                  correct: false, explain: 'They are not the most efficient in pure clearance terms, though they are preferred clinically.' }
+      ]
+    }
+  ],
+
+  footer: '<strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice'
+};
+
+/* ============================================================================
+   RENDERERS — no need to edit below this line
+   ============================================================================ */
+const C = CONFIG;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+document.getElementById('hdr').innerHTML =
+  `<div><h1>${C.header.title}</h1><p>${C.header.subtitle}</p></div>
+   <div class="badge">${C.header.badge}</div>`;
+
+document.getElementById('caseStrip').innerHTML =
+  `<div><h2>${C.vignette.title}</h2><p>${C.vignette.text}</p></div>
+   <div class="labs">${C.chips.map(c =>
+     `<span class="lab-chip${c.abn ? ' abn' : (c.ok ? ' ok' : '')}">${c.text}</span>`).join('')}</div>`;
+
+document.getElementById('infoTitle').textContent = C.panel.title;
+document.getElementById('infoBody').innerHTML = C.panel.rows.map(r =>
+  `<div class="row"><span class="k">${r.k}</span><span class="v">${r.v}</span></div>`).join('');
+
+(function renderTabs() {
+  const bar = document.getElementById('tabBar');
+  const panels = document.getElementById('tabPanels');
+
+  C.tabs.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'inner-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = t.label;
+    btn.id = 'tab-' + i;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(i === 0));
+    btn.setAttribute('aria-controls', 'panel-' + i);
+    btn.addEventListener('click', () => selectTab(i));
+    bar.appendChild(btn);
+
+    const panel = document.createElement('div');
+    panel.className = 'inner-content' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + i;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'tab-' + i);
+    panel.innerHTML = t.html;
+    panels.appendChild(panel);
+  });
+
+  function selectTab(idx) {
+    bar.querySelectorAll('.inner-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+      b.setAttribute('aria-selected', String(i === idx));
+    });
+    panels.querySelectorAll('.inner-content').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+    });
+  }
+  window.selectTab = selectTab;
+})();
+
+document.getElementById('alertMount').innerHTML =
+  `<div class="alert">
+     <div class="icon">${C.alert.icon}</div>
+     <div class="txt"><h3>${C.alert.title}</h3><p>${C.alert.html}</p></div>
+   </div>`;
+
+document.getElementById('quizTitle').innerHTML = C.quizTitle;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  C.quiz.forEach((q, qIndex) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const prompt = document.createElement('p');
+    prompt.textContent = q.prompt;
+    qDiv.appendChild(prompt);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, optIndex) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'opt-wrap';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.dataset.qIndex = qIndex;
+      btn.dataset.optIndex = optIndex;
+      btn.addEventListener('click', () => handleAnswer(qDiv, q, optIndex));
+      wrap.appendChild(btn);
+
+      const exp = document.createElement('div');
+      exp.className = 'opt-explain';
+      exp.dataset.qIndex = qIndex;
+      exp.dataset.optIndex = optIndex;
+      wrap.appendChild(exp);
+
+      optsDiv.appendChild(wrap);
+    });
+
+    qDiv.appendChild(optsDiv);
+    container.appendChild(qDiv);
+  });
+}
+
+function handleAnswer(qEl, q, chosenIdx) {
+  if (qEl.dataset.answered) return;
+  qEl.dataset.answered = '1';
+
+  const btns = [...qEl.querySelectorAll('.opt')];
+  const exps = [...qEl.querySelectorAll('.opt-explain')];
+  const correctIdx = q.opts.findIndex(o => o.correct);
+
+  btns.forEach((btn, i) => {
+    btn.classList.add('locked');
+
+    if (i === correctIdx) {
+      btn.classList.add('correct');
+      if (exps[i]) {
+        exps[i].className = 'opt-explain show correct-explain';
+        exps[i].innerHTML = `<strong class="correct">✔ Correct answer.</strong> ${q.opts[i].explain}`;
+      }
+    }
+
+    if (i === chosenIdx && i !== correctIdx) {
+      btn.classList.add('wrong');
+      if (exps[i]) {
+        exps[i].className = 'opt-explain show wrong-explain';
+        exps[i].innerHTML = `<strong class="wrong">✘ Your answer — incorrect.</strong> ${q.opts[i].explain}`;
+      }
+    }
+  });
+}
+
+document.getElementById('resetQuiz').addEventListener('click', renderQuiz);
+renderQuiz();
+
+document.getElementById('footer').innerHTML = C.footer;
+
+/* ---------- diagram (auto-layout SVG) ---------- */
+const TONES = {
+  good: { fill: '#dcfce7', stroke: '#16a34a', ink: '#166534' },
+  bad:  { fill: '#fef2f2', stroke: '#dc2626', ink: '#991b1b' },
+  info: { fill: '#e0f2fe', stroke: '#0284c7', ink: '#075985' }
+};
+const BODY_INK = '#475569';
+
+function svg(tag, attrs = {}, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+function renderDiagram(D) {
+  const root = document.getElementById('diagramSvg');
+  root.innerHTML = '';
+  if (!D || !D.columns || !D.columns.length) return;
+
+  const W = 1200, MARGIN = 100, GAP = 50, COL_Y = 150;
+  const n = D.columns.length;
+  const colW = (W - MARGIN * 2 - GAP * (n - 1)) / n;
+
+  const layouts = D.columns.map(col => {
+    const items = [];
+    let y = 70;
+
+    (col.boxes || []).forEach(b => {
+      const lines = b.lines || [];
+      const hgt = 40 + (lines.length - 1) * 22;
+      items.push({ kind: 'box', y, hgt, lines });
+      y += hgt + 15;
+    });
+
+    if (col.notes && col.notes.length) {
+      y += 10;
+      col.notes.forEach(t => { items.push({ kind: 'text', y, text: t }); y += 25; });
+    }
+
+    if (col.highlight) {
+      y += 18;
+      items.push({ kind: 'highlight', y, text: col.highlight });
+      y += 8;
+    }
+    return { items, bottom: y };
+  });
+
+  const colH = Math.max(400, ...layouts.map(l => l.bottom + 15));
+
+  root.appendChild(svg('text', { x: W / 2, y: 50, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 24, 'font-weight': 800, fill: '#0f172a' }, D.title));
+  root.appendChild(svg('text', { x: W / 2, y: 80, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 16, fill: '#64748b' }, D.subtitle));
+
+  D.columns.forEach((col, i) => {
+    const x = MARGIN + i * (colW + GAP);
+    const tone = TONES[col.tone] || TONES.info;
+    const g = svg('g', { transform: `translate(${x},${COL_Y})` });
+
+    g.appendChild(svg('rect', { x: 0, y: 0, width: colW, height: colH, rx: 16,
+      fill: tone.fill, stroke: tone.stroke, 'stroke-width': 3 }));
+    g.appendChild(svg('text', { x: colW / 2, y: 40, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: tone.ink }, col.title));
+
+    layouts[i].items.forEach(it => {
+      if (it.kind === 'box') {
+        g.appendChild(svg('rect', { x: 20, y: it.y, width: colW - 40, height: it.hgt,
+          rx: 6, fill: '#fff', stroke: tone.stroke, 'stroke-width': 2 }));
+        it.lines.forEach((ln, j) => {
+          const bold = j === 0;
+          g.appendChild(svg('text', {
+            x: colW / 2, y: it.y + 26 + j * 22, 'text-anchor': 'middle',
+            'font-family': 'Arial', 'font-size': bold ? 14 : 12,
+            'font-weight': bold ? 700 : 400,
+            fill: bold ? tone.ink : BODY_INK
+          }, ln));
+        });
+      } else if (it.kind === 'text') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, fill: BODY_INK }, it.text));
+      } else if (it.kind === 'highlight') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, 'font-weight': 800,
+          fill: col.highlightColor || '#16a34a' }, it.text));
+      }
+    });
+
+    root.appendChild(g);
+  });
+
+  let H = COL_Y + colH + 20;
+  if (D.banner) {
+    const bH = 80;
+    const bW = Math.min(800, W - 200);
+    const bY = COL_Y + colH + 50;
+    root.appendChild(svg('rect', { x: (W - bW) / 2, y: bY, width: bW, height: bH,
+      rx: 12, fill: '#ccfbf1', stroke: '#0d9488', 'stroke-width': 2 }));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 35, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: '#115e59' }, D.banner.title));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 60, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 16, fill: BODY_INK }, D.banner.sub));
+    H = bY + bH + 40;
+  }
+
+  root.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+renderDiagram(C.diagram);
+
+/* ============================================================================
+   DRAGGABLE PANEL — pointer events, no drift
+   ============================================================================ */
+(function initDrag() {
+  const panel  = document.getElementById('infoPanel');
+  const handle = document.getElementById('dragHandle');
+  const toggle = document.getElementById('toggleBtn');
+  const stage  = document.getElementById('diagramStage');
+
+  let dragging = false, moved = false;
+  let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+  function setToggleLabel() {
+    const collapsed = panel.classList.contains('collapsed');
+    toggle.textContent = collapsed ? '▼ Show' : '▲ Hide';
+    handle.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function togglePanel() {
+    panel.classList.toggle('collapsed');
+    setToggleLabel();
+  }
+
+  toggle.addEventListener('click', e => { e.stopPropagation(); togglePanel(); });
+
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('.toggle-btn')) return;
+
+    const sr = stage.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    startLeft = pr.left - (sr.left + stage.clientLeft);
+    startTop  = pr.top  - (sr.top  + stage.clientTop);
+
+    panel.style.right = 'auto';
+    panel.style.left  = startLeft + 'px';
+    panel.style.top   = startTop + 'px';
+
+    startX = e.clientX; startY = e.clientY;
+    dragging = true; moved = false;
+
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+    handle.focus({ preventScroll: true });
+  });
+
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!moved && Math.hypot(dx, dy) > 3) moved = true;
+    if (!moved) return;
+
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+
+    panel.style.left = Math.min(maxL, Math.max(0, startLeft + dx)) + 'px';
+    panel.style.top  = Math.min(maxT, Math.max(0, startTop  + dy)) + 'px';
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    if (!moved) togglePanel();
+  }
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', () => {
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  });
+
+  handle.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePanel();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (panel.style.left === '') return;
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+    panel.style.left = Math.min(parseFloat(panel.style.left), maxL) + 'px';
+    panel.style.top  = Math.min(parseFloat(panel.style.top),  maxT) + 'px';
+  });
+
+  setToggleLabel();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drug-Induced Nephrolithiasis — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0ea5e9; /* Sky blue theme for this case */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#f0f9ff; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#0284c7); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(14,165,233,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#e0f2fe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Drug-Induced Nephrolithiasis</h1>
+      <p>Which drug is MOST commonly associated with kidney stones?</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Medication Review</h2>
+      <p>Which of the following medications is most likely to cause actual stone formation (nephrolithiasis) rather than just crystalluria?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip">Acyclovir</span>
+      <span class="lab-chip abn">Atazanavir</span>
+      <span class="lab-chip">Emtricitabine</span>
+      <span class="lab-chip">Tenofovir</span>
+      <span class="lab-chip">Famciclovir</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="35" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0f172a">
+        Atazanavir vs. Other Antivirals
+      </text>
+      <text id="svg-subtitle" x="600" y="60" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">
+        Only Atazanavir forms actual stones due to poor solubility
+      </text>
+
+      <!-- CENTER: Kidney / Urine -->
+      <circle cx="600" cy="380" r="180" fill="#f0f9ff" stroke="#bae6fd" stroke-width="4"/>
+      <text x="600" y="250" text-anchor="middle" font-family="Arial" font-size="22" font-weight="800" fill="#0369a1">Urine Environment</text>
+
+      <!-- Left: Atazanavir -->
+      <rect x="100" y="280" width="280" height="200" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+      <text x="240" y="320" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Atazanavir</text>
+      <text x="240" y="350" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Poorly soluble in urine</text>
+      <text x="240" y="370" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Most soluble at pH &lt; 4.5</text>
+      <text x="240" y="390" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Requires high urine volume</text>
+      
+      <!-- Stone Icon -->
+      <path d="M 200 420 Q 220 400 240 420 Q 260 440 240 460 Q 220 480 200 460 Q 180 440 200 420 Z" fill="#991b1b"/>
+      <text x="240" y="500" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#991b1b">Nephrolithiasis</text>
+      
+      <line x1="380" y1="380" x2="420" y2="380" stroke="#dc2626" stroke-width="4" marker-end="url(#arrow)"/>
+
+      <!-- Right: Acyclovir -->
+      <rect x="820" y="200" width="280" height="120" rx="16" fill="#fef9c3" stroke="#ca8a04" stroke-width="3"/>
+      <text x="960" y="240" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#713f12">Acyclovir</text>
+      <text x="960" y="270" text-anchor="middle" font-family="Arial" font-size="14" fill="#ca8a04">Forms crystals in tubules</text>
+      <text x="960" y="290" text-anchor="middle" font-family="Arial" font-size="14" fill="#ca8a04">NOT associated with stones</text>
+
+      <!-- Right: Tenofovir -->
+      <rect x="820" y="340" width="280" height="120" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+      <text x="960" y="380" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e40af">Tenofovir</text>
+      <text x="960" y="410" text-anchor="middle" font-family="Arial" font-size="14" fill="#2563eb">Proximal tubule injury</text>
+      <text x="960" y="430" text-anchor="middle" font-family="Arial" font-size="14" fill="#2563eb">Fanconi syndrome (no stones)</text>
+
+      <!-- Right: Others -->
+      <rect x="820" y="480" width="280" height="80" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+      <text x="960" y="515" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#475569">Others</text>
+      <text x="960" y="540" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">Emtricitabine &amp; Famciclovir</text>
+
+      <line x1="780" y1="260" x2="750" y2="330" stroke="#ca8a04" stroke-width="4" marker-end="url(#arrow)"/>
+      <line x1="780" y1="400" x2="750" y2="400" stroke="#2563eb" stroke-width="4" marker-end="url(#arrow)"/>
+      <line x1="780" y1="520" x2="750" y2="450" stroke="#cbd5e1" stroke-width="4" marker-end="url(#arrow)"/>
+
+      <!-- Summary Box -->
+      <rect x="200" y="580" width="800" height="100" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="2"/>
+      <text x="600" y="620" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0369a1">Only Atazanavir forms true stones</text>
+      <text x="600" y="650" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Atazanavir is the only drug among the choices that causes nephrolithiasis.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Drug Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Drug</span><span class="v" id="iVal1">Atazanavir</span></div>
+        <div class="row"><span class="k">Solubility</span><span class="v" id="iVal2">Poor in urine</span></div>
+        <div class="row"><span class="k">Acidic pH</span><span class="v" id="iVal3">Most soluble &lt; 4.5</span></div>
+        <div class="row"><span class="k">Result</span><span class="v" id="iVal4">Nephrolithiasis</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">🧬 <span id="innerTabLabel1">Mechanism</span></button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🎯 <span id="innerTabLabel2">Board Focus</span></button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🧠 <span id="innerTabLabel3">Memory Hook</span></button>
+    </div>
+    
+    <div class="inner-content active" id="tab1">
+      <p class="tagline" id="panel1-tagline">How Atazanavir causes stones</p>
+      <ul id="panel1-list">
+        <li>Atazanavir is an antiretroviral medication (protease inhibitor).</li>
+        <li>It is poorly soluble in human urine.</li>
+        <li>It requires a very low urine pH (&lt; 4.5) to remain soluble, or large urine volumes.</li>
+        <li>When it precipitates, it forms crystals that can coalesce into actual kidney stones (nephrolithiasis).</li>
+      </ul>
+    </div>
+    
+    <div class="inner-content" id="tab2">
+      <p class="tagline" id="panel2-tagline">What the board is testing</p>
+      <ul id="panel2-list">
+        <li>Can you distinguish between <strong>crystalluria</strong> (Acyclovir) and <strong>nephrolithiasis</strong> (Atazanavir)?</li>
+        <li>Do you know the nephrotoxicity profile of Tenofovir? (It causes proximal tubular injury / Fanconi syndrome, NOT stones).</li>
+        <li>Can you rule out Emtricitabine and Famciclovir? (Neither causes stones).</li>
+      </ul>
+    </div>
+    
+    <div class="inner-content" id="tab3">
+      <p class="tagline" id="panel3-tagline">How to remember this</p>
+      <ul id="panel3-list">
+        <li><strong>“Atazanavir = Stones.”</strong> (It is the only one here that forms actual stones).</li>
+        <li><strong>“Acyclovir = Crystals, not Stones.”</strong> (Remember the "C" in Acyclovir for Crystals).</li>
+        <li><strong>“Tenofovir = Tubular Toxicity.”</strong> (Remember the "T" in Tenofovir for Tubular damage/Fanconi).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Atazanavir</strong> is the most common drug among the choices associated with true nephrolithiasis (stones) due to its poor solubility in urine. <strong>Acyclovir</strong> causes crystalluria (crystals in the urine) but not actual stones. <strong>Tenofovir</strong> causes proximal tubular injury (Fanconi syndrome), not stones.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which drug is MOST commonly associated with nephrolithiasis (kidney stones)?',
+    opts: [
+      { text: 'Acyclovir', correct: false, explain: 'Acyclovir causes crystalluria, but is not associated with actual stone formation.' },
+      { text: 'Atazanavir', correct: true, explain: 'Atazanavir is poorly soluble in urine and can precipitate to form actual kidney stones.' },
+      { text: 'Tenofovir', correct: false, explain: 'Tenofovir causes proximal tubular injury (Fanconi syndrome), not stones.' }
+    ]
+  },
+  {
+    prompt: '2. What is the mechanism of Atazanavir-induced nephrolithiasis?',
+    opts: [
+      { text: 'Increased calcium excretion', correct: false, explain: 'Atazanavir does not increase calcium excretion.' },
+      { text: 'Poor solubility in urine', correct: true, explain: 'Atazanavir is poorly soluble, especially at higher urine pH levels, and requires large volumes to prevent precipitation.' },
+      { text: 'Direct toxicity to the glomerulus', correct: false, explain: 'It does not cause glomerular toxicity.' }
+    ]
+  },
+  {
+    prompt: '3. At what urine pH is Atazanavir most soluble?',
+    opts: [
+      { text: 'pH < 4.5', correct: true, explain: 'Atazanavir is most soluble in highly acidic urine (pH < 4.5).' },
+      { text: 'pH 6.0 - 7.0', correct: false, explain: 'It is less soluble in this range and more likely to precipitate.' },
+      { text: 'pH > 7.5', correct: false, explain: 'It is poorly soluble in alkaline urine.' }
+    ]
+  },
+  {
+    prompt: '4. Which antiviral drug is associated with crystalluria but NOT nephrolithiasis?',
+    opts: [
+      { text: 'Atazanavir', correct: false, explain: 'Atazanavir causes actual stones.' },
+      { text: 'Acyclovir', correct: true, explain: 'Acyclovir can form crystals in the urine (especially with rapid IV infusion), but does not form true stones.' },
+      { text: 'Tenofovir', correct: false, explain: 'Tenofovir causes tubular toxicity, not crystalluria.' }
+    ]
+  },
+  {
+    prompt: '5. What is the primary nephrotoxic effect of Tenofovir?',
+    opts: [
+      { text: 'Kidney stones', correct: false, explain: 'Tenofovir does not cause stones.' },
+      { text: 'Proximal tubular injury (Fanconi syndrome)', correct: true, explain: 'Tenofovir causes proximal tubular damage, which can manifest as Fanconi syndrome.' },
+      { text: 'Membranous nephropathy', correct: false, explain: 'This is associated with gold and penicillamine, not Tenofovir.' }
+    ]
+  },
+  {
+    prompt: '6. Which of the following drugs is NOT nephrotoxic and does not cause crystals or stones?',
+    opts: [
+      { text: 'Atazanavir', correct: false, explain: 'Atazanavir causes stones.' },
+      { text: 'Famciclovir', correct: true, explain: 'Famciclovir is not known to be nephrotoxic or cause stones.' },
+      { text: 'Acyclovir', correct: false, explain: 'Acyclovir can cause crystalluria.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

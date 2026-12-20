@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRA (Familial Hyperaldosteronism Type I) — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#d97706; /* Amber/Orange theme for Endocrine/Hypertension */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fef3c7; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#b45309); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(217,119,6,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fef3c7;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Glucocorticoid Remediable Aldosteronism (GRA)</h1>
+      <p>Familial Hyperaldosteronism Type I</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>23-year-old woman with severe hypertension (150/90) and hypokalemia (2.9 mEq/L). Strong family history: mother had early-onset HTN, brother died of hemorrhagic CVA. Labs show low renin (0.9), elevated aldosterone (46), elevated AER (29), and elevated 18-OH cortisol after salt loading.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">K 2.9</span>
+      <span class="lab-chip abn">Aldo 46</span>
+      <span class="lab-chip abn">Renin 0.9</span>
+      <span class="lab-chip abn">18-OH Cortisol ↑</span>
+      <span class="lab-chip">Family Hx of Stroke</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Glucocorticoid Remediable Aldosteronism (GRA)
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        ACTH-driven aldosterone production in the zona fasciculata
+      </text>
+
+      <!-- Left: Normal Physiology -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f1f5f9" stroke="#64748b" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0f172a">Normal Adrenal</text>
+        
+        <text x="150" y="80" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Zona Glomerulosa</text>
+        
+        <rect x="50" y="100" width="200" height="30" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+        <text x="150" y="120" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#0f172a">Angiotensin II</text>
+        
+        <line x1="150" y1="130" x2="150" y2="160" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <rect x="50" y="160" width="200" height="30" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="150" y="180" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Aldosterone</text>
+
+        <text x="150" y="230" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Regulated by volume status</text>
+        <text x="150" y="255" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">(Renin-Angiotensin System)</text>
+      </g>
+
+      <!-- Middle: GRA Pathophysiology -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#92400e">GRA (Chimeric Gene)</text>
+        
+        <text x="150" y="80" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#b45309">Zona Fasciculata</text>
+        
+        <rect x="50" y="100" width="200" height="30" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+        <text x="150" y="120" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#92400e">ACTH</text>
+        
+        <line x1="150" y1="130" x2="150" y2="160" stroke="#d97706" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <rect x="50" y="160" width="200" height="30" rx="6" fill="#fca5a5" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="150" y="180" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Aldosterone + 18-OH Cortisol</text>
+        
+        <text x="150" y="230" text-anchor="middle" font-family="Arial" font-size="14" fill="#b45309">Aldosterone synthase is</text>
+        <text x="150" y="255" text-anchor="middle" font-family="Arial" font-size="14" fill="#b45309">driven by ACTH, not Ang II</text>
+        <text x="150" y="280" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">(Salt loading does not suppress)</text>
+      </g>
+
+      <!-- Right: Treatment -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#eef2ff" stroke="#4f46e5" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#312e81">Treatment</text>
+        
+        <!-- Dexamethasone -->
+        <rect x="30" y="70" width="240" height="50" rx="8" fill="#c7d2fe" stroke="#4f46e5" stroke-width="2"/>
+        <text x="150" y="90" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#312e81">Dexamethasone</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Suppresses ACTH</text>
+
+        <line x1="150" y1="120" x2="150" y2="150" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <!-- Aldosterone drops -->
+        <rect x="30" y="150" width="240" height="40" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="175" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">↓ Aldosterone Production</text>
+
+        <line x1="150" y1="190" x2="150" y2="220" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <!-- Spironolactone -->
+        <rect x="30" y="220" width="240" height="50" rx="8" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+        <text x="150" y="240" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#9d174d">Spironolactone</text>
+        <text x="150" y="260" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Blocks mineralocorticoid receptor</text>
+
+        <text x="150" y="310" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Corrects BP and Hypokalemia</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#92400e">Correct Answer: Spironolactone and Dexamethasone</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Dexamethasone suppresses ACTH; Spironolactone blocks aldosterone effects.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">GRA</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v" id="iVal2">ACTH-driven Aldo</span></div>
+        <div class="row"><span class="k">Marker</span><span class="v" id="iVal3">18-OH Cortisol</span></div>
+        <div class="row"><span class="k">Treatment</span><span class="v" id="iVal4">Dexamethasone + Spironolactone</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Features</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">What is the MOST appropriate therapy for this patient?</p>
+      <ul>
+        <li><strong>Patient:</strong> 23F with severe hypertension, hypokalemia (2.9), and a family history of early-onset HTN and hemorrhagic stroke.</li>
+        <li><strong>Labs:</strong> Low renin (0.9), elevated aldosterone (46), elevated AER (29), and elevated 18-OH cortisol after salt loading.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. ACE inhibitors</li>
+            <li>B. Amiloride</li>
+            <li>C. Spironolactone</li>
+            <li>D. Spironolactone and dexamethasone</li>
+            <li>E. Triamterene hydrochlorothiazide</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option D — Spironolactone and dexamethasone.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: DIFFERENTIAL -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>D. Spironolactone and dexamethasone</h5>
+        <p><strong>Correct.</strong> GRA is caused by a chimeric gene that drives aldosterone production via ACTH. Dexamethasone suppresses ACTH, reducing aldosterone. Spironolactone blocks the mineralocorticoid receptor to control BP and correct potassium.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. ACE inhibitors</h5>
+        <p>ACE inhibitors block the renin-angiotensin system, but GRA is driven by ACTH, not angiotensin II. They are ineffective and non-specific for this condition.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Amiloride</h5>
+        <p>Amiloride is the treatment for <strong>Liddle syndrome</strong> (ENaC gain-of-function mutation). In Liddle syndrome, aldosterone is suppressed, unlike in this patient.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Spironolactone</h5>
+        <p>While spironolactone helps control BP and K+, it does not address the underlying ACTH-driven aldosterone production. Dexamethasone is required to suppress the abnormal gene expression.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Triamterene hydrochlorothiazide</h5>
+        <p>This is a non-specific diuretic combination that does not target the underlying pathophysiology of GRA.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 3: FEATURES -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Key features of Glucocorticoid Remediable Aldosteronism (GRA)</p>
+      <ul>
+        <li><strong>Genetics:</strong> Unequal crossing over during meiosis creates a chimeric gene (CYP11B1/CYP11B2) that expresses aldosterone synthase in the zona fasciculata under ACTH control.</li>
+        <li><strong>Biochemistry:</strong> High aldosterone, low renin, and elevated <strong>18-hydroxycortisol (18-OH cortisol)</strong> and 18-oxocortisol. Aldosterone remains elevated despite salt loading (because it is ACTH-driven, not volume-driven).</li>
+        <li><strong>Clinical:</strong> Early-onset severe hypertension, hypokalemia, and a strong family history of early HTN or hemorrhagic stroke.</li>
+        <li><strong>Treatment:</strong> Glucocorticoids (dexamethasone) to suppress ACTH and reduce aldosterone production. Mineralocorticoid receptor antagonists (spironolactone) are often added to control BP and hypokalemia while dexamethasone takes effect.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"GRA = ACTH drives Aldo + 18-OH cortisol."</strong></li>
+        <li><strong>Treat with Dexamethasone (to suppress ACTH) + Spironolactone (to block the receptor).</strong></li>
+        <li><strong>Family history of early stroke + HTN + hypokalemia = Think GRA or Liddle.</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>The "Low Renin, High Aldosterone" differential:</strong> The board loves to test causes of hypertension with hypokalemia and low renin. The key differentiator is aldosterone and the specific molecular defect.
+          <ul>
+            <li><strong>Primary Aldosteronism (Conn's):</strong> High Aldo, Low Renin. <em>Treatment:</em> Spironolactone/Eplerenone or surgery (if adenoma).</li>
+            <li><strong>GRA (Familial Hyperaldosteronism Type I):</strong> High Aldo, Low Renin. Elevated <strong>18-OH cortisol</strong>. ACTH-driven. <em>Treatment:</em> Dexamethasone + Spironolactone.</li>
+            <li><strong>Liddle Syndrome:</strong> Low Aldo, Low Renin. ENaC gain-of-function mutation. <em>Treatment:</em> Amiloride or Triamterene.</li>
+            <li><strong>Apparent Mineralocorticoid Excess (AME):</strong> Low Aldo, Low Renin. 11&beta;-HSD2 deficiency (or licorice). Cortisol activates MR. <em>Treatment:</em> Spironolactone or dexamethasone.</li>
+          </ul>
+        </li>
+        <li><strong>The 18-OH Cortisol Clue:</strong> This is the classic biochemical marker for GRA. It is produced by the chimeric enzyme in the zona fasciculata. If you see it in a vignette, it is GRA.</li>
+        <li><strong>The Family History Clue:</strong> Early-onset severe hypertension and hemorrhagic stroke in a young patient with hypokalemia should immediately prompt testing for familial forms of hyperaldosteronism (GRA) or Liddle syndrome.</li>
+        <li><strong>Therapeutic Distinction:</strong> While spironolactone is used in primary aldosteronism, GRA specifically requires <strong>dexamethasone</strong> to suppress the ACTH drive. Spironolactone alone is incomplete therapy.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Glucocorticoid Remediable Aldosteronism (GRA)</strong> is a familial cause of severe hypertension and hypokalemia driven by ACTH. The classic marker is elevated <strong>18-OH cortisol</strong> after salt loading. Treatment requires <strong>dexamethasone</strong> to suppress ACTH, plus <strong>spironolactone</strong> for BP and K+ control.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the underlying genetic defect in Glucocorticoid Remediable Aldosteronism (GRA)?',
+    opts: [
+      { text: 'A chimeric gene causing ACTH-driven aldosterone synthase', correct: true, explain: 'Unequal crossing over creates a CYP11B1/CYP11B2 chimeric gene, leading to ACTH-driven aldosterone production in the zona fasciculata.' },
+      { text: 'An inactivating mutation in the 11-beta hydroxylase gene', correct: false, explain: 'This causes congenital adrenal hyperplasia, not GRA.' },
+      { text: 'A gain-of-function mutation in the ENaC channel', correct: false, explain: 'This is Liddle syndrome.' }
+    ]
+  },
+  {
+    prompt: '2. Which biochemical marker is most specific for GRA?',
+    opts: [
+      { text: 'Elevated 18-hydroxycortisol (18-OH cortisol)', correct: true, explain: '18-OH cortisol is produced by the chimeric enzyme in the zona fasciculata and is the classic marker for GRA.' },
+      { text: 'Low plasma renin activity', correct: false, explain: 'Seen in all causes of primary hyperaldosteronism.' },
+      { text: 'Elevated 11-deoxycorticosterone (DOC)', correct: false, explain: 'Elevated in 11-beta hydroxylase deficiency.' }
+    ]
+  },
+  {
+    prompt: '3. What is the appropriate treatment for GRA?',
+    opts: [
+      { text: 'Dexamethasone and spironolactone', correct: true, explain: 'Dexamethasone suppresses ACTH (reducing aldosterone) and spironolactone blocks the mineralocorticoid receptor.' },
+      { text: 'Amiloride', correct: false, explain: 'First-line for Liddle syndrome.' },
+      { text: 'ACE inhibitors', correct: false, explain: 'Ineffective because the renin-angiotensin system is not driving aldosterone.' }
+    ]
+  },
+  {
+    prompt: '4. A patient with early-onset hypertension and hypokalemia has low renin, low aldosterone, and normal 18-OH cortisol. What is the most likely diagnosis?',
+    opts: [
+      { text: 'Liddle syndrome', correct: true, explain: 'Liddle syndrome is characterized by low renin and low aldosterone due to an ENaC gain-of-function mutation.' },
+      { text: 'Primary aldosteronism', correct: false, explain: 'Aldosterone would be high, not low.' },
+      { text: 'GRA', correct: false, explain: 'Aldosterone would be high with elevated 18-OH cortisol.' }
+    ]
+  },
+  {
+    prompt: '5. Which medication is first-line for Liddle syndrome?',
+    opts: [
+      { text: 'Amiloride or triamterene', correct: true, explain: 'These ENaC blockers directly target the underlying channel defect in Liddle syndrome.' },
+      { text: 'Spironolactone', correct: false, explain: 'Spironolactone blocks the mineralocorticoid receptor, which is not the primary issue in Liddle syndrome (aldosterone is already low).' },
+      { text: 'Dexamethasone', correct: false, explain: 'Used for GRA.' }
+    ]
+  },
+  {
+    prompt: '6. Why is dexamethasone used in GRA?',
+    opts: [
+      { text: 'To suppress ACTH and reduce aldosterone production', correct: true, explain: 'Dexamethasone inhibits ACTH release, which is the driving force behind the abnormal aldosterone synthesis in GRA.' },
+      { text: 'To directly block the mineralocorticoid receptor', correct: false, explain: 'Spironolactone does this.' },
+      { text: 'To increase potassium excretion', correct: false, explain: 'Dexamethasone helps correct hypokalemia, not worsen it.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

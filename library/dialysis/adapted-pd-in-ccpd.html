@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adapted PD in CCPD — Board Review</title>
+<!--
+  ============================================================================
+  HOW TO REUSE THIS TEMPLATE
+  ============================================================================
+  1. Edit ONLY the CONFIG object at the bottom of this file.
+  2. Everything else renders automatically.
+  3. Diagram text does not wrap — keep each line <= ~32 characters.
+  4. Re-skin with --accent in :root.
+  ============================================================================
+-->
+<style>
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:320px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none; touch-action:none;
+    background:#ccfbf1; transition:background .2s ease; outline-offset:2px;}
+  .info-header:active { cursor:grabbing; }
+  .info-header:focus-visible{ outline:2px solid var(--accent); }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between; align-items: flex-start;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0; max-width:45%;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; flex:1; padding-left:8px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit;
+    display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz-head{display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .quiz-head h3{margin:0; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .reset-btn{background:#f8fafc; border:1px solid var(--line); color:var(--muted);
+    font:inherit; font-size:.78rem; font-weight:700; padding:6px 12px;
+    border-radius:8px; cursor:pointer;}
+  .reset-btn:hover{background:#e2e8f0; color:var(--ink);}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+  .opt.locked{cursor:default;}
+  .opt.locked:not(.correct):not(.wrong):hover{border-color:var(--line);}
+
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top" id="hdr"></header>
+
+  <div class="case-strip" id="caseStrip"></div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" id="diagramSvg" preserveAspectRatio="xMidYMid meet"
+         xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle" tabindex="0" role="button"
+           aria-expanded="true" aria-controls="infoBody"
+           title="Drag to move · Click to collapse">
+        <h4 id="infoTitle"></h4>
+        <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody"></div>
+    </div>
+  </section>
+
+  <div class="unified-panel">
+    <div class="inner-tabs" id="tabBar" role="tablist"></div>
+    <div id="tabPanels"></div>
+  </div>
+
+  <div id="alertMount"></div>
+
+  <section class="quiz">
+    <div class="quiz-head">
+      <h3 id="quizTitle"></h3>
+      <button class="reset-btn" id="resetQuiz" type="button">↺ Reset answers</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer" id="footer"></footer>
+
+</div>
+
+<script>
+/* ============================================================================
+   ██  CONFIG — EDIT EVERYTHING HERE  ██
+   ============================================================================ */
+const CONFIG = {
+
+  header: {
+    title:    'Adapted PD in CCPD: Mixed Dwell Schedules',
+    subtitle: '3 × 2-Hour Night Cycles + 1 × 4-Hour Day Dwell',
+    badge:    'Educational Gift'
+  },
+
+  vignette: {
+    title: 'The Prescription',
+    text:  'A 55-year-old anuric woman on CCPD has a suboptimal Kt/V of 1.53. She is a fast peritoneal transporter and struggles with high daytime intra-abdominal pressure. You design an adapted PD prescription: 3 overnight exchanges with 2-hour dwells, followed by a 4-hour daytime dwell. How does this map to CCPD, and why does it work?'
+  },
+  chips: [
+    { text: 'Anuric',          abn: true  },
+    { text: 'Kt/V 1.53',       abn: true  },
+    { text: 'Fast transporter',abn: false },
+    { text: 'CCPD mode',       abn: false }
+  ],
+
+  diagram: {
+    title:    'Mixed Dwell Prescription: 3 × 2-Hour + 1 × 4-Hour',
+    subtitle: 'Short cycles for water, long dwell for salt — optimizing Adapted PD',
+    columns: [
+      {
+        tone: 'good',
+        title: '1. Nighttime: 3 × 2-Hour',
+        boxes: [
+          { lines: ['Short Cycles'] },
+          { lines: ['Maximize Ultrafiltration'] }
+        ],
+        notes: ['Fast water removal via', 'aquaporins. High efficiency', 'for small solutes (urea).', 'Prevents glucose reabsorption.'],
+        highlight: 'The "Water" Phase'
+      },
+      {
+        tone: 'info',
+        title: '2. Daytime: 1 × 4-Hour',
+        boxes: [
+          { lines: ['The "Last Bag Fill"'] },
+          { lines: ['Sodium-Coupled Transport'] }
+        ],
+        notes: ['Allows time for coupled', 'sodium and water removal', 'through small pores.', 'Clears waste while disconnected.'],
+        highlight: 'The "Salt" Phase'
+      },
+      {
+        tone: 'bad',
+        title: '3. The Caveats',
+        boxes: [
+          { lines: ['Not standard CCPD'] },
+          { lines: ['No Icodextrin'] }
+        ],
+        notes: ['Standard day dwells last 8-15h.', 'A 4h dwell leaves the patient', 'dry for the afternoon.', 'Icodextrin requires 8-16h to work.'],
+        highlight: 'Know the Limits'
+      }
+    ],
+    banner: {
+      title: 'Correct Mapping: Adapted CCPD',
+      sub:   'Night: Cycler performs three 2-hour dwells. Day: Last bag stays in for 4 hours, then drains.'
+    }
+  },
+
+  panel: {
+    title: 'Regimen Summary',
+    rows: [
+      { k: 'Nighttime',   v: '3 × 2-Hour Dwells' },
+      { k: 'Daytime',     v: '1 × 4-Hour Dwell' },
+      { k: 'Night Goal',  v: 'Ultrafiltration & Urea' },
+      { k: 'Day Goal',    v: 'Sodium-Coupled Water' },
+      { k: 'Icodextrin?', v: 'No — requires 8–16h' },
+      { k: 'Patient State', v: 'Dry in the afternoon' }
+    ]
+  },
+
+  tabs: [
+    { label: '📋 The Question', html: `
+      <p class="tagline">How does a 3 × 2-hour + 4-hour schedule work in CCPD?</p>
+      <ul>
+        <li><strong>The Setup:</strong> You want to prescribe three 2-hour exchanges and one 4-hour exchange.</li>
+        <li><strong>Mapping to CCPD:</strong>
+          <ul>
+            <li><strong>Nighttime (Cycler):</strong> You program the machine to run <strong>three exchanges</strong>. Each has a <strong>2-hour dwell time</strong>. The machine handles the fills and drains while the patient sleeps.</li>
+            <li><strong>Daytime (Last Bag Fill):</strong> The cycler ends by filling the abdomen and disconnecting the patient. This is your <strong>4-hour exchange</strong>.</li>
+          </ul>
+        </li>
+        <li><strong>The catch:</strong> Standard CCPD uses a long daytime dwell (8–15 hours) to free the patient for the day. A 4-hour dwell means the patient drains mid-day and spends the afternoon "dry" (empty).</li>
+        <li><strong>The rationale:</strong> This is a form of <strong>Adapted PD</strong>. It is used for fast transporters (who lose UF on long dwells) or patients who cannot tolerate a full abdomen all day.</li>
+      </ul>` },
+
+    { label: '🗣️ Simple English', html: `
+      <p class="tagline">"Short for Water, Long for Salt"</p>
+      <ul>
+        <li><strong>The Night Cycles (2 Hours):</strong> Think of these as the sprint. In the first two hours of a dwell, water crosses the peritoneal membrane very quickly. Shorter cycles mean you capture that early, fast water removal. If you leave the fluid in too long, the glucose gets absorbed, the gradient dies, and fluid stops moving.</li>
+        <li><strong>The Day Dwell (4 Hours):</strong> Think of this as the clean-up crew. Short cycles remove water, but they tend to leave sodium behind (sodium sieving). A longer 4-hour dwell allows time for the water and sodium to move together, fixing the sodium balance.</li>
+        <li><strong>Why not 8 hours?</strong> Normally, the daytime dwell in CCPD is 8 to 15 hours. It acts as a massive, long-lasting exchange while the patient goes to work or lives their life. By capping it at 4 hours, the patient is free from fluid for the rest of the day.</li>
+        <li><strong>Why not Icodextrin?</strong> Icodextrin is a special fluid designed to last 8–16 hours. If you only leave it in for 4 hours, you waste the expensive drug and don't get the benefit. Stick to dextrose for a 4-hour dwell.</li>
+      </ul>` },
+
+    { label: '⚖️ Differential', html: `
+      <p class="tagline">Why standard approaches differ</p>
+
+      <div class="diff-card right">
+        <h5>Mixed Dwells (2h + 4h)</h5>
+        <p><strong>Correct for this scenario.</strong> Uses short cycles to maximize ultrafiltration in a fast transporter, while still providing a slightly longer dwell for sodium coupled transport and daytime clearance.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>Standard CCPD (Short night + 12-hour day)</h5>
+        <p><strong>Incorrect for this patient.</strong> A 12-hour day dwell with dextrose will fail in a fast transporter (fluid is reabsorbed). It also causes high intra-abdominal pressure all day.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>NIPD (No daytime dwell)</h5>
+        <p><strong>Incorrect.</strong> NIPD is strictly nighttime. Adding a 4-hour dwell converts the therapy from NIPD to a hybrid/CCPD regimen.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>Icodextrin for 4 hours</h5>
+        <p><strong>Incorrect.</strong> Icodextrin operates via colloid osmosis and requires 8–16 hours to exert its effect. A 4-hour dwell is too short.</p>
+      </div>` },
+
+    { label: '🧠 Memory Hook', html: `
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Short cycles pull water. Long dwells pull salt."</strong></li>
+        <li><strong>"Cycler at night, last bag in the morning."</strong></li>
+        <li><strong>"4 hours is a short day — patient is dry by noon."</strong></li>
+        <li><strong>"Icodextrin takes all day. Don't waste it on 4 hours."</strong></li>
+      </ul>` },
+
+    { label: '🎯 Board Focus', html: `
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>APD Programming:</strong> Understand that a cycler can be programmed for any dwell time. 3 × 2-hour cycles is a valid nighttime prescription.</li>
+        <li><strong>Adapted PD:</strong> The concept of mixing short and long dwells to balance solute clearance and ultrafiltration based on the patient's membrane transport status (APEX time).</li>
+        <li><strong>The Last Bag Fill:</strong> In CCPD, the final fill is the daytime dwell. The patient disconnects from the machine but carries the fluid.</li>
+        <li><strong>Transport Status:</strong> Fast transporters need short dwells to achieve UF. Slow transporters need long dwells. A mixed schedule bridges the gap.</li>
+        <li><strong>Icodextrin Limits:</strong> Must be used for 8–16 hours (the long dwell). It is not a viable option for a 4-hour daytime exchange.</li>
+      </ul>` },
+
+    { label: '📖 Deep Dive', html: `
+      <p class="tagline">Clinical implications & mechanics</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>⏱️ The 4-Hour Day Dwell Trade-off</h5>
+        <p>In standard CCPD, the day dwell is a 12–15 hour exchange designed to keep the patient off the machine while providing continuous clearance. By shortening it to 4 hours, you are sacrificing some total clearance (fewer hours of contact time) in exchange for patient comfort (less abdominal pressure) and better sodium management (compared to leaving a failed dextrose dwell in for 12 hours). The patient must drain at hour 4 and remain dry until they reconnect to the cycler at night.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🔄 Modality Shifts</h5>
+        <p>If a patient is on NIPD (no day dwell) and you add a 4-hour dwell, they are no longer on NIPD. They have been converted to a form of CCPD. This is a common clinical pivot when NIPD no longer provides adequate solute clearance or sodium removal.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Why Dextrose, Not Icodextrin</h5>
+        <p>Icodextrin works via colloid osmosis, pulling fluid slowly over a long period. It needs at least 8 hours to be effective. If you use it for a 4-hour dwell, you pay the high cost of the fluid but get very little ultrafiltration. For a 4-hour daytime dwell, stick to dextrose-based solutions (e.g., 1.5% or 2.5%).</p>
+      </div>` }
+  ],
+
+  alert: {
+    icon: '💡',
+    title: 'Key Teaching Point',
+    html: 'You <strong>can</strong> prescribe a 3 × 2-hour + 4-hour schedule in CCPD. The cycler performs the three 2-hour night cycles (the "last bag fill" is the 4-hour day dwell). However, be aware this is a <strong>short day dwell</strong>: the patient will drain at hour 4 and be dry for the afternoon. Do <strong>not</strong> use Icodextrin for a 4-hour dwell — it requires 8–16 hours.'
+  },
+
+  quizTitle: '✅ Quick Check (6 Questions)',
+
+  quiz: [
+    {
+      prompt: '1. In CCPD, where does the 4-hour exchange occur in a 3 × 2-hour + 4-hour prescription?',
+      opts: [
+        { text: 'During the daytime, as the "last bag fill"', correct: true,  explain: 'The cycler ends by filling the abdomen. This becomes the 4-hour daytime dwell.' },
+        { text: 'It is the first exchange of the night',       correct: false, explain: 'Nighttime exchanges are the three 2-hour cycles.' },
+        { text: 'It replaces one of the night cycles',         correct: false, explain: 'The total number of exchanges is four: three at night, one in the day.' }
+      ]
+    },
+    {
+      prompt: '2. Why is a 4-hour daytime dwell considered unusual for standard CCPD?',
+      opts: [
+        { text: 'Standard CCPD uses an 8–15 hour day dwell to free the patient for the day', correct: true,  explain: 'A 4-hour dwell means the patient drains mid-day and is dry for the rest of the afternoon.' },
+        { text: 'The cycler cannot program a 4-hour dwell',                                    correct: false, explain: 'The cycler can program any dwell time; the issue is clinical workflow.' },
+        { text: 'It causes immediate membrane failure',                                       correct: false, explain: 'There is no such thing as immediate membrane failure from a 4-hour dwell.' }
+      ]
+    },
+    {
+      prompt: '3. Why would you choose a mixed-dwell schedule (2-hour + 4-hour) instead of all 2-hour exchanges?',
+      opts: [
+        { text: 'To allow time for sodium-coupled water transport during the longer dwell', correct: true,  explain: 'Short dwells promote free-water transport; a longer dwell helps with sodium balance.' },
+        { text: 'Because 2-hour dwells do not clear any urea',                             correct: false, explain: '2-hour dwells clear urea very well.' },
+        { text: 'To prevent the patient from having to use a cycler',                      correct: false, explain: 'The cycler is still used for the night cycles.' }
+      ]
+    },
+    {
+      prompt: '4. Why is Icodextrin a poor choice for a 4-hour daytime dwell?',
+      opts: [
+        { text: 'It requires 8–16 hours to exert its colloid osmotic effect', correct: true,  explain: 'Icodextrin needs a long dwell to be effective; a 4-hour dwell wastes the solution.' },
+        { text: 'It is incompatible with dextrose solutions',                  correct: false, explain: 'It is simply not the right duration; there is no incompatibility.' },
+        { text: 'It cannot be used in the daytime',                            correct: false, explain: 'It is specifically designed for the long daytime dwell in CCPD.' }
+      ]
+    },
+    {
+      prompt: '5. If a patient is on NIPD and you add a 4-hour daytime dwell, what is their new modality?',
+      opts: [
+        { text: 'CCPD (or hybrid PD)', correct: true,  explain: 'NIPD has no day dwell. Adding one converts the prescription to CCPD.' },
+        { text: 'CAPD',                correct: false, explain: 'CAPD involves multiple manual exchanges throughout the day, not a cycler.' },
+        { text: 'It remains NIPD',     correct: false, explain: 'By definition, NIPD has no daytime dwell.' }
+      ]
+    },
+    {
+      prompt: '6. What type of patient is best suited for shorter nighttime dwells (e.g., 2 hours)?',
+      opts: [
+        { text: 'A fast transporter', correct: true,  explain: 'Fast transporters absorb glucose quickly. Short dwells maximize the early UF phase before the gradient is lost.' },
+        { text: 'A slow transporter', correct: false, explain: 'Slow transporters usually need longer dwells to achieve adequate clearance.' },
+        { text: 'A patient with no residual renal function', correct: false, explain: 'Anuria affects total clearance requirements, but transport status determines the dwell time.' }
+      ]
+    }
+  ],
+
+  footer: '<strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice'
+};
+
+/* ============================================================================
+   RENDERERS — no need to edit below this line
+   ============================================================================ */
+const C = CONFIG;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+document.getElementById('hdr').innerHTML =
+  `<div><h1>${C.header.title}</h1><p>${C.header.subtitle}</p></div>
+   <div class="badge">${C.header.badge}</div>`;
+
+document.getElementById('caseStrip').innerHTML =
+  `<div><h2>${C.vignette.title}</h2><p>${C.vignette.text}</p></div>
+   <div class="labs">${C.chips.map(c =>
+     `<span class="lab-chip${c.abn ? ' abn' : ''}">${c.text}</span>`).join('')}</div>`;
+
+document.getElementById('infoTitle').textContent = C.panel.title;
+document.getElementById('infoBody').innerHTML = C.panel.rows.map(r =>
+  `<div class="row"><span class="k">${r.k}</span><span class="v">${r.v}</span></div>`).join('');
+
+(function renderTabs() {
+  const bar = document.getElementById('tabBar');
+  const panels = document.getElementById('tabPanels');
+
+  C.tabs.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'inner-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = t.label;
+    btn.id = 'tab-' + i;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(i === 0));
+    btn.setAttribute('aria-controls', 'panel-' + i);
+    btn.addEventListener('click', () => selectTab(i));
+    bar.appendChild(btn);
+
+    const panel = document.createElement('div');
+    panel.className = 'inner-content' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + i;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'tab-' + i);
+    panel.innerHTML = t.html;
+    panels.appendChild(panel);
+  });
+
+  function selectTab(idx) {
+    bar.querySelectorAll('.inner-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+      b.setAttribute('aria-selected', String(i === idx));
+    });
+    panels.querySelectorAll('.inner-content').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+    });
+  }
+  window.selectTab = selectTab;
+})();
+
+document.getElementById('alertMount').innerHTML =
+  `<div class="alert">
+     <div class="icon">${C.alert.icon}</div>
+     <div class="txt"><h3>${C.alert.title}</h3><p>${C.alert.html}</p></div>
+   </div>`;
+
+document.getElementById('quizTitle').innerHTML = C.quizTitle;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  C.quiz.forEach(q => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const prompt = document.createElement('p');
+    prompt.textContent = q.prompt;
+    qDiv.appendChild(prompt);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', () => answer(qDiv, q, idx));
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explain = document.createElement('div');
+    explain.className = 'explain';
+    qDiv.appendChild(explain);
+
+    container.appendChild(qDiv);
+  });
+}
+
+function answer(qEl, q, chosenIdx) {
+  if (qEl.dataset.answered) return;
+  qEl.dataset.answered = '1';
+
+  const btns = [...qEl.querySelectorAll('.opt')];
+  btns.forEach(b => b.classList.add('locked'));
+
+  const chosen = q.opts[chosenIdx];
+  const correctIdx = q.opts.findIndex(o => o.correct);
+
+  btns[chosenIdx].classList.add(chosen.correct ? 'correct' : 'wrong');
+  if (!chosen.correct) btns[correctIdx].classList.add('correct');
+
+  const ex = qEl.querySelector('.explain');
+  if (chosen.correct) {
+    ex.className = 'explain show correct-explain';
+    ex.innerHTML = `<strong class="correct">✔ Correct.</strong> ${chosen.explain}`;
+  } else {
+    ex.className = 'explain show wrong-explain';
+    ex.innerHTML =
+      `<strong class="wrong">✘ Incorrect.</strong> ${chosen.explain}<br>` +
+      `<strong class="correct">Correct answer:</strong> ${q.opts[correctIdx].text} — ${q.opts[correctIdx].explain}`;
+  }
+}
+
+document.getElementById('resetQuiz').addEventListener('click', renderQuiz);
+renderQuiz();
+
+document.getElementById('footer').innerHTML = C.footer;
+
+/* ---------- diagram (auto-layout SVG) ---------- */
+const TONES = {
+  good: { fill: '#dcfce7', stroke: '#16a34a', ink: '#166534' },
+  bad:  { fill: '#fef2f2', stroke: '#dc2626', ink: '#991b1b' },
+  info: { fill: '#e0f2fe', stroke: '#0284c7', ink: '#075985' }
+};
+const BODY_INK = '#475569';
+
+function svg(tag, attrs = {}, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+function renderDiagram(D) {
+  const root = document.getElementById('diagramSvg');
+  root.innerHTML = '';
+  if (!D || !D.columns || !D.columns.length) return;
+
+  const W = 1200, MARGIN = 100, GAP = 50, COL_Y = 150;
+  const n = D.columns.length;
+  const colW = (W - MARGIN * 2 - GAP * (n - 1)) / n;
+
+  const layouts = D.columns.map(col => {
+    const items = [];
+    let y = 70;
+
+    (col.boxes || []).forEach(b => {
+      const lines = b.lines || [];
+      const hgt = 40 + (lines.length - 1) * 22;
+      items.push({ kind: 'box', y, hgt, lines });
+      y += hgt + 15;
+    });
+
+    if (col.notes && col.notes.length) {
+      y += 10;
+      col.notes.forEach(t => { items.push({ kind: 'text', y, text: t }); y += 25; });
+    }
+
+    if (col.highlight) {
+      y += 18;
+      items.push({ kind: 'highlight', y, text: col.highlight });
+      y += 8;
+    }
+    return { items, bottom: y };
+  });
+
+  const colH = Math.max(400, ...layouts.map(l => l.bottom + 15));
+
+  root.appendChild(svg('text', { x: W / 2, y: 50, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 24, 'font-weight': 800, fill: '#0f172a' }, D.title));
+  root.appendChild(svg('text', { x: W / 2, y: 80, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 16, fill: '#64748b' }, D.subtitle));
+
+  D.columns.forEach((col, i) => {
+    const x = MARGIN + i * (colW + GAP);
+    const tone = TONES[col.tone] || TONES.info;
+    const g = svg('g', { transform: `translate(${x},${COL_Y})` });
+
+    g.appendChild(svg('rect', { x: 0, y: 0, width: colW, height: colH, rx: 16,
+      fill: tone.fill, stroke: tone.stroke, 'stroke-width': 3 }));
+    g.appendChild(svg('text', { x: colW / 2, y: 40, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: tone.ink }, col.title));
+
+    layouts[i].items.forEach(it => {
+      if (it.kind === 'box') {
+        g.appendChild(svg('rect', { x: 20, y: it.y, width: colW - 40, height: it.hgt,
+          rx: 6, fill: '#fff', stroke: tone.stroke, 'stroke-width': 2 }));
+        it.lines.forEach((ln, j) => {
+          const bold = j === 0;
+          g.appendChild(svg('text', {
+            x: colW / 2, y: it.y + 26 + j * 22, 'text-anchor': 'middle',
+            'font-family': 'Arial', 'font-size': bold ? 14 : 12,
+            'font-weight': bold ? 700 : 400,
+            fill: bold ? tone.ink : BODY_INK
+          }, ln));
+        });
+      } else if (it.kind === 'text') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, fill: BODY_INK }, it.text));
+      } else if (it.kind === 'highlight') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, 'font-weight': 800,
+          fill: col.highlightColor || '#16a34a' }, it.text));
+      }
+    });
+
+    root.appendChild(g);
+  });
+
+  let H = COL_Y + colH + 20;
+  if (D.banner) {
+    const bH = 80;
+    const bW = Math.min(800, W - 200);
+    const bY = COL_Y + colH + 50;
+    root.appendChild(svg('rect', { x: (W - bW) / 2, y: bY, width: bW, height: bH,
+      rx: 12, fill: '#ccfbf1', stroke: '#0d9488', 'stroke-width': 2 }));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 35, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: '#115e59' }, D.banner.title));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 60, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 16, fill: BODY_INK }, D.banner.sub));
+    H = bY + bH + 40;
+  }
+
+  root.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+renderDiagram(C.diagram);
+
+/* ============================================================================
+   DRAGGABLE PANEL — pointer events, no drift
+   ============================================================================ */
+(function initDrag() {
+  const panel  = document.getElementById('infoPanel');
+  const handle = document.getElementById('dragHandle');
+  const toggle = document.getElementById('toggleBtn');
+  const stage  = document.getElementById('diagramStage');
+
+  let dragging = false, moved = false;
+  let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+  function setToggleLabel() {
+    const collapsed = panel.classList.contains('collapsed');
+    toggle.textContent = collapsed ? '▼ Show' : '▲ Hide';
+    handle.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function togglePanel() {
+    panel.classList.toggle('collapsed');
+    setToggleLabel();
+  }
+
+  toggle.addEventListener('click', e => { e.stopPropagation(); togglePanel(); });
+
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('.toggle-btn')) return;
+
+    const sr = stage.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    startLeft = pr.left - (sr.left + stage.clientLeft);
+    startTop  = pr.top  - (sr.top  + stage.clientTop);
+
+    panel.style.right = 'auto';
+    panel.style.left  = startLeft + 'px';
+    panel.style.top   = startTop + 'px';
+
+    startX = e.clientX; startY = e.clientY;
+    dragging = true; moved = false;
+
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+    handle.focus({ preventScroll: true });
+  });
+
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!moved && Math.hypot(dx, dy) > 3) moved = true;
+    if (!moved) return;
+
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+
+    panel.style.left = Math.min(maxL, Math.max(0, startLeft + dx)) + 'px';
+    panel.style.top  = Math.min(maxT, Math.max(0, startTop  + dy)) + 'px';
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    if (!moved) togglePanel();
+  }
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', () => {
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  });
+
+  handle.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePanel();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (panel.style.left === '') return;
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+    panel.style.left = Math.min(parseFloat(panel.style.left), maxL) + 'px';
+    panel.style.top  = Math.min(parseFloat(panel.style.top),  maxT) + 'px';
+  });
+
+  setToggleLabel();
+})();
+</script>
+</body>
+</html>

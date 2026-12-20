@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abdominal Compartment Syndrome — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b45309; /* Amber/Brown theme for Trauma / Critical Care */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fffbeb; border-color:#fde68a; color:#92400e;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fef3c7; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#fffbeb;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.amber { border-left-color: var(--accent); background: #fffbeb; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#fffbeb,#fef3c7);
+    border:1px solid #fcd34d; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#78350f;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#78350f; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#78350f); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(180,83,9,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fcd34d;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Abdominal Compartment Syndrome</h1>
+      <p>Intra-abdominal hypertension · Bladder pressure · Decompression</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>57-year-old man, MVC with multiple fractures, blunt chest/abdominal trauma, left hemothorax (chest tube), abdominal lavage minimal blood, noncontrast CT negative. <strong>15 L crystalloid</strong> resuscitation. 24 h later: marked abdominal distension, oliguria (<strong>100 mL/12 h</strong>). BP 124/66, HR 86, CVP <strong>18 mm Hg</strong>, <strong>bladder pressure 24 mm Hg</strong>. Decreased breath sounds at bases; firm, distended abdomen; hypoactive bowel sounds. Labs: Na 135, K 5.8, CO2 18, BUN 46, Cr <strong>2.3</strong> (baseline 1.0). US: small retroperitoneal hematoma, normal kidneys no hydronephrosis, marked ascites. UA normal, no casts. What is the next step?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Bladder pressure 24</span>
+      <span class="lab-chip abn">CVP 18</span>
+      <span class="lab-chip abn">Cr 2.3</span>
+      <span class="lab-chip abn">Oliguria</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="abdGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fde68a"/>
+          <stop offset="100%" stop-color="#b45309"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Abdominal Compartment Syndrome
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        IAP > 20 mm Hg with new organ dysfunction · Bladder pressure 24 mm Hg · Decompress
+      </text>
+
+      <!-- ============ PANEL 1: PATHOPHYSIOLOGY ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fffbeb" stroke="#b45309" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#78350f">Pathophysiology</text>
+
+        <!-- Abdomen diagram -->
+        <rect x="30" y="48" width="280" height="120" rx="16" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+        <text x="170" y="70" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#334155">Abdominal cavity</text>
+
+        <!-- Organs -->
+        <ellipse cx="100" cy="115" rx="30" ry="22" fill="#fecaca" stroke="#b91c1c" stroke-width="1.5"/>
+        <text x="100" y="118" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="800" fill="#991b1b">Kidney</text>
+
+        <ellipse cx="180" cy="110" rx="25" ry="18" fill="#fecaca" stroke="#b91c1c" stroke-width="1.5"/>
+        <text x="180" y="113" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="800" fill="#991b1b">IVC</text>
+
+        <ellipse cx="240" cy="120" rx="24" ry="16" fill="#fecaca" stroke="#b91c1c" stroke-width="1.5"/>
+        <text x="240" y="123" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="800" fill="#991b1b">Lung</text>
+
+        <!-- Pressure arrows -->
+        <line x1="80" y1="150" x2="110" y2="130" stroke="#b45309" stroke-width="2" marker-end="url(#arrowAmber)"/>
+        <line x1="260" y1="150" x2="230" y2="130" stroke="#b45309" stroke-width="2" marker-end="url(#arrowAmber)"/>
+        <text x="170" y="160" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#92400e">↑ Intra-abdominal pressure</text>
+
+        <!-- Consequence -->
+        <rect x="30" y="176" width="280" height="66" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="170" y="198" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#991b1b">Compression of vessels</text>
+        <text x="170" y="216" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">↓ Venous return · ↓ Cardiac output</text>
+        <text x="170" y="232" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">↓ Renal perfusion → oliguria</text>
+
+        <!-- AKI mechanism -->
+        <rect x="30" y="252" width="280" height="76" rx="9" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+        <text x="170" y="272" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#78350f">Renal effects</text>
+        <text x="34" y="292" font-family="Arial" font-size="9.5" fill="#92400e">• ↑ Renal venous pressure</text>
+        <text x="34" y="308" font-family="Arial" font-size="9.5" fill="#92400e">• ↓ Renal blood flow</text>
+        <text x="34" y="324" font-family="Arial" font-size="9.5" fill="#92400e">• ↓ GFR → AKI</text>
+
+        <!-- Key -->
+        <rect x="30" y="338" width="280" height="54" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.2"/>
+        <text x="170" y="358" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#166534">Definition of ACS</text>
+        <text x="170" y="376" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#15803d">Sustained IAP &gt; 20 mm Hg + new organ dysfunction</text>
+
+        <rect x="30" y="400" width="280" height="24" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.4"/>
+        <text x="170" y="417" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#78350f">Bladder pressure is a surrogate for IAP</text>
+      </g>
+
+      <!-- ============ PANEL 2: DIAGNOSIS ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">Diagnosis &amp; Clues</text>
+
+        <!-- Bladder pressure -->
+        <rect x="20" y="44" width="300" height="66" rx="9" fill="#fffbeb" stroke="#b45309" stroke-width="2.2"/>
+        <text x="34" y="64" font-family="Arial" font-size="11.5" font-weight="800" fill="#78350f">Bladder pressure 24 mm Hg</text>
+        <text x="34" y="82" font-family="Arial" font-size="9.5" fill="#92400e">IAP &gt; 20 mm Hg → intra-abdominal hypertension</text>
+        <text x="34" y="98" font-family="Arial" font-size="9.5" font-weight="700" fill="#b45309">With organ dysfunction → ACS</text>
+
+        <!-- Clinical clues -->
+        <rect x="20" y="118" width="300" height="86" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="34" y="138" font-family="Arial" font-size="10.5" font-weight="800" fill="#334155">Clinical clues</text>
+        <text x="34" y="156" font-family="Arial" font-size="9.5" fill="#475569">• Marked abdominal distension</text>
+        <text x="34" y="172" font-family="Arial" font-size="9.5" fill="#475569">• Firm abdomen, hypoactive bowel sounds</text>
+        <text x="34" y="188" font-family="Arial" font-size="9.5" fill="#475569">• Decreased breath sounds at bases</text>
+        <text x="34" y="202" font-family="Arial" font-size="9.5" fill="#475569">• Oliguria despite adequate volume</text>
+
+        <!-- Labs/imaging -->
+        <rect x="20" y="212" width="300" height="86" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="34" y="232" font-family="Arial" font-size="10.5" font-weight="800" fill="#334155">Labs / imaging</text>
+        <text x="34" y="250" font-family="Arial" font-size="9.5" fill="#475569">• Cr 1.0 → 2.3</text>
+        <text x="34" y="266" font-family="Arial" font-size="9.5" fill="#475569">• BUN 46, K 5.8, CO2 18</text>
+        <text x="34" y="282" font-family="Arial" font-size="9.5" fill="#475569">• US: normal kidneys, no hydronephrosis</text>
+        <text x="34" y="296" font-family="Arial" font-size="9.5" fill="#475569">• UA: normal, no casts</text>
+
+        <!-- Exclude other causes -->
+        <rect x="20" y="306" width="300" height="76" rx="9" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="326" font-family="Arial" font-size="10.5" font-weight="800" fill="#991b1b">Exclude other causes</text>
+        <text x="34" y="344" font-family="Arial" font-size="9.5" fill="#7f1d1d">• No obstruction → no stents needed</text>
+        <text x="34" y="360" font-family="Arial" font-size="9.5" fill="#7f1d1d">• Already volume replete → no more fluids</text>
+        <text x="34" y="376" font-family="Arial" font-size="9.5" fill="#7f1d1d">• No urgent RRT indication</text>
+
+        <!-- Note -->
+        <rect x="20" y="392" width="300" height="32" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+        <text x="170" y="412" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#334155">ACS is the unifying diagnosis</text>
+      </g>
+
+      <!-- ============ PANEL 3: MANAGEMENT ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">Management</text>
+
+        <!-- Decompression -->
+        <rect x="20" y="44" width="300" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="34" y="66" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">Abdominal decompression</text>
+        <text x="34" y="84" font-family="Arial" font-size="9.5" fill="#15803d">• Nasogastric / rectal tube</text>
+        <text x="34" y="100" font-family="Arial" font-size="9.5" fill="#15803d">• Paracentesis / drain ascites</text>
+        <text x="34" y="116" font-family="Arial" font-size="9.5" font-weight="700" fill="#16a34a">• Laparotomy if refractory</text>
+
+        <!-- Fluid -->
+        <rect x="20" y="138" width="300" height="66" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="34" y="158" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">Fluid resuscitation</text>
+        <text x="34" y="176" font-family="Arial" font-size="9.5" fill="#475569">Already received 15 L crystalloid</text>
+        <text x="34" y="192" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">More fluids may worsen edema/IAP</text>
+
+        <!-- Stents -->
+        <rect x="20" y="212" width="300" height="66" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="34" y="232" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">Ureteral stents</text>
+        <text x="34" y="250" font-family="Arial" font-size="9.5" fill="#475569">No hydronephrosis on ultrasound</text>
+        <text x="34" y="266" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">Not indicated</text>
+
+        <!-- RRT -->
+        <rect x="20" y="286" width="300" height="66" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="34" y="306" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">Renal replacement therapy</text>
+        <text x="34" y="324" font-family="Arial" font-size="9.5" fill="#475569">No urgent indication (K 5.8 manageable)</text>
+        <text x="34" y="340" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">Not the first step</text>
+
+        <!-- Note -->
+        <rect x="20" y="360" width="300" height="62" rx="9" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+        <text x="170" y="380" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#78350f">ACS is a surgical emergency</text>
+        <text x="170" y="398" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#92400e">Decompress to restore organ perfusion</text>
+        <text x="170" y="414" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#b45309">Delay → ischemia and death</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#78350f">
+        Correct Answer: Abdominal Decompression
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Bladder pressure 24 mm Hg with new AKI and oliguria defines abdominal compartment syndrome.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Patient is volume-replete (15 L crystalloid, CVP 18), no obstruction, no urgent RRT indication. Decompress the abdomen.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#b45309" opacity="0.9">Board trap: choosing more fluids or stents without recognizing ACS.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">ACS Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v">Abdominal compartment syndrome</span></div>
+        <div class="row"><span class="k">Bladder pressure</span><span class="v">24 mm Hg</span></div>
+        <div class="row"><span class="k">Threshold</span><span class="v">&gt;20 with dysfunction</span></div>
+        <div class="row"><span class="k">Key treatment</span><span class="v">Decompression</span></div>
+        <div class="row"><span class="k">Fluids</span><span class="v">Already replete</span></div>
+        <div class="row"><span class="k">Stents</span><span class="v">No obstruction</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Pathophysiology</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">📊 Diagnosis</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">💊 Management</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">What is the appropriate next step in management?</p>
+      <ul>
+        <li><strong>A. Fluid resuscitation with balanced solutions</strong> — Incorrect. The patient has already received 15 L of crystalloid and has a CVP of 18 mm Hg. More fluid may worsen edema and intra-abdominal pressure.</li>
+        <li><strong>B. Fluid resuscitation with normal saline</strong> — Incorrect. Same reasoning as A.</li>
+        <li><strong>C. Abdominal decompression</strong> — <strong>Correct.</strong></li>
+        <li><strong>D. Placement of bilateral ureteral stents</strong> — Incorrect. Ultrasound shows normal kidneys without hydronephrosis; there is no obstruction.</li>
+        <li><strong>E. Initiation of RRT</strong> — Incorrect. There is no urgent indication for dialysis at this time.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why C wins</h5>
+        <p>The patient has <strong>abdominal compartment syndrome (ACS)</strong>: a bladder pressure of <strong>24 mm Hg</strong> (IAP &gt; 20 mm Hg) with <strong>new organ dysfunction</strong> (oliguria, rising creatinine). The abdomen is distended and firm, and the patient is already volume-replete. The appropriate next step is <strong>abdominal decompression</strong> — nasogastric/rectal decompression, drainage of ascites/hematoma, and if needed, surgical laparotomy. More fluids, stents, or dialysis would not address the underlying problem and could delay definitive treatment.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: PATHOPHYSIOLOGY -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">How increased intra-abdominal pressure causes AKI</p>
+
+      <div class="diff-card amber">
+        <h5>1. Intra-abdominal hypertension (IAH)</h5>
+        <p>Normal IAP is 0–5 mm Hg. IAH is defined as sustained IAP <strong>≥ 12 mm Hg</strong>. The patient's bladder pressure of <strong>24 mm Hg</strong> indicates significant IAH.</p>
+      </div>
+
+      <div class="diff-card amber">
+        <h5>2. Abdominal compartment syndrome (ACS)</h5>
+        <p>ACS is defined as sustained IAP <strong>&gt; 20 mm Hg</strong> associated with <strong>new organ dysfunction</strong>. This patient has oliguria and AKI, meeting the criteria.</p>
+      </div>
+
+      <div class="diff-card amber">
+        <h5>3. Renal effects</h5>
+        <p>Elevated IAP compresses the renal veins and parenchyma, reducing renal blood flow and GFR. It also compresses the inferior vena cava, reducing venous return and cardiac output, further compromising renal perfusion.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. Other organ effects</h5>
+        <p>ACS can cause respiratory compromise (decreased breath sounds at bases), cardiovascular depression (high CVP, low cardiac output), and bowel ischemia (hypoactive bowel sounds).</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Causes in this patient</h5>
+        <p>Massive crystalloid resuscitation (15 L) causes bowel and mesenteric edema, and the retroperitoneal hematoma and ascites further increase IAP. This is a classic setup for ACS after trauma resuscitation.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: DIAGNOSIS -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Making the diagnosis</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Finding</th><th>Interpretation</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Bladder pressure 24 mm Hg</td>
+            <td class="hl">IAP &gt; 20 → ACS with organ dysfunction</td>
+          </tr>
+          <tr>
+            <td>Oliguria (100 mL/12 h)</td>
+            <td class="hl">Renal dysfunction from compression</td>
+          </tr>
+          <tr>
+            <td>Cr 1.0 → 2.3</td>
+            <td class="hl">AKI without casts or obstruction</td>
+          </tr>
+          <tr>
+            <td>Firm, distended abdomen</td>
+            <td class="hl">Clinical sign of elevated IAP</td>
+          </tr>
+          <tr>
+            <td>Decreased breath sounds at bases</td>
+            <td class="hl">Diaphragmatic elevation from pressure</td>
+          </tr>
+          <tr>
+            <td>US: normal kidneys, no hydronephrosis</td>
+            <td class="hl">Excludes obstruction</td>
+          </tr>
+          <tr>
+            <td>UA: normal, no casts</td>
+            <td class="hl">Excludes intrinsic renal disease</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>The key clinical point</h5>
+        <p>In a trauma patient who has received massive fluid resuscitation and develops oliguria with a distended abdomen, <strong>measure the bladder pressure</strong>. ACS is a common and under-recognized cause of AKI in this setting.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: MANAGEMENT -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Treating abdominal compartment syndrome</p>
+
+      <div class="diff-card right">
+        <h5>1. Medical decompression (first-line)</h5>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li><strong>Nasogastric and rectal tubes</strong> to decompress the gut</li>
+          <li><strong>Paracentesis</strong> or drainage of ascites/hematoma if feasible</li>
+          <li><strong>Sedation and neuromuscular blockade</strong> to reduce abdominal wall tone</li>
+          <li><strong>Reverse Trendelenburg</strong> positioning</li>
+          <li><strong>Fluid restriction</strong> (avoid more fluids; consider diuretics if appropriate)</li>
+        </ul>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>2. Surgical decompression (definitive)</h5>
+        <p>If medical measures fail or the patient deteriorates, <strong>laparotomy</strong> with temporary abdominal closure is indicated. Delay can lead to bowel ischemia, renal failure, and death.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>3. What not to do</h5>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li><strong>More fluid resuscitation</strong> — worsens edema and IAP</li>
+          <li><strong>Ureteral stents</strong> — no obstruction</li>
+          <li><strong>RRT</strong> — not the primary treatment; treat the cause</li>
+        </ul>
+      </div>
+
+      <div class="diff-card right">
+        <h5>4. Monitoring</h5>
+        <p>Serial bladder pressure measurements, urine output, and renal function. A falling bladder pressure and improving urine output indicate successful decompression.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE FLUID REFLEX</span>
+        <h5>"Oliguria = give more fluids"</h5>
+        <p>The patient is already volume-replete (15 L crystalloid, CVP 18). More fluids will worsen bowel edema and increase intra-abdominal pressure, making ACS worse.</p>
+        <div class="reframe"><strong>Beat it:</strong> Assess volume status first. CVP 18 and massive fluid history say "stop fluids."</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE OBSTRUCTION MISREAD</span>
+        <h5>"AKI + oliguria = obstruction → stents"</h5>
+        <p>Ultrasound shows normal-sized kidneys without hydronephrosis, ruling out obstruction. Stents would not help.</p>
+        <div class="reframe"><strong>Beat it:</strong> No hydronephrosis = no obstruction.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE RRT REFLEX</span>
+        <h5>"Cr 2.3, K 5.8 → start dialysis"</h5>
+        <p>There is no urgent indication for RRT. Potassium is 5.8 but can be managed medically. The primary problem is ACS; treat the cause.</p>
+        <div class="reframe"><strong>Beat it:</strong> Treat the underlying cause before considering RRT.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · MISSING THE BLADDER PRESSURE</span>
+        <h5>"Bladder pressure 24 is just a number"</h5>
+        <p>A bladder pressure of 24 mm Hg with new organ dysfunction is diagnostic of ACS. Ignoring it leads to delayed decompression and worse outcomes.</p>
+        <div class="reframe"><strong>Beat it:</strong> Bladder pressure &gt; 20 + organ dysfunction = ACS until proven otherwise.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE TRAUMA DISTRACTOR</span>
+        <h5>"He has fractures and a hemothorax — focus on those"</h5>
+        <p>The fractures and hemothorax are important, but the acute deterioration is from ACS. The abdomen is the source of the current problem.</p>
+        <div class="reframe"><strong>Beat it:</strong> Reassess the whole patient; the abdomen is the new issue.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE URINALYSIS REASSURANCE</span>
+        <h5>"Normal UA means no kidney problem"</h5>
+        <p>The normal UA (no casts, no protein) actually supports a hemodynamic cause of AKI (prerenal/ACS) rather than intrinsic renal disease. It points toward decompression, not away from AKI.</p>
+        <div class="reframe"><strong>Beat it:</strong> A bland sediment with AKI suggests a hemodynamic cause like ACS.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Recognize abdominal compartment syndrome</strong> in a trauma patient with a distended abdomen and oliguria.</li>
+          <li><strong>Know that bladder pressure &gt;20 mm Hg with organ dysfunction defines ACS.</strong></li>
+          <li><strong>Know that ACS causes AKI via renal venous compression and reduced perfusion.</strong></li>
+          <li><strong>Choose abdominal decompression</strong> as the next step.</li>
+          <li><strong>Avoid more fluids</strong> when the patient is already volume-replete.</li>
+          <li><strong>Avoid stents</strong> when there is no obstruction.</li>
+          <li><strong>Reserve RRT</strong> for specific indications, not as first-line for ACS.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card amber" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about AKI in trauma patients test whether you can <strong>integrate physical exam, bladder pressure, and imaging</strong> to identify ACS. The key is to measure bladder pressure when the abdomen is distended and oliguria is present. Decompression is the treatment; more fluids, stents, and dialysis are not.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Bladder pressure > 20 + organ dysfunction = ACS."</strong></li>
+        <li><strong>"Distended abdomen + oliguria = measure bladder pressure."</strong></li>
+        <li><strong>"ACS = decompress, don't dilate."</strong> Fluids worsen it.</li>
+        <li><strong>"Normal kidneys on US = no stents."</strong></li>
+        <li><strong>"Bland sediment = hemodynamic cause."</strong></li>
+        <li><strong>"Treat the cause, not the creatinine."</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Abdominal compartment syndrome (ACS)</strong> is defined by sustained intra-abdominal pressure <strong>&gt; 20 mm Hg</strong> with <strong>new organ dysfunction</strong>. In this trauma patient with 15 L of crystalloid resuscitation, a distended abdomen, oliguria, and a <strong>bladder pressure of 24 mm Hg</strong>, ACS is the cause of AKI. The correct next step is <strong>abdominal decompression</strong> (nasogastric/rectal tubes, paracentesis, and if needed, laparotomy). More fluids, ureteral stents, or RRT are not indicated.</p>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A trauma patient with 15 L crystalloid resuscitation develops oliguria, a distended abdomen, and a bladder pressure of 24 mm Hg. What is the diagnosis?',
+    opts: [
+      { text: 'Abdominal compartment syndrome', correct: true, explain: 'Bladder pressure >20 mm Hg with new organ dysfunction (oliguria, AKI) defines ACS.' },
+      { text: 'Acute tubular necrosis', correct: false, explain: 'ATN would not explain the distended abdomen and elevated bladder pressure.' },
+      { text: 'Obstructive uropathy', correct: false, explain: 'Ultrasound shows no hydronephrosis.' }
+    ]
+  },
+  {
+    prompt: '2. What is the appropriate next step in management for this patient?',
+    opts: [
+      { text: 'Abdominal decompression', correct: true, explain: 'Decompression (NG/rectal tubes, paracentesis, laparotomy) is the treatment for ACS.' },
+      { text: 'Fluid resuscitation with normal saline', correct: false, explain: 'The patient is already volume-replete; more fluids worsen IAP.' },
+      { text: 'Bilateral ureteral stents', correct: false, explain: 'No obstruction is present on ultrasound.' }
+    ]
+  },
+  {
+    prompt: '3. What bladder pressure threshold, when associated with organ dysfunction, defines abdominal compartment syndrome?',
+    opts: [
+      { text: '> 20 mm Hg', correct: true, explain: 'ACS is defined as IAP >20 mm Hg with new organ dysfunction.' },
+      { text: '> 10 mm Hg', correct: false, explain: 'This is intra-abdominal hypertension but not necessarily ACS.' },
+      { text: '> 30 mm Hg', correct: false, explain: 'This is severe but the threshold is >20.' }
+    ]
+  },
+  {
+    prompt: '4. Why does abdominal compartment syndrome cause oliguria?',
+    opts: [
+      { text: 'Renal venous compression and reduced renal perfusion', correct: true, explain: 'Elevated IAP compresses renal veins and the IVC, reducing renal blood flow and GFR.' },
+      { text: 'Direct glomerular injury', correct: false, explain: 'The injury is hemodynamic, not intrinsic.' },
+      { text: 'Ureteral obstruction', correct: false, explain: 'No obstruction is present on ultrasound.' }
+    ]
+  },
+  {
+    prompt: '5. Which finding rules out obstructive uropathy in this patient?',
+    opts: [
+      { text: 'Normal-sized kidneys without hydronephrosis on ultrasound', correct: true, explain: 'Hydronephrosis is absent, so obstruction is unlikely.' },
+      { text: 'Elevated creatinine', correct: false, explain: 'AKI can occur without obstruction.' },
+      { text: 'Oliguria', correct: false, explain: 'Oliguria can occur in both obstructive and non-obstructive AKI.' }
+    ]
+  },
+  {
+    prompt: '6. Why are ureteral stents not appropriate in this patient?',
+    opts: [
+      { text: 'There is no hydronephrosis on ultrasound', correct: true, explain: 'Without obstruction, stents have no benefit.' },
+      { text: 'Stents are contraindicated in trauma', correct: false, explain: 'They can be used when obstruction is present.' },
+      { text: 'Stents worsen AKI', correct: false, explain: 'Not the reason.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose fluid resuscitation?',
+    opts: [
+      { text: 'Assuming oliguria always means hypovolemia', correct: true, explain: 'The patient is volume-replete (CVP 18, 15 L fluids); more fluids worsen ACS.' },
+      { text: 'Noticing the elevated bladder pressure', correct: false, explain: 'Recognizing the elevated bladder pressure points toward decompression.' },
+      { text: 'Checking the urinalysis', correct: false, explain: 'A bland UA supports a hemodynamic cause like ACS.' }
+    ]
+  },
+  {
+    prompt: '8. What is the definitive treatment for ACS when medical decompression fails?',
+    opts: [
+      { text: 'Laparotomy with temporary abdominal closure', correct: true, explain: 'Surgical decompression is required if medical measures fail.' },
+      { text: 'More aggressive fluid resuscitation', correct: false, explain: 'This worsens ACS.' },
+      { text: 'Renal replacement therapy', correct: false, explain: 'RRT does not treat the underlying ACS.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

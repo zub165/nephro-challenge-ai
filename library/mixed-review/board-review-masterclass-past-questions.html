@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board Review Masterclass — Past Questions</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Master Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#7c3aed; --accent2:#2563eb; --accent3:#dc2626; --accent4:#ca8a04; --accent5:#059669;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* MAIN TABS */
+  .tabs{display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;}
+  .tab{background:#fff; border:1.5px solid transparent; padding:10px 18px;
+    border-radius:10px; font-size:.85rem; font-weight:700; cursor:pointer;
+    transition:all .15s ease; color:var(--muted); font-family:inherit;}
+  .tab:hover{border-color:#cbd5e1;}
+  .tab.opt1.active{background:#f5f3ff; border-color:var(--accent); color:#5b21b6;}
+  .tab.opt2.active{background:#eff6ff; border-color:var(--accent2); color:#1e40af;}
+  .tab.opt3.active{background:#fef2f2; border-color:var(--accent3); color:#991b1b;}
+  .tab.opt4.active{background:#fef9c3; border-color:var(--accent4); color:#713f12;}
+  .tab.opt5.active{background:#ecfdf5; border-color:var(--accent5); color:#065f46;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--line);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-float.highlight-opt1{border-color:var(--accent);}
+  .info-float.highlight-opt2{border-color:var(--accent2);}
+  .info-float.highlight-opt3{border-color:var(--accent3);}
+  .info-float.highlight-opt4{border-color:var(--accent4);}
+  .info-float.highlight-opt5{border-color:var(--accent5);}
+  
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#f5f3ff; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+
+  .info-float.highlight-opt2 .info-header{background:#eff6ff;}
+  .info-float.highlight-opt3 .info-header{background:#fee2e2;}
+  .info-float.highlight-opt4 .info-header{background:#fef9c3;}
+  .info-float.highlight-opt5 .info-header{background:#ecfdf5;}
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .unified-panel.opt1 .inner-tab.active {background:var(--accent); color:#fff;}
+  .unified-panel.opt2 .inner-tab.active {background:var(--accent2); color:#fff;}
+  .unified-panel.opt3 .inner-tab.active {background:var(--accent3); color:#fff;}
+  .unified-panel.opt4 .inner-tab.active {background:var(--accent4); color:#fff;}
+  .unified-panel.opt5 .inner-tab.active {background:var(--accent5); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#a855f7); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(124,58,237,.3); display:flex; gap:16px; align-items:center;
+    transition:background .3s ease;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+
+  /* ANIMATIONS */
+  @keyframes flowDash{0%{stroke-dashoffset:0;}100%{stroke-dashoffset:-30;}}
+  .flow-anim{stroke-dasharray:8 6; animation:flowDash 1.4s linear infinite;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Board Review Masterclass — Past Questions</h1>
+      <p>Interactive case studies with Unified Teaching Tabs</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2 id="caseTitle">Question 5: IgG4-Related Systemic Disease</h2>
+      <p id="caseDetails">A 50-year-old man with abdominal pain, AKI, acute pancreatitis, multiple renal mass lesions, and kidney biopsy showing extensive plasma cell infiltrate.</p>
+    </div>
+    <div class="labs" id="caseLabs">
+      <span class="lab-chip abn">C3 65</span>
+      <span class="lab-chip abn">C4 15</span>
+      <span class="lab-chip">ANA 1:40</span>
+      <span class="lab-chip abn">10% Eosinophilia</span>
+    </div>
+  </div>
+
+  <!-- MAIN TABS -->
+  <div class="tabs">
+    <button class="tab opt1" id="tabOpt1" onclick="setMode('opt1')">Q1: Calcium Oxalate</button>
+    <button class="tab opt2" id="tabOpt2" onclick="setMode('opt2')">Q2: Kidney Donation</button>
+    <button class="tab opt3" id="tabOpt3" onclick="setMode('opt3')">Q3: MCQ Strategy</button>
+    <button class="tab opt4" id="tabOpt4" onclick="setMode('opt4')">Q4: ACE in Pregnancy</button>
+    <button class="tab opt5 active" id="tabOpt5" onclick="setMode('opt5')">Q5: IgG4 Disease</button>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="35" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0f172a">
+        IgG4-Related Systemic Disease
+      </text>
+      <text id="svg-subtitle" x="600" y="60" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">
+        A systemic fibroinflammatory condition with plasma cell infiltrates
+      </text>
+
+      <!-- DIAGRAM 1 (Q1) -->
+      <g id="diagram-opt1" style="display:none">
+        <rect x="100" y="150" width="160" height="100" rx="12" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+        <text x="180" y="195" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#0f172a">Roux-en-Y</text>
+        <text x="180" y="215" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Gastric Bypass</text>
+        <line x1="260" y1="200" x2="360" y2="200" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="370" y="140" width="180" height="120" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="460" y="180" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">Fat Malabsorption</text>
+        <text x="460" y="205" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Calcium binds fat</text>
+        <text x="460" y="225" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">(Saponification)</text>
+        <line x1="550" y1="200" x2="650" y2="200" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="660" y="150" width="160" height="100" rx="12" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+        <text x="740" y="190" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#713f12">Free Oxalate</text>
+        <text x="740" y="215" text-anchor="middle" font-family="Arial" font-size="14" fill="#ca8a04">Absorbed in gut</text>
+        <line x1="820" y1="200" x2="920" y2="200" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="930" y="140" width="160" height="120" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="1010" y="180" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#5b21b6">Hyperoxaluria</text>
+        <text x="1010" y="205" text-anchor="middle" font-family="Arial" font-size="14" fill="#7c3aed">CaOx Crystals</text>
+        <text x="1010" y="225" text-anchor="middle" font-family="Arial" font-size="14" fill="#7c3aed">AKI</text>
+        <text x="600" y="350" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#0f172a">Gout history is a distractor. The mechanism is malabsorption.</text>
+      </g>
+
+      <!-- DIAGRAM 2 (Q2) -->
+      <g id="diagram-opt2" style="display:none">
+        <rect x="150" y="150" width="200" height="120" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="250" y="190" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#1e40af">Kidney Donor</text>
+        <text x="250" y="215" text-anchor="middle" font-family="Arial" font-size="14" fill="#2563eb">1 Kidney Remaining</text>
+        <text x="250" y="235" text-anchor="middle" font-family="Arial" font-size="14" fill="#2563eb">(Reduced Reserve)</text>
+        <line x1="350" y1="210" x2="450" y2="210" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="460" y="150" width="200" height="120" rx="12" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+        <text x="560" y="190" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#713f12">Pregnancy</text>
+        <text x="560" y="215" text-anchor="middle" font-family="Arial" font-size="14" fill="#ca8a04">Stress Test on Kidney</text>
+        <text x="560" y="235" text-anchor="middle" font-family="Arial" font-size="14" fill="#ca8a04">(Increased GFR Demand)</text>
+        <line x1="660" y1="210" x2="760" y2="210" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="770" y="140" width="200" height="140" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="870" y="180" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">Increased Risk</text>
+        <text x="870" y="205" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Preeclampsia</text>
+        <text x="870" y="225" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Preterm Birth</text>
+        <text x="870" y="245" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Low Birth Weight</text>
+        <text x="600" y="350" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#0f172a">Trap: Normal baseline kidney function does NOT erase the risk.</text>
+      </g>
+
+      <!-- DIAGRAM 3 (Q3) -->
+      <g id="diagram-opt3" style="display:none">
+        <rect x="100" y="120" width="220" height="80" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="210" y="155" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#5b21b6">1. Read Last Line</text>
+        <text x="210" y="175" text-anchor="middle" font-family="Arial" font-size="14" fill="#7c3aed">"What is the question asking?"</text>
+        <line x1="320" y1="160" x2="420" y2="160" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="430" y="120" width="220" height="80" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="540" y="155" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#1e40af">2. Skim Answers</text>
+        <text x="540" y="175" text-anchor="middle" font-family="Arial" font-size="14" fill="#2563eb">Understand the format</text>
+        <line x1="650" y1="160" x2="750" y2="160" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="760" y="120" width="220" height="80" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="870" y="155" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">3. Read Full Stem</text>
+        <text x="870" y="175" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Highlight anchor clues</text>
+        <rect x="760" y="250" width="220" height="80" rx="12" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+        <text x="870" y="285" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#713f12">4. Predict Answer</text>
+        <text x="870" y="305" text-anchor="middle" font-family="Arial" font-size="14" fill="#ca8a04">Cover the options</text>
+        <line x1="870" y1="200" x2="870" y2="240" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <line x1="760" y1="290" x2="660" y2="290" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="430" y="250" width="220" height="80" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="540" y="285" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#166534">5. Eliminate &amp; Choose</text>
+        <text x="540" y="305" text-anchor="middle" font-family="Arial" font-size="14" fill="#16a34a">Pick the BEST fit</text>
+        <text x="600" y="400" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#0f172a">Do NOT read answers first in detail.</text>
+      </g>
+
+      <!-- DIAGRAM 4 (Q4) -->
+      <g id="diagram-opt4" style="display:none">
+        <rect x="150" y="120" width="400" height="200" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="350" y="155" text-anchor="middle" font-family="Arial" font-size="22" font-weight="800" fill="#991b1b">Pregnancy</text>
+        <circle cx="250" cy="230" r="30" fill="#fca5a5" />
+        <path d="M 230 230 Q 250 210 270 230 Q 250 250 230 230" fill="none" stroke="#991b1b" stroke-width="2"/>
+        <rect x="350" y="205" width="80" height="40" rx="20" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="390" y="230" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#dc2626">ACEi</text>
+        <line x1="340" y1="195" x2="440" y2="255" stroke="#dc2626" stroke-width="6"/>
+        <line x1="440" y1="195" x2="340" y2="255" stroke="#dc2626" stroke-width="6"/>
+        <text x="350" y="290" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#dc2626">Fetotoxicity</text>
+        <text x="350" y="310" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">(Renal failure, oligohydramnios)</text>
+        <rect x="650" y="120" width="400" height="200" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+        <text x="850" y="155" text-anchor="middle" font-family="Arial" font-size="22" font-weight="800" fill="#166534">Breastfeeding</text>
+        <circle cx="750" cy="230" r="25" fill="#86efac" />
+        <path d="M 740 230 Q 750 220 760 230 Q 750 240 740 230" fill="none" stroke="#166534" stroke-width="2"/>
+        <rect x="850" y="205" width="80" height="40" rx="20" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="890" y="230" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#16a34a">ACEi</text>
+        <path d="M 830 225 L 845 240 L 865 210" fill="none" stroke="#16a34a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="850" y="290" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#16a34a">Safe</text>
+        <text x="850" y="310" text-anchor="middle" font-family="Arial" font-size="14" fill="#16a34a">(Minimal breast milk transfer)</text>
+        <text x="600" y="400" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#0f172a">Trap: The contraindication is only for the fetus, not the nursing infant.</text>
+      </g>
+
+      <!-- DIAGRAM 5 (Q5: IgG4) -->
+      <g id="diagram-opt5">
+        <!-- Autoimmune Pancreatitis -->
+        <rect x="100" y="150" width="280" height="160" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="240" y="185" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Autoimmune Pancreatitis</text>
+        <text x="240" y="215" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Abdominal pain</text>
+        <text x="240" y="235" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">"Sausage-shaped" pancreas</text>
+        
+        <!-- Plasma Cells -->
+        <rect x="450" y="150" width="300" height="160" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="3"/>
+        <text x="600" y="185" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#065f46">Plasma Cell Infiltrate</text>
+        <circle cx="520" cy="230" r="15" fill="#a7f3d0" stroke="#059669" stroke-width="2"/>
+        <circle cx="560" cy="240" r="15" fill="#a7f3d0" stroke="#059669" stroke-width="2"/>
+        <circle cx="600" cy="220" r="15" fill="#a7f3d0" stroke="#059669" stroke-width="2"/>
+        <circle cx="640" cy="245" r="15" fill="#a7f3d0" stroke="#059669" stroke-width="2"/>
+        <circle cx="680" cy="225" r="15" fill="#a7f3d0" stroke="#059669" stroke-width="2"/>
+        <text x="600" y="290" text-anchor="middle" font-family="Arial" font-size="14" fill="#065f46">Storiform (cartwheel) fibrosis</text>
+
+        <!-- Connecting Arrows -->
+        <line x1="380" y1="230" x2="440" y2="230" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <line x1="750" y1="230" x2="810" y2="230" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+
+        <!-- Kidney Mass / Labs -->
+        <rect x="820" y="150" width="280" height="160" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+        <text x="960" y="185" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e40af">Renal Mass Lesions</text>
+        <text x="960" y="215" text-anchor="middle" font-family="Arial" font-size="14" fill="#2563eb">AKI (Tubulointerstitial Nephritis)</text>
+        <text x="960" y="235" text-anchor="middle" font-family="Arial" font-size="14" fill="#2563eb">Low C3 / C4 (Classical Pathway)</text>
+        <text x="960" y="255" text-anchor="middle" font-family="Arial" font-size="14" fill="#2563eb">Eosinophilia / Low-grade ANA</text>
+
+        <!-- Bottom Summary -->
+        <rect x="200" y="380" width="800" height="80" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+        <text x="600" y="415" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#0f172a">Diagnosis: IgG4-Related Systemic Disease</text>
+        <text x="600" y="440" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Multi-organ involvement + Plasma cell infiltrate + Low Complement</text>
+      </g>
+
+      <!-- DYNAMIC BANNER -->
+      <g transform="translate(600, 730)">
+        <rect id="banner-bg" x="-520" y="-30" width="1040" height="60" rx="14" fill="#059669" opacity="0.95"/>
+        <text id="banner-text-1" x="0" y="-4" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#fff">
+          IgG4-Related Systemic Disease
+        </text>
+        <text id="banner-text-2" x="0" y="18" text-anchor="middle" font-family="Arial" font-size="12" fill="#d1fae5">
+          A fibroinflammatory condition mimicking tumors and vasculitis
+        </text>
+      </g>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float highlight-opt5" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Disease Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Key Feature</span><span class="v" id="iVal1">Plasma Cell Infiltrate</span></div>
+        <div class="row"><span class="k">Biopsy</span><span class="v" id="iVal2">Storiform Fibrosis</span></div>
+        <div class="row"><span class="k">Labs</span><span class="v" id="iVal3">Low C3/C4 + Eosinophilia</span></div>
+        <div class="row"><span class="k">Organs</span><span class="v" id="iVal4">Pancreas, Kidney, Biliary</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel opt5" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">🧬 <span id="innerTabLabel1">Mechanism</span></button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🎯 <span id="innerTabLabel2">Board Focus</span></button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🧠 <span id="innerTabLabel3">Memory Hook</span></button>
+    </div>
+    
+    <div class="inner-content active" id="tab1">
+      <p class="tagline" id="panel1-tagline">Pathophysiology of IgG4-RD</p>
+      <ul id="panel1-list"></ul>
+    </div>
+    
+    <div class="inner-content" id="tab2">
+      <p class="tagline" id="panel2-tagline">What the board is actually testing</p>
+      <ul id="panel2-list"></ul>
+    </div>
+    
+    <div class="inner-content" id="tab3">
+      <p class="tagline" id="panel3-tagline">How to remember this</p>
+      <ul id="panel3-list"></ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon" id="alertIcon">💡</div>
+    <div>
+      <h3 id="alertTitle">Key Teaching Point</h3>
+      <p id="alertText">IgG4-related disease is a systemic fibroinflammatory condition characterized by <strong>plasma cell infiltrates</strong> (storiform pattern) that form mass lesions. It often involves the pancreas and kidneys, and uniquely <strong>activates the classical complement pathway</strong> (causing low C3/C4) with associated eosinophilia.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   DATA INJECTION
+   ============================================================ */
+const modes = {
+  opt1: {
+    panelClass: 'highlight-opt1',
+    title: 'Mechanism Summary',
+    val1: 'Roux-en-Y Bypass', val2: 'Fat Malabsorption',
+    val3: 'Free Oxalate Absorption', val4: 'Calcium Oxalate Crystals',
+    activeTab: 'tabOpt1',
+    diagramId: 'diagram-opt1',
+    svgTitle: 'Enteric Hyperoxaluria Mechanism',
+    svgSubtitle: 'Roux-en-Y → Fat Malabsorption → Free Oxalate → Kidney Injury',
+    bannerBg: '#7c3aed',
+    bannerText1: 'Enteric Hyperoxaluria', bannerText2: 'Bypass the fat, dump the oxalate',
+    caseTitle: 'Question 1: Calcium Oxalate Crystals',
+    caseDetails: 'A 49-year-old man with morbid obesity undergoes Roux-en-Y gastric bypass. 4.5 weeks later, he presents with weakness and AKI (Cr 3.7). Urine sediment shows crystals.',
+    caseLabs: '<span class="lab-chip abn">Cr 3.7 mg/dL</span><span class="lab-chip abn">Roux-en-Y</span><span class="lab-chip">Crystals</span>',
+    panel1Title: 'Mechanism', panel1Tagline: 'What is happening?',
+    panel1List: ['Roux-en-Y causes fat malabsorption.', 'Calcium binds to fat instead of oxalate.', 'Free oxalate is absorbed in the gut.', 'Hyperoxaluria leads to crystal formation.'],
+    panel2Title: 'Board Focus', panel2Tagline: 'The hidden test',
+    panel2List: ['Can you connect a surgery to a specific renal pathology?', 'Do you know the mechanism of enteric hyperoxaluria?', 'Can you ignore the "gout" distractor?', 'Do you know the crystal shape (envelope/dumbbell)?'],
+    panel3Title: 'Memory Hook', panel3Tagline: 'The mnemonic',
+    panel3List: ['<strong>“Bypass the fat, dump the oxalate.”</strong>', 'Fat malabsorption → Calcium saponified → Oxalate absorbed.', 'Gout history = distractor.', 'Calcium oxalate = envelope shape.'],
+    alertIcon: '💡', alertTitle: 'Key Teaching Point',
+    alertText: 'Post-Roux-en-Y + AKI + urine crystals = <strong>enteric hyperoxaluria → calcium oxalate nephropathy</strong>. The mechanism is fat malabsorption, not gout.',
+    quiz: [
+      {
+        prompt: '1. Which crystal is associated with Roux-en-Y gastric bypass?',
+        opts: [
+          { text: 'Uric acid', correct: false, explain: 'Uric acid crystals are associated with gout, not Roux-en-Y bypass.' },
+          { text: 'Calcium oxalate', correct: true, explain: 'Roux-en-Y causes fat malabsorption, leading to enteric hyperoxaluria and calcium oxalate crystals.' },
+          { text: 'Cystine', correct: false, explain: 'Cystine crystals are associated with cystinuria.' }
+        ]
+      },
+      {
+        prompt: '2. What is the mechanism of hyperoxaluria after Roux-en-Y?',
+        opts: [
+          { text: 'Increased oxalate intake', correct: false, explain: 'The issue is increased absorption, not intake.' },
+          { text: 'Fat malabsorption', correct: true, explain: 'Fat malabsorption causes calcium to bind fat, leaving free oxalate to be absorbed.' },
+          { text: 'Decreased renal excretion', correct: false, explain: 'The kidneys are excreting the oxalate, but the load is too high.' }
+        ]
+      }
+    ]
+  },
+  opt2: {
+    panelClass: 'highlight-opt2',
+    title: 'Risk Summary',
+    val1: 'Reduced Renal Reserve', val2: 'Pregnancy Stress',
+    val3: 'Preeclampsia Risk', val4: 'Adverse Fetal Outcomes',
+    activeTab: 'tabOpt2',
+    diagramId: 'diagram-opt2',
+    svgTitle: 'Kidney Donation & Pregnancy',
+    svgSubtitle: 'Reduced reserve + pregnancy stress → Increased risk of preeclampsia',
+    bannerBg: '#2563eb',
+    bannerText1: 'Kidney Donation & Pregnancy', bannerText2: 'Donate a kidney — pay during pregnancy',
+    caseTitle: 'Question 2: Kidney Donation & Pregnancy',
+    caseDetails: 'Which statement is TRUE about women who donate a kidney before becoming pregnant?',
+    caseLabs: '<span class="lab-chip abn">Kidney Donor</span><span class="lab-chip abn">Pregnancy</span><span class="lab-chip">Preeclampsia Risk</span>',
+    panel1Title: 'Mechanism', panel1Tagline: 'What is happening?',
+    panel1List: ['Kidney donation reduces renal reserve.', 'Pregnancy is a natural stress test on the kidney.', 'Reduced reserve → higher risk of preeclampsia.', 'Risk occurs DURING pregnancy, not just postpartum.'],
+    panel2Title: 'Board Focus', panel2Tagline: 'The hidden test',
+    panel2List: ['Temporal distinction: During vs. After pregnancy.', 'Does normal baseline function eliminate the risk? (No).', 'Can you differentiate fetal vs. maternal outcomes?', 'Is the risk long-term progression or acute pregnancy complications?'],
+    panel3Title: 'Memory Hook', panel3Tagline: 'The mnemonic',
+    panel3List: ['<strong>“Donate a kidney — pregnancy is riskier.”</strong>', 'One kidney + pregnancy = more preeclampsia risk.', 'Normal baseline function does NOT equal normal pregnancy risk.', 'Risk is DURING pregnancy, not long-term progression.'],
+    alertIcon: '💡', alertTitle: 'Key Teaching Point',
+    alertText: 'Kidney donors have an <strong>increased risk of preeclampsia and adverse fetal outcomes during pregnancy</strong>, even with normal kidney function and no proteinuria.',
+    quiz: [
+      {
+        prompt: '1. What is the main risk for a woman who donated a kidney before pregnancy?',
+        opts: [
+          { text: 'Progression of kidney disease postpartum', correct: false, explain: 'Long-term progression is not the main documented risk in donors with normal baseline function.' },
+          { text: 'Adverse fetal outcomes during pregnancy', correct: true, explain: 'Donors have an increased risk of preeclampsia, preterm birth, and low birth weight.' },
+          { text: 'No increased risk if baseline function is normal', correct: false, explain: 'Normal baseline function does NOT erase the increased pregnancy risk.' }
+        ]
+      },
+      {
+        prompt: '2. Which of the following is TRUE regarding the timing of risk?',
+        opts: [
+          { text: 'Risk is primarily postpartum', correct: false, explain: 'The risk is during pregnancy.' },
+          { text: 'Risk is during pregnancy', correct: true, explain: 'Preeclampsia and fetal complications occur during pregnancy.' },
+          { text: 'Risk is lifelong', correct: false, explain: 'The specific risk being tested is during pregnancy.' }
+        ]
+      }
+    ]
+  },
+  opt3: {
+    panelClass: 'highlight-opt3',
+    title: 'Strategy Summary',
+    val1: 'Read Last Line First', val2: 'Skim Answers Briefly',
+    val3: 'Predict Before Choosing', val4: 'Eliminate by Mechanism',
+    activeTab: 'tabOpt3',
+    diagramId: 'diagram-opt3',
+    svgTitle: 'How to Approach Board MCQs',
+    svgSubtitle: 'A repeatable method to avoid traps and find the best answer',
+    bannerBg: '#dc2626',
+    bannerText1: 'MCQ Strategy', bannerText2: 'Read the question, not the answers first',
+    caseTitle: 'Question 3: MCQ Strategy',
+    caseDetails: 'How should you approach a board-style multiple-choice question?',
+    caseLabs: '<span class="lab-chip abn">Strategy</span><span class="lab-chip">Anchoring</span><span class="lab-chip">Elimination</span>',
+    panel1Title: 'The Problem', panel1Tagline: 'Why answers-first fails',
+    panel1List: ['Reading answers first causes anchoring.', 'You may miss key clues in the stem.', 'You may pick a familiar distractor.', 'You waste time rereading.'],
+    panel2Title: 'Board Focus', panel2Tagline: 'The hidden test',
+    panel2List: ['Can you identify what the question is actually asking?', 'Can you separate true statements from the BEST statement?', 'Can you spot temporal traps (during vs. after)?', 'Can you resist the "sounds right" trap?'],
+    panel3Title: 'Memory Hook', panel3Tagline: 'The mnemonic',
+    panel3List: ['<strong>“Read the question, not the answers first.”</strong>', 'Last line → Skim answers → Full stem → Predict → Eliminate.', 'Ask: "Does this fit the whole story?"', 'Learn the one teaching point per question.'],
+    alertIcon: '💡', alertTitle: 'Key Teaching Point',
+    alertText: 'Do not read answers first in detail. Read the <strong>last line of the question</strong> first, skim the answers, then read the full stem and predict the answer before choosing.',
+    quiz: [
+      {
+        prompt: '1. What is the first step in the recommended MCQ strategy?',
+        opts: [
+          { text: 'Read the answer choices in detail', correct: false, explain: 'This causes anchoring.' },
+          { text: 'Read the last line of the question', correct: true, explain: 'The last line tells you what the question is actually asking.' },
+          { text: 'Read the full stem from the beginning', correct: false, explain: 'You should know what is being asked before reading the whole stem.' }
+        ]
+      },
+      {
+        prompt: '2. Why is reading the answers first a bad idea?',
+        opts: [
+          { text: 'It takes too much time', correct: false, explain: 'Time is a factor, but the main issue is bias.' },
+          { text: 'It causes anchoring and missed clues', correct: true, explain: 'Reading answers first can bias you toward a distractor and make you miss key stem clues.' },
+          { text: 'It is not allowed on the exam', correct: false, explain: 'There is no rule against it, but it is a poor strategy.' }
+        ]
+      }
+    ]
+  },
+  opt4: {
+    panelClass: 'highlight-opt4',
+    title: 'Safety Summary',
+    val1: 'Contraindicated', val2: 'Safe',
+    val3: 'Renal failure, oligohydramnios', val4: 'Blocks fetal RAAS',
+    activeTab: 'tabOpt4',
+    diagramId: 'diagram-opt4',
+    svgTitle: 'ACE Inhibitors: Pregnancy vs. Breastfeeding',
+    svgSubtitle: 'Contraindicated in pregnancy, but safe during breastfeeding',
+    bannerBg: '#ca8a04',
+    bannerText1: 'ACE Inhibitors', bannerText2: 'Avoid in utero, acceptable in breast milk',
+    caseTitle: 'Question 4: ACE Inhibitors in Pregnancy',
+    caseDetails: 'Which statement is TRUE about the use of ACE inhibitors during pregnancy and breastfeeding?',
+    caseLabs: '<span class="lab-chip abn">Pregnancy</span><span class="lab-chip abn">Breastfeeding</span><span class="lab-chip">ACE Inhibitors</span>',
+    panel1Title: 'Mechanism', panel1Tagline: 'Why the difference?',
+    panel1List: ['Fetal kidneys rely on angiotensin II for perfusion.', 'ACE inhibitors block this, causing fetal renal failure.', 'Oligohydramnios and skull hypoplasia can occur.', 'Breast milk transfer is minimal; infant kidneys are mature.'],
+    panel2Title: 'Board Focus', panel2Tagline: 'The hidden test',
+    panel2List: ['Do you know ACEi are contraindicated in ALL trimesters?', 'Do you know they are safe during breastfeeding?', 'Can you differentiate fetal toxicity from breast milk transfer?', 'Can you avoid the trap of "never use" postpartum?'],
+    panel3Title: 'Memory Hook', panel3Tagline: 'The mnemonic',
+    panel3List: ['<strong>“ACE = Avoid in utero, Acceptable in breast.”</strong>', 'Fetal kidneys need it, baby kidneys don\'t.', 'Contraindicated in pregnancy, safe postpartum.', 'Labetalol, nifedipine, and methyldopa are safer choices for pregnancy.'],
+    alertIcon: '💡', alertTitle: 'Key Teaching Point',
+    alertText: 'ACE inhibitors are <strong>contraindicated in ALL trimesters of pregnancy</strong> due to fetal renal toxicity, but they are <strong>safe during breastfeeding</strong>.',
+    quiz: [
+      {
+        prompt: '1. When are ACE inhibitors contraindicated during pregnancy?',
+        opts: [
+          { text: 'Only in the 1st trimester', correct: false, explain: 'ACE inhibitors are contraindicated in all trimesters.' },
+          { text: 'Only in the 2nd and 3rd trimesters', correct: false, explain: 'While the risk is highest in 2nd/3rd, they are avoided in all trimesters.' },
+          { text: 'In all trimesters', correct: true, explain: 'ACE inhibitors are fetotoxic and contraindicated throughout pregnancy.' }
+        ]
+      },
+      {
+        prompt: '2. What is the primary fetal risk of ACE inhibitor use during pregnancy?',
+        opts: [
+          { text: 'Neural tube defects', correct: false, explain: 'This is associated with other drugs (e.g., valproate).' },
+          { text: 'Renal failure and oligohydramnios', correct: true, explain: 'ACE inhibitors cause fetal renal failure, leading to decreased urine output and oligohydramnios.' },
+          { text: 'Congenital heart block', correct: false, explain: 'This is associated with maternal lupus/anti-Ro antibodies.' }
+        ]
+      }
+    ]
+  },
+  opt5: {
+    panelClass: 'highlight-opt5',
+    title: 'Disease Summary',
+    val1: 'Plasma Cell Infiltrate', val2: 'Storiform Fibrosis',
+    val3: 'Low C3/C4 + Eosinophilia', val4: 'Pancreas, Kidney, Biliary',
+    activeTab: 'tabOpt5',
+    diagramId: 'diagram-opt5',
+    svgTitle: 'IgG4-Related Systemic Disease',
+    svgSubtitle: 'A systemic fibroinflammatory condition with plasma cell infiltrates',
+    bannerBg: '#059669',
+    bannerText1: 'IgG4-Related Systemic Disease', bannerText2: 'A fibroinflammatory condition mimicking tumors and vasculitis',
+    caseTitle: 'Question 5: IgG4-Related Systemic Disease',
+    caseDetails: 'A 50-year-old man with abdominal pain, AKI, acute pancreatitis, multiple renal mass lesions, and kidney biopsy showing extensive plasma cell infiltrate.',
+    caseLabs: '<span class="lab-chip abn">C3 65</span><span class="lab-chip abn">C4 15</span><span class="lab-chip">ANA 1:40</span><span class="lab-chip abn">10% Eosinophilia</span>',
+    panel1Title: 'Mechanism', panel1Tagline: 'Pathophysiology of IgG4-RD',
+    panel1List: [
+      'Systemic fibroinflammatory condition.',
+      'Characterized by IgG4+ plasma cell infiltrate.',
+      'Produces expansile, destructive lesions (pseudotumors).',
+      'Can affect pancreas (AIP), kidneys, salivary glands, etc.'
+    ],
+    panel2Title: 'Board Focus', panel2Tagline: 'The hidden test',
+    panel2List: [
+      'Can you distinguish IgG4-RD from multiple myeloma? (Myeloma does not activate complement or cause storiform fibrosis).',
+      'Do you know IgG4-RD uniquely activates the classical complement pathway (low C3/C4)?',
+      'Can you recognize the association with autoimmune pancreatitis?',
+      'Can you distinguish it from Sarcoidosis or SLE?'
+    ],
+    panel3Title: 'Memory Hook', panel3Tagline: 'The mnemonic',
+    panel3List: [
+      '<strong>“IgG4 = Plasma cells + Low C3/C4 + Eosinophilia.”</strong>',
+      'Think "4" organs: Pancreas, Kidney, Biliary tree, Salivary glands.',
+      'Storiform (cartwheel) fibrosis on biopsy.',
+      'Mimics tumors but is an autoimmune fibroinflammatory process.'
+    ],
+    alertIcon: '💡', alertTitle: 'Key Teaching Point',
+    alertText: 'IgG4-related disease is a systemic fibroinflammatory condition characterized by <strong>plasma cell infiltrates</strong> (storiform pattern) that form mass lesions. It often involves the pancreas and kidneys, and uniquely <strong>activates the classical complement pathway</strong> (causing low C3/C4) with associated eosinophilia.',
+    quiz: [
+      {
+        prompt: '1. A 50-year-old man presents with acute pancreatitis and multiple renal mass lesions. Biopsy shows extensive plasma cell infiltrate and storiform fibrosis. What is the most likely diagnosis?',
+        opts: [
+          { text: 'Sarcoidosis', correct: false, explain: 'Sarcoidosis causes non-caseating granulomas, not storiform fibrosis or extensive plasma cell infiltrates.' },
+          { text: 'Multiple Myeloma', correct: false, explain: 'Myeloma causes cast nephropathy or direct infiltration, but typically does not cause storiform fibrosis or activate complement.' },
+          { text: 'IgG4-related systemic disease', correct: true, explain: 'IgG4-RD is characterized by plasma cell infiltrates, storiform fibrosis, and multi-organ involvement (pancreas, kidneys).' }
+        ]
+      },
+      {
+        prompt: '2. Which complement abnormality is characteristic of IgG4-related disease?',
+        opts: [
+          { text: 'Elevated C3 and C4', correct: false, explain: 'IgG4-RD activates the classical pathway, leading to consumption and low levels.' },
+          { text: 'Low C3 and C4', correct: true, explain: 'IgG4-RD uniquely activates the classical complement pathway, resulting in low C3 and C4 levels.' },
+          { text: 'Normal C3 and C4', correct: false, explain: 'Complement levels are typically low in active IgG4-RD.' }
+        ]
+      },
+      {
+        prompt: '3. Which finding on kidney biopsy is most consistent with IgG4-related disease?',
+        opts: [
+          { text: 'Caseating granulomas', correct: false, explain: 'This is seen in tuberculosis.' },
+          { text: 'Storiform (cartwheel) fibrosis with plasma cells', correct: true, explain: 'The classic biopsy finding is a dense lymphoplasmacytic infiltrate with storiform fibrosis.' },
+          { text: 'Crescents in glomeruli', correct: false, explain: 'This is seen in rapidly progressive glomerulonephritis (e.g., ANCA vasculitis).' }
+        ]
+      },
+      {
+        prompt: '4. Which organ is most commonly involved in conjunction with the kidneys in IgG4-related disease?',
+        opts: [
+          { text: 'Heart', correct: false, explain: 'While possible, it is less common than pancreatic involvement.' },
+          { text: 'Pancreas', correct: true, explain: 'Autoimmune pancreatitis is frequently seen in conjunction with kidney disease in IgG4-RD.' },
+          { text: 'Lungs', correct: false, explain: 'Lung involvement can occur but is not the classic pairing tested.' }
+        ]
+      },
+      {
+        prompt: '5. A patient with suspected IgG4-related disease has a WBC of 8,500 with 10% eosinophilia. Does this support the diagnosis?',
+        opts: [
+          { text: 'Yes, eosinophilia is a recognized feature', correct: true, explain: 'Eosinophilia and low-grade ANA titers can be seen in IgG4-related systemic disease.' },
+          { text: 'No, eosinophilia rules out IgG4-RD', correct: false, explain: 'Eosinophilia is a known associated finding.' },
+          { text: 'Only if the patient also has asthma', correct: false, explain: 'While eosinophilia is seen in asthma, it is also a feature of IgG4-RD.' }
+        ]
+      }
+    ]
+  }
+};
+
+/* ============================================================
+   CORE LOGIC
+   ============================================================ */
+function setMode(mode) {
+  const d = modes[mode];
+  if(!d) return; 
+
+  // 1. Main Tabs
+  ['tabOpt1','tabOpt2','tabOpt3','tabOpt4','tabOpt5'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.classList.remove('active');
+  });
+  const activeTabEl = document.getElementById(d.activeTab);
+  if(activeTabEl) activeTabEl.classList.add('active');
+
+  // 2. Diagrams
+  ['diagram-opt1','diagram-opt2','diagram-opt3','diagram-opt4','diagram-opt5'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.style.display = 'none';
+  });
+  const activeDiagram = document.getElementById(d.diagramId);
+  if(activeDiagram) activeDiagram.style.display = 'block';
+
+  // 3. Case Strip
+  document.getElementById('caseTitle').textContent = d.caseTitle;
+  document.getElementById('caseDetails').textContent = d.caseDetails;
+  document.getElementById('caseLabs').innerHTML = d.caseLabs;
+
+  // 4. SVG Titles and Banner
+  document.getElementById('svg-title').textContent = d.svgTitle;
+  document.getElementById('svg-subtitle').textContent = d.svgSubtitle;
+  document.getElementById('banner-bg').setAttribute('fill', d.bannerBg);
+  document.getElementById('banner-text-1').textContent = d.bannerText1;
+  document.getElementById('banner-text-2').textContent = d.bannerText2;
+
+  // 5. Floating Info Panel
+  const panel = document.getElementById('infoPanel');
+  panel.className = 'info-float ' + d.panelClass + (panel.classList.contains('collapsed') ? ' collapsed' : '');
+  document.getElementById('infoTitle').textContent = d.title;
+  document.getElementById('iVal1').textContent = d.val1;
+  document.getElementById('iVal2').textContent = d.val2;
+  document.getElementById('iVal3').textContent = d.val3;
+  document.getElementById('iVal4').textContent = d.val4;
+
+  // 6. Unified Teaching Panel
+  const uPanel = document.getElementById('unifiedPanel');
+  uPanel.className = 'unified-panel ' + (mode === 'opt1' ? 'opt1' : mode === 'opt2' ? 'opt2' : mode === 'opt3' ? 'opt3' : mode === 'opt4' ? 'opt4' : 'opt5');
+  
+  document.getElementById('innerTabLabel1').textContent = d.panel1Title;
+  document.getElementById('innerTabLabel2').textContent = d.panel2Title;
+  document.getElementById('innerTabLabel3').textContent = d.panel3Title;
+
+  // Reset Inner Tabs
+  document.querySelectorAll('.inner-tab').forEach((t, i) => {
+    if(i === 0) t.classList.add('active');
+    else t.classList.remove('active');
+  });
+  document.querySelectorAll('.inner-content').forEach((c, i) => {
+    if(i === 0) c.classList.add('active');
+    else c.classList.remove('active');
+  });
+
+  // Fill Inner Tab Content
+  document.getElementById('panel1-tagline').textContent = d.panel1Tagline;
+  document.getElementById('panel1-list').innerHTML = d.panel1List.map(li => `<li>${li}</li>`).join('');
+
+  document.getElementById('panel2-tagline').textContent = d.panel2Tagline;
+  document.getElementById('panel2-list').innerHTML = d.panel2List.map(li => `<li>${li}</li>`).join('');
+
+  document.getElementById('panel3-tagline').textContent = d.panel3Tagline;
+  document.getElementById('panel3-list').innerHTML = d.panel3List.map(li => `<li>${li}</li>`).join('');
+
+  // 7. Alert Box
+  const alertBox = document.getElementById('alertBox');
+  let bgColor, bgHex;
+  if (mode === 'opt1') { bgColor = 'var(--accent)'; bgHex = '#a855f7'; }
+  else if (mode === 'opt2') { bgColor = 'var(--accent2)'; bgHex = '#3b82f6'; }
+  else if (mode === 'opt3') { bgColor = 'var(--accent3)'; bgHex = '#ef4444'; }
+  else if (mode === 'opt4') { bgColor = 'var(--accent4)'; bgHex = '#eab308'; }
+  else { bgColor = 'var(--accent5)'; bgHex = '#10b981'; }
+
+  alertBox.style.background = `linear-gradient(135deg, ${bgColor}, ${bgHex})`;
+  document.getElementById('alertIcon').textContent = d.alertIcon;
+  document.getElementById('alertTitle').textContent = d.alertTitle;
+  document.getElementById('alertText').innerHTML = d.alertText;
+
+  // 8. Render Quiz
+  renderQuiz(d.quiz);
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Render Quiz Dynamically
+function renderQuiz(quizData) {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  if (!quizData || quizData.length === 0) {
+    container.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">No quiz added for this section yet.</p>';
+    return;
+  }
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize the 5th tab
+setMode('opt5');
+</script>
+</body>
+</html>

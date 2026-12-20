@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuberous Sclerosis Complex — A Gift by Dr. Malik</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — copy as-is to every new case file
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#7c3aed; --accent2:#2563eb; --accent3:#dc2626; --accent4:#ca8a04;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1300px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* TABS */
+  .tabs{display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;}
+  .tab{background:#fff; border:1.5px solid transparent; padding:10px 18px;
+    border-radius:10px; font-size:.85rem; font-weight:700; cursor:pointer;
+    transition:all .15s ease; color:var(--muted); font-family:inherit;}
+  .tab:hover{border-color:#cbd5e1;}
+  .tab.opt1.active{background:#f5f3ff; border-color:var(--accent); color:#5b21b6;}
+  .tab.opt2.active{background:#eff6ff; border-color:var(--accent2); color:#1e40af;}
+  .tab.opt3.active{background:#fef2f2; border-color:var(--accent3); color:#991b1b;}
+  .tab.opt4.active{background:#fef9c3; border-color:var(--accent4); color:#713f12;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--line);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:260px;
+    max-width:calc(100% - 40px); transition:all .3s cubic-bezier(.4,0,.2,1);
+    overflow:hidden; z-index:10;}
+  .info-float.highlight-opt1{border-color:var(--accent);}
+  .info-float.highlight-opt2{border-color:var(--accent2);}
+  .info-float.highlight-opt3{border-color:var(--accent3);}
+  .info-float.highlight-opt4{border-color:var(--accent4);}
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:pointer; user-select:none;
+    background:#f5f3ff; transition:all .2s ease;}
+  .info-float.highlight-opt2 .info-header{background:#eff6ff;}
+  .info-float.highlight-opt3 .info-header{background:#fee2e2;}
+  .info-float.highlight-opt4 .info-header{background:#fef9c3;}
+  .info-header h4{margin:0; font-size:.82rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;}
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:all .3s cubic-bezier(.4,0,.2,1); overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding:0 14px;}
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* TEACHING PANELS */
+  .panels{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;}
+  @media(max-width:800px){.panels{grid-template-columns:1fr;}}
+  .panel{background:#fff; border-radius:14px; padding:18px 20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);}
+  .panel.two{border-top-color:#475569;}
+  .panel h3{margin:0 0 4px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .panel .tagline{font-size:.78rem; color:var(--muted); margin:0 0 12px;}
+  .panel ul{margin:0; padding-left:18px; font-size:.85rem; color:#334155; line-height:1.65;}
+  .panel ul li{margin-bottom:6px;}
+  .panel ul li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#a855f7); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(124,58,237,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+
+  /* ANIMATIONS */
+  @keyframes flowDash{0%{stroke-dashoffset:0;}100%{stroke-dashoffset:-30;}}
+  @keyframes pulse{0%,100%{opacity:1; transform:scale(1);}50%{opacity:.6; transform:scale(1.08);}}
+  .flow-anim{stroke-dasharray:8 6; animation:flowDash 1.4s linear infinite;}
+  .pulse-node{animation:pulse 1.8s ease-in-out infinite; transform-origin:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HEADER ============ -->
+  <header class="top">
+    <div>
+      <h1>Tuberous Sclerosis Complex (TSC)</h1>
+      <p>Board-Style Case Review: Renal Manifestations & Genetics</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- ============ CASE STRIP ============ -->
+  <div class="case-strip">
+    <div>
+      <h2>18-year-old man with gross hematuria and facial papules</h2>
+      <p>History of being a "slow learner". Imaging reveals cystic changes in both kidneys and a solid vascular mass in the right kidney. He has nontender, 1–3 mm papules on his face and neck.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip">BP Normal</span>
+      <span class="lab-chip">Cr 1.2 mg/dL</span>
+      <span class="lab-chip abn">UA: Uniform RBCs >100/hpf</span>
+    </div>
+  </div>
+
+  <!-- ============ TABS ============ -->
+  <div class="tabs">
+    <button class="tab opt1 active" id="tabOpt1" onclick="setMode('opt1')">Tuberous Sclerosis</button>
+    <button class="tab opt2" id="tabOpt2" onclick="setMode('opt2')">Von Hippel-Lindau</button>
+    <button class="tab opt3" id="tabOpt3" onclick="setMode('opt3')">ADPKD</button>
+    <button class="tab opt4" id="tabOpt4" onclick="setMode('opt4')">Renal Cell Carcinoma</button>
+  </div>
+
+  <!-- ============ DIAGRAM ============ -->
+  <section class="stage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="grad1" cx="50%" cy="50%" r="55%">
+          <stop offset="0%" stop-color="#f5f3ff"/><stop offset="100%" stop-color="#7c3aed"/>
+        </radialGradient>
+        <radialGradient id="grad2" cx="50%" cy="50%" r="55%">
+          <stop offset="0%" stop-color="#dbeafe"/><stop offset="100%" stop-color="#2563eb"/>
+        </radialGradient>
+        <radialGradient id="grad3" cx="50%" cy="50%" r="55%">
+          <stop offset="0%" stop-color="#fee2e2"/><stop offset="100%" stop-color="#dc2626"/>
+        </radialGradient>
+        <radialGradient id="grad4" cx="50%" cy="50%" r="55%">
+          <stop offset="0%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#ca8a04"/>
+        </radialGradient>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="500" y="35" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#0f172a">
+        Tuberous Sclerosis Complex (TSC)
+      </text>
+      <text id="svg-subtitle" x="500" y="58" text-anchor="middle" font-family="Arial" font-size="12" fill="#64748b">
+        Multi-system hamartomas: Angiofibromas, Cortical Tubers, and Renal Angiomyolipomas
+      </text>
+
+      <!-- DIAGRAM 1: TSC -->
+      <g id="diagram-opt1">
+        <!-- Kidney -->
+        <g transform="translate(300, 350)">
+          <path d="M -50 -100 C -150 -100, -150 100, -50 100 C 50 100, 100 0, -50 -100 Z" fill="#fecaca" stroke="#991b1b" stroke-width="4"/>
+          <path d="M -70 -20 Q -20 -50 30 -20 Q 60 30 10 60 Q -50 40 -70 -20 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/>
+          <circle cx="-30" cy="0" r="8" fill="#dc2626"/><circle cx="0" cy="15" r="6" fill="#dc2626"/><circle cx="-10" cy="-15" r="7" fill="#dc2626"/>
+          <text x="0" y="140" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#991b1b">Angiomyolipoma (AML)</text>
+          <text x="0" y="165" text-anchor="middle" font-family="Arial" font-size="14" fill="#854d0e">Blood vessels + Smooth muscle + Fat</text>
+        </g>
+        
+        <!-- Brain -->
+        <g transform="translate(900, 320)">
+          <path d="M -100 -80 Q 0 -150 100 -80 Q 150 20 50 80 L -50 80 Q -150 20 -100 -80 Z" fill="#e2e8f0" stroke="#475569" stroke-width="4"/>
+          <path d="M -50 -40 Q 0 -60 30 -20 Q -10 30 -50 -40 Z" fill="#94a3b8" stroke="#334155" stroke-width="3"/>
+          <text x="0" y="120" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#334155">Cortical Tubers</text>
+          <text x="0" y="145" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Seizures & Learning Disabilities</text>
+        </g>
+
+        <!-- Face -->
+        <g transform="translate(600, 480)">
+          <ellipse cx="0" cy="0" rx="70" ry="90" fill="#fce7f3" stroke="#db2777" stroke-width="4"/>
+          <circle cx="-30" cy="-10" r="6" fill="#dc2626"/><circle cx="30" cy="-10" r="6" fill="#dc2626"/>
+          <circle cx="-15" cy="15" r="6" fill="#dc2626"/><circle cx="15" cy="15" r="6" fill="#dc2626"/>
+          <circle cx="0" cy="-25" r="6" fill="#dc2626"/>
+          <text x="0" y="120" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#9d174d">Angiofibromas</text>
+          <text x="0" y="145" text-anchor="middle" font-family="Arial" font-size="14" fill="#db2777">Facial papules (adenoma sebaceum)</text>
+        </g>
+      </g>
+
+      <!-- DIAGRAM 2: VHL -->
+      <g id="diagram-opt2" style="display:none">
+        <g transform="translate(300, 350)">
+          <path d="M -50 -100 C -150 -100, -150 100, -50 100 C 50 100, 100 0, -50 -100 Z" fill="#fecaca" stroke="#991b1b" stroke-width="4"/>
+          <circle cx="-20" cy="0" r="40" fill="#fde047" stroke="#ca8a04" stroke-width="4"/>
+          <circle cx="-30" cy="-10" r="8" fill="#fff"/><circle cx="-10" cy="15" r="10" fill="#fff"/><circle cx="-15" cy="-20" r="6" fill="#fff"/>
+          <text x="0" y="140" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#854d0e">Clear Cell RCC</text>
+          <text x="0" y="165" text-anchor="middle" font-family="Arial" font-size="14" fill="#a16207">Renal Cell Carcinoma</text>
+        </g>
+        <g transform="translate(900, 320)">
+          <path d="M -100 -80 Q 0 -150 100 -80 Q 150 20 50 80 L -50 80 Q -150 20 -100 -80 Z" fill="#e2e8f0" stroke="#475569" stroke-width="4"/>
+          <circle cx="20" cy="-20" r="25" fill="#dc2626" stroke="#991b1b" stroke-width="3"/>
+          <text x="0" y="120" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#991b1b">Hemangioblastoma</text>
+          <text x="0" y="145" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Cerebellum</text>
+        </g>
+        <g transform="translate(600, 480)">
+          <ellipse cx="0" cy="0" rx="80" ry="40" fill="#fff" stroke="#475569" stroke-width="4"/>
+          <circle cx="0" cy="0" r="20" fill="#dc2626"/>
+          <text x="0" y="80" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#991b1b">Retinal Angioma</text>
+        </g>
+      </g>
+
+      <!-- DIAGRAM 3: ADPKD -->
+      <g id="diagram-opt3" style="display:none">
+        <g transform="translate(400, 350)">
+          <!-- Massive Cystic Kidney -->
+          <path d="M -80 -150 C -200 -150, -200 150, -80 150 C 80 150, 150 0, -80 -150 Z" fill="#fca5a5" stroke="#dc2626" stroke-width="5"/>
+          <circle cx="-80" cy="-80" r="25" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+          <circle cx="-40" cy="-20" r="35" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+          <circle cx="-90" cy="50" r="30" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+          <circle cx="-30" cy="90" r="20" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+          <circle cx="20" cy="10" r="15" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+          <text x="0" y="200" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#991b1b">Massive Bilateral Cysts</text>
+        </g>
+        <g transform="translate(800, 350)">
+          <!-- Blood Vessel with Berry Aneurysm -->
+          <path d="M -100 0 Q -50 -50 0 0 T 100 0" fill="none" stroke="#dc2626" stroke-width="15"/>
+          <circle cx="0" cy="-20" r="30" fill="#dc2626" stroke="#991b1b" stroke-width="4"/>
+          <text x="0" y="80" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#991b1b">Berry Aneurysm</text>
+          <text x="0" y="105" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Subarachnoid hemorrhage risk</text>
+        </g>
+      </g>
+
+      <!-- DIAGRAM 4: RCC -->
+      <g id="diagram-opt4" style="display:none">
+        <g transform="translate(400, 350)">
+          <path d="M -50 -100 C -150 -100, -150 100, -50 100 C 50 100, 100 0, -50 -100 Z" fill="#fecaca" stroke="#991b1b" stroke-width="4"/>
+          <circle cx="-20" cy="0" r="45" fill="#fcd34d" stroke="#b45309" stroke-width="4"/>
+          <circle cx="-30" cy="-10" r="8" fill="#fff"/><circle cx="-10" cy="15" r="10" fill="#fff"/><circle cx="-15" cy="-20" r="6" fill="#fff"/>
+          <text x="0" y="140" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#b45309">Renal Cell Carcinoma</text>
+        </g>
+        <g transform="translate(800, 350)">
+          <!-- Microscopic view -->
+          <circle cx="0" cy="0" r="100" fill="#f8fafc" stroke="#64748b" stroke-width="4"/>
+          <circle cx="-30" cy="-30" r="20" fill="#fcd34d"/><circle cx="20" cy="-10" r="25" fill="#fcd34d"/><circle cx="-10" cy="30" r="22" fill="#fcd34d"/>
+          <circle cx="-30" cy="-30" r="5" fill="#fff"/><circle cx="20" cy="-10" r="6" fill="#fff"/><circle cx="-10" cy="30" r="5" fill="#fff"/>
+          <text x="0" y="140" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#b45309">Clear Cell Histology</text>
+          <text x="0" y="165" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">"Optically clear" cytoplasm</text>
+        </g>
+      </g>
+
+      <!-- DYNAMIC BANNER -->
+      <g transform="translate(600, 730)">
+        <rect id="banner-bg" x="-520" y="-30" width="1040" height="60" rx="14" fill="#7c3aed" opacity="0.95"/>
+        <text id="banner-text-1" x="0" y="-4" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#fff">
+          TSC1 (Hamartin) / TSC2 (Tuberin) — Autosomal Dominant
+        </text>
+        <text id="banner-text-2" x="0" y="18" text-anchor="middle" font-family="Arial" font-size="12" fill="#ede9fe">
+          Multi-system benign tumors (hamartomas)
+        </text>
+      </g>
+    </svg>
+
+    <!-- FLOATING INFO PANEL -->
+    <div class="info-float highlight-opt1" id="infoPanel">
+      <div class="info-header" onclick="togglePanel()">
+        <h4 id="infoTitle">Tuberous Sclerosis</h4>
+        <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Gene</span><span class="v" id="iVal1">TSC1 or TSC2</span></div>
+        <div class="row"><span class="k">Protein</span><span class="v" id="iVal2">Hamartin / Tuberin</span></div>
+        <div class="row"><span class="k">Renal Lesion</span><span class="v" id="iVal3">Angiomyolipoma (AML)</span></div>
+        <div class="row"><span class="k">Skin Lesion</span><span class="v" id="iVal4">Angiofibromas</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TEACHING PANELS ============ -->
+  <div class="panels">
+    <div class="panel one">
+      <h3 id="panel1-title">The Classic Triad</h3>
+      <p class="tagline" id="panel1-tagline">What the Board is Testing</p>
+      <ul id="panel1-list">
+        <li><strong>Dermatologic:</strong> Facial angiofibromas (1–3 mm papules).</li>
+        <li><strong>Neurologic:</strong> Cortical tubers causing learning disabilities and seizures.</li>
+        <li><strong>Renal:</strong> Angiomyolipomas (AMLs) and renal cysts.</li>
+        <li><em>Note: Intellectual disability is common but not universal in TSC.</em></li>
+      </ul>
+    </div>
+    <div class="panel two">
+      <h3 id="panel2-title">Hematuria Localization</h3>
+      <p class="tagline" id="panel2-tagline">The RBC Rule</p>
+      <ul id="panel2-list">
+        <li><strong>Uniform RBCs:</strong> Structural/urologic source (e.g., bleeding tumor, stone). "U" for Uniform = "U" for Urologist.</li>
+        <li><strong>Dysmorphic RBCs:</strong> Glomerular source (e.g., IgA, Alport). "D" for Dysmorphic = "D" for Disease of the glomerulus.</li>
+        <li><em>The patient's uniform RBCs confirm a non-glomerular source: the bleeding AML.</em></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ ALERT ============ -->
+  <div class="alert" id="alertBox">
+    <div class="icon" id="alertIcon">⚠️</div>
+    <div>
+      <h3 id="alertTitle">Wunderlich Syndrome</h3>
+      <p id="alertText">A life-threatening retroperitoneal hemorrhage caused by spontaneous rupture of an angiomyolipoma. This is a surgical emergency!</p>
+    </div>
+  </div>
+
+  <!-- ============ QUIZ ============ -->
+  <section class="quiz">
+    <h3>✅ Quick Check — 5 Questions</h3>
+    <div class="quiz-grid">
+
+      <!-- Q1 -->
+      <div class="q">
+        <p>1. What is the most likely diagnosis for an 18-year-old with facial papules, learning disability, and a renal vascular mass?</p>
+        <div class="opts">
+          <button class="opt" onclick="answerWithFeedback(this, true, 'Correct', 'This is the classic triad of TSC.', '')">Tuberous Sclerosis</button>
+          <button class="opt" onclick="answerWithFeedback(this, false, 'Wrong', '', 'This is seen in VHL but does not explain the skin or brain findings.')">Von Hippel-Lindau</button>
+          <button class="opt" onclick="answerWithFeedback(this, false, 'Wrong', '', 'ADPKD presents with massive cysts, not a solid vascular mass with skin papules.')">ADPKD</button>
+        </div>
+        <div class="explain"></div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="q">
+        <p>2. What is the composition of the renal mass in Tuberous Sclerosis?</p>
+        <div class="opts">
+          <button class="opt" onclick="answerWithFeedback(this, false, 'Wrong', '', 'Clear cell RCC is the mass seen in VHL, not TSC.')">Clear cell carcinoma</button>
+          <button class="opt" onclick="answerWithFeedback(this, true, 'Correct', 'AMLs are made of blood vessels, smooth muscle, and fat.', '')">Angiomyolipoma (Blood, Muscle, Fat)</button>
+          <button class="opt" onclick="answerWithFeedback(this, false, 'Wrong', '', 'Transitional cell carcinoma occurs in the urothelium, not the parenchyma.')">Transitional cell carcinoma</button>
+        </div>
+        <div class="explain"></div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q">
+        <p>3. The presence of uniformly shaped RBCs on urinalysis indicates a source in the:</p>
+        <div class="opts">
+          <button class="opt" onclick="answerWithFeedback(this, false, 'Wrong', '', 'Glomerular bleeding causes DYSMORPHIC RBCs.')">Glomerulus</button>
+          <button class="opt" onclick="answerWithFeedback(this, true, 'Correct', 'Uniform RBCs mean a structural/urologic source.', '')">Urologic tract</button>
+          <button class="opt" onclick="answerWithFeedback(this, false, 'Wrong', '', 'Liver disease does not cause isolated hematuria.')">Liver</button>
+        </div>
+        <div class="explain"></div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="q">
+        <p>4. Which genetic syndrome is associated with retinal angiomas and cerebellar hemangioblastomas?</p>
+        <div class="opts">
+          <button class="opt" onclick="answerWithFeedback(this, false, 'Wrong', '', 'TSC is associated with angiofibromas and cortical tubers.')">Tuberous Sclerosis</button>
+          <button class="opt" onclick="answerWithFeedback(this, true, 'Correct', 'VHL causes vascular tumors in the eyes and brain.', '')">Von Hippel-Lindau</button>
+          <button class="opt" onclick="answerWithFeedback(this, false, 'Wrong', '', 'ADPKD is associated with berry aneurysms.')">ADPKD</button>
+        </div>
+        <div class="explain"></div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="q">
+        <p>5. A patient with TSC presents with sudden severe flank pain and hypotension. What is the most likely cause?</p>
+        <div class="opts">
+          <button class="opt" onclick="answerWithFeedback(this, false, 'Wrong', '', 'Renal stones do not typically cause sudden hypotension.')">Renal calculi</button>
+          <button class="opt" onclick="answerWithFeedback(this, true, 'Correct', 'Rupture of an AML causes Wunderlich syndrome.', '')">Rupture of an Angiomyolipoma</button>
+          <button class="opt" onclick="answerWithFeedback(this, false, 'Wrong', '', 'Pyelonephritis presents with fever and dysuria.')">Acute pyelonephritis</button>
+        </div>
+        <div class="explain"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   REUSABLE MODE DATA
+   ============================================================ */
+const modes = {
+  opt1: {
+    panelClass: 'highlight-opt1',
+    title: 'Tuberous Sclerosis',
+    val1: 'TSC1 or TSC2',
+    val2: 'Hamartin / Tuberin',
+    val3: 'Angiomyolipoma (AML)',
+    val4: 'Angiofibromas',
+    activeTab: 'tabOpt1',
+    diagramId: 'diagram-opt1',
+    svgTitle: 'Tuberous Sclerosis Complex (TSC)',
+    svgSubtitle: 'Multi-system hamartomas: Angiofibromas, Cortical Tubers, and Renal Angiomyolipomas',
+    bannerBg: '#7c3aed',
+    bannerText1: 'TSC1 (Hamartin) / TSC2 (Tuberin) — Autosomal Dominant',
+    bannerText2: 'Multi-system benign tumors (hamartomas)',
+    panel1Title: 'The Classic Triad',
+    panel1Tagline: 'What the Board is Testing',
+    panel1List: [
+      '<strong>Dermatologic:</strong> Facial angiofibromas (1–3 mm papules).',
+      '<strong>Neurologic:</strong> Cortical tubers causing learning disabilities and seizures.',
+      '<strong>Renal:</strong> Angiomyolipomas (AMLs) and renal cysts.',
+      '<em>Note: Intellectual disability is common but not universal in TSC.</em>'
+    ],
+    panel2Title: 'Hematuria Localization',
+    panel2Tagline: 'The RBC Rule',
+    panel2List: [
+      '<strong>Uniform RBCs:</strong> Structural/urologic source (e.g., bleeding tumor, stone). "U" for Uniform = "U" for Urologist.',
+      '<strong>Dysmorphic RBCs:</strong> Glomerular source (e.g., IgA, Alport). "D" for Dysmorphic = "D" for Disease of the glomerulus.',
+      '<em>The patient\'s uniform RBCs confirm a non-glomerular source: the bleeding AML.</em>'
+    ],
+    alertIcon: '⚠️',
+    alertTitle: 'Wunderlich Syndrome',
+    alertText: 'A life-threatening retroperitoneal hemorrhage caused by spontaneous rupture of an angiomyolipoma. This is a surgical emergency!'
+  },
+  opt2: {
+    panelClass: 'highlight-opt2',
+    title: 'Von Hippel-Lindau',
+    val1: 'VHL',
+    val2: 'pVHL (E3 ubiquitin ligase)',
+    val3: 'Clear Cell RCC',
+    val4: 'Hemangioblastoma',
+    activeTab: 'tabOpt2',
+    diagramId: 'diagram-opt2',
+    svgTitle: 'Von Hippel-Lindau (VHL)',
+    svgSubtitle: 'Vascular tumors: Clear Cell RCC, Hemangioblastomas, and Retinal Angiomas',
+    bannerBg: '#2563eb',
+    bannerText1: 'VHL Gene Mutation — Autosomal Dominant',
+    bannerText2: 'Vascular tumors in kidney, brain, and eyes',
+    panel1Title: 'VHL Tumors',
+    panel1Tagline: 'Where do they occur?',
+    panel1List: [
+      '<strong>Kidney:</strong> Clear cell Renal Cell Carcinoma (RCC) and cysts.',
+      '<strong>Brain:</strong> Hemangioblastomas (cerebellum).',
+      '<strong>Eyes:</strong> Retinal angiomas.',
+      '<strong>Adrenals:</strong> Pheochromocytoma (episodic high BP).'
+    ],
+    panel2Title: 'Key Distinction',
+    panel2Tagline: 'TSC vs. VHL',
+    panel2List: [
+      '<strong>TSC:</strong> Skin papules + Learning disability + AML.',
+      '<strong>VHL:</strong> Eye tumors + Brain tumors + Clear cell RCC.',
+      '<em>Neither VHL nor RCC causes facial angiofibromas.</em>'
+    ],
+    alertIcon: '🧬',
+    alertTitle: 'VHL Pearl',
+    alertText: 'The VHL protein targets HIF for degradation. When VHL is mutated, HIF accumulates, leading to the overproduction of VEGF and highly vascular tumors.'
+  },
+  opt3: {
+    panelClass: 'highlight-opt3',
+    title: 'ADPKD',
+    val1: 'PKD1 or PKD2',
+    val2: 'Polycystin-1 / Polycystin-2',
+    val3: 'Massive Cysts',
+    val4: 'Berry Aneurysm',
+    activeTab: 'tabOpt3',
+    diagramId: 'diagram-opt3',
+    svgTitle: 'Autosomal Dominant PKD (ADPKD)',
+    svgSubtitle: 'Massive cystic kidneys and extra-renal manifestations',
+    bannerBg: '#dc2626',
+    bannerText1: 'PKD1 (85%) / PKD2 (15%) — Autosomal Dominant',
+    bannerText2: 'Bilateral massive renal cysts + Berry Aneurysms',
+    panel1Title: 'ADPKD Hallmarks',
+    panel1Tagline: 'Adult Presentation',
+    panel1List: [
+      '<strong>Kidney:</strong> Massive, bilateral cysts causing flank pain, hematuria, and hypertension.',
+      '<strong>Brain:</strong> Berry Aneurysms (risk of subarachnoid hemorrhage).',
+      '<strong>Liver:</strong> Liver cysts.',
+      '<strong>Heart:</strong> Mitral valve prolapse.'
+    ],
+    panel2Title: 'Why it is NOT ADPKD',
+    panel2Tagline: 'Applying the Vignette',
+    panel2List: [
+      '<strong>Age:</strong> ADPKD usually presents in the 30s–40s, not at 18.',
+      '<strong>Skin:</strong> ADPKD does not cause facial angiofibromas.',
+      '<strong>Lesion:</strong> The vascular mass is solid (AML), not a simple cyst.'
+    ],
+    alertIcon: '🫘',
+    alertTitle: 'ADPKD Pearl',
+    alertText: 'ADPKD is the most common hereditary kidney disease. It requires a second hit mutation (two-hit hypothesis) to form the cysts. Screen for berry aneurysms if there is a family history of sudden death or stroke.'
+  },
+  opt4: {
+    panelClass: 'highlight-opt4',
+    title: 'Renal Cell Carcinoma',
+    val1: 'Sporadic (>90%)',
+    val2: 'Clear Cell (75%)',
+    val3: 'Hematuria + Flank Pain',
+    val4: 'VHL Syndrome (10%)',
+    activeTab: 'tabOpt4',
+    diagramId: 'diagram-opt4',
+    svgTitle: 'Renal Cell Carcinoma (RCC)',
+    svgSubtitle: 'Clear cell histology and clinical presentation',
+    bannerBg: '#ca8a04',
+    bannerText1: 'Clear Cell RCC',
+    bannerText2: 'Optically clear cytoplasm due to glycogen and lipid',
+    panel1Title: 'RCC Clinical Features',
+    panel1Tagline: 'The Classic Triad',
+    panel1List: [
+      '<strong>Hematuria:</strong> Uniform RBCs.',
+      '<strong>Flank Pain:</strong> Due to mass effect.',
+      '<strong>Palpable Mass:</strong> Usually late stage.',
+      '<em>Also known for paraneoplastic syndromes (EPO -> polycythemia, PTHrP -> hypercalcemia).</em>'
+    ],
+    panel2Title: 'Why it is NOT Sporadic RCC',
+    panel2Tagline: 'Age & Syndromes',
+    panel2List: [
+      '<strong>Age:</strong> RCC is very rare at age 18 unless tied to a genetic syndrome (like VHL).',
+      '<strong>Skin:</strong> RCC does not cause facial papules.',
+      '<strong>Conclusion:</strong> The skin and brain findings point firmly to TSC, not a standalone RCC.'
+    ],
+    alertIcon: '🔬',
+    alertTitle: 'RCC Pearl',
+    alertText: 'If a young patient (<30 years) presents with a renal mass, always suspect a hereditary syndrome. RCC is the most common renal malignancy in adults, but in youth, it is a red flag for VHL.'
+  }
+};
+
+function setMode(mode) {
+  const d = modes[mode];
+
+  // Tabs
+  ['tabOpt1','tabOpt2','tabOpt3','tabOpt4'].forEach(id => {
+    document.getElementById(id).classList.remove('active');
+  });
+  document.getElementById(d.activeTab).classList.add('active');
+
+  // Diagrams
+  ['diagram-opt1','diagram-opt2','diagram-opt3','diagram-opt4'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+  document.getElementById(d.diagramId).style.display = 'block';
+
+  // SVG title
+  document.getElementById('svg-title').textContent = d.svgTitle;
+  document.getElementById('svg-subtitle').textContent = d.svgSubtitle;
+
+  // Banner
+  document.getElementById('banner-bg').setAttribute('fill', d.bannerBg);
+  document.getElementById('banner-text-1').textContent = d.bannerText1;
+  document.getElementById('banner-text-2').textContent = d.bannerText2;
+
+  // Info panel
+  const panel = document.getElementById('infoPanel');
+  panel.className = 'info-float ' + d.panelClass +
+    (panel.classList.contains('collapsed') ? ' collapsed' : '');
+  document.getElementById('infoTitle').textContent = d.title;
+  document.getElementById('iVal1').textContent = d.val1;
+  document.getElementById('iVal2').textContent = d.val2;
+  document.getElementById('iVal3').textContent = d.val3;
+  document.getElementById('iVal4').textContent = d.val4;
+
+  // Teaching panels
+  document.getElementById('panel1-title').textContent = d.panel1Title;
+  document.getElementById('panel1-tagline').textContent = d.panel1Tagline;
+  document.getElementById('panel1-list').innerHTML =
+    d.panel1List.map(li => `<li>${li}</li>`).join('');
+
+  document.getElementById('panel2-title').textContent = d.panel2Title;
+  document.getElementById('panel2-tagline').textContent = d.panel2Tagline;
+  document.getElementById('panel2-list').innerHTML =
+    d.panel2List.map(li => `<li>${li}</li>`).join('');
+
+  // Alert
+  document.getElementById('alertIcon').textContent = d.alertIcon;
+  document.getElementById('alertTitle').textContent = d.alertTitle;
+  document.getElementById('alertText').innerHTML = d.alertText;
+}
+
+let panelCollapsed = false;
+function togglePanel() {
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+/**
+ * Reusable quiz handler:
+ *  - Correct → green box with "✔ Correct. <explanation>"
+ *  - Wrong → red box with "✘ Wrong. <which disease this actually is>"
+ */
+function answerWithFeedback(btn, isCorrect, label, correctText, wrongText) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  if (isCorrect) {
+    explain.className = 'explain show correct-explain';
+    explain.innerHTML = '<strong class="correct">✔ ' + label + '.</strong> ' + correctText;
+  } else {
+    explain.className = 'explain show wrong-explain';
+    explain.innerHTML = '<strong class="wrong">✘ ' + label + '.</strong> ' + wrongText;
+  }
+}
+
+setMode('opt1');
+</script>
+</body>
+</html>

@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banff Score Decoder — i, t, v, ci, ct and TCMR Grading</title>
+<style>
+  :root{
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent1:#dc2626; --accent2:#7c3aed; --accent3:#0891b2; --accent4:#ca8a04;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1500px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.5rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.9rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.75rem; padding:8px 16px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:18px 22px;
+    border:1px solid var(--line); border-left:5px solid var(--accent1);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between;}
+  .case-strip h2{margin:0 0 4px; font-size:1.05rem; font-weight:800; color:#991b1b;}
+  .case-strip p{margin:0; font-size:.88rem; color:#334155; line-height:1.6; max-width:680px;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:7px 14px;
+    font-size:.8rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+  .lab-chip.ok{background:#f0fdf4; border-color:#bbf7d0; color:#166534;}
+
+  .tabs{display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;}
+  .tab{background:#fff; border:1.5px solid transparent; padding:12px 22px;
+    border-radius:10px; font-size:.9rem; font-weight:700; cursor:pointer;
+    transition:all .15s ease; color:var(--muted); font-family:inherit;}
+  .tab:hover{border-color:#cbd5e1;}
+  .tab.opt1.active{background:#fef2f2; border-color:var(--accent1); color:#991b1b;}
+  .tab.opt2.active{background:#f5f3ff; border-color:var(--accent2); color:#5b21b6;}
+  .tab.opt3.active{background:#cffafe; border-color:var(--accent3); color:#155e75;}
+  .tab.opt4.active{background:#fef9c3; border-color:var(--accent4); color:#713f12;}
+
+  .stage{
+    background:#fff; border-radius:16px; padding:16px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);
+    display:grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap:16px;
+    align-items:start;
+  }
+  @media(max-width:1100px){ .stage{grid-template-columns: 1fr;} }
+
+  .diagram-col{min-width:0;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-col{position:sticky; top:16px;}
+  @media(max-width:1100px){ .info-col{position:static;} }
+
+  .info-float{
+    background:#fff; border-radius:12px; border:1px solid var(--line);
+    box-shadow:0 4px 14px rgba(15,23,42,.08);
+    overflow:hidden; width:100%;
+    transition:border-color .2s ease;
+  }
+  .info-float.highlight-opt1{border-color:var(--accent1);}
+  .info-float.highlight-opt2{border-color:var(--accent2);}
+  .info-float.highlight-opt3{border-color:var(--accent3);}
+  .info-float.highlight-opt4{border-color:var(--accent4);}
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:14px 16px; cursor:pointer; user-select:none;
+    background:#fef2f2; transition:background .2s ease; gap:8px;}
+  .info-float.highlight-opt2 .info-header{background:#f5f3ff;}
+  .info-float.highlight-opt3 .info-header{background:#cffafe;}
+  .info-float.highlight-opt4 .info-header{background:#fef9c3;}
+
+  .grip{display:inline-flex; gap:2px; flex-direction:column; flex-shrink:0;
+    margin-right:6px; opacity:.35;}
+  .grip span{width:3px;height:3px;border-radius:50%;background:#475569;display:block;}
+
+  .info-header h4{margin:0; font-size:.9rem; font-weight:800;
+    color:#0f172a; flex:1; display:flex; align-items:center; pointer-events:none;}
+
+  .info-header .toggle-btn{font-size:.75rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:4px 10px; border-radius:999px;
+    font-weight:700; flex-shrink:0; cursor:pointer;}
+
+  .info-body{padding:14px 16px 16px; max-height:900px;
+    transition:max-height .3s ease, padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding:0 16px;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:10px 0; font-size:.85rem; border-bottom:1px solid var(--line); gap:8px;}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:180px;}
+
+  .compare-section{background:#fff; border-radius:16px; padding:22px 26px;
+    margin-top:14px; border:1px solid var(--line);
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);}
+  .compare-section h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .compare-section .sub{font-size:.85rem; color:var(--muted); margin:0 0 16px;}
+  .compare-table{width:100%; border-collapse:collapse; font-size:.84rem;}
+  .compare-table th{text-align:left; padding:12px 14px; font-weight:800;
+    font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:#fff;}
+  .compare-table th:nth-child(1){background:#475569;}
+  .compare-table th:nth-child(2){background:#dc2626;}
+  .compare-table th:nth-child(3){background:#7c3aed;}
+  .compare-table th:nth-child(4){background:#0891b2;}
+  .compare-table th:nth-child(5){background:#ca8a04;}
+  .compare-table td{padding:12px 14px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.55;}
+  .compare-table td:first-child{font-weight:700; color:#0f172a;}
+  .compare-table tr.hero{background:#f0fdf4;}
+  .compare-table tr.hero td{border-bottom:2px solid #16a34a;}
+  .compare-table tr.hero td:first-child{color:#166534;}
+
+  .panels{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;}
+  @media(max-width:800px){.panels{grid-template-columns:1fr;}}
+  .panel{background:#fff; border-radius:14px; padding:20px 22px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent1);}
+  .panel.two{border-top-color:#7c3aed;}
+  .panel h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .panel .tagline{font-size:.82rem; color:var(--muted); margin:0 0 12px;}
+  .panel ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.7;}
+  .panel ul li{margin-bottom:8px;}
+  .panel ul li strong{color:#0f172a;}
+
+  .alert{background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff;
+    border-radius:14px; padding:22px 26px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(220,38,38,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.6rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.1rem; font-weight:800;}
+  .alert p{margin:0; font-size:.92rem; line-height:1.6; opacity:.95;}
+  .alert strong{color:#fef3c7;}
+
+  .quiz{background:#fff; border-radius:16px; padding:24px 26px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 18px; font-size:1.05rem; font-weight:800;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:18px 20px; border:1px solid var(--line);}
+  .q p{margin:0 0 14px; font-weight:700; font-size:.92rem; line-height:1.55;}
+  .opts{display:flex; flex-direction:column; gap:8px; margin-bottom:10px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:11px 16px;
+    border-radius:8px; font-size:.87rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:#16a34a; color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:#ef4444; color:#991b1b;}
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:12px 16px; border-radius:0 8px 8px 0; font-size:.83rem;
+    color:#334155; line-height:1.6; margin-top:8px;}
+  .explain.show{display:block;}
+  .explain.correct-explain{border-left-color:#16a34a; background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:#ef4444; background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+
+  .footer{margin-top:16px; padding:18px 24px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center;
+    font-size:.83rem; line-height:1.6;}
+  .footer .footer-gift{
+    font-size:1rem; font-weight:800; color:#fbbf24;
+    letter-spacing:.04em; margin-bottom:10px;
+    padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,.12);
+    display:inline-block; padding-left:18px; padding-right:18px;
+  }
+  .footer .footer-gift strong{color:#fff;}
+  .footer .footer-meta{font-size:.83rem; color:#94a3b8;}
+  .footer .footer-meta strong{color:#60a5fa;}
+
+  @keyframes flowDash{0%{stroke-dashoffset:0;}100%{stroke-dashoffset:-30;}}
+  .flow-anim{stroke-dasharray:8 6; animation:flowDash 1.4s linear infinite;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1 id="pageTitle"></h1>
+      <p id="pageSubtitle"></p>
+    </div>
+    <div class="badge" id="pageBadge"></div>
+  </header>
+
+  <div class="case-strip">
+    <div>
+      <h2 id="caseTitle"></h2>
+      <p id="caseDescription"></p>
+    </div>
+    <div class="labs" id="labChips"></div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <section class="stage">
+    <div class="diagram-col">
+      <svg class="diagram" viewBox="0 0 1400 1000" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#dc2626"/>
+          </marker>
+          <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#16a34a"/>
+          </marker>
+          <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#0891b2"/>
+          </marker>
+          <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#7c3aed"/>
+          </marker>
+          <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#475569"/>
+          </marker>
+        </defs>
+
+        <rect width="1400" height="1000" fill="#fdfdfd"/>
+
+        <text id="svg-title" x="700" y="40" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a"></text>
+        <text id="svg-subtitle" x="700" y="70" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b"></text>
+
+        <!-- SCENE 1 — SCORE DECODER -->
+        <g id="diagram-opt1" style="display:none">
+          <g transform="translate(700, 130)">
+            <rect x="-620" y="-45" width="1240" height="90" rx="18" fill="#fef2f2" stroke="#dc2626" stroke-width="4"/>
+            <text x="0" y="-12" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">THE FIVE BANFF SCORES</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#7f1d1d">Three acute lesions (i, t, v) and two chronicity lesions (ci, ct)</text>
+          </g>
+
+          <g transform="translate(700, 500)">
+            <!-- i -->
+            <g transform="translate(-500, 0)">
+              <rect x="-105" y="-210" width="210" height="420" rx="14" fill="#fff" stroke="#dc2626" stroke-width="3"/>
+              <rect x="-105" y="-210" width="210" height="56" rx="14" fill="#dc2626"/>
+              <rect x="-105" y="-176" width="210" height="22" fill="#dc2626"/>
+              <text x="0" y="-177" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#fff">i</text>
+              <text x="0" y="-130" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#991b1b">INTERSTITIAL</text>
+              <text x="0" y="-114" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#991b1b">INFLAMMATION</text>
+
+              <text x="-85" y="-80" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">i0</text>
+              <text x="85" y="-80" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">&lt;10%</text>
+              <text x="-85" y="-46" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">i1</text>
+              <text x="85" y="-46" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">10–25%</text>
+              <text x="-85" y="-12" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">i2</text>
+              <text x="85" y="-12" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">26–50%</text>
+              <text x="-85" y="22" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">i3</text>
+              <text x="85" y="22" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">&gt;50%</text>
+
+              <line x1="-85" y1="50" x2="85" y2="50" stroke="#fecaca" stroke-width="2"/>
+              <text x="0" y="78" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">% of nonscarred</text>
+              <text x="0" y="94" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">cortex involved</text>
+              <text x="0" y="130" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#dc2626">ACUTE</text>
+              <text x="0" y="164" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">i ≥ 2</text>
+              <text x="0" y="182" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">needed for IA/IB</text>
+            </g>
+
+            <!-- t -->
+            <g transform="translate(-250, 0)">
+              <rect x="-105" y="-210" width="210" height="420" rx="14" fill="#fff" stroke="#7c3aed" stroke-width="3"/>
+              <rect x="-105" y="-210" width="210" height="56" rx="14" fill="#7c3aed"/>
+              <rect x="-105" y="-176" width="210" height="22" fill="#7c3aed"/>
+              <text x="0" y="-177" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#fff">t</text>
+              <text x="0" y="-130" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#5b21b6">TUBULITIS</text>
+              <text x="0" y="-114" text-anchor="middle" font-family="Arial" font-size="11" fill="#6d28d9">(cells per tubule)</text>
+
+              <text x="-85" y="-80" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">t0</text>
+              <text x="85" y="-80" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">none</text>
+              <text x="-85" y="-46" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">t1</text>
+              <text x="85" y="-46" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">1–4</text>
+              <text x="-85" y="-12" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">t2</text>
+              <text x="85" y="-12" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">5–10</text>
+              <text x="-85" y="22" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">t3</text>
+              <text x="85" y="22" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">&gt;10</text>
+
+              <line x1="-85" y1="50" x2="85" y2="50" stroke="#ddd6fe" stroke-width="2"/>
+              <text x="0" y="78" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">Mononuclear cells</text>
+              <text x="0" y="94" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">per tubular cross-section</text>
+              <text x="0" y="130" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#7c3aed">ACUTE</text>
+              <text x="0" y="164" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#5b21b6">t2 → IA · t3 → IB</text>
+              <text x="0" y="182" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">only when v0</text>
+            </g>
+
+            <!-- v -->
+            <g transform="translate(0, 0)">
+              <rect x="-105" y="-210" width="210" height="420" rx="14" fill="#fff" stroke="#0891b2" stroke-width="3"/>
+              <rect x="-105" y="-210" width="210" height="56" rx="14" fill="#0891b2"/>
+              <rect x="-105" y="-176" width="210" height="22" fill="#0891b2"/>
+              <text x="0" y="-177" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#fff">v</text>
+              <text x="0" y="-130" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#155e75">INTIMAL</text>
+              <text x="0" y="-114" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#155e75">ARTERITIS</text>
+
+              <text x="-85" y="-80" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">v0</text>
+              <text x="85" y="-80" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">none</text>
+              <text x="-85" y="-46" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">v1</text>
+              <text x="85" y="-46" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">&lt;25%</text>
+              <text x="-85" y="-12" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">v2</text>
+              <text x="85" y="-12" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">≥25%</text>
+              <text x="-85" y="22" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">v3</text>
+              <text x="85" y="22" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">transmural</text>
+
+              <line x1="-85" y1="50" x2="85" y2="50" stroke="#cffafe" stroke-width="2"/>
+              <text x="0" y="78" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">% of arterial</text>
+              <text x="0" y="94" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">luminal area</text>
+              <text x="0" y="130" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#0891b2">ACUTE · DOMINANT</text>
+              <text x="0" y="164" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#155e75">v ≥ 1 overrides i/t</text>
+              <text x="0" y="182" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">v3 = fibrinoid/transmural</text>
+            </g>
+
+            <!-- ci -->
+            <g transform="translate(250, 0)">
+              <rect x="-105" y="-210" width="210" height="420" rx="14" fill="#fff" stroke="#ca8a04" stroke-width="3"/>
+              <rect x="-105" y="-210" width="210" height="56" rx="14" fill="#ca8a04"/>
+              <rect x="-105" y="-176" width="210" height="22" fill="#ca8a04"/>
+              <text x="0" y="-177" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#fff">ci</text>
+              <text x="0" y="-130" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#713f12">INTERSTITIAL</text>
+              <text x="0" y="-114" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#713f12">FIBROSIS</text>
+
+              <text x="-85" y="-80" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">ci0</text>
+              <text x="85" y="-80" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">&lt;5%</text>
+              <text x="-85" y="-46" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">ci1</text>
+              <text x="85" y="-46" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">6–25%</text>
+              <text x="-85" y="-12" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">ci2</text>
+              <text x="85" y="-12" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">26–50%</text>
+              <text x="-85" y="22" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">ci3</text>
+              <text x="85" y="22" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">&gt;50%</text>
+
+              <line x1="-85" y1="50" x2="85" y2="50" stroke="#fef3c7" stroke-width="2"/>
+              <text x="0" y="78" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">% of cortex</text>
+              <text x="0" y="94" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">with fibrosis</text>
+              <text x="0" y="130" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#ca8a04">CHRONICITY</text>
+              <text x="0" y="164" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#713f12">ci0 = no fibrosis</text>
+              <text x="0" y="182" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">required for "acute"</text>
+            </g>
+
+            <!-- ct -->
+            <g transform="translate(500, 0)">
+              <rect x="-105" y="-210" width="210" height="420" rx="14" fill="#fff" stroke="#16a34a" stroke-width="3"/>
+              <rect x="-105" y="-210" width="210" height="56" rx="14" fill="#16a34a"/>
+              <rect x="-105" y="-176" width="210" height="22" fill="#16a34a"/>
+              <text x="0" y="-177" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#fff">ct</text>
+              <text x="0" y="-130" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#166534">TUBULAR</text>
+              <text x="0" y="-114" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#166534">ATROPHY</text>
+
+              <text x="-85" y="-80" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">ct0</text>
+              <text x="85" y="-80" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">none</text>
+              <text x="-85" y="-46" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">ct1</text>
+              <text x="85" y="-46" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">≤25%</text>
+              <text x="-85" y="-12" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">ct2</text>
+              <text x="85" y="-12" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">26–50%</text>
+              <text x="-85" y="22" font-family="Arial" font-size="13" font-weight="800" fill="#0f172a">ct3</text>
+              <text x="85" y="22" text-anchor="end" font-family="Arial" font-size="12" fill="#334155">&gt;50%</text>
+
+              <line x1="-85" y1="50" x2="85" y2="50" stroke="#bbf7d0" stroke-width="2"/>
+              <text x="0" y="78" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">% of tubules</text>
+              <text x="0" y="94" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">atrophic</text>
+              <text x="0" y="130" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#16a34a">CHRONICITY</text>
+              <text x="0" y="164" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#166534">ct0 = no atrophy</text>
+              <text x="0" y="182" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">required for "acute"</text>
+            </g>
+          </g>
+
+          <g transform="translate(700, 830)">
+            <rect x="-600" y="-60" width="1200" height="120" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+            <text x="0" y="-30" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">THE RULE THAT MATTERS MOST</text>
+            <text x="0" y="0" text-anchor="middle" font-family="Arial" font-size="15" fill="#334155">i, t, and v are <tspan font-weight="800">acute</tspan> lesions — they grade the rejection.</text>
+            <text x="0" y="26" text-anchor="middle" font-family="Arial" font-size="15" fill="#334155">ci and ct are <tspan font-weight="800">chronicity</tspan> lesions — they decide whether the process is acute or chronic.</text>
+          </g>
+        </g>
+
+        <!-- SCENE 2 — GRADE ASSIGNMENT -->
+        <g id="diagram-opt2" style="display:none">
+          <g transform="translate(700, 130)">
+            <rect x="-620" y="-45" width="1240" height="90" rx="18" fill="#f5f3ff" stroke="#7c3aed" stroke-width="4"/>
+            <text x="0" y="-12" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#5b21b6">HOW THE GRADE IS ASSIGNED</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#6d28d9">Start with v. If v ≥ 1, the i and t scores no longer decide the grade.</text>
+          </g>
+
+          <g transform="translate(700, 480)">
+            <!-- Row 1: v0 + t2 -> IA -->
+            <g transform="translate(0, -200)">
+              <rect x="-480" y="-42" width="440" height="84" rx="12" fill="#fff" stroke="#475569" stroke-width="3"/>
+              <text x="-260" y="-14" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#0f172a">v0 + i2/i3 + t2</text>
+              <text x="-260" y="10" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">no arteritis, moderate tubulitis</text>
+              <text x="-260" y="28" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">with significant interstitial inflammation</text>
+            </g>
+            <path d="M -30,0 L 170,0" stroke="#475569" stroke-width="4" marker-end="url(#arrowSlate)" class="flow-anim" transform="translate(0,-200)"/>
+            <g transform="translate(0, -200)">
+              <rect x="200" y="-42" width="300" height="84" rx="12" fill="#e0f2fe" stroke="#0891b2" stroke-width="4"/>
+              <text x="350" y="-8" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#155e75">Type IA</text>
+              <text x="350" y="16" text-anchor="middle" font-family="Arial" font-size="11" fill="#155e75">interstitial, moderate tubulitis</text>
+            </g>
+
+            <!-- Row 2: v0 + t3 -> IB -->
+            <g transform="translate(0, -100)">
+              <rect x="-480" y="-42" width="440" height="84" rx="12" fill="#fff" stroke="#475569" stroke-width="3"/>
+              <text x="-260" y="-14" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#0f172a">v0 + i2/i3 + t3</text>
+              <text x="-260" y="10" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">no arteritis, severe tubulitis</text>
+              <text x="-260" y="28" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">&gt;10 cells per tubular cross-section</text>
+            </g>
+            <path d="M -30,0 L 170,0" stroke="#475569" stroke-width="4" marker-end="url(#arrowSlate)" class="flow-anim" transform="translate(0,-100)"/>
+            <g transform="translate(0, -100)">
+              <rect x="200" y="-42" width="300" height="84" rx="12" fill="#e0f2fe" stroke="#0891b2" stroke-width="4"/>
+              <text x="350" y="-8" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#155e75">Type IB</text>
+              <text x="350" y="16" text-anchor="middle" font-family="Arial" font-size="11" fill="#155e75">interstitial, severe tubulitis</text>
+            </g>
+
+            <!-- Row 3: v1 -> IIA -->
+            <g transform="translate(0, 0)">
+              <rect x="-480" y="-42" width="440" height="84" rx="12" fill="#fff" stroke="#7c3aed" stroke-width="3"/>
+              <text x="-260" y="-14" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#0f172a">v1</text>
+              <text x="-260" y="10" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">mild–moderate intimal arteritis</text>
+              <text x="-260" y="28" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">&lt;25% of the arterial luminal area</text>
+            </g>
+            <path d="M -30,0 L 170,0" stroke="#7c3aed" stroke-width="4" marker-end="url(#arrowPurple)" class="flow-anim" transform="translate(0,0)"/>
+            <g transform="translate(0, 0)">
+              <rect x="200" y="-42" width="300" height="84" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="4"/>
+              <text x="350" y="-8" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#5b21b6">Type IIA</text>
+              <text x="350" y="16" text-anchor="middle" font-family="Arial" font-size="11" fill="#5b21b6">vascular rejection, mild</text>
+            </g>
+
+            <!-- Row 4: v2 -> IIB -->
+            <g transform="translate(0, 100)">
+              <rect x="-480" y="-42" width="440" height="84" rx="12" fill="#fff" stroke="#dc2626" stroke-width="4"/>
+              <text x="-260" y="-14" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#0f172a">v2</text>
+              <text x="-260" y="10" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">severe intimal arteritis</text>
+              <text x="-260" y="28" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">≥25% of the arterial luminal area</text>
+            </g>
+            <path d="M -30,0 L 170,0" stroke="#dc2626" stroke-width="4" marker-end="url(#arrowRed)" class="flow-anim" transform="translate(0,100)"/>
+            <g transform="translate(0, 100)">
+              <rect x="200" y="-42" width="300" height="84" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="4"/>
+              <text x="350" y="-8" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Type IIB</text>
+              <text x="350" y="16" text-anchor="middle" font-family="Arial" font-size="11" fill="#991b1b">vascular rejection, severe</text>
+            </g>
+
+            <!-- Row 5: v3 -> III -->
+            <g transform="translate(0, 200)">
+              <rect x="-480" y="-42" width="440" height="84" rx="12" fill="#fff" stroke="#ca8a04" stroke-width="4"/>
+              <text x="-260" y="-14" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#0f172a">v3</text>
+              <text x="-260" y="10" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">transmural arteritis and/or</text>
+              <text x="-260" y="28" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">fibrinoid necrosis</text>
+            </g>
+            <path d="M -30,0 L 170,0" stroke="#ca8a04" stroke-width="4" marker-end="url(#arrowGreen)" class="flow-anim" transform="translate(0,200)"/>
+            <g transform="translate(0, 200)">
+              <rect x="200" y="-42" width="300" height="84" rx="12" fill="#fef9c3" stroke="#ca8a04" stroke-width="4"/>
+              <text x="350" y="-8" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#713f12">Type III</text>
+              <text x="350" y="16" text-anchor="middle" font-family="Arial" font-size="11" fill="#713f12">severe vascular, transmural</text>
+            </g>
+          </g>
+
+          <g transform="translate(700, 830)">
+            <rect x="-600" y="-60" width="1200" height="120" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+            <text x="0" y="-30" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">THE ONE-LINE RULE</text>
+            <text x="0" y="0" text-anchor="middle" font-family="Arial" font-size="15" fill="#334155">No arteritis (v0) → the i and t scores decide between IA and IB.</text>
+            <text x="0" y="26" text-anchor="middle" font-family="Arial" font-size="15" fill="#334155">Any arteritis (v1–v3) → the v score alone decides IIA, IIB, or III.</text>
+          </g>
+        </g>
+
+        <!-- SCENE 3 — APPLYING IT -->
+        <g id="diagram-opt3" style="display:none">
+          <g transform="translate(700, 130)">
+            <rect x="-620" y="-45" width="1240" height="90" rx="18" fill="#cffafe" stroke="#0891b2" stroke-width="4"/>
+            <text x="0" y="-12" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#155e75">APPLYING IT TO THE CASE</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#0e7490">i3 · t3 · v2 · ci0 · ct0</text>
+          </g>
+
+          <g transform="translate(700, 460)">
+            <!-- Score chips -->
+            <g transform="translate(-450, -160)">
+              <rect x="-110" y="-45" width="220" height="90" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+              <text x="0" y="-14" text-anchor="middle" font-family="Arial" font-size="22" font-weight="800" fill="#991b1b">i3</text>
+              <text x="0" y="10" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">&gt;50% cortex</text>
+              <text x="0" y="28" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#dc2626">severe</text>
+            </g>
+            <g transform="translate(-150, -160)">
+              <rect x="-110" y="-45" width="220" height="90" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="3"/>
+              <text x="0" y="-14" text-anchor="middle" font-family="Arial" font-size="22" font-weight="800" fill="#5b21b6">t3</text>
+              <text x="0" y="10" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">&gt;10 cells/tubule</text>
+              <text x="0" y="28" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#7c3aed">severe</text>
+            </g>
+            <g transform="translate(150, -160)">
+              <rect x="-110" y="-45" width="220" height="90" rx="12" fill="#cffafe" stroke="#0891b2" stroke-width="4"/>
+              <text x="0" y="-14" text-anchor="middle" font-family="Arial" font-size="22" font-weight="800" fill="#155e75">v2</text>
+              <text x="0" y="10" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">≥25% lumen</text>
+              <text x="0" y="28" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#0891b2">severe arteritis</text>
+            </g>
+            <g transform="translate(450, -160)">
+              <rect x="-110" y="-45" width="220" height="90" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+              <text x="0" y="-14" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">ci0 ct0</text>
+              <text x="0" y="10" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748b">no fibrosis</text>
+              <text x="0" y="28" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#16a34a">no atrophy</text>
+            </g>
+
+            <!-- Reasoning -->
+            <g transform="translate(0, 40)">
+              <rect x="-560" y="-100" width="1120" height="200" rx="14" fill="#fff" stroke="#475569" stroke-width="3"/>
+              <text x="0" y="-70" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#0f172a">STEP-BY-STEP</text>
+
+              <text x="-520" y="-34" font-family="Arial" font-size="13" fill="#334155">1 ·  i3 + t3 alone, if v were 0, would be <tspan font-weight="800" fill="#155e75">Type IB</tspan></text>
+              <text x="-520" y="-8" font-family="Arial" font-size="13" fill="#334155">2 ·  But v is <tspan font-weight="800" fill="#991b1b">v2</tspan> — arteritis is present, so the v-lesion takes over</text>
+              <text x="-520" y="18" font-family="Arial" font-size="13" fill="#334155">3 ·  <tspan font-weight="800" fill="#991b1b">v2</tspan> maps directly to <tspan font-weight="800" fill="#991b1b">Type IIB</tspan></text>
+              <text x="-520" y="44" font-family="Arial" font-size="13" fill="#334155">4 ·  ci0 and ct0 mean no chronic injury → the process is <tspan font-weight="800" fill="#166534">acute</tspan>, not chronic active</text>
+              <text x="-520" y="70" font-family="Arial" font-size="13" fill="#334155">5 ·  g0, ptc0, C4d− and DSA− exclude antibody-mediated rejection</text>
+            </g>
+
+            <!-- Result -->
+            <g transform="translate(0, 230)">
+              <rect x="-400" y="-55" width="800" height="110" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="4"/>
+              <text x="0" y="-22" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#166534">FINAL BANFF DIAGNOSIS</text>
+              <text x="0" y="8" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">Acute T-cell-mediated rejection, Type IIB (v2)</text>
+              <text x="0" y="34" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">Severe intimal arteritis · no chronic injury · no AMR</text>
+            </g>
+          </g>
+        </g>
+
+        <!-- SCENE 4 — QUICK CARD -->
+        <g id="diagram-opt4" style="display:none">
+          <g transform="translate(700, 130)">
+            <rect x="-620" y="-45" width="1240" height="90" rx="18" fill="#fef9c3" stroke="#ca8a04" stroke-width="4"/>
+            <text x="0" y="-12" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#713f12">QUICK REFERENCE CARD</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#854d0e">Everything you need at the microscope</text>
+          </g>
+
+          <g transform="translate(700, 470)">
+            <!-- Left column: acute -->
+            <g transform="translate(-350, 0)">
+              <rect x="-280" y="-250" width="560" height="500" rx="16" fill="#fff" stroke="#dc2626" stroke-width="4"/>
+              <rect x="-280" y="-250" width="560" height="56" rx="16" fill="#dc2626"/>
+              <rect x="-280" y="-216" width="560" height="22" fill="#dc2626"/>
+              <text x="0" y="-216" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#fff">ACUTE LESIONS — GRADE THE REJECTION</text>
+
+              <g font-family="Arial" font-size="13" fill="#334155">
+                <text x="-250" y="-176" font-weight="800" fill="#991b1b">i — interstitial inflammation</text>
+                <text x="-230" y="-154">i0 &lt;10% · i1 10–25% · i2 26–50% · i3 &gt;50%</text>
+
+                <text x="-250" y="-116" font-weight="800" fill="#5b21b6">t — tubulitis</text>
+                <text x="-230" y="-94">t0 none · t1 1–4 · t2 5–10 · t3 &gt;10 cells</text>
+
+                <text x="-250" y="-56" font-weight="800" fill="#155e75">v — intimal arteritis</text>
+                <text x="-230" y="-34">v0 none · v1 &lt;25% · v2 ≥25% · v3 transmural</text>
+
+                <line x1="-250" y1="-10" x2="250" y2="-10" stroke="#fecaca" stroke-width="2"/>
+
+                <text x="-250" y="22" font-weight="800" fill="#0f172a">Grade assignment</text>
+                <text x="-230" y="46">IA = i2/i3 + t2 + v0</text>
+                <text x="-230" y="68">IB = i2/i3 + t3 + v0</text>
+                <text x="-230" y="90">IIA = v1</text>
+                <text x="-230" y="112">IIB = v2</text>
+                <text x="-230" y="134">III = v3</text>
+
+                <text x="-250" y="172" font-weight="800" fill="#991b1b">Memory hook</text>
+                <text x="-230" y="196">"v is the veto" — any v≥1</text>
+                <text x="-230" y="216">overrides i and t.</text>
+              </g>
+            </g>
+
+            <!-- Right column: chronic -->
+            <g transform="translate(350, 0)">
+              <rect x="-280" y="-250" width="560" height="500" rx="16" fill="#fff" stroke="#16a34a" stroke-width="4"/>
+              <rect x="-280" y="-250" width="560" height="56" rx="16" fill="#16a34a"/>
+              <rect x="-280" y="-216" width="560" height="22" fill="#16a34a"/>
+              <text x="0" y="-216" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#fff">CHRONICITY LESIONS — DECIDE ACUTE vs CHRONIC</text>
+
+              <g font-family="Arial" font-size="13" fill="#334155">
+                <text x="-250" y="-176" font-weight="800" fill="#713f12">ci — interstitial fibrosis</text>
+                <text x="-230" y="-154">ci0 &lt;5% · ci1 6–25% · ci2 26–50% · ci3 &gt;50%</text>
+
+                <text x="-250" y="-116" font-weight="800" fill="#166534">ct — tubular atrophy</text>
+                <text x="-230" y="-94">ct0 none · ct1 ≤25% · ct2 26–50% · ct3 &gt;50%</text>
+
+                <line x1="-250" y1="-66" x2="250" y2="-66" stroke="#bbf7d0" stroke-width="2"/>
+
+                <text x="-250" y="-34" font-weight="800" fill="#0f172a">Interpretation</text>
+                <text x="-230" y="-10">ci0 + ct0 → no chronic injury</text>
+                <text x="-230" y="12">→ the process is <tspan font-weight="800">acute</tspan></text>
+                <text x="-230" y="34">ci ≥1 or ct ≥1 → chronic injury present</text>
+                <text x="-230" y="56">→ "chronic active" if inflammation persists</text>
+
+                <text x="-250" y="94" font-weight="800" fill="#166534">Why it matters</text>
+                <text x="-230" y="118">Chronicity is largely irreversible</text>
+                <text x="-230" y="138">It changes prognosis and goals</text>
+                <text x="-230" y="158">Acute rejection is treated aggressively</text>
+
+                <text x="-250" y="196" font-weight="800" fill="#166534">Memory hook</text>
+                <text x="-230" y="220">"ci/ct are the scar" —</text>
+                <text x="-230" y="240">they describe damage already done.</text>
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- DYNAMIC BANNER -->
+        <g transform="translate(700, 970)">
+          <rect id="banner-bg" x="-620" y="-26" width="1240" height="52" rx="14" fill="#dc2626" opacity="0.95"/>
+          <text id="banner-text-1" x="0" y="-3" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#fff"></text>
+          <text id="banner-text-2" x="0" y="17" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#fff"></text>
+        </g>
+      </svg>
+    </div>
+
+    <aside class="info-col">
+      <div class="info-float highlight-opt1" id="infoPanel">
+        <div class="info-header" id="infoHeader">
+          <span class="grip">
+            <span></span><span></span><span></span>
+          </span>
+          <h4 id="infoTitle"></h4>
+          <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+        </div>
+        <div class="info-body" id="infoBody"></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="compare-section" id="compareSection">
+    <h3 id="compareTitle"></h3>
+    <p class="sub" id="compareSub"></p>
+    <table class="compare-table">
+      <thead id="compareHead"></thead>
+      <tbody id="compareBody"></tbody>
+    </table>
+  </section>
+
+  <div class="panels">
+    <div class="panel one">
+      <h3 id="panel1-title"></h3>
+      <p class="tagline" id="panel1-tagline"></p>
+      <ul id="panel1-list"></ul>
+    </div>
+    <div class="panel two">
+      <h3 id="panel2-title"></h3>
+      <p class="tagline" id="panel2-tagline"></p>
+      <ul id="panel2-list"></ul>
+    </div>
+  </div>
+
+  <div class="alert" id="alertBox">
+    <div class="icon" id="alertIcon"></div>
+    <div>
+      <h3 id="alertTitle"></h3>
+      <p id="alertText"></p>
+    </div>
+  </div>
+
+  <section class="quiz">
+    <h3>✅ Quick Check — <span id="quizCount"></span> Questions</h3>
+    <div class="quiz-grid" id="quizGrid"></div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-gift">🎁 Gift by <strong>Dr. Malik</strong></div>
+    <div class="footer-meta">
+      <strong id="footerCredit"></strong> · <span id="footerNote"></span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+const CONFIG = {
+  title: "Banff Score Decoder — i, t, v, ci, ct and TCMR Grading",
+  subtitle: "What each Banff score means and how the grade is assigned",
+  badge: "TRANSPLANT PATHOLOGY · BANFF CLASSIFICATION · TCMR",
+  caseTitle: "Reference case: 46-year-old man with biopsy-proven Banff IIB TCMR",
+  caseDescription: "Three years after deceased-donor kidney transplant, rising creatinine after inconsistent immunosuppression. Biopsy: i3, t3, v2, g0, ptc0, C4d negative, ci0, ct0. This page decodes each score and shows how they combine to give the Banff grade.",
+  labChips: [
+    { text: "i3", abnormal: true },
+    { text: "t3", abnormal: true },
+    { text: "v2", abnormal: true },
+    { text: "g0 · ptc0", abnormal: false },
+    { text: "C4d negative", abnormal: false },
+    { text: "ci0 · ct0", abnormal: false }
+  ],
+  tabs: [
+    { id: "opt1", label: "🔴 Score Decoder",   className: "opt1" },
+    { id: "opt2", label: "🟣 Grade Assignment", className: "opt2" },
+    { id: "opt3", label: "🔵 Apply to the Case", className: "opt3" },
+    { id: "opt4", label: "🟡 Quick Card",      className: "opt4" }
+  ],
+  modes: {
+    opt1: {
+      panelClass: "highlight-opt1",
+      title: "🔴 The Five Banff Scores",
+      infoRows: [
+        { k: "i",     v: "Interstitial inflammation" },
+        { k: "t",     v: "Tubulitis" },
+        { k: "v",     v: "Intimal arteritis" },
+        { k: "ci",    v: "Interstitial fibrosis" },
+        { k: "ct",    v: "Tubular atrophy" },
+        { k: "Acute", v: "i, t, v" },
+        { k: "Chronic", v: "ci, ct" }
+      ],
+      svgTitle: "The Five Banff Scores",
+      svgSubtitle: "Three acute lesions and two chronicity lesions",
+      bannerBg: "#dc2626",
+      bannerText1: "i, t, and v are acute lesions — they grade the rejection",
+      bannerText2: "ci and ct are chronicity lesions — they decide acute versus chronic",
+      panel1Title: "🔬 The three acute scores",
+      panel1Tagline: "These grade the rejection",
+      panel1List: [
+        "<strong>i — interstitial inflammation:</strong> percentage of nonscarred cortex involved (i0 <10%, i1 10–25%, i2 26–50%, i3 >50%)",
+        "<strong>t — tubulitis:</strong> mononuclear cells per tubular cross-section (t0 none, t1 1–4, t2 5–10, t3 >10)",
+        "<strong>v — intimal arteritis:</strong> percentage of arterial luminal area involved (v0 none, v1 <25%, v2 ≥25%, v3 transmural/fibrinoid)",
+        "The v score is the one that changes the grade category",
+        "All three must be reported for every biopsy"
+      ],
+      panel2Title: "🧬 The two chronicity scores",
+      panel2Tagline: "These describe damage already done",
+      panel2List: [
+        "<strong>ci — interstitial fibrosis:</strong> percentage of cortex with fibrosis (ci0 <5%, ci1 6–25%, ci2 26–50%, ci3 >50%)",
+        "<strong>ct — tubular atrophy:</strong> percentage of tubules atrophic (ct0 none, ct1 ≤25%, ct2 26–50%, ct3 >50%)",
+        "ci0 + ct0 means <strong>no chronic injury</strong> — the process is acute",
+        "ci ≥1 or ct ≥1 indicates chronic injury",
+        "Chronic changes are largely irreversible and change prognosis"
+      ],
+      alertIcon: "🎯",
+      alertTitle: "Acute vs chronic",
+      alertText: "<strong>i, t, v</strong> grade the rejection. <strong>ci, ct</strong> decide whether it is acute or chronic."
+    },
+    opt2: {
+      panelClass: "highlight-opt2",
+      title: "🟣 Grade Assignment",
+      infoRows: [
+        { k: "Type IA",  v: "i2/i3 + t2 + v0" },
+        { k: "Type IB",  v: "i2/i3 + t3 + v0" },
+        { k: "Type IIA", v: "v1" },
+        { k: "Type IIB", v: "v2" },
+        { k: "Type III", v: "v3" },
+        { k: "Key rule", v: "Any v≥1 overrides i/t" }
+      ],
+      svgTitle: "Grade Assignment",
+      svgSubtitle: "Start with v — if v ≥ 1, the i and t scores no longer decide the grade",
+      bannerBg: "#7c3aed",
+      bannerText1: "v0 → the i and t scores decide between IA and IB",
+      bannerText2: "v1–v3 → the v score alone decides IIA, IIB, or III",
+      panel1Title: "🔬 The grade ladder",
+      panel1Tagline: "From interstitial to vascular",
+      panel1List: [
+        "<strong>Type IA:</strong> i2 or i3 + t2 + v0",
+        "<strong>Type IB:</strong> i2 or i3 + t3 + v0",
+        "<strong>Type IIA:</strong> v1 — mild to moderate intimal arteritis (<25% of lumen)",
+        "<strong>Type IIB:</strong> v2 — severe intimal arteritis (≥25% of lumen)",
+        "<strong>Type III:</strong> v3 — transmural arteritis and/or fibrinoid necrosis"
+      ],
+      panel2Title: "🧬 Why v dominates",
+      panel2Tagline: "Vascular rejection is different",
+      panel2List: [
+        "Any intimal arteritis (v≥1) upgrades the rejection to Type II or III",
+        "Vascular rejection is more aggressive than purely interstitial rejection",
+        "It is less responsive to steroids alone",
+        "It carries a higher risk of graft loss",
+        "The v-lesion therefore takes precedence over the i and t scores"
+      ],
+      alertIcon: "🔬",
+      alertTitle: "The one-line rule",
+      alertText: "<strong>v is the veto.</strong> Any v ≥ 1 overrides the i and t scores and sets the grade."
+    },
+    opt3: {
+      panelClass: "highlight-opt3",
+      title: "🔵 Applying It to the Case",
+      infoRows: [
+        { k: "i",           v: "3 (>50% cortex)" },
+        { k: "t",           v: "3 (>10 cells)" },
+        { k: "v",           v: "2 (≥25% lumen)" },
+        { k: "ci / ct",     v: "0 / 0 (no chronic injury)" },
+        { k: "g / ptc",     v: "0 / 0 (no AMR)" },
+        { k: "C4d",         v: "Negative" },
+        { k: "Grade",       v: "Type IIB" }
+      ],
+      svgTitle: "Applying It to the Case",
+      svgSubtitle: "i3 · t3 · v2 · ci0 · ct0 → Banff IIB",
+      bannerBg: "#0891b2",
+      bannerText1: "i3 + t3 alone, if v were 0, would be Type IB",
+      bannerText2: "But v2 is present, so the grade is Type IIB",
+      panel1Title: "🧮 The step-by-step reasoning",
+      panel1Tagline: "Five steps to the grade",
+      panel1List: [
+        "<strong>i3 + t3 alone, if v were 0,</strong> would be Type IB",
+        "But v is <strong>v2</strong> — arteritis is present, so the v-lesion takes over",
+        "<strong>v2</strong> maps directly to <strong>Type IIB</strong>",
+        "<strong>ci0 and ct0</strong> mean no chronic injury, so the process is acute, not chronic active",
+        "<strong>g0, ptc0, C4d negative, DSA negative</strong> exclude antibody-mediated rejection"
+      ],
+      panel2Title: "🧬 Why not the other grades",
+      panel2Tagline: "Ruling out the alternatives",
+      panel2List: [
+        "<strong>Not Type IB:</strong> IB requires v0, but this biopsy has v2",
+        "<strong>Not Type IIA:</strong> IIA is v1 (<25%), but this is v2 (≥25%)",
+        "<strong>Not Type III:</strong> III requires transmural arteritis or fibrinoid necrosis, which are absent",
+        "<strong>Not chronic active:</strong> ci0 and ct0 mean there is no chronic injury",
+        "<strong>Not AMR:</strong> no microvascular inflammation, C4d negative, DSA negative"
+      ],
+      alertIcon: "🎯",
+      alertTitle: "Final diagnosis",
+      alertText: "<strong>Acute T-cell-mediated rejection, Banff Type IIB (v2)</strong> — severe intimal arteritis with no chronic injury and no AMR."
+    },
+    opt4: {
+      panelClass: "highlight-opt4",
+      title: "🟡 Quick Reference Card",
+      infoRows: [
+        { k: "i",       v: "<10 / 10–25 / 26–50 / >50%" },
+        { k: "t",       v: "0 / 1–4 / 5–10 / >10 cells" },
+        { k: "v",       v: "none / <25 / ≥25 / transmural" },
+        { k: "ci",      v: "<5 / 6–25 / 26–50 / >50%" },
+        { k: "ct",      v: "none / ≤25 / 26–50 / >50%" },
+        { k: "Grade",   v: "IA · IB · IIA · IIB · III" }
+      ],
+      svgTitle: "Quick Reference Card",
+      svgSubtitle: "Everything you need at the microscope",
+      bannerBg: "#ca8a04",
+      bannerText1: "Acute lesions (i, t, v) grade the rejection",
+      bannerText2: "Chronicity lesions (ci, ct) decide acute versus chronic",
+      panel1Title: "✅ Acute lesions",
+      panel1Tagline: "These grade the rejection",
+      panel1List: [
+        "<strong>i:</strong> i0 <10% · i1 10–25% · i2 26–50% · i3 >50%",
+        "<strong>t:</strong> t0 none · t1 1–4 · t2 5–10 · t3 >10 cells",
+        "<strong>v:</strong> v0 none · v1 <25% · v2 ≥25% · v3 transmural",
+        "<strong>Grades:</strong> IA = i2/i3 + t2 + v0; IB = i2/i3 + t3 + v0; IIA = v1; IIB = v2; III = v3",
+        "<strong>Memory hook:</strong> \"v is the veto\" — any v≥1 overrides i and t"
+      ],
+      panel2Title: "✅ Chronicity lesions",
+      panel2Tagline: "These describe damage already done",
+      panel2List: [
+        "<strong>ci:</strong> ci0 <5% · ci1 6–25% · ci2 26–50% · ci3 >50%",
+        "<strong>ct:</strong> ct0 none · ct1 ≤25% · ct2 26–50% · ct3 >50%",
+        "ci0 + ct0 means no chronic injury → the process is <strong>acute</strong>",
+        "ci ≥1 or ct ≥1 indicates chronic injury → \"chronic active\" if inflammation persists",
+        "<strong>Memory hook:</strong> \"ci/ct are the scar\" — they describe damage already done"
+      ],
+      alertIcon: "🎯",
+      alertTitle: "Two rules cover almost everything",
+      alertText: "<strong>v is the veto</strong> for grading, and <strong>ci/ct are the scar</strong> for chronicity."
+    }
+  },
+  comparison: {
+    title: "📊 Banff Score Quick Reference",
+    sub: "What each score measures, its scale, and its role",
+    head: ["Score", "What it measures", "Scale", "Role", "This case"],
+    rows: [
+      { cells: ["i", "Interstitial inflammation (% nonscarred cortex)", "i0 <10 · i1 10–25 · i2 26–50 · i3 >50", "Acute — grades IA/IB", "i3"], hero: false },
+      { cells: ["t", "Tubulitis (cells per tubular cross-section)", "t0 none · t1 1–4 · t2 5–10 · t3 >10", "Acute — grades IA/IB", "t3"], hero: false },
+      { cells: ["v", "Intimal arteritis (% arterial luminal area)", "v0 none · v1 <25 · v2 ≥25 · v3 transmural", "Acute — dominates the grade", "v2"], hero: true },
+      { cells: ["ci", "Interstitial fibrosis (% cortex)", "ci0 <5 · ci1 6–25 · ci2 26–50 · ci3 >50", "Chronicity", "ci0"], hero: false },
+      { cells: ["ct", "Tubular atrophy (% tubules)", "ct0 none · ct1 ≤25 · ct2 26–50 · ct3 >50", "Chronicity", "ct0"], hero: false },
+      { cells: ["Grade", "Final Banff TCMR category", "IA · IB · IIA · IIB · III", "Drives treatment", "IIB"], hero: true }
+    ]
+  },
+  quiz: [
+    {
+      question: "What does the i score measure?",
+      options: [
+        { text: "The percentage of nonscarred cortex involved by interstitial inflammation.", correct: true,
+          explanation: "i is interstitial inflammation, scored as the percentage of nonscarred cortex involved: i0 <10%, i1 10–25%, i2 26–50%, i3 >50%." },
+        { text: "The number of mononuclear cells per tubular cross-section.", correct: false,
+          explanation: "That is the t score (tubulitis)." },
+        { text: "The percentage of the arterial luminal area involved by intimal arteritis.", correct: false,
+          explanation: "That is the v score (intimal arteritis)." }
+      ]
+    },
+    {
+      question: "What does t3 mean?",
+      options: [
+        { text: "More than 10 mononuclear cells per tubular cross-section.", correct: true,
+          explanation: "t3 is severe tubulitis, defined as more than 10 mononuclear cells per tubular cross-section." },
+        { text: "5–10 mononuclear cells per tubular cross-section.", correct: false,
+          explanation: "That is t2, moderate tubulitis." },
+        { text: "More than 50% of the cortex involved.", correct: false,
+          explanation: "That describes interstitial inflammation (i3), not tubulitis." }
+      ]
+    },
+    {
+      question: "What does v2 mean?",
+      options: [
+        { text: "Severe intimal arteritis involving at least 25% of the arterial luminal area.", correct: true,
+          explanation: "v2 is severe intimal arteritis involving ≥25% of the arterial luminal area, and it defines Banff Type IIB." },
+        { text: "Mild intimal arteritis involving less than 25% of the luminal area.", correct: false,
+          explanation: "That is v1, which defines Type IIA." },
+        { text: "Transmural arteritis or fibrinoid necrosis.", correct: false,
+          explanation: "That is v3, which defines Type III." }
+      ]
+    },
+    {
+      question: "What do ci0 and ct0 indicate?",
+      options: [
+        { text: "No interstitial fibrosis and no tubular atrophy — the process is acute.", correct: true,
+          explanation: "ci0 means <5% interstitial fibrosis and ct0 means no tubular atrophy. Together they indicate no chronic injury, so the rejection is acute." },
+        { text: "Severe chronic injury.", correct: false,
+          explanation: "Severe chronic injury would be ci3 and/or ct3." },
+        { text: "Active antibody-mediated rejection.", correct: false,
+          explanation: "ci and ct are chronicity scores and say nothing directly about AMR." }
+      ]
+    },
+    {
+      question: "A biopsy shows i3, t3, and v0. What is the Banff grade?",
+      options: [
+        { text: "Type IB.", correct: true,
+          explanation: "With v0 (no arteritis), the i and t scores decide. i3 + t3 = Type IB." },
+        { text: "Type IA.", correct: false,
+          explanation: "Type IA requires t2, not t3." },
+        { text: "Type IIB.", correct: false,
+          explanation: "Type IIB requires v2. This biopsy has v0." }
+      ]
+    },
+    {
+      question: "A biopsy shows i3, t3, and v2. What is the Banff grade?",
+      options: [
+        { text: "Type IIB.", correct: true,
+          explanation: "Any v≥1 overrides the i and t scores. v2 defines Type IIB, regardless of the i3 and t3 scores." },
+        { text: "Type IB.", correct: false,
+          explanation: "Type IB requires v0. The presence of v2 upgrades the grade to IIB." },
+        { text: "Type IIA.", correct: false,
+          explanation: "Type IIA is v1, not v2." }
+      ]
+    },
+    {
+      question: "Why does the v-lesion override the i and t scores?",
+      options: [
+        { text: "Because vascular rejection is more aggressive, less steroid-responsive, and carries a higher risk of graft loss.", correct: true,
+          explanation: "Intimal arteritis indicates a more severe form of rejection with worse prognosis, so it takes precedence in grading." },
+        { text: "Because i and t are not part of the Banff classification.", correct: false,
+          explanation: "i and t are part of the classification, but they only determine the grade when v is 0." },
+        { text: "Because v3 is always present when v2 is present.", correct: false,
+          explanation: "v2 and v3 are distinct lesions. v2 alone defines IIB." }
+      ]
+    },
+    {
+      question: "Which combination would indicate chronic active T-cell-mediated rejection?",
+      options: [
+        { text: "Persistent inflammation (i and t scores) with ci ≥1 or ct ≥1.", correct: true,
+          explanation: "Chronic active TCMR requires both active inflammation and chronic injury (interstitial fibrosis and/or tubular atrophy)." },
+        { text: "i3 and t3 with ci0 and ct0.", correct: false,
+          explanation: "ci0 and ct0 indicate no chronic injury, so the process is acute, not chronic active." },
+        { text: "v2 with ci0 and ct0.", correct: false,
+          explanation: "This is acute vascular rejection (Type IIB), not chronic active rejection." }
+      ]
+    }
+  ],
+  footerCredit: "Teaching Animation Template · Transplant Pathology / Banff Classification / TCMR",
+  footerNote: "Educational use only — not a substitute for clinical judgment"
+};
+
+function shuffleOptions(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+var RUNTIME_QUIZ = CONFIG.quiz.map(function (q) {
+  return { question: q.question, options: shuffleOptions(q.options) };
+});
+
+var panelCollapsed = false;
+
+function render() {
+  document.title = CONFIG.title;
+  document.getElementById('pageTitle').textContent = CONFIG.title;
+  document.getElementById('pageSubtitle').textContent = CONFIG.subtitle;
+  document.getElementById('pageBadge').textContent = CONFIG.badge;
+  document.getElementById('caseTitle').textContent = CONFIG.caseTitle;
+  document.getElementById('caseDescription').textContent = CONFIG.caseDescription;
+  document.getElementById('footerCredit').textContent = CONFIG.footerCredit;
+  document.getElementById('footerNote').textContent = CONFIG.footerNote;
+
+  document.getElementById('labChips').innerHTML = CONFIG.labChips.map(function (c) {
+    return '<span class="lab-chip' + (c.abnormal ? ' abn' : ' ok') + '">' + c.text + '</span>';
+  }).join('');
+
+  document.getElementById('tabs').innerHTML = CONFIG.tabs.map(function (t) {
+    return '<button class="tab ' + t.className + '" id="tab' + t.id +
+           '" onclick="setMode(\'' + t.id + '\')">' + t.label + '</button>';
+  }).join('');
+
+  var cs = document.getElementById('compareSection');
+  if (!CONFIG.comparison) {
+    cs.style.display = 'none';
+  } else {
+    cs.style.display = '';
+    document.getElementById('compareTitle').textContent = CONFIG.comparison.title;
+    document.getElementById('compareSub').textContent = CONFIG.comparison.sub;
+    document.getElementById('compareHead').innerHTML =
+      '<tr>' + CONFIG.comparison.head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>';
+    document.getElementById('compareBody').innerHTML = CONFIG.comparison.rows.map(function (r) {
+      return '<tr' + (r.hero ? ' class="hero"' : '') + '>' +
+        r.cells.map(function (c) { return '<td>' + c + '</td>'; }).join('') +
+      '</tr>';
+    }).join('');
+  }
+
+  document.getElementById('quizCount').textContent = RUNTIME_QUIZ.length;
+  document.getElementById('quizGrid').innerHTML = RUNTIME_QUIZ.map(function (q, qi) {
+    return '<div class="q" data-qi="' + qi + '">' +
+      '<p>' + (qi + 1) + '. ' + q.question + '</p>' +
+      '<div class="opts">' +
+        q.options.map(function (o, oi) {
+          return '<button class="opt" data-qi="' + qi + '" data-oi="' + oi + '">' + o.text + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="explain"></div>' +
+    '</div>';
+  }).join('');
+}
+
+function setMode(mode) {
+  var d = CONFIG.modes[mode];
+  if (!d) return;
+
+  CONFIG.tabs.forEach(function (t) {
+    var el = document.getElementById('tab' + t.id);
+    if (el) el.classList.remove('active');
+  });
+  var activeTab = document.getElementById('tab' + mode);
+  if (activeTab) activeTab.classList.add('active');
+
+  CONFIG.tabs.forEach(function (t) {
+    var g = document.getElementById('diagram-' + t.id);
+    if (g) g.style.display = (t.id === mode) ? 'block' : 'none';
+  });
+
+  document.getElementById('svg-title').textContent = d.svgTitle;
+  document.getElementById('svg-subtitle').textContent = d.svgSubtitle;
+
+  document.getElementById('banner-bg').setAttribute('fill', d.bannerBg);
+  document.getElementById('banner-text-1').textContent = d.bannerText1;
+  document.getElementById('banner-text-2').textContent = d.bannerText2;
+
+  var panel = document.getElementById('infoPanel');
+  panel.className = 'info-float ' + d.panelClass + (panelCollapsed ? ' collapsed' : '');
+  document.getElementById('infoTitle').textContent = d.title;
+
+  document.getElementById('infoBody').innerHTML = d.infoRows.map(function (r) {
+    return '<div class="row"><span class="k">' + r.k + '</span><span class="v">' + r.v + '</span></div>';
+  }).join('');
+
+  document.getElementById('panel1-title').textContent = d.panel1Title;
+  document.getElementById('panel1-tagline').textContent = d.panel1Tagline;
+  document.getElementById('panel1-list').innerHTML = d.panel1List.map(function (li) {
+    return '<li>' + li + '</li>';
+  }).join('');
+
+  document.getElementById('panel2-title').textContent = d.panel2Title;
+  document.getElementById('panel2-tagline').textContent = d.panel2Tagline;
+  document.getElementById('panel2-list').innerHTML = d.panel2List.map(function (li) {
+    return '<li>' + li + '</li>';
+  }).join('');
+
+  document.getElementById('alertIcon').textContent = d.alertIcon;
+  document.getElementById('alertTitle').textContent = d.alertTitle;
+  document.getElementById('alertText').innerHTML = d.alertText;
+}
+
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  var panel = document.getElementById('infoPanel');
+  var btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+render();
+setMode(CONFIG.tabs[0].id);
+
+document.getElementById('infoHeader').addEventListener('click', togglePanel);
+
+document.getElementById('quizGrid').addEventListener('click', function (e) {
+  var btn = e.target.closest('.opt');
+  if (!btn) return;
+  var qi = parseInt(btn.dataset.qi, 10);
+  var oi = parseInt(btn.dataset.oi, 10);
+  var o = RUNTIME_QUIZ[qi].options[oi];
+  var box = btn.closest('.q');
+
+  box.querySelectorAll('.opt').forEach(function (b) {
+    b.classList.remove('correct', 'wrong');
+  });
+  btn.classList.add(o.correct ? 'correct' : 'wrong');
+
+  var explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (o.correct ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (o.correct ? 'correct' : 'wrong') + '">' +
+    (o.correct ? '✔ Correct.' : '✘ Not quite.') + '</strong> ' + o.explanation;
+});
+</script>
+</body>
+</html>

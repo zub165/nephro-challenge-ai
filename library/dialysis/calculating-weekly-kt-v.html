@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculating Weekly Kt/V — Board Review</title>
+<!--
+  ============================================================================
+  HOW TO REUSE THIS TEMPLATE
+  ============================================================================
+  1. Edit ONLY the CONFIG object at the bottom of this file.
+  2. Everything else renders automatically.
+  3. Diagram text does not wrap — keep each line <= ~32 characters.
+  4. Re-skin with --accent in :root.
+  ============================================================================
+-->
+<style>
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:320px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none; touch-action:none;
+    background:#ccfbf1; transition:background .2s ease; outline-offset:2px;}
+  .info-header:active { cursor:grabbing; }
+  .info-header:focus-visible{ outline:2px solid var(--accent); }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between; align-items: flex-start;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0; max-width:45%;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; flex:1; padding-left:8px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit;
+    display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz-head{display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .quiz-head h3{margin:0; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .reset-btn{background:#f8fafc; border:1px solid var(--line); color:var(--muted);
+    font:inherit; font-size:.78rem; font-weight:700; padding:6px 12px;
+    border-radius:8px; cursor:pointer;}
+  .reset-btn:hover{background:#e2e8f0; color:var(--ink);}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+  .opt.locked{cursor:default;}
+  .opt.locked:not(.correct):not(.wrong):hover{border-color:var(--line);}
+
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top" id="hdr"></header>
+
+  <div class="case-strip" id="caseStrip"></div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" id="diagramSvg" preserveAspectRatio="xMidYMid meet"
+         xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle" tabindex="0" role="button"
+           aria-expanded="true" aria-controls="infoBody"
+           title="Drag to move · Click to collapse">
+        <h4 id="infoTitle"></h4>
+        <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody"></div>
+    </div>
+  </section>
+
+  <div class="unified-panel">
+    <div class="inner-tabs" id="tabBar" role="tablist"></div>
+    <div id="tabPanels"></div>
+  </div>
+
+  <div id="alertMount"></div>
+
+  <section class="quiz">
+    <div class="quiz-head">
+      <h3 id="quizTitle"></h3>
+      <button class="reset-btn" id="resetQuiz" type="button">↺ Reset answers</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer" id="footer"></footer>
+
+</div>
+
+<script>
+/* ============================================================================
+   ██  CONFIG — EDIT EVERYTHING HERE  ██
+   ============================================================================ */
+const CONFIG = {
+
+  header: {
+    title:    'Calculating Weekly Kt/V in CAPD',
+    subtitle: 'The Liter/Day Shortcut',
+    badge:    'Educational Gift'
+  },
+
+  vignette: {
+    title: 'Clinical Vignette',
+    text:  '63-year-old man with ESKD from hypertensive nephrosclerosis on CAPD (4 exchanges × 2.5 L, anuric). Labs: Serum urea nitrogen 77 mg/dL, Dialysate urea nitrogen 72 mg/dL, Total ultrafiltration volume 1,000 mL, Volume of distribution of urea 40 L. What is the closest approximation of his weekly Kt/Vurea?'
+  },
+  chips: [
+    { text: 'SUN 77',      abn: false },
+    { text: 'DUN 72',      abn: false },
+    { text: 'UF 1000 mL',  abn: false },
+    { text: 'Vd 40 L',     abn: false },
+    { text: 'Anuric',      abn: false }
+  ],
+
+  /* ---- DIAGRAM (auto-laid-out SVG; lines do not wrap) ---------------- */
+  diagram: {
+    title:    'The Shortcut: Calculating Weekly Kt/V',
+    subtitle: 'Skip the minutes — stay in Liters and Days',
+    columns: [
+      {
+        tone: 'info',
+        title: '1. Drain Volume (L)',
+        boxes: [
+          { lines: ['(2.5 × 4) + 1.0'] },
+          { lines: ['= 11 L/day'] }
+        ],
+        notes: ['Instilled volume +', 'ultrafiltration volume.', 'Keep it in Liters!'],
+        highlight: '11 L per day'
+      },
+      {
+        tone: 'good',
+        title: '2. Daily Clearance',
+        boxes: [
+          { lines: ['11 L × (72 / 77)'] },
+          { lines: ['= 10.285 L/day'] }
+        ],
+        notes: ['Multiply drain volume', 'by the D/P ratio.', 'No minutes needed.'],
+        highlight: 'Kt = 10.285 L/day'
+      },
+      {
+        tone: 'good',
+        title: '3. Weekly Kt/V',
+        boxes: [
+          { lines: ['(10.285 × 7) / 40'] },
+          { lines: ['= 1.79 ≈ 1.8'] }
+        ],
+        notes: ['Multiply by 7 days.', 'Divide by V (40 L).'],
+        highlight: 'Final Answer: C'
+      }
+    ],
+    banner: {
+      title: 'Correct Answer: C — 1.8',
+      sub:   'Daily drain 11 L → Daily Kt 10.285 L → Weekly Kt 72 L → Kt/V = 72 / 40 = 1.8.'
+    }
+  },
+
+  panel: {
+    title: 'Shortcut at a Glance',
+    rows: [
+      { k: 'Best answer',    v: 'C — 1.8' },
+      { k: 'Daily Drain',    v: '11 L' },
+      { k: 'D/P Ratio',      v: '0.935' },
+      { k: 'Daily Kt',       v: '10.285 L' },
+      { k: 'Weekly Kt',      v: '71.99 L' },
+      { k: 'Weekly Kt/V',    v: '1.8' }
+    ]
+  },
+
+  /* ---- TEACHING TABS (first tab is active) ---------------------------- */
+  tabs: [
+    { label: '📋 The Question', html: `
+      <p class="tagline">Which value represents the closest approximation of the weekly Kt/Vurea?</p>
+      <ul>
+        <li><strong>Patient:</strong> 63M on CAPD with 4 exchanges of 2.5 L. Anuric.</li>
+        <li><strong>Given:</strong>
+          <ul>
+            <li>Serum urea nitrogen (P) = <strong>77 mg/dL</strong></li>
+            <li>Dialysate urea nitrogen (D) = <strong>72 mg/dL</strong></li>
+            <li>Total ultrafiltration volume = <strong>1,000 mL</strong></li>
+            <li>Volume of distribution of urea (V) = <strong>40 L</strong></li>
+          </ul>
+        </li>
+        <li><strong>Options:</strong> A. 1.4, B. 1.6, C. 1.8, D. 2.0, E. 2.2</li>
+        <li><strong>Correct Answer:</strong> Option C.</li>
+        <li><strong>The trick:</strong> The most common error is forgetting to add the ultrafiltration volume to the total fluid drained. The drain volume is <strong>instilled + UF</strong>.</li>
+        <li><strong>The shortcut:</strong> You do not need to calculate mL/min. Since the question asks for <strong>weekly</strong> Kt/V, you can just calculate the <strong>Liters cleared per day</strong> and multiply by 7.</li>
+      </ul>` },
+
+    { label: '🗣️ Simple English', html: `
+      <p class="tagline">"How Much Fluid, How Much Urea, Times 7"</p>
+      <ul>
+        <li><strong>Step 1: How much fluid comes out in a day?</strong>
+          <ul>
+            <li>You put in 2.5 L four times: 2.5 × 4 = <strong>10 L</strong>.</li>
+            <li>You also pull off 1 L of extra fluid (UF).</li>
+            <li>Total drained: 10 + 1 = <strong>11 L per day</strong>.</li>
+          </ul>
+        </li>
+        <li><strong>Step 2: How much urea is in that fluid compared to the blood?</strong>
+          <ul>
+            <li>The dialysate has 72 mg/dL, the blood has 77 mg/dL.</li>
+            <li>Ratio: 72 / 77 = <strong>0.935</strong> (the fluid is 93.5% as concentrated as the blood).</li>
+          </ul>
+        </li>
+        <li><strong>Step 3: What is the daily clearance?</strong>
+          <ul>
+            <li>Multiply the total drain by the ratio.</li>
+            <li>11 L × 0.935 = <strong>10.285 Liters of urea cleared per day</strong>.</li>
+          </ul>
+        </li>
+        <li><strong>Step 4: Convert to a weekly total.</strong>
+          <ul>
+            <li>10.285 L/day × 7 days = <strong>71.99 Liters per week</strong>.</li>
+          </ul>
+        </li>
+        <li><strong>Step 5: Divide by body water (V).</strong>
+          <ul>
+            <li>71.99 L / 40 L = <strong>1.7998</strong>.</li>
+            <li>Rounds to <strong>1.8</strong>.</li>
+          </ul>
+        </li>
+      </ul>` },
+
+    { label: '⚖️ Differential', html: `
+      <p class="tagline">Where the other answers come from</p>
+
+      <div class="diff-card right">
+        <h5>C. 1.8</h5>
+        <p><strong>Correct.</strong> Using the full drain volume (11 L) and the shortcut math gives a weekly Kt/V of 1.79, which rounds to 1.8.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. 1.4</h5>
+        <p><strong>Incorrect.</strong> This could result from a math error, such as using a much higher V or making an error with the UF volume.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. 1.6</h5>
+        <p><strong>Incorrect.</strong> This is the classic answer if you <strong>forget to add the ultrafiltration volume</strong>. If you use 10 L instead of 11 L, the daily clearance drops to 9.35 L/day, which yields a weekly Kt/V of approximately 1.636 (rounded to 1.6).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. 2.0</h5>
+        <p><strong>Incorrect.</strong> Overestimation, often from assuming D = P (giving a ratio of 1.0 instead of 0.935).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. 2.2</h5>
+        <p><strong>Incorrect.</strong> A significant overestimation, likely from using a larger drain volume or a smaller V than given.</p>
+      </div>` },
+
+    { label: '🧠 Memory Hook', html: `
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Drain and ratio, times seven for the week. Divide by V, and the answer you seek."</strong></li>
+        <li><strong>"Drain = Instilled + UF."</strong> (Don't forget the extra fluid!)</li>
+        <li><strong>"Stay in Liters and Days — skip the minutes."</strong></li>
+        <li><strong>"Kt over V — divide by the 40 L bucket."</strong></li>
+      </ul>` },
+
+    { label: '🎯 Board Focus', html: `
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>The formula:</strong> Kt/V requires knowing the total clearance (Kt) and the volume of distribution (V).</li>
+        <li><strong>The shortcut:</strong> <strong>Weekly Kt/V = (Daily Drain × D/P Ratio × 7) / V</strong>.</li>
+        <li><strong>The drain volume:</strong> Always the sum of <strong>instilled volume + ultrafiltration volume</strong>.</li>
+        <li><strong>Clinical context:</strong> A weekly Kt/V of 1.8 is just above the minimum target of 1.7 for CAPD patients.</li>
+      </ul>` },
+
+    { label: '📖 Deep Dive', html: `
+      <p class="tagline">Daily vs. Weekly & Breaking down the math</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧮 Calculating Daily Kt/V</h5>
+        <p>If the question asked for <strong>daily</strong> Kt/V instead of weekly, you simply stop at Step 3 of the shortcut:</p>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li>Daily Kt = 11 L × (72/77) = <strong>10.285 L/day</strong>.</li>
+          <li>Daily Kt/V = 10.285 / 40 = <strong>0.257</strong>.</li>
+        </ul>
+        <p style="margin-top:8px; font-size:0.85rem;">To go from Daily Kt/V to Weekly Kt/V, you just multiply by 7 (0.257 × 7 = 1.8).</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🔍 Where the 1,440 comes from (The Long Way)</h5>
+        <p>If you use the traditional formula, you must calculate the clearance rate per minute:</p>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Daily Drain:</strong> 4 × 2,500 mL + 1,000 mL = 11,000 mL.</li>
+          <li><strong>Flow rate:</strong> 11,000 mL / 1,440 minutes (which is 24 hours) = 7.638 mL/min.</li>
+          <li><strong>Clearance (K):</strong> 0.935 × 7.638 = 7.14 mL/min.</li>
+          <li><strong>Weekly Kt:</strong> 7.14 mL/min × 10,080 minutes (which is 7 days) = 71,991 mL = 71.99 L.</li>
+          <li><strong>Kt/V:</strong> 71.99 / 40 = <strong>1.8</strong>.</li>
+        </ul>
+        <p style="margin-top:8px; font-size:0.85rem;"><em>The shortcut works because the conversion from mL/min to L/week is just a ratio that cancels out the time units!</em></p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>⚠️ Why B (1.6) is the Most Common Trap</h5>
+        <p>If you forget to add the 1,000 mL (1 L) of ultrafiltration, your daily drain is 10 L instead of 11 L.</p>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li>Daily Kt = 10 L × 0.935 = 9.35 L/day.</li>
+          <li>Weekly Kt = 9.35 L × 7 = 65.45 L/week.</li>
+          <li>Kt/V = 65.45 / 40 = <strong>1.636</strong> (rounds to 1.6).</li>
+        </ul>
+        <p style="margin-top:8px; font-size:0.85rem;">The exam includes this distractor specifically to catch people who forget that ultrafiltration adds volume to the drain.</p>
+      </div>` }
+  ],
+
+  alert: {
+    icon: '💡',
+    title: 'Key Teaching Point',
+    html: 'Use the shortcut: <strong>Weekly Kt/V = (Daily Drain in Liters × D/P Ratio × 7) / V</strong>. <strong>Drain volume = Instilled + UF</strong>. In this case, <strong>11 L × 0.935 = 10.285 L/day → × 7 = 71.99 L/week → ÷ 40 = 1.79</strong>. The classic trap is forgetting to add UF, which leads to the wrong answer of 1.6.'
+  },
+
+  quizTitle: '✅ Quick Check (6 Questions)',
+
+  quiz: [
+    {
+      prompt: '1. What is the correct 24-hour drain volume in this case?',
+      opts: [
+        { text: '11 L', correct: true,  explain: '(4 × 2.5 L instilled) + 1 L UF = 11 L.' },
+        { text: '10 L', correct: false, explain: 'This is the instilled volume only. You must add the ultrafiltration.' },
+        { text: '9 L',  correct: false, explain: 'This underestimates the total drain.' }
+      ]
+    },
+    {
+      prompt: '2. What is the shortcut formula for Weekly Kt/V?',
+      opts: [
+        { text: '(Daily Drain × D/P Ratio × 7) / V', correct: true,  explain: 'This skips the minute conversions and gets straight to the weekly total.' },
+        { text: '(Daily Drain × D/P Ratio) / V',     correct: false, explain: 'This is the formula for Daily Kt/V, not weekly.' },
+        { text: '(Daily Drain + D/P Ratio) / V',     correct: false, explain: 'You multiply the drain by the ratio; you do not add them.' }
+      ]
+    },
+    {
+      prompt: '3. What is the dialysate-to-plasma (D/P) urea ratio?',
+      opts: [
+        { text: '0.935', correct: true,  explain: '72 mg/dL (dialysate) / 77 mg/dL (serum) = 0.935.' },
+        { text: '1.07',  correct: false, explain: 'This is inverted (77/72).' },
+        { text: '0.720', correct: false, explain: 'This incorrectly uses only the dialysate value.' }
+      ]
+    },
+    {
+      prompt: '4. What is the daily clearance (Daily Kt) in Liters?',
+      opts: [
+        { text: '10.285 L/day', correct: true,  explain: '11 L × 0.935 = 10.285 L/day.' },
+        { text: '9.35 L/day',   correct: false, explain: 'This occurs if you forget to add the 1 L of UF (using 10 L instead of 11 L).' },
+        { text: '11.0 L/day',   correct: false, explain: 'This assumes the D/P ratio is 1.0 (complete equilibration).' }
+      ]
+    },
+    {
+      prompt: '5. What is the Weekly Kt in Liters?',
+      opts: [
+        { text: '71.99 L', correct: true,  explain: '10.285 L/day × 7 days = 71.99 L.' },
+        { text: '65.45 L', correct: false, explain: 'This occurs if you forget to add UF.' },
+        { text: '82.00 L', correct: false, explain: 'Overestimation.' }
+      ]
+    },
+    {
+      prompt: '6. What is the final weekly Kt/V?',
+      opts: [
+        { text: '1.8', correct: true,  explain: 'The weekly clearance is ~72 L; divided by V (40 L) gives 1.8.' },
+        { text: '1.6', correct: false, explain: 'This is the result if you forget to add UF to the drain volume.' },
+        { text: '2.0', correct: false, explain: 'This overestimates the clearance.' }
+      ]
+    }
+  ],
+
+  footer: '<strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice'
+};
+
+/* ============================================================================
+   RENDERERS — no need to edit below this line
+   ============================================================================ */
+const C = CONFIG;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+document.getElementById('hdr').innerHTML =
+  `<div><h1>${C.header.title}</h1><p>${C.header.subtitle}</p></div>
+   <div class="badge">${C.header.badge}</div>`;
+
+document.getElementById('caseStrip').innerHTML =
+  `<div><h2>${C.vignette.title}</h2><p>${C.vignette.text}</p></div>
+   <div class="labs">${C.chips.map(c =>
+     `<span class="lab-chip${c.abn ? ' abn' : ''}">${c.text}</span>`).join('')}</div>`;
+
+document.getElementById('infoTitle').textContent = C.panel.title;
+document.getElementById('infoBody').innerHTML = C.panel.rows.map(r =>
+  `<div class="row"><span class="k">${r.k}</span><span class="v">${r.v}</span></div>`).join('');
+
+(function renderTabs() {
+  const bar = document.getElementById('tabBar');
+  const panels = document.getElementById('tabPanels');
+
+  C.tabs.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'inner-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = t.label;
+    btn.id = 'tab-' + i;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(i === 0));
+    btn.setAttribute('aria-controls', 'panel-' + i);
+    btn.addEventListener('click', () => selectTab(i));
+    bar.appendChild(btn);
+
+    const panel = document.createElement('div');
+    panel.className = 'inner-content' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + i;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'tab-' + i);
+    panel.innerHTML = t.html;
+    panels.appendChild(panel);
+  });
+
+  function selectTab(idx) {
+    bar.querySelectorAll('.inner-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+      b.setAttribute('aria-selected', String(i === idx));
+    });
+    panels.querySelectorAll('.inner-content').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+    });
+  }
+  window.selectTab = selectTab;
+})();
+
+document.getElementById('alertMount').innerHTML =
+  `<div class="alert">
+     <div class="icon">${C.alert.icon}</div>
+     <div class="txt"><h3>${C.alert.title}</h3><p>${C.alert.html}</p></div>
+   </div>`;
+
+document.getElementById('quizTitle').innerHTML = C.quizTitle;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  C.quiz.forEach(q => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const prompt = document.createElement('p');
+    prompt.textContent = q.prompt;
+    qDiv.appendChild(prompt);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', () => answer(qDiv, q, idx));
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explain = document.createElement('div');
+    explain.className = 'explain';
+    qDiv.appendChild(explain);
+
+    container.appendChild(qDiv);
+  });
+}
+
+function answer(qEl, q, chosenIdx) {
+  if (qEl.dataset.answered) return;
+  qEl.dataset.answered = '1';
+
+  const btns = [...qEl.querySelectorAll('.opt')];
+  btns.forEach(b => b.classList.add('locked'));
+
+  const chosen = q.opts[chosenIdx];
+  const correctIdx = q.opts.findIndex(o => o.correct);
+
+  btns[chosenIdx].classList.add(chosen.correct ? 'correct' : 'wrong');
+  if (!chosen.correct) btns[correctIdx].classList.add('correct');
+
+  const ex = qEl.querySelector('.explain');
+  if (chosen.correct) {
+    ex.className = 'explain show correct-explain';
+    ex.innerHTML = `<strong class="correct">✔ Correct.</strong> ${chosen.explain}`;
+  } else {
+    ex.className = 'explain show wrong-explain';
+    ex.innerHTML =
+      `<strong class="wrong">✘ Incorrect.</strong> ${chosen.explain}<br>` +
+      `<strong class="correct">Correct answer:</strong> ${q.opts[correctIdx].text} — ${q.opts[correctIdx].explain}`;
+  }
+}
+
+document.getElementById('resetQuiz').addEventListener('click', renderQuiz);
+renderQuiz();
+
+document.getElementById('footer').innerHTML = C.footer;
+
+/* ---------- diagram (auto-layout SVG) ---------- */
+const TONES = {
+  good: { fill: '#dcfce7', stroke: '#16a34a', ink: '#166534' },
+  bad:  { fill: '#fef2f2', stroke: '#dc2626', ink: '#991b1b' },
+  info: { fill: '#e0f2fe', stroke: '#0284c7', ink: '#075985' }
+};
+const BODY_INK = '#475569';
+
+function svg(tag, attrs = {}, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+function renderDiagram(D) {
+  const root = document.getElementById('diagramSvg');
+  root.innerHTML = '';
+  if (!D || !D.columns || !D.columns.length) return;
+
+  const W = 1200, MARGIN = 100, GAP = 50, COL_Y = 150;
+  const n = D.columns.length;
+  const colW = (W - MARGIN * 2 - GAP * (n - 1)) / n;
+
+  const layouts = D.columns.map(col => {
+    const items = [];
+    let y = 70;
+
+    (col.boxes || []).forEach(b => {
+      const lines = b.lines || [];
+      const hgt = 40 + (lines.length - 1) * 22;
+      items.push({ kind: 'box', y, hgt, lines });
+      y += hgt + 15;
+    });
+
+    if (col.notes && col.notes.length) {
+      y += 10;
+      col.notes.forEach(t => { items.push({ kind: 'text', y, text: t }); y += 25; });
+    }
+
+    if (col.highlight) {
+      y += 18;
+      items.push({ kind: 'highlight', y, text: col.highlight });
+      y += 8;
+    }
+    return { items, bottom: y };
+  });
+
+  const colH = Math.max(400, ...layouts.map(l => l.bottom + 15));
+
+  root.appendChild(svg('text', { x: W / 2, y: 50, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 24, 'font-weight': 800, fill: '#0f172a' }, D.title));
+  root.appendChild(svg('text', { x: W / 2, y: 80, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 16, fill: '#64748b' }, D.subtitle));
+
+  D.columns.forEach((col, i) => {
+    const x = MARGIN + i * (colW + GAP);
+    const tone = TONES[col.tone] || TONES.info;
+    const g = svg('g', { transform: `translate(${x},${COL_Y})` });
+
+    g.appendChild(svg('rect', { x: 0, y: 0, width: colW, height: colH, rx: 16,
+      fill: tone.fill, stroke: tone.stroke, 'stroke-width': 3 }));
+    g.appendChild(svg('text', { x: colW / 2, y: 40, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: tone.ink }, col.title));
+
+    layouts[i].items.forEach(it => {
+      if (it.kind === 'box') {
+        g.appendChild(svg('rect', { x: 20, y: it.y, width: colW - 40, height: it.hgt,
+          rx: 6, fill: '#fff', stroke: tone.stroke, 'stroke-width': 2 }));
+        it.lines.forEach((ln, j) => {
+          const bold = j === 0;
+          g.appendChild(svg('text', {
+            x: colW / 2, y: it.y + 26 + j * 22, 'text-anchor': 'middle',
+            'font-family': 'Arial', 'font-size': bold ? 14 : 12,
+            'font-weight': bold ? 700 : 400,
+            fill: bold ? tone.ink : BODY_INK
+          }, ln));
+        });
+      } else if (it.kind === 'text') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, fill: BODY_INK }, it.text));
+      } else if (it.kind === 'highlight') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, 'font-weight': 800,
+          fill: col.highlightColor || '#16a34a' }, it.text));
+      }
+    });
+
+    root.appendChild(g);
+  });
+
+  let H = COL_Y + colH + 20;
+  if (D.banner) {
+    const bH = 80;
+    const bW = Math.min(800, W - 200);
+    const bY = COL_Y + colH + 50;
+    root.appendChild(svg('rect', { x: (W - bW) / 2, y: bY, width: bW, height: bH,
+      rx: 12, fill: '#ccfbf1', stroke: '#0d9488', 'stroke-width': 2 }));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 35, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: '#115e59' }, D.banner.title));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 60, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 16, fill: BODY_INK }, D.banner.sub));
+    H = bY + bH + 40;
+  }
+
+  root.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+renderDiagram(C.diagram);
+
+/* ============================================================================
+   DRAGGABLE PANEL — pointer events, no drift
+   ============================================================================ */
+(function initDrag() {
+  const panel  = document.getElementById('infoPanel');
+  const handle = document.getElementById('dragHandle');
+  const toggle = document.getElementById('toggleBtn');
+  const stage  = document.getElementById('diagramStage');
+
+  let dragging = false, moved = false;
+  let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+  function setToggleLabel() {
+    const collapsed = panel.classList.contains('collapsed');
+    toggle.textContent = collapsed ? '▼ Show' : '▲ Hide';
+    handle.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function togglePanel() {
+    panel.classList.toggle('collapsed');
+    setToggleLabel();
+  }
+
+  toggle.addEventListener('click', e => { e.stopPropagation(); togglePanel(); });
+
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('.toggle-btn')) return;
+
+    const sr = stage.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    startLeft = pr.left - (sr.left + stage.clientLeft);
+    startTop  = pr.top  - (sr.top  + stage.clientTop);
+
+    panel.style.right = 'auto';
+    panel.style.left  = startLeft + 'px';
+    panel.style.top   = startTop + 'px';
+
+    startX = e.clientX; startY = e.clientY;
+    dragging = true; moved = false;
+
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+    handle.focus({ preventScroll: true });
+  });
+
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!moved && Math.hypot(dx, dy) > 3) moved = true;
+    if (!moved) return;
+
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+
+    panel.style.left = Math.min(maxL, Math.max(0, startLeft + dx)) + 'px';
+    panel.style.top  = Math.min(maxT, Math.max(0, startTop  + dy)) + 'px';
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    if (!moved) togglePanel();
+  }
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', () => {
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  });
+
+  handle.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePanel();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (panel.style.left === '') return;
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+    panel.style.left = Math.min(parseFloat(panel.style.left), maxL) + 'px';
+    panel.style.top  = Math.min(parseFloat(panel.style.top),  maxT) + 'px';
+  });
+
+  setToggleLabel();
+})();
+</script>
+</body>
+</html>

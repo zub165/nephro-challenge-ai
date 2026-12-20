@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methanol Poisoning — Osmolal Gap, Anion Gap, and Fomepizole</title>
+<style>
+  :root{
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent1:#dc2626; --accent2:#7c3aed; --accent3:#0891b2; --accent4:#ca8a04;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1500px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.5rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.9rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.75rem; padding:8px 16px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:18px 22px;
+    border:1px solid var(--line); border-left:5px solid var(--accent1);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1.05rem; font-weight:800; color:#991b1b;}
+  .case-strip p{margin:0; font-size:.88rem; color:#334155; line-height:1.6; max-width:680px;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:7px 14px;
+    font-size:.8rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+  .lab-chip.ok{background:#f0fdf4; border-color:#bbf7d0; color:#166534;}
+
+  .tabs{display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;}
+  .tab{background:#fff; border:1.5px solid transparent; padding:12px 22px;
+    border-radius:10px; font-size:.9rem; font-weight:700; cursor:pointer;
+    transition:all .15s ease; color:var(--muted); font-family:inherit;}
+  .tab:hover{border-color:#cbd5e1;}
+  .tab.opt1.active{background:#fef2f2; border-color:var(--accent1); color:#991b1b;}
+  .tab.opt2.active{background:#f5f3ff; border-color:var(--accent2); color:#5b21b6;}
+  .tab.opt3.active{background:#cffafe; border-color:var(--accent3); color:#155e75;}
+  .tab.opt4.active{background:#fef9c3; border-color:var(--accent4); color:#713f12;}
+
+  .stage{
+    background:#fff; border-radius:16px; padding:16px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);
+    display:grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap:16px;
+    align-items:start;
+  }
+  @media(max-width:1100px){ .stage{grid-template-columns: 1fr;} }
+
+  .diagram-col{min-width:0;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-col{position:sticky; top:16px;}
+  @media(max-width:1100px){ .info-col{position:static;} }
+
+  .info-float{
+    background:#fff; border-radius:12px; border:1px solid var(--line);
+    box-shadow:0 4px 14px rgba(15,23,42,.08);
+    overflow:hidden; width:100%;
+    transition:border-color .2s ease;
+  }
+  .info-float.highlight-opt1{border-color:var(--accent1);}
+  .info-float.highlight-opt2{border-color:var(--accent2);}
+  .info-float.highlight-opt3{border-color:var(--accent3);}
+  .info-float.highlight-opt4{border-color:var(--accent4);}
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:14px 16px; cursor:pointer; user-select:none;
+    background:#fef2f2; transition:background .2s ease; gap:8px;}
+  .info-float.highlight-opt2 .info-header{background:#f5f3ff;}
+  .info-float.highlight-opt3 .info-header{background:#cffafe;}
+  .info-float.highlight-opt4 .info-header{background:#fef9c3;}
+
+  .grip{display:inline-flex; gap:2px; flex-direction:column; flex-shrink:0;
+    margin-right:6px; opacity:.35;}
+  .grip span{width:3px;height:3px;border-radius:50%;background:#475569;display:block;}
+
+  .info-header h4{margin:0; font-size:.9rem; font-weight:800;
+    color:#0f172a; flex:1; display:flex; align-items:center; pointer-events:none;}
+
+  .info-header .toggle-btn{font-size:.75rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:4px 10px; border-radius:999px;
+    font-weight:700; flex-shrink:0; cursor:pointer; pointer-events:auto;}
+
+  .info-body{padding:14px 16px 16px; max-height:700px;
+    transition:max-height .3s ease, padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding:0 16px;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:10px 0; font-size:.85rem; border-bottom:1px solid var(--line); gap:8px;}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:180px;}
+
+  .compare-section{background:#fff; border-radius:16px; padding:22px 26px;
+    margin-top:14px; border:1px solid var(--line);
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);}
+  .compare-section h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .compare-section .sub{font-size:.85rem; color:var(--muted); margin:0 0 16px;}
+  .compare-table{width:100%; border-collapse:collapse; font-size:.85rem;}
+  .compare-table th{text-align:left; padding:12px 14px; font-weight:800;
+    font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:#fff;}
+  .compare-table th:nth-child(1){background:#475569;}
+  .compare-table th:nth-child(2){background:#dc2626;}
+  .compare-table th:nth-child(3){background:#7c3aed;}
+  .compare-table th:nth-child(4){background:#16a34a;}
+  .compare-table th:nth-child(5){background:#ca8a04;}
+  .compare-table td{padding:12px 14px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.55;}
+  .compare-table td:first-child{font-weight:700; color:#0f172a;}
+  .compare-table tr.hero{background:#f0fdf4;}
+  .compare-table tr.hero td{border-bottom:2px solid #16a34a;}
+  .compare-table tr.hero td:first-child{color:#166534;}
+
+  .panels{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;}
+  @media(max-width:800px){.panels{grid-template-columns:1fr;}}
+  .panel{background:#fff; border-radius:14px; padding:20px 22px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent1);}
+  .panel.two{border-top-color:#475569;}
+  .panel h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .panel .tagline{font-size:.82rem; color:var(--muted); margin:0 0 12px;}
+  .panel ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.7;}
+  .panel ul li{margin-bottom:8px;}
+  .panel ul li strong{color:#0f172a;}
+
+  .alert{background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff;
+    border-radius:14px; padding:22px 26px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(220,38,38,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.6rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.1rem; font-weight:800;}
+  .alert p{margin:0; font-size:.92rem; line-height:1.6; opacity:.95;}
+  .alert strong{color:#fef3c7;}
+
+  .quiz{background:#fff; border-radius:16px; padding:24px 26px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 18px; font-size:1.05rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:18px 20px; border:1px solid var(--line);}
+  .q p{margin:0 0 14px; font-weight:700; font-size:.92rem; line-height:1.55;}
+  .opts{display:flex; flex-direction:column; gap:8px; margin-bottom:10px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:11px 16px;
+    border-radius:8px; font-size:.87rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:#16a34a; color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:#ef4444; color:#991b1b;}
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:12px 16px; border-radius:0 8px 8px 0; font-size:.83rem;
+    color:#334155; line-height:1.6; margin-top:8px;}
+  .explain.show{display:block;}
+  .explain.correct-explain{border-left-color:#16a34a; background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:#ef4444; background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+
+  .footer{margin-top:16px; padding:18px 24px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center;
+    font-size:.83rem; line-height:1.6;}
+  .footer .footer-gift{
+    font-size:1rem; font-weight:800; color:#fbbf24;
+    letter-spacing:.04em; margin-bottom:10px;
+    padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,.12);
+    display:inline-block; padding-left:18px; padding-right:18px;
+  }
+  .footer .footer-gift strong{color:#fff;}
+  .footer .footer-meta{font-size:.83rem; color:#94a3b8;}
+  .footer .footer-meta strong{color:#60a5fa;}
+
+  /* ---------- ANIMATION KEYFRAMES ---------- */
+  @keyframes flowDash{0%{stroke-dashoffset:0;}100%{stroke-dashoffset:-30;}}
+  @keyframes pulse{0%,100%{opacity:1; transform:scale(1);}50%{opacity:.6; transform:scale(1.08);}}
+  @keyframes pulseBlock{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.1);opacity:.8;}}
+  @keyframes floatDown{0%{transform:translateY(-20px);opacity:0;}20%{opacity:1;}80%{transform:translateY(20px);opacity:1;}100%{transform:translateY(20px);opacity:0;}}
+  .flow-anim{stroke-dasharray:8 6; animation:flowDash 1.4s linear infinite;}
+  .pulse-node{animation:pulse 1.8s ease-in-out infinite; transform-origin:center;}
+  .pulse-block{animation:pulseBlock 1.6s ease-in-out infinite; transform-origin:center;}
+  .float-mol{animation:floatDown 3s ease-in-out infinite;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1 id="pageTitle"></h1>
+      <p id="pageSubtitle"></p>
+    </div>
+    <div class="badge" id="pageBadge"></div>
+  </header>
+
+  <div class="case-strip">
+    <div>
+      <h2 id="caseTitle"></h2>
+      <p id="caseDescription"></p>
+    </div>
+    <div class="labs" id="labChips"></div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <section class="stage">
+    <div class="diagram-col">
+      <svg class="diagram" viewBox="0 0 1400 1000" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="cellGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fef9c3"/>
+            <stop offset="100%" stop-color="#fde047"/>
+          </radialGradient>
+          <linearGradient id="gbmGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fbcfe8"/>
+            <stop offset="100%" stop-color="#f9a8d4"/>
+          </linearGradient>
+          <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#dc2626"/>
+          </marker>
+          <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#16a34a"/>
+          </marker>
+          <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#2563eb"/>
+          </marker>
+          <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#7c3aed"/>
+          </marker>
+          <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#475569"/>
+          </marker>
+        </defs>
+
+        <rect width="1400" height="1000" fill="#fdfdfd"/>
+
+        <text id="svg-title" x="700" y="40" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a"></text>
+        <text id="svg-subtitle" x="700" y="70" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b"></text>
+
+        <!-- ============================================================
+             SCENE 1 — THE CASE & CALCULATIONS
+             ============================================================ -->
+        <g id="diagram-opt1" style="display:none">
+          
+          <g transform="translate(700, 130)">
+            <rect x="-620" y="-45" width="1240" height="90" rx="18" fill="#fef2f2" stroke="#dc2626" stroke-width="4"/>
+            <text x="0" y="-12" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">METHANOL POISONING — THE CALCULATIONS</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#7f1d1d">46M · confusion · tachypnea · blurred vision · unknown alcohol 18h ago</text>
+          </g>
+
+          <!-- Anion Gap Card -->
+          <g transform="translate(350, 400)">
+            <rect x="-290" y="-180" width="580" height="360" rx="18" fill="#fff" stroke="#dc2626" stroke-width="5"/>
+            <rect x="-290" y="-180" width="580" height="58" rx="18" fill="#dc2626"/>
+            <rect x="-290" y="-142" width="580" height="20" fill="#dc2626"/>
+            <text x="0" y="-145" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#fff">1. ANION GAP</text>
+
+            <g font-family="Arial" font-size="14" fill="#334155">
+              <text x="0" y="-90" text-anchor="middle" font-weight="800" fill="#0f172a">AG = Na⁺ − (Cl⁻ + HCO₃⁻)</text>
+              <text x="0" y="-55" text-anchor="middle" fill="#475569">AG = 140 − (100 + 6)</text>
+              <text x="0" y="-20" text-anchor="middle" font-size="22" font-weight="800" fill="#dc2626">AG = 34 mEq/L</text>
+              
+              <line x1="-200" y1="10" x2="200" y2="10" stroke="#fecaca" stroke-width="2"/>
+              
+              <text x="0" y="45" text-anchor="middle" font-weight="800" fill="#dc2626">High Anion Gap Metabolic Acidosis</text>
+              <text x="0" y="75" text-anchor="middle" fill="#64748b">Normal is 8–12 mEq/L</text>
+              <text x="0" y="105" text-anchor="middle" font-weight="800" fill="#991b1b">Indicates accumulation of acids</text>
+            </g>
+          </g>
+
+          <!-- Osmolal Gap Card -->
+          <g transform="translate(1050, 400)">
+            <rect x="-290" y="-180" width="580" height="360" rx="18" fill="#fff" stroke="#0891b2" stroke-width="5"/>
+            <rect x="-290" y="-180" width="580" height="58" rx="18" fill="#0891b2"/>
+            <rect x="-290" y="-142" width="580" height="20" fill="#0891b2"/>
+            <text x="0" y="-145" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#fff">2. OSMOLAL GAP</text>
+
+            <g font-family="Arial" font-size="13" fill="#334155">
+              <text x="0" y="-100" text-anchor="middle" font-weight="800" fill="#0f172a">Calculated Osm = 2(Na) + Gluc/18 + BUN/2.8</text>
+              <text x="0" y="-75" text-anchor="middle" fill="#475569">Calc = 2(140) + 90/18 + 14/2.8</text>
+              <text x="0" y="-55" text-anchor="middle" fill="#475569">Calc = 280 + 5 + 5 = 290 mOsm/kg</text>
+              
+              <line x1="-200" y1="-30" x2="200" y2="-30" stroke="#cffafe" stroke-width="2"/>
+              
+              <text x="0" y="0" text-anchor="middle" font-weight="800" fill="#0f172a">Osmolal Gap = Measured − Calc</text>
+              <text x="0" y="25" text-anchor="middle" fill="#475569">Gap = 306 − 290</text>
+              <text x="0" y="60" text-anchor="middle" font-size="22" font-weight="800" fill="#0891b2">Gap = 16 mOsm/kg</text>
+              
+              <text x="0" y="95" text-anchor="middle" font-weight="800" fill="#155e75">Elevated Osmolal Gap</text>
+              <text x="0" y="120" text-anchor="middle" fill="#64748b">Normal is &lt; 10–15</text>
+              <text x="0" y="145" text-anchor="middle" font-weight="800" fill="#991b1b">Indicates unmeasured osmoles</text>
+            </g>
+          </g>
+
+          <!-- Bottom -->
+          <g transform="translate(700, 750)">
+            <rect x="-600" y="-70" width="1200" height="140" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+            <text x="0" y="-40" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">THE DIAGNOSIS</text>
+            <text x="0" y="-10" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">High Anion Gap + High Osmolal Gap + <tspan font-weight="800" fill="#dc2626">Blurred Vision</tspan> = Methanol Poisoning</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">The parent alcohol (methanol) creates the osmolal gap</text>
+            <text x="0" y="38" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">The toxic metabolite (formic acid) creates the anion gap acidosis and blindness</text>
+          </g>
+        </g>
+
+        <!-- ============================================================
+             SCENE 2 — PATHOPHYSIOLOGY
+             ============================================================ -->
+        <g id="diagram-opt2" style="display:none">
+          
+          <g transform="translate(700, 130)">
+            <rect x="-620" y="-45" width="1240" height="90" rx="18" fill="#f5f3ff" stroke="#7c3aed" stroke-width="4"/>
+            <text x="0" y="-12" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#5b21b6">PATHOPHYSIOLOGY OF METHANOL TOXICITY</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#6d28d9">The parent alcohol is relatively non-toxic — the metabolites cause the damage</text>
+          </g>
+
+          <!-- Flow diagram -->
+          <g transform="translate(700, 450)">
+            
+            <g transform="translate(-450, 0)">
+              <rect x="-110" y="-70" width="220" height="140" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="4"/>
+              <text y="-40" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#991b1b">METHANOL</text>
+              <text y="-15" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">(Parent Alcohol)</text>
+              <text y="15" text-anchor="middle" font-family="Arial" font-size="12" fill="#64748b">Causes the Osmolal Gap</text>
+              <text y="40" text-anchor="middle" font-family="Arial" font-size="12" font-style="italic" fill="#94a3b8">Relatively non-toxic</text>
+            </g>
+
+            <path d="M -340,0 L -260,0" stroke="#475569" stroke-width="4" marker-end="url(#arrowSlate)"/>
+            <text x="-300" y="-15" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#7c3aed">ADH</text>
+
+            <g transform="translate(-150, 0)">
+              <rect x="-90" y="-60" width="180" height="120" rx="14" fill="#f8fafc" stroke="#475569" stroke-width="4"/>
+              <text y="-30" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#475569">FORMALDEHYDE</text>
+              <text y="0" text-anchor="middle" font-family="Arial" font-size="12" fill="#64748b">Highly reactive</text>
+              <text y="25" text-anchor="middle" font-family="Arial" font-size="12" fill="#64748b">Rapidly converted</text>
+            </g>
+
+            <path d="M -60,0 L 20,0" stroke="#475569" stroke-width="4" marker-end="url(#arrowSlate)"/>
+            <text x="-20" y="-15" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#7c3aed">ALDH</text>
+
+            <g transform="translate(150, 0)">
+              <rect x="-110" y="-75" width="220" height="150" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="4"/>
+              <text y="-40" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#dc2626">FORMIC ACID</text>
+              <text y="-15" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">The Toxic Metabolite</text>
+              <text y="15" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">Causes High Anion Gap</text>
+              <text y="40" text-anchor="middle" font-family="Arial" font-size="12" fill="#334155">Causes Optic Neuropathy</text>
+              <text y="60" text-anchor="middle" font-family="Arial" font-size="11" font-style="italic" fill="#b91c1c">(Blindness, &quot;Snowfield&quot; vision)</text>
+            </g>
+
+            <path d="M 260,0 L 340,0" stroke="#dc2626" stroke-width="4" marker-end="url(#arrowRed)" class="flow-anim"/>
+
+            <g transform="translate(450, 0)">
+              <rect x="-90" y="-50" width="180" height="100" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="4"/>
+              <text y="-20" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#991b1b">TISSUE DAMAGE</text>
+              <text y="5" text-anchor="middle" font-family="Arial" font-size="12" fill="#64748b">Acidosis</text>
+              <text y="25" text-anchor="middle" font-family="Arial" font-size="12" fill="#64748b">Blindness</text>
+            </g>
+
+          </g>
+
+          <!-- Bottom -->
+          <g transform="translate(700, 780)">
+            <rect x="-600" y="-70" width="1200" height="140" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+            <text x="0" y="-40" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#991b1b">THE CLINICAL CONSEQUENCE</text>
+            <text x="0" y="-10" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">The patient presents with a high anion gap (34) and high osmolal gap (16)</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">Because he ingested the alcohol 18 hours ago, much of the methanol has already been converted to formic acid</text>
+            <text x="0" y="38" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#dc2626">This is why he has severe acidosis and visual symptoms</text>
+          </g>
+        </g>
+
+        <!-- ============================================================
+             SCENE 3 — FOMEPIZOLE MECHANISM
+             ============================================================ -->
+        <g id="diagram-opt3" style="display:none">
+          
+          <g transform="translate(700, 130)">
+            <rect x="-620" y="-45" width="1240" height="90" rx="18" fill="#cffafe" stroke="#0891b2" stroke-width="4"/>
+            <text x="0" y="-12" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#155e75">WHY FOMEPIZOLE?</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#0e7490">Blocking Alcohol Dehydrogenase (ADH) to halt toxic metabolite formation</text>
+          </g>
+
+          <!-- Enzyme Blockade Diagram -->
+          <g transform="translate(700, 450)">
+            
+            <!-- ADH Enzyme -->
+            <g transform="translate(0, 0)">
+              <path d="M -80,-80 C -120,-40 -120,40 -80,80 L -40,100 L 40,100 L 80,80 C 120,40 120,-40 80,-80 Z" fill="#e2e8f0" stroke="#475569" stroke-width="4"/>
+              <text y="10" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0f172a">ADH</text>
+              <text y="35" text-anchor="middle" font-family="Arial" font-size="12" fill="#64748b">Enzyme</text>
+              
+              <!-- Active site -->
+              <ellipse cx="0" cy="-90" rx="40" ry="20" fill="#0f172a"/>
+              <text y="-85" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#fff">Active Site</text>
+            </g>
+
+            <!-- Fomepizole blocking -->
+            <g transform="translate(0, -150)">
+              <polygon points="0,-40 30,-20 30,20 0,40 -30,20 -30,-20" fill="#7c3aed" stroke="#4c1d95" stroke-width="3" class="pulse-block"/>
+              <text y="8" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#fff">FOM</text>
+              <text y="-60" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#5b21b6">Fomepizole</text>
+            </g>
+            
+            <path d="M 0,-100 L 0,-50" stroke="#7c3aed" stroke-width="4" marker-end="url(#arrowPurple)"/>
+
+            <!-- Methanol bouncing off -->
+            <g transform="translate(-200, -150)">
+              <circle r="25" fill="#fca5a5" stroke="#dc2626" stroke-width="3"/>
+              <text y="5" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">MeOH</text>
+            </g>
+            
+            <path d="M -150,-120 Q -80,-90 -30,-80" stroke="#dc2626" stroke-width="3" fill="none" stroke-dasharray="5 5"/>
+            <text x="-100" y="-60" font-family="Arial" font-size="14" font-weight="800" fill="#dc2626">Blocked</text>
+
+            <!-- Result text -->
+            <g transform="translate(0, 180)">
+              <rect x="-400" y="-40" width="800" height="80" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+              <text y="-10" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">No formic acid is produced</text>
+              <text y="15" text-anchor="middle" font-family="Arial" font-size="13" fill="#15803d">This prevents further acidosis and blindness</text>
+            </g>
+
+          </g>
+
+          <!-- Bottom -->
+          <g transform="translate(700, 780)">
+            <rect x="-600" y="-70" width="1200" height="140" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+            <text x="0" y="-40" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">BUT FOMEPIZOLE IS NOT ENOUGH</text>
+            <text x="0" y="-10" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">Fomepizole stops <tspan font-weight="800" fill="#dc2626">new</tspan> formic acid from being made.</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">It does not remove the methanol or formic acid that is <tspan font-weight="800" fill="#dc2626">already in the blood</tspan>.</text>
+            <text x="0" y="38" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#166534">In severe cases, hemodialysis is required.</text>
+          </g>
+        </g>
+
+        <!-- ============================================================
+             SCENE 4 — MANAGEMENT
+             ============================================================ -->
+        <g id="diagram-opt4" style="display:none">
+          
+          <g transform="translate(700, 130)">
+            <rect x="-620" y="-45" width="1240" height="90" rx="18" fill="#fef9c3" stroke="#ca8a04" stroke-width="4"/>
+            <text x="0" y="-12" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#713f12">MANAGEMENT OF METHANOL POISONING</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#854d0e">Fomepizole + Bicarbonate + Hemodialysis</text>
+          </g>
+
+          <!-- Step 1 -->
+          <g transform="translate(350, 400)">
+            <rect x="-290" y="-180" width="580" height="360" rx="18" fill="#fff" stroke="#ca8a04" stroke-width="4"/>
+            <rect x="-290" y="-180" width="580" height="58" rx="18" fill="#ca8a04"/>
+            <rect x="-290" y="-142" width="580" height="20" fill="#ca8a04"/>
+            <text x="0" y="-145" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#fff">1. FOMEPIZOLE</text>
+
+            <g font-family="Arial" font-size="14" fill="#334155">
+              <text x="-260" y="-100" font-weight="800" fill="#713f12">Why use it?</text>
+              <text x="-240" y="-78">• Blocks ADH</text>
+              <text x="-240" y="-58">• Prevents formation of formic acid</text>
+              <text x="-240" y="-38">• Safe and easy to dose</text>
+              
+              <text x="-260" y="0" font-weight="800" fill="#713f12">Why not ethanol?</text>
+              <text x="-240" y="22">• Fomepizole has much higher affinity</text>
+              <text x="-240" y="42">• Ethanol causes hypoglycemia</text>
+              <text x="-240" y="62">• Ethanol causes excessive sedation</text>
+              <text x="-240" y="82">• Ethanol requires constant monitoring</text>
+            </g>
+          </g>
+
+          <!-- Step 2 -->
+          <g transform="translate(1050, 400)">
+            <rect x="-290" y="-180" width="580" height="360" rx="18" fill="#fff" stroke="#16a34a" stroke-width="5"/>
+            <rect x="-290" y="-180" width="580" height="58" rx="18" fill="#16a34a"/>
+            <rect x="-290" y="-142" width="580" height="20" fill="#16a34a"/>
+            <text x="0" y="-145" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#fff">2. SODIUM BICARBONATE</text>
+
+            <g font-family="Arial" font-size="14" fill="#334155">
+              <text x="-260" y="-100" font-weight="800" fill="#166534">Why use it?</text>
+              <text x="-240" y="-78">• Treats severe metabolic acidosis</text>
+              <text x="-240" y="-58">• Targets pH &gt; 7.2</text>
+              <text x="-240" y="-38">• Helps keep formic acid in the</text>
+              <text x="-220" y="-18">ionized form (less toxic)</text>
+              
+              <text x="-260" y="20" font-weight="800" fill="#166534">Monitoring</text>
+              <text x="-240" y="42">• Frequent ABGs</text>
+              <text x="-240" y="62">• Watch for fluid overload</text>
+              <text x="-240" y="82">• Watch for hypokalemia</text>
+            </g>
+          </g>
+
+          <!-- Bottom: Dialysis Indications -->
+          <g transform="translate(700, 750)">
+            <rect x="-600" y="-70" width="1200" height="140" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="4"/>
+            <text x="0" y="-40" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#991b1b">3. HEMODIALYSIS — WHEN TO START?</text>
+            <text x="0" y="-10" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">Indicated if <tspan font-weight="800">ANY</tspan> of the following are present:</text>
+            <text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">• Severe acidemia (pH &lt; 7.15–7.20)</text>
+            <text x="0" y="38" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">• Visual symptoms (blurred vision, blindness)</text>
+            <text x="0" y="62" text-anchor="middle" font-family="Arial" font-size="14" fill="#334155">• Renal failure (AKI)</text>
+          </g>
+        </g>
+
+        <!-- DYNAMIC BANNER -->
+        <g transform="translate(700, 970)">
+          <rect id="banner-bg" x="-620" y="-26" width="1240" height="52" rx="14" fill="#dc2626" opacity="0.95"/>
+          <text id="banner-text-1" x="0" y="-3" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#fff"></text>
+          <text id="banner-text-2" x="0" y="17" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#fff"></text>
+        </g>
+      </svg>
+    </div>
+
+    <aside class="info-col">
+      <div class="info-float highlight-opt1" id="infoPanel">
+        <div class="info-header" id="infoHeader" onclick="togglePanel(event)">
+          <span class="grip">
+            <span></span><span></span><span></span>
+          </span>
+          <h4 id="infoTitle"></h4>
+          <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+        </div>
+        <div class="info-body" id="infoBody"></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="compare-section" id="compareSection">
+    <h3 id="compareTitle"></h3>
+    <p class="sub" id="compareSub"></p>
+    <table class="compare-table">
+      <thead id="compareHead"></thead>
+      <tbody id="compareBody"></tbody>
+    </table>
+  </section>
+
+  <div class="panels">
+    <div class="panel one">
+      <h3 id="panel1-title"></h3>
+      <p class="tagline" id="panel1-tagline"></p>
+      <ul id="panel1-list"></ul>
+    </div>
+    <div class="panel two">
+      <h3 id="panel2-title"></h3>
+      <p class="tagline" id="panel2-tagline"></p>
+      <ul id="panel2-list"></ul>
+    </div>
+  </div>
+
+  <div class="alert" id="alertBox">
+    <div class="icon" id="alertIcon"></div>
+    <div>
+      <h3 id="alertTitle"></h3>
+      <p id="alertText"></p>
+    </div>
+  </div>
+
+  <section class="quiz">
+    <h3>✅ Quick Check — <span id="quizCount"></span> Questions</h3>
+    <div class="quiz-grid" id="quizGrid"></div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-gift">🎁 Gift by <strong>Dr. Malik</strong></div>
+    <div class="footer-meta">
+      <strong id="footerCredit"></strong> · <span id="footerNote"></span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+const CONFIG = {
+  title: "Methanol Poisoning — Osmolal Gap, Anion Gap, and Fomepizole",
+  subtitle: "High OG + High AG + Blurred Vision = Methanol Toxicity",
+  badge: "TOXICOLOGY · ACID-BASE · METHANOL",
+  caseTitle: "Case: 46-year-old man with confusion, tachypnea, and blurred vision",
+  caseDescription: "46M presents 18h after unknown alcohol ingestion. Confusion, tachypnea, blurred vision. Labs: Na 140, Cl 100, HCO3 6, Gluc 90, BUN 14, Measured Osm 306, pH 7.08, PaCO2 20. What is the diagnosis and mechanism of action of fomepizole?",
+  labChips: [
+    { text: "pH 7.08", abnormal: true },
+    { text: "HCO3 6", abnormal: true },
+    { text: "Anion Gap 34", abnormal: true },
+    { text: "Osmolal Gap 16", abnormal: true },
+    { text: "Blurred vision", abnormal: true },
+    { text: "Ethanol undetectable", abnormal: false }
+  ],
+  tabs: [
+    { id: "opt1", label: "🔴 The Case",              className: "opt1" },
+    { id: "opt2", label: "🟣 Pathophysiology",       className: "opt2" },
+    { id: "opt3", label: "🔵 Why Fomepizole?",       className: "opt3" },
+    { id: "opt4", label: "🟡 Management",            className: "opt4" }
+  ],
+  modes: {
+    opt1: {
+      panelClass: "highlight-opt1",
+      title: "🔴 The Case — Methanol Poisoning",
+      infoRows: [
+        { k: "Anion Gap",   v: "34 (High)" },
+        { k: "Osmolal Gap", v: "16 (High)" },
+        { k: "pH",          v: "7.08 (Severe acidosis)" },
+        { k: "Visual",      v: "Blurred vision" },
+        { k: "Ethanol",     v: "Undetectable" },
+        { k: "Diagnosis",   v: "Methanol poisoning" }
+      ],
+      svgTitle: "The Case — Methanol Poisoning",
+      svgSubtitle: "High anion gap + high osmolal gap + visual symptoms",
+      bannerBg: "#dc2626",
+      bannerText1: "Anion gap 34 + osmolal gap 16 + blurred vision = methanol poisoning",
+      bannerText2: "The formic acid metabolite causes the acidosis and blindness",
+      panel1Title: "🧪 The calculations",
+      panel1Tagline: "Two key equations",
+      panel1List: [
+        "<strong>Anion Gap</strong> = Na - (Cl + HCO3) = 140 - (100 + 6) = <strong>34</strong>",
+        "<strong>Calculated Osm</strong> = 2(Na) + Gluc/18 + BUN/2.8 = 280 + 5 + 5 = <strong>290</strong>",
+        "<strong>Osmolal Gap</strong> = Measured - Calc = 306 - 290 = <strong>16</strong>",
+        "Both gaps are elevated — this is the classic 'double gap'",
+        "The visual symptoms point specifically to <strong>methanol</strong>"
+      ],
+      panel2Title: "🧬 The clinical picture",
+      panel2Tagline: "Why the patient is so sick",
+      panel2List: [
+        "<strong>18 hours post-ingestion</strong> — most methanol has been metabolized",
+        "Formic acid is the toxic metabolite",
+        "It causes severe <strong>high anion gap metabolic acidosis</strong>",
+        "It is toxic to the <strong>optic nerve</strong> → blurred vision, blindness",
+        "Severe acidemia (pH 7.08) indicates a life-threatening state"
+      ],
+      alertIcon: "🎯",
+      alertTitle: "The correct diagnosis is methanol",
+      alertText: "Methanol is the only toxic alcohol that classically causes <strong>blurred vision or blindness</strong>."
+    },
+    opt2: {
+      panelClass: "highlight-opt2",
+      title: "🟣 Pathophysiology",
+      infoRows: [
+        { k: "Metabolism",    v: "Methanol → ADH → Formaldehyde → ALDH → Formic acid" },
+        { k: "Osmolal gap",   v: "Due to parent alcohol" },
+        { k: "Anion gap",     v: "Due to formic acid" },
+        { k: "Visual toxicity", v: "Formic acid damages optic nerve" },
+        { k: "Timing",        v: "Parent alcohol peaks early, metabolites later" },
+        { k: "This case",     v: "18h post-ingestion → metabolites dominate" }
+      ],
+      svgTitle: "Pathophysiology of Methanol Toxicity",
+      svgSubtitle: "The parent alcohol is relatively non-toxic — the metabolites cause the damage",
+      bannerBg: "#7c3aed",
+      bannerText1: "Methanol is oxidized by ADH to formaldehyde, then by ALDH to formic acid",
+      bannerText2: "Formic acid causes the acidosis and optic nerve damage",
+      panel1Title: "🔬 The metabolic pathway",
+      panel1Tagline: "From alcohol to acid",
+      panel1List: [
+        "<strong>Methanol</strong> → (ADH) → <strong>Formaldehyde</strong>",
+        "Formaldehyde → (ALDH) → <strong>Formic acid</strong>",
+        "Formic acid is the <strong>toxic metabolite</strong>",
+        "It inhibits cytochrome c oxidase → lactic acidosis and tissue hypoxia",
+        "It directly damages the <strong>optic nerve</strong>"
+      ],
+      panel2Title: "🧬 The two gaps",
+      panel2Tagline: "Why we see both",
+      panel2List: [
+        "<strong>Osmolal gap</strong> — reflects the parent alcohol (methanol)",
+        "<strong>Anion gap</strong> — reflects the toxic metabolite (formic acid)",
+        "Early after ingestion → high osmolal gap, normal anion gap",
+        "Late after ingestion → normal osmolal gap, high anion gap",
+        "This patient at 18 hours has <strong>both gaps elevated</strong>"
+      ],
+      alertIcon: "🔬",
+      alertTitle: "The metabolism is the key",
+      alertText: "<strong>Blocking the metabolism</strong> is the goal of therapy — that is what fomepizole does."
+    },
+    opt3: {
+      panelClass: "highlight-opt3",
+      title: "🔵 Why Fomepizole?",
+      infoRows: [
+        { k: "Mechanism",  v: "Competitive inhibitor of ADH" },
+        { k: "Effect",     v: "Blocks methanol → formic acid" },
+        { k: "Affinity",   v: "8,000x higher than ethanol" },
+        { k: "Safety",     v: "Better than ethanol" },
+        { k: "Key point",  v: "Stops new toxin production" },
+        { k: "But",        v: "Does NOT remove existing toxin" }
+      ],
+      svgTitle: "Why Fomepizole?",
+      svgSubtitle: "Blocking Alcohol Dehydrogenase (ADH) to halt toxic metabolite formation",
+      bannerBg: "#0891b2",
+      bannerText1: "Fomepizole blocks ADH, preventing the formation of formic acid",
+      bannerText2: "It is preferred over ethanol because it is safer and easier to use",
+      panel1Title: "🔬 The mechanism",
+      panel1Tagline: "What fomepizole does",
+      panel1List: [
+        "<strong>Fomepizole</strong> is a potent competitive inhibitor of ADH",
+        "It binds to ADH with <strong>8,000x higher affinity</strong> than ethanol",
+        "It prevents methanol from being converted to formaldehyde",
+        "This stops the formation of <strong>formic acid</strong>",
+        "It prevents <strong>new</strong> acidosis and optic nerve damage"
+      ],
+      panel2Title: "🧬 Why not ethanol?",
+      panel2Tagline: "The advantages of fomepizole",
+      panel2List: [
+        "Ethanol also blocks ADH but has a much lower affinity",
+        "Ethanol requires <strong>frequent monitoring</strong> of blood levels",
+        "Ethanol causes <strong>hypoglycemia</strong>, especially in children",
+        "Ethanol causes <strong>excessive sedation</strong>",
+        "Fomepizole has <strong>fewer side effects</strong> and is easier to dose"
+      ],
+      alertIcon: "🎯",
+      alertTitle: "Fomepizole is the antidote",
+      alertText: "It stops the production of the toxic metabolite. But it <strong>does not remove</strong> what is already there."
+    },
+    opt4: {
+      panelClass: "highlight-opt4",
+      title: "🟡 Management",
+      infoRows: [
+        { k: "Step 1",     v: "Fomepizole" },
+        { k: "Step 2",     v: "Sodium bicarbonate" },
+        { k: "Step 3",     v: "Hemodialysis" },
+        { k: "Indication", v: "pH < 7.15, visual symptoms, AKI" },
+        { k: "Goal",       v: "Stop production + remove existing toxin" },
+        { k: "Prognosis",  v: "Good if treated early" }
+      ],
+      svgTitle: "Management of Methanol Poisoning",
+      svgSubtitle: "Fomepizole + Bicarbonate + Hemodialysis",
+      bannerBg: "#ca8a04",
+      bannerText1: "Fomepizole stops new toxin formation; hemodialysis removes existing toxin",
+      bannerText2: "Bicarbonate corrects the severe acidosis",
+      panel1Title: "✅ The three steps",
+      panel1Tagline: "What to do",
+      panel1List: [
+        "<strong>1. Fomepizole</strong> — blocks ADH, prevents new formic acid formation",
+        "<strong>2. Sodium bicarbonate</strong> — corrects acidosis, targets pH > 7.2",
+        "<strong>3. Hemodialysis</strong> — removes methanol and formic acid",
+        "<strong>Indications for dialysis:</strong> pH < 7.15, visual symptoms, AKI, or methanol level > 50 mg/dL",
+        "This patient needs <strong>all three</strong>"
+      ],
+      panel2Title: "🧬 Why dialysis?",
+      panel2Tagline: "The crucial step",
+      panel2List: [
+        "Fomepizole stops <strong>new</strong> production but does not remove existing toxin",
+        "The patient already has severe acidosis (pH 7.08)",
+        "He has visual symptoms — optic nerve damage is occurring",
+        "<strong>Hemodialysis</strong> removes methanol and formic acid",
+        "It also corrects the acidosis and volume status"
+      ],
+      alertIcon: "🎯",
+      alertTitle: "All three are needed",
+      alertText: "<strong>Fomepizole + Bicarbonate + Hemodialysis</strong> is the standard of care for severe methanol poisoning."
+    }
+  },
+  comparison: {
+    title: "📊 Toxic Alcohols — Differentiating Features",
+    sub: "How to distinguish methanol from other alcohols",
+    head: ["Feature", "Methanol", "Ethylene Glycol", "Isopropyl", "Ethanol"],
+    rows: [
+      { cells: ["Metabolite", "Formic acid", "Glycolic/Oxalic acid", "Acetone", "Acetaldehyde"], hero: false },
+      { cells: ["Osmolal gap", "High (early)", "High (early)", "High", "High"], hero: false },
+      { cells: ["Anion gap", "High", "High", "Normal", "Normal"], hero: false },
+      { cells: ["Key clinical clue", "Blurred vision", "Oxalate crystals", "Ketosis without acidosis", "Intoxication"], hero: true },
+      { cells: ["Specific treatment", "Fomepizole + dialysis", "Fomepizole + dialysis", "Supportive care", "Supportive care"], hero: true }
+    ]
+  },
+  quiz: [
+    {
+      question: "A patient presents with a high anion gap (34), high osmolal gap (16), and blurred vision after drinking an unknown liquid. What is the most likely diagnosis?",
+      options: [
+        { text: "Methanol poisoning.", correct: true,
+          explanation: "The combination of a high anion gap, high osmolal gap, and visual symptoms is classic for methanol poisoning." },
+        { text: "Ethylene glycol poisoning.", correct: false,
+          explanation: "Ethylene glycol causes crystals and AKI, but not classically blurred vision." },
+        { text: "Isopropyl alcohol poisoning.", correct: false,
+          explanation: "Isopropyl alcohol causes ketosis without acidosis (normal anion gap)." }
+      ]
+    },
+    {
+      question: "What is the mechanism of action of fomepizole?",
+      options: [
+        { text: "It competitively inhibits alcohol dehydrogenase, preventing the formation of toxic metabolites.", correct: true,
+          explanation: "Fomepizole blocks ADH, preventing methanol from being converted to formic acid (and ethylene glycol to glycolic acid)." },
+        { text: "It directly neutralizes formic acid in the blood.", correct: false,
+          explanation: "It does not neutralize the acid; it prevents its formation." },
+        { text: "It increases the renal excretion of methanol.", correct: false,
+          explanation: "It does not increase excretion. Dialysis is needed for that." }
+      ]
+    },
+    {
+      question: "Why is fomepizole preferred over ethanol for toxic alcohol poisoning?",
+      options: [
+        { text: "It has a much higher affinity for ADH and does not cause hypoglycemia or excessive sedation.", correct: true,
+          explanation: "Fomepizole is safer, more effective, and easier to use than ethanol." },
+        { text: "It is cheaper.", correct: false,
+          explanation: "Fomepizole is more expensive." },
+        { text: "It also removes the toxin from the blood.", correct: false,
+          explanation: "Neither fomepizole nor ethanol removes the toxin." }
+      ]
+    },
+    {
+      question: "Why does this patient need hemodialysis in addition to fomepizole?",
+      options: [
+        { text: "Fomepizole prevents new toxin formation but does not remove the toxin already present.", correct: true,
+          explanation: "The patient already has severe acidosis and visual symptoms. Dialysis is needed to clear the existing methanol and formic acid." },
+        { text: "Fomepizole is ineffective in severe cases.", correct: false,
+          explanation: "Fomepizole is effective, but it only stops new production." },
+        { text: "Dialysis is required to administer fomepizole.", correct: false,
+          explanation: "They are given independently." }
+      ]
+    },
+    {
+      question: "What is the classic visual symptom of methanol poisoning?",
+      options: [
+        { text: "Blurred vision, 'snowfield' vision, or blindness.", correct: true,
+          explanation: "Formic acid is toxic to the optic nerve, causing visual disturbances and potentially permanent blindness." },
+        { text: "Double vision.", correct: false,
+          explanation: "Double vision is not classic for methanol." },
+        { text: "Painless vision loss.", correct: false,
+          explanation: "Vision loss in methanol poisoning may be preceded by blurring and is due to optic neuropathy." }
+      ]
+    },
+    {
+      question: "What is the expected anion gap in early isopropyl alcohol poisoning?",
+      options: [
+        { text: "Normal.", correct: true,
+          explanation: "Isopropyl alcohol is metabolized to acetone, which is not an acid. The anion gap is typically normal." },
+        { text: "High.", correct: false,
+          explanation: "A high anion gap is seen in methanol and ethylene glycol poisoning." },
+        { text: "Low.", correct: false,
+          explanation: "A low anion gap is uncommon." }
+      ]
+    },
+    {
+      question: "Calculate the osmolal gap for a patient with: Measured Osm 315, Na 140, Gluc 90, BUN 28.",
+      options: [
+        { text: "20 mOsm/kg.", correct: true,
+          explanation: "Calc Osm = 2(140) + 90/18 + 28/2.8 = 280 + 5 + 10 = 295. Gap = 315 - 295 = 20." },
+        { text: "10 mOsm/kg.", correct: false,
+          explanation: "This would be a normal gap." },
+        { text: "30 mOsm/kg.", correct: false,
+          explanation: "This is too high." }
+      ]
+    },
+    {
+      question: "Which of the following is an indication for hemodialysis in methanol poisoning?",
+      options: [
+        { text: "Severe acidemia (pH < 7.15) or visual symptoms.", correct: true,
+          explanation: "These are standard indications for urgent hemodialysis in toxic alcohol poisoning." },
+        { text: "A normal anion gap.", correct: false,
+          explanation: "A normal anion gap does not indicate severe poisoning." },
+        { text: "Mild intoxication only.", correct: false,
+          explanation: "Mild cases may not require dialysis." }
+      ]
+    }
+  ],
+  footerCredit: "Teaching Animation Template · Toxicology / Acid-Base / Methanol",
+  footerNote: "Educational use only — not a substitute for clinical judgment"
+};
+
+function shuffleOptions(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+var RUNTIME_QUIZ = CONFIG.quiz.map(function (q) {
+  return { question: q.question, options: shuffleOptions(q.options) };
+});
+
+var panelCollapsed = false;
+
+function render() {
+  document.title = CONFIG.title;
+  document.getElementById('pageTitle').textContent = CONFIG.title;
+  document.getElementById('pageSubtitle').textContent = CONFIG.subtitle;
+  document.getElementById('pageBadge').textContent = CONFIG.badge;
+  document.getElementById('caseTitle').textContent = CONFIG.caseTitle;
+  document.getElementById('caseDescription').textContent = CONFIG.caseDescription;
+  document.getElementById('footerCredit').textContent = CONFIG.footerCredit;
+  document.getElementById('footerNote').textContent = CONFIG.footerNote;
+
+  document.getElementById('labChips').innerHTML = CONFIG.labChips.map(function (c) {
+    return '<span class="lab-chip' + (c.abnormal ? ' abn' : ' ok') + '">' + c.text + '</span>';
+  }).join('');
+
+  document.getElementById('tabs').innerHTML = CONFIG.tabs.map(function (t) {
+    return '<button class="tab ' + t.className + '" id="tab' + t.id +
+           '" onclick="setMode(\'' + t.id + '\')">' + t.label + '</button>';
+  }).join('');
+
+  var cs = document.getElementById('compareSection');
+  if (!CONFIG.comparison) {
+    cs.style.display = 'none';
+  } else {
+    cs.style.display = '';
+    document.getElementById('compareTitle').textContent = CONFIG.comparison.title;
+    document.getElementById('compareSub').textContent = CONFIG.comparison.sub;
+    document.getElementById('compareHead').innerHTML =
+      '<tr>' + CONFIG.comparison.head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>';
+    document.getElementById('compareBody').innerHTML = CONFIG.comparison.rows.map(function (r) {
+      return '<tr' + (r.hero ? ' class="hero"' : '') + '>' +
+        r.cells.map(function (c) { return '<td>' + c + '</td>'; }).join('') +
+      '</tr>';
+    }).join('');
+  }
+
+  document.getElementById('quizCount').textContent = RUNTIME_QUIZ.length;
+  document.getElementById('quizGrid').innerHTML = RUNTIME_QUIZ.map(function (q, qi) {
+    return '<div class="q" data-qi="' + qi + '">' +
+      '<p>' + (qi + 1) + '. ' + q.question + '</p>' +
+      '<div class="opts">' +
+        q.options.map(function (o, oi) {
+          return '<button class="opt" data-qi="' + qi + '" data-oi="' + oi + '">' + o.text + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="explain"></div>' +
+    '</div>';
+  }).join('');
+}
+
+function setMode(mode) {
+  var d = CONFIG.modes[mode];
+  if (!d) return;
+
+  CONFIG.tabs.forEach(function (t) {
+    var el = document.getElementById('tab' + t.id);
+    if (el) el.classList.remove('active');
+  });
+  var activeTab = document.getElementById('tab' + mode);
+  if (activeTab) activeTab.classList.add('active');
+
+  CONFIG.tabs.forEach(function (t) {
+    var g = document.getElementById('diagram-' + t.id);
+    if (g) g.style.display = (t.id === mode) ? 'block' : 'none';
+  });
+
+  document.getElementById('svg-title').textContent = d.svgTitle;
+  document.getElementById('svg-subtitle').textContent = d.svgSubtitle;
+
+  document.getElementById('banner-bg').setAttribute('fill', d.bannerBg);
+  document.getElementById('banner-text-1').textContent = d.bannerText1;
+  document.getElementById('banner-text-2').textContent = d.bannerText2;
+
+  var panel = document.getElementById('infoPanel');
+  panel.className = 'info-float ' + d.panelClass + (panelCollapsed ? ' collapsed' : '');
+  document.getElementById('infoTitle').textContent = d.title;
+
+  document.getElementById('infoBody').innerHTML = d.infoRows.map(function (r) {
+    return '<div class="row"><span class="k">' + r.k + '</span><span class="v">' + r.v + '</span></div>';
+  }).join('');
+
+  document.getElementById('panel1-title').textContent = d.panel1Title;
+  document.getElementById('panel1-tagline').textContent = d.panel1Tagline;
+  document.getElementById('panel1-list').innerHTML = d.panel1List.map(function (li) {
+    return '<li>' + li + '</li>';
+  }).join('');
+
+  document.getElementById('panel2-title').textContent = d.panel2Title;
+  document.getElementById('panel2-tagline').textContent = d.panel2Tagline;
+  document.getElementById('panel2-list').innerHTML = d.panel2List.map(function (li) {
+    return '<li>' + li + '</li>';
+  }).join('');
+
+  document.getElementById('alertIcon').textContent = d.alertIcon;
+  document.getElementById('alertTitle').textContent = d.alertTitle;
+  document.getElementById('alertText').innerHTML = d.alertText;
+}
+
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  var panel = document.getElementById('infoPanel');
+  var btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+document.getElementById('quizGrid').addEventListener('click', function (e) {
+  var btn = e.target.closest('.opt');
+  if (!btn) return;
+  var qi = parseInt(btn.dataset.qi, 10);
+  var oi = parseInt(btn.dataset.oi, 10);
+  var o = RUNTIME_QUIZ[qi].options[oi];
+  var box = btn.closest('.q');
+
+  box.querySelectorAll('.opt').forEach(function (b) {
+    b.classList.remove('correct', 'wrong');
+  });
+  btn.classList.add(o.correct ? 'correct' : 'wrong');
+
+  var explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (o.correct ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (o.correct ? 'correct' : 'wrong') + '">' +
+    (o.correct ? '✔ Correct.' : '✘ Not quite.') + '</strong> ' + o.explanation;
+});
+
+render();
+setMode(CONFIG.tabs[0].id);
+</script>
+</body>
+</html>

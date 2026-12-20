@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topiramate & Calcium Phosphate Stones — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#7e22ce; /* Purple theme for Pharmacology / Nephrolithiasis */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#faf5ff; border-color:#e9d5ff; color:#6b21a8;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#f3e8ff; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#faf5ff;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.purple { border-left-color: var(--accent); background: #faf5ff; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#faf5ff,#f3e8ff);
+    border:1px solid #d8b4fe; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#6b21a8;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#6b21a8; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#4c1d95); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(126,34,206,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#e9d5ff;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#d8b4fe;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Topiramate &amp; Calcium Phosphate Stones</h1>
+      <p>Carbonic anhydrase inhibition · Renal tubular acidosis · Stone type matters</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>35-year-old obese woman with acute right flank pain. CT shows a stone at the <strong>ureteropelvic junction</strong> with mild-to-moderate <strong>hydronephrosis</strong>. Urology performs retrograde stenting and removal. Stone analysis reveals <strong>calcium phosphate</strong>. Which drug may be associated with this stone type?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Calcium phosphate stone</span>
+      <span class="lab-chip abn">Flank pain</span>
+      <span class="lab-chip abn">Hydronephrosis</span>
+      <span class="lab-chip">Drug-induced stone</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#7e22ce" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="stoneGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#e9d5ff"/>
+          <stop offset="100%" stop-color="#7e22ce"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Drug-Induced Stones: Match the Drug to the Crystal
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Topiramate → carbonic anhydrase inhibition → RTA → alkaline urine → calcium phosphate stones
+      </text>
+
+      <!-- ============ PANEL 1: STONE TYPE BY DRUG ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#faf5ff" stroke="#7e22ce" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#4c1d95">Stone Type → Drug</text>
+
+        <!-- Calcium phosphate -->
+        <rect x="20" y="44" width="300" height="92" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="34" y="64" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">Calcium phosphate</text>
+        <!-- crystal icon -->
+        <rect x="34" y="76" width="18" height="18" fill="url(#stoneGrad)" stroke="#6b21a8" stroke-width="1.2" transform="rotate(15 43 85)"/>
+        <text x="62" y="84" font-family="Arial" font-size="10.5" font-weight="800" fill="#166534">Topiramate</text>
+        <text x="62" y="100" font-family="Arial" font-size="9.5" fill="#15803d">CA inhibitor → RTA → alkaline urine</text>
+        <text x="62" y="116" font-family="Arial" font-size="9.5" font-weight="700" fill="#16a34a">✓ Correct answer</text>
+
+        <!-- Calcium oxalate -->
+        <rect x="20" y="144" width="300" height="82" rx="10" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.8"/>
+        <text x="34" y="164" font-family="Arial" font-size="12.5" font-weight="800" fill="#5b21b6">Calcium oxalate</text>
+        <!-- envelope icon -->
+        <path d="M36 180 L52 172 L68 180 L52 188 Z" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.2"/>
+        <text x="78" y="182" font-family="Arial" font-size="10.5" font-weight="800" fill="#5b21b6">Orlistat</text>
+        <text x="78" y="198" font-family="Arial" font-size="9.5" fill="#6d28d9">Enteric hyperoxaluria</text>
+        <text x="78" y="214" font-family="Arial" font-size="9.5" fill="#6d28d9">→ oxalate crystals/stones</text>
+
+        <!-- Drug crystals -->
+        <rect x="20" y="234" width="300" height="92" rx="10" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.8"/>
+        <text x="34" y="254" font-family="Arial" font-size="12.5" font-weight="800" fill="#5b21b6">Drug crystals (not CaP)</text>
+        <!-- needle icon -->
+        <line x1="36" y1="272" x2="58" y2="290" stroke="#7c3aed" stroke-width="2.2"/>
+        <line x1="58" y1="272" x2="36" y2="290" stroke="#7c3aed" stroke-width="2.2"/>
+        <text x="72" y="274" font-family="Arial" font-size="10.5" font-weight="800" fill="#5b21b6">Atazanavir</text>
+        <text x="72" y="290" font-family="Arial" font-size="9.5" fill="#6d28d9">Urinary crystals · radiolucent stones</text>
+        <text x="72" y="308" font-family="Arial" font-size="10.5" font-weight="800" fill="#5b21b6">Triamterene</text>
+        <text x="72" y="324" font-family="Arial" font-size="9.5" fill="#6d28d9">Crystals, not stones · hyperkalemia</text>
+
+        <!-- No stones -->
+        <rect x="20" y="334" width="300" height="52" rx="9" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.8"/>
+        <text x="34" y="354" font-family="Arial" font-size="12" font-weight="800" fill="#5b21b6">No adverse renal stone effect</text>
+        <text x="34" y="372" font-family="Arial" font-size="10" fill="#6d28d9">Tiopronin — used to treat cystine stones</text>
+
+        <!-- note -->
+        <rect x="20" y="394" width="300" height="24" rx="6" fill="#ffffff" stroke="#7e22ce" stroke-width="1.4"/>
+        <text x="170" y="410" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="800" fill="#4c1d95">Match the stone type, not just “kidney stone”</text>
+      </g>
+
+      <!-- ============ PANEL 2: TOPIRAMATE MECHANISM ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#faf5ff" stroke="#a855f7" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#6b21a8">Why Topiramate Causes Stones</text>
+
+        <!-- Topiramate -->
+        <rect x="40" y="42" width="260" height="42" rx="8" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2.2"/>
+        <text x="170" y="68" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#4c1d95">Topiramate</text>
+
+        <line x1="170" y1="84" x2="170" y2="102" stroke="#7e22ce" stroke-width="2.5" marker-end="url(#arrowPurple)"/>
+
+        <!-- CA inhibition -->
+        <rect x="40" y="108" width="260" height="48" rx="8" fill="#ffffff" stroke="#c084fc" stroke-width="1.8"/>
+        <text x="170" y="128" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#6b21a8">Carbonic anhydrase inhibition</text>
+        <text x="170" y="146" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7e22ce">In proximal tubule and elsewhere</text>
+
+        <line x1="170" y1="156" x2="170" y2="174" stroke="#7e22ce" stroke-width="2.5" marker-end="url(#arrowPurple)"/>
+
+        <!-- RTA -->
+        <rect x="40" y="180" width="260" height="56" rx="8" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2.2"/>
+        <text x="170" y="200" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#4c1d95">Proximal + distal RTA</text>
+        <text x="170" y="218" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7e22ce">Bicarbonate wasting · impaired acid excretion</text>
+        <text x="170" y="232" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#6b21a8">→ alkaline urine</text>
+
+        <line x1="170" y1="236" x2="170" y2="254" stroke="#7e22ce" stroke-width="2.5" marker-end="url(#arrowPurple)"/>
+
+        <!-- Alkaline urine + citrate -->
+        <rect x="40" y="260" width="260" height="56" rx="8" fill="#ffffff" stroke="#c084fc" stroke-width="1.8"/>
+        <text x="170" y="280" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#6b21a8">Alkaline urine + ↓ citrate</text>
+        <text x="170" y="298" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7e22ce">Citrate normally inhibits calcium stones</text>
+        <text x="170" y="312" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#6b21a8">Loss of inhibitor + high pH</text>
+
+        <line x1="170" y1="316" x2="170" y2="334" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+
+        <!-- Calcium phosphate -->
+        <rect x="30" y="340" width="280" height="58" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.6"/>
+        <text x="170" y="362" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">Calcium phosphate stones</text>
+        <text x="170" y="380" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#15803d">Calcium phosphate precipitates at alkaline pH</text>
+        <text x="170" y="394" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#16a34a">Stone analysis: calcium phosphate</text>
+
+        <!-- note -->
+        <rect x="30" y="406" width="280" height="18" rx="5" fill="#ffffff" stroke="#a855f7" stroke-width="1.2"/>
+        <text x="170" y="419" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#6b21a8">Carbonic anhydrase inhibitors → alkaline urine</text>
+      </g>
+
+      <!-- ============ PANEL 3: FIVE OPTIONS ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">The Five Options</text>
+
+        <!-- A -->
+        <rect x="18" y="42" width="304" height="62" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="32" y="62" font-family="Arial" font-size="12" font-weight="800" fill="#334155">A. Atazanavir</text>
+        <text x="32" y="80" font-family="Arial" font-size="10" fill="#475569">Drug crystals · radiolucent stones</text>
+        <text x="32" y="96" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">✕ Not calcium phosphate</text>
+
+        <!-- B -->
+        <rect x="18" y="112" width="304" height="62" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="32" y="132" font-family="Arial" font-size="12" font-weight="800" fill="#334155">B. Triamterene</text>
+        <text x="32" y="150" font-family="Arial" font-size="10" fill="#475569">Urinary crystals, not stones · hyperkalemia</text>
+        <text x="32" y="166" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">✕ Not calcium phosphate stones</text>
+
+        <!-- C -->
+        <rect x="18" y="182" width="304" height="62" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="32" y="202" font-family="Arial" font-size="12" font-weight="800" fill="#334155">C. Orlistat</text>
+        <text x="32" y="220" font-family="Arial" font-size="10" fill="#475569">Enteric hyperoxaluria</text>
+        <text x="32" y="236" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">✕ Calcium oxalate, not phosphate</text>
+
+        <!-- D -->
+        <rect x="18" y="252" width="304" height="62" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="32" y="272" font-family="Arial" font-size="12" font-weight="800" fill="#334155">D. Tiopronin</text>
+        <text x="32" y="290" font-family="Arial" font-size="10" fill="#475569">No adverse renal stone effect</text>
+        <text x="32" y="306" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">✕ Used to treat cystine stones</text>
+
+        <!-- E -->
+        <rect x="18" y="322" width="304" height="78" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="32" y="344" font-family="Arial" font-size="13" font-weight="800" fill="#166534">E. Topiramate</text>
+        <text x="32" y="362" font-family="Arial" font-size="10" fill="#15803d">Carbonic anhydrase inhibitor → RTA</text>
+        <text x="32" y="378" font-family="Arial" font-size="10" fill="#15803d">→ alkaline urine → calcium phosphate stones</text>
+        <text x="32" y="394" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT</text>
+
+        <!-- footer -->
+        <rect x="18" y="406" width="304" height="18" rx="5" fill="#ffffff" stroke="#dc2626" stroke-width="1.2"/>
+        <text x="170" y="419" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#991b1b">Only topiramate causes calcium phosphate stones</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#faf5ff" stroke="#7e22ce" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#4c1d95">
+        Correct Answer: Topiramate
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Topiramate inhibits carbonic anhydrase, causing proximal and distal renal tubular acidosis with alkaline urine.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Alkaline urine + reduced citrate → calcium phosphate supersaturation → calcium phosphate stones. Orlistat causes oxalate stones; atazanavir and triamterene cause drug crystals.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#7e22ce" opacity="0.9">Board trap: picking any drug that causes “kidney stones” without matching the stone type.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Stone Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Drug</span><span class="v">Topiramate</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v">Carbonic anhydrase inhibition</span></div>
+        <div class="row"><span class="k">Acid-base</span><span class="v">Proximal + distal RTA</span></div>
+        <div class="row"><span class="k">Urine pH</span><span class="v">Alkaline</span></div>
+        <div class="row"><span class="k">Stone</span><span class="v">Calcium phosphate</span></div>
+        <div class="row"><span class="k">Orlistat</span><span class="v">Calcium oxalate</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Mechanism</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Drug Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧪 Stone Types</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which drug may be associated with the development of calcium phosphate kidney stones?</p>
+      <ul>
+        <li><strong>A. Atazanavir</strong> — causes urinary crystals and radiolucent drug stones, not calcium phosphate stones.</li>
+        <li><strong>B. Triamterene</strong> — associated with urinary crystals, but not stones; also causes hyperkalemia by blocking sodium channels.</li>
+        <li><strong>C. Orlistat</strong> — causes enteric hyperoxaluria and <strong>calcium oxalate</strong> crystals/stones, not calcium phosphate.</li>
+        <li><strong>D. Tiopronin</strong> — no adverse renal stone effect; it is used to <em>treat</em> cystine stones.</li>
+        <li><strong>E. Topiramate</strong> — <strong>correct.</strong></li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why E wins</h5>
+        <p>Topiramate is a <strong>carbonic anhydrase inhibitor</strong>. It produces a <strong>proximal and distal renal tubular acidosis</strong>, leading to <strong>alkaline urine</strong> and reduced citrate excretion. Calcium phosphate is less soluble at alkaline pH, so the urine becomes supersaturated and <strong>calcium phosphate stones</strong> form. The stone analysis in this patient — calcium phosphate — matches topiramate precisely.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: MECHANISM -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">How topiramate changes the urine</p>
+
+      <div class="diff-card purple">
+        <h5>1. Carbonic anhydrase inhibition</h5>
+        <p>Topiramate inhibits <strong>carbonic anhydrase</strong> in the proximal tubule and elsewhere. This impairs bicarbonate reabsorption, producing a <strong>proximal (type 2) renal tubular acidosis</strong>. It also has effects on distal acidification, contributing to a mixed picture.</p>
+      </div>
+
+      <div class="diff-card purple">
+        <h5>2. Renal tubular acidosis</h5>
+        <p>The result is a <strong>hyperchloremic normal-anion-gap metabolic acidosis</strong> with <strong>alkaline urine</strong> — the opposite of the acidic urine expected in most stone formers. The alkaline urine is the key driver of calcium phosphate precipitation.</p>
+      </div>
+
+      <div class="diff-card purple">
+        <h5>3. Reduced citrate</h5>
+        <p>Carbonic anhydrase inhibition and RTA also reduce urinary <strong>citrate</strong>, a natural inhibitor of calcium stone formation. The combination of <strong>alkaline urine + low citrate</strong> strongly favors calcium phosphate crystallization.</p>
+      </div>
+
+      <div class="diff-card purple">
+        <h5>4. Calcium phosphate supersaturation</h5>
+        <p>Calcium phosphate solubility falls as urine pH rises. In alkaline urine with low citrate, calcium phosphate precipitates, forming stones. This is why the stone analysis shows <strong>calcium phosphate</strong> rather than calcium oxalate.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Clinical implications</h5>
+        <p>Patients on topiramate should maintain <strong>high fluid intake</strong>. Potassium citrate may be considered in selected patients (to restore citrate), though it also alkalinizes urine — so management should be individualized. Stone analysis is essential to confirm the type.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: DRUG DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Five drugs, five different stone stories</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Drug</th><th>Mechanism</th><th>Stone / crystal</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Topiramate</td>
+            <td class="hl">Carbonic anhydrase inhibition → RTA → alkaline urine</td>
+            <td class="hl"><strong>Calcium phosphate</strong></td>
+          </tr>
+          <tr>
+            <td>Orlistat</td>
+            <td>Fat malabsorption → enteric hyperoxaluria</td>
+            <td>Calcium oxalate</td>
+          </tr>
+          <tr>
+            <td>Atazanavir</td>
+            <td>Drug precipitation in urine</td>
+            <td>Drug crystals · radiolucent stones</td>
+          </tr>
+          <tr>
+            <td>Triamterene</td>
+            <td>Drug precipitation; sodium channel blockade</td>
+            <td>Crystals (not stones) · hyperkalemia</td>
+          </tr>
+          <tr>
+            <td>Tiopronin</td>
+            <td>Chelates cystine</td>
+            <td>No adverse stone effect — treats cystine stones</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>Why the other options fail</h5>
+        <p><strong>Atazanavir</strong> and <strong>triamterene</strong> cause <em>drug</em> crystals, not calcium phosphate. <strong>Orlistat</strong> causes <em>oxalate</em> stones. <strong>Tiopronin</strong> is used to prevent cystine stones — it does not cause stones. Only <strong>topiramate</strong> produces the alkaline urine that leads to calcium phosphate stones.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>Triamterene: a closer look</h5>
+        <p>Triamterene is a potassium-sparing diuretic that can crystallize in urine. It is associated with <strong>crystals</strong> but not typically with stone formation. It also blocks sodium channels in the collecting duct, causing <strong>hyperkalemia</strong>. It does not cause calcium phosphate stones.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: STONE TYPES -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Matching stone type to mechanism</p>
+
+      <div class="diff-card purple">
+        <h5>Calcium phosphate stones</h5>
+        <p>Form in <strong>alkaline urine</strong>. Causes include <strong>renal tubular acidosis</strong> (distal and proximal), carbonic anhydrase inhibitors (topiramate, acetazolamide), and hyperparathyroidism. Treatment focuses on correcting the underlying acidosis and reducing urine pH if appropriate.</p>
+      </div>
+
+      <div class="diff-card purple">
+        <h5>Calcium oxalate stones</h5>
+        <p>The most common stone type overall. Causes include <strong>hyperoxaluria</strong> (enteric, primary), hypercalciuria, and low urine volume. <strong>Orlistat</strong> causes enteric hyperoxaluria by binding dietary fat and increasing colonic oxalate absorption.</p>
+      </div>
+
+      <div class="diff-card purple">
+        <h5>Drug crystals / drug stones</h5>
+        <p><strong>Atazanavir</strong> and <strong>indinavir</strong> precipitate as drug crystals; atazanavir stones are radiolucent. <strong>Triamterene</strong> causes crystals but rarely stones. These are not calcium-based and do not reflect the same metabolic processes.</p>
+      </div>
+
+      <div class="diff-card purple">
+        <h5>Cystine stones</h5>
+        <p>Form in <strong>acidic urine</strong> in patients with cystinuria. <strong>Tiopronin</strong> is a chelating agent used to <em>treat</em> cystine stones by forming a more soluble disulfide. It does not cause stones.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>Why stone analysis matters</h5>
+        <p>The stone type is the single most useful clue to the underlying cause. In this patient, the <strong>calcium phosphate</strong> composition points directly to an alkaline-urine state — and among the listed drugs, only <strong>topiramate</strong> produces that.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · “ANY STONE DRUG WILL DO”</span>
+        <h5>Picking a drug because it is associated with “kidney stones”</h5>
+        <p>Atazanavir, triamterene, and orlistat are all associated with urinary crystals or stones in some way. The trap is to stop at “this drug causes stones” without checking the <strong>stone type</strong>. The question specifies calcium phosphate — only topiramate fits.</p>
+        <div class="reframe"><strong>Beat it:</strong> Match the stone composition to the drug’s mechanism. Calcium phosphate = alkaline urine = carbonic anhydrase inhibition.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · ORLISTAT AND OXALATE</span>
+        <h5>“Orlistat causes stones — so it must be the answer”</h5>
+        <p>Orlistat causes <strong>enteric hyperoxaluria</strong>, which leads to <strong>calcium oxalate</strong> stones. The stone here is calcium <em>phosphate</em>. Oxalate and phosphate are different crystals with different mechanisms.</p>
+        <div class="reframe"><strong>Beat it:</strong> Orlistat → oxalate. Topiramate → phosphate. Do not mix them up.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · ATAZANAVIR AND DRUG CRYSTALS</span>
+        <h5>“Atazanavir causes kidney stones — isn’t that enough?”</h5>
+        <p>Atazanavir stones are composed of the <strong>drug itself</strong>, not calcium phosphate. They are typically radiolucent and form in acidic urine. The mechanism is completely different from topiramate.</p>
+        <div class="reframe"><strong>Beat it:</strong> Atazanavir = drug crystals. Topiramate = calcium phosphate. Match the composition.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · TRIAMTERENE’S HYPERKALEMIA</span>
+        <h5>“Triamterene causes crystals — could it be the answer?”</h5>
+        <p>Triamterene is associated with urinary <strong>crystals</strong> but not typically with stone formation. It does not cause calcium phosphate stones. Its main electrolyte effect is <strong>hyperkalemia</strong>, not stone disease.</p>
+        <div class="reframe"><strong>Beat it:</strong> Crystals ≠ stones. Triamterene does not cause calcium phosphate stones.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · TIOPRONIN’S ROLE</span>
+        <h5>“Tiopronin sounds like a drug — maybe it causes stones”</h5>
+        <p>Tiopronin is a <strong>treatment</strong> for cystine stones, not a cause of stones. It chelates cystine and increases its solubility. It has no adverse renal stone effect.</p>
+        <div class="reframe"><strong>Beat it:</strong> Tiopronin treats cystine stones. It does not cause calcium phosphate stones.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE MECHANISM GAP</span>
+        <h5>“Topiramate is for seizures — why would it cause stones?”</h5>
+        <p>Topiramate’s carbonic anhydrase inhibition is the key. This is a well-described adverse effect, especially at higher doses and with long-term use. Knowing the mechanism lets you predict the stone type.</p>
+        <div class="reframe"><strong>Beat it:</strong> Carbonic anhydrase inhibitors → RTA → alkaline urine → calcium phosphate stones. It is a direct mechanistic link.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Match the stone type to the drug mechanism</strong> — calcium phosphate points to an alkaline-urine state.</li>
+          <li><strong>Know that topiramate inhibits carbonic anhydrase</strong> and causes proximal and distal RTA.</li>
+          <li><strong>Know that RTA produces alkaline urine</strong> and reduces citrate, favoring calcium phosphate stones.</li>
+          <li><strong>Know that orlistat causes calcium oxalate stones</strong> via enteric hyperoxaluria.</li>
+          <li><strong>Know that atazanavir causes drug crystals</strong>, not calcium phosphate stones.</li>
+          <li><strong>Know that triamterene causes crystals and hyperkalemia</strong>, not calcium phosphate stones.</li>
+          <li><strong>Know that tiopronin treats cystine stones</strong> and does not cause stones.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card purple" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about drug-induced stones test whether you can <strong>connect the drug’s mechanism to the crystal composition</strong>. Do not stop at “this drug causes stones.” Ask “what kind of stone?” — the answer usually follows from the mechanism.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Topiramate = carbonic anhydrase inhibitor = alkaline urine = calcium phosphate.”</strong></li>
+        <li><strong>“Orlistat = oxalate.”</strong> Fat malabsorption → enteric hyperoxaluria.</li>
+        <li><strong>“Atazanavir = drug crystals.”</strong> Not calcium phosphate.</li>
+        <li><strong>“Triamterene = crystals + hyperkalemia,”</strong> not stones.</li>
+        <li><strong>“Tiopronin treats cystine stones.”</strong> It does not cause them.</li>
+        <li><strong>“Match the stone, not just the drug.”</strong> Calcium phosphate → think alkaline urine.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Topiramate</strong> inhibits carbonic anhydrase, causing <strong>proximal and distal renal tubular acidosis</strong> with <strong>alkaline urine</strong> and reduced citrate. This favors precipitation of <strong>calcium phosphate</strong> stones. <strong>Orlistat</strong> causes calcium <em>oxalate</em> stones via enteric hyperoxaluria. <strong>Atazanavir</strong> causes drug crystals and radiolucent stones. <strong>Triamterene</strong> causes urinary crystals and hyperkalemia, not calcium phosphate stones. <strong>Tiopronin</strong> treats cystine stones and does not cause stones.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A patient on topiramate develops calcium phosphate kidney stones. What is the mechanism?',
+    opts: [
+      { text: 'Carbonic anhydrase inhibition causing renal tubular acidosis and alkaline urine', correct: true, explain: 'Topiramate inhibits carbonic anhydrase, producing proximal and distal RTA with alkaline urine and reduced citrate.' },
+      { text: 'Enteric hyperoxaluria', correct: false, explain: 'This is the mechanism of orlistat, causing calcium oxalate stones.' },
+      { text: 'Drug precipitation in urine', correct: false, explain: 'This describes atazanavir and triamterene crystals.' }
+    ]
+  },
+  {
+    prompt: '2. Which drug causes calcium oxalate stones via enteric hyperoxaluria?',
+    opts: [
+      { text: 'Orlistat', correct: true, explain: 'Orlistat causes fat malabsorption and increased colonic oxalate absorption, leading to calcium oxalate stones.' },
+      { text: 'Topiramate', correct: false, explain: 'Topiramate causes calcium phosphate stones.' },
+      { text: 'Tiopronin', correct: false, explain: 'Tiopronin is used to treat cystine stones.' }
+    ]
+  },
+  {
+    prompt: '3. Which drug is associated with urinary crystals but not typically with stone formation?',
+    opts: [
+      { text: 'Triamterene', correct: true, explain: 'Triamterene causes crystals and hyperkalemia but does not typically cause calcium phosphate stones.' },
+      { text: 'Topiramate', correct: false, explain: 'Topiramate causes calcium phosphate stones.' },
+      { text: 'Orlistat', correct: false, explain: 'Orlistat causes calcium oxalate stones.' }
+    ]
+  },
+  {
+    prompt: '4. Why do calcium phosphate stones form in alkaline urine?',
+    opts: [
+      { text: 'Calcium phosphate solubility falls as urine pH rises', correct: true, explain: 'Alkaline urine promotes calcium phosphate precipitation, especially when citrate is low.' },
+      { text: 'Alkaline urine increases oxalate absorption', correct: false, explain: 'Oxalate absorption is a gut phenomenon, not a urine pH effect.' },
+      { text: 'Alkaline urine causes cystine precipitation', correct: false, explain: 'Cystine stones form in acidic urine.' }
+    ]
+  },
+  {
+    prompt: '5. Which drug is used to treat cystine stones and does not cause stones?',
+    opts: [
+      { text: 'Tiopronin', correct: true, explain: 'Tiopronin chelates cystine and increases its solubility; it is a treatment, not a cause.' },
+      { text: 'Topiramate', correct: false, explain: 'Topiramate causes calcium phosphate stones.' },
+      { text: 'Atazanavir', correct: false, explain: 'Atazanavir causes drug crystals and radiolucent stones.' }
+    ]
+  },
+  {
+    prompt: '6. A patient on atazanavir develops a kidney stone. What is the most likely composition?',
+    opts: [
+      { text: 'Atazanavir drug crystals', correct: true, explain: 'Atazanavir precipitates as drug crystals; the stones are radiolucent.' },
+      { text: 'Calcium phosphate', correct: false, explain: 'Atazanavir does not cause calcium phosphate stones.' },
+      { text: 'Calcium oxalate', correct: false, explain: 'Atazanavir stones are drug crystals, not oxalate.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose the wrong drug?',
+    opts: [
+      { text: 'Picking a drug because it causes “kidney stones” without matching the stone type', correct: true, explain: 'Atazanavir, orlistat, and triamterene all have stone/crystal associations, but only topiramate causes calcium phosphate stones.' },
+      { text: 'Noticing the calcium phosphate composition', correct: false, explain: 'The composition is the key clue to the correct answer.' },
+      { text: 'Checking the patient’s medications', correct: false, explain: 'Reviewing medications is appropriate and supports topiramate.' }
+    ]
+  },
+  {
+    prompt: '8. Which acid-base abnormality is associated with topiramate?',
+    opts: [
+      { text: 'Proximal and distal renal tubular acidosis', correct: true, explain: 'Carbonic anhydrase inhibition causes bicarbonate wasting and impaired distal acidification, producing RTA with alkaline urine.' },
+      { text: 'Respiratory alkalosis', correct: false, explain: 'This is not the mechanism of topiramate stones.' },
+      { text: 'Metabolic alkalosis', correct: false, explain: 'Topiramate causes metabolic acidosis, not alkalosis.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitamin D Intoxication — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#1d4ed8; /* Blue theme for Endocrinology / Nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#eff6ff; border-color:#bfdbfe; color:#1e40af;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#dbeafe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#eff6ff;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.blue { border-left-color: var(--accent); background: #eff6ff; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#eff6ff,#dbeafe);
+    border:1px solid #93c5fd; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#1e3a8a;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#1e3a8a; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#1e3a8a); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(29,78,216,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#bfdbfe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#93c5fd;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Vitamin D Intoxication</h1>
+      <p>Hypercalcemia · Suppressed PTH · The mislabeled supplement</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>73-year-old woman with confusion, imbalance, headache, dry mouth, and polyuria. Radius fracture 2 months ago; DEXA did not show osteoporosis. She took an OTC product labeled <strong>calcium 800 mg/day</strong> and <strong>vitamin D 150 IU D3/day</strong>. Labs: <strong>Ca 16 mg/dL</strong>, albumin 4.0 g/L, <strong>PTH 5 pg/mL</strong> (suppressed), <strong>PTHrP undetectable</strong>, <strong>25(OH)D 574 ng/mL</strong>.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Ca 16</span>
+      <span class="lab-chip abn">PTH 5</span>
+      <span class="lab-chip abn">25(OH)D 574</span>
+      <span class="lab-chip abn">PTHrP undetectable</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="sunGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fde68a"/>
+          <stop offset="100%" stop-color="#f59e0b"/>
+        </linearGradient>
+        <linearGradient id="pillGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fecaca"/>
+          <stop offset="100%" stop-color="#b91c1c"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Vitamin D Intoxication: When 25(OH)D Tells the Story
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Massive 25(OH)D → ↑ gut calcium absorption → hypercalcemia → suppressed PTH → PTH-independent hypercalcemia
+      </text>
+
+      <!-- ============ PANEL 1: VITAMIN D METABOLISM ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#eff6ff" stroke="#1d4ed8" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e3a8a">Vitamin D Metabolism</text>
+
+        <!-- Sun / skin -->
+        <circle cx="80" cy="66" r="26" fill="url(#sunGrad)" stroke="#b45309" stroke-width="2"/>
+        <text x="80" y="71" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#78350f">UVB</text>
+        <text x="80" y="104" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#92400e">Skin</text>
+
+        <line x1="108" y1="66" x2="130" y2="66" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+        <!-- D3 -->
+        <rect x="136" y="52" width="90" height="28" rx="6" fill="#ffffff" stroke="#60a5fa" stroke-width="1.8"/>
+        <text x="181" y="71" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#1e3a8a">D3</text>
+
+        <!-- Liver -->
+        <rect x="246" y="52" width="72" height="28" rx="6" fill="#ffffff" stroke="#60a5fa" stroke-width="1.8"/>
+        <text x="282" y="71" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#1e3a8a">Liver</text>
+
+        <line x1="226" y1="66" x2="246" y2="66" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+        <!-- 25(OH)D -->
+        <rect x="56" y="112" width="228" height="46" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.4"/>
+        <text x="170" y="132" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#1e3a8a">25(OH)D</text>
+        <text x="170" y="150" text-anchor="middle" font-family="Arial" font-size="10" fill="#1e40af">Major circulating storage form · 574 ng/mL</text>
+
+        <line x1="170" y1="158" x2="170" y2="178" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+        <!-- Kidney -->
+        <rect x="120" y="184" width="100" height="34" rx="6" fill="#ffffff" stroke="#60a5fa" stroke-width="1.8"/>
+        <text x="170" y="205" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#1e3a8a">Kidney</text>
+
+        <!-- 1-alpha -->
+        <text x="170" y="238" text-anchor="middle" font-family="Arial" font-size="10" fill="#1e40af">1α-hydroxylase (stimulated by PTH)</text>
+
+        <line x1="170" y1="248" x2="170" y2="268" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+        <!-- 1,25 -->
+        <rect x="56" y="274" width="228" height="46" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.4"/>
+        <text x="170" y="294" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#1e3a8a">1,25(OH)₂D</text>
+        <text x="170" y="312" text-anchor="middle" font-family="Arial" font-size="10" fill="#1e40af">Active hormone · ↑ gut Ca absorption</text>
+
+        <!-- arrow to calcium -->
+        <line x1="170" y1="320" x2="170" y2="340" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+
+        <rect x="56" y="346" width="228" height="46" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2.4"/>
+        <text x="170" y="366" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">↑ Calcium absorption</text>
+        <text x="170" y="384" text-anchor="middle" font-family="Arial" font-size="10" fill="#15803d">→ hypercalcemia → suppressed PTH</text>
+
+        <rect x="56" y="400" width="228" height="22" rx="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4"/>
+        <text x="170" y="415" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="800" fill="#1e3a8a">Massive substrate drives excess active hormone</text>
+      </g>
+
+      <!-- ============ PANEL 2: DIFFERENTIAL OF PTH-INDEPENDENT HYPERCALCEMIA ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e293b">PTH-Independent Hypercalcemia</text>
+
+        <!-- PTH low -->
+        <rect x="22" y="46" width="296" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="170" y="71" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">PTH suppressed (5 pg/mL)</text>
+
+        <!-- Vitamin D -->
+        <rect x="22" y="96" width="296" height="66" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.4"/>
+        <text x="38" y="116" font-family="Arial" font-size="12" font-weight="800" fill="#166534">Vitamin D intoxication</text>
+        <text x="38" y="134" font-family="Arial" font-size="10" fill="#15803d">↑ 25(OH)D (574 ng/mL)</text>
+        <text x="38" y="150" font-family="Arial" font-size="10" font-weight="700" fill="#16a34a">✓ Fits this patient</text>
+
+        <!-- Sarcoidosis -->
+        <rect x="22" y="172" width="296" height="60" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="38" y="192" font-family="Arial" font-size="12" font-weight="800" fill="#334155">Sarcoidosis</text>
+        <text x="38" y="210" font-family="Arial" font-size="10" fill="#475569">↑ 1,25(OH)₂D (macrophage 1α-hydroxylase)</text>
+        <text x="38" y="224" font-family="Arial" font-size="10" fill="#475569">25(OH)D is usually normal</text>
+
+        <!-- Lymphoma -->
+        <rect x="22" y="242" width="296" height="60" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="38" y="262" font-family="Arial" font-size="12" font-weight="800" fill="#334155">Lymphoma</text>
+        <text x="38" y="280" font-family="Arial" font-size="10" fill="#475569">↑ 1,25(OH)₂D (same mechanism)</text>
+        <text x="38" y="294" font-family="Arial" font-size="10" fill="#475569">25(OH)D is usually normal</text>
+
+        <!-- Malignancy PTHrP -->
+        <rect x="22" y="312" width="296" height="52" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="38" y="332" font-family="Arial" font-size="12" font-weight="800" fill="#334155">Solid malignancy (PTHrP)</text>
+        <text x="38" y="350" font-family="Arial" font-size="10" fill="#475569">PTHrP detectable · this patient undetectable</text>
+
+        <!-- Immobilization -->
+        <rect x="22" y="374" width="296" height="46" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="38" y="394" font-family="Arial" font-size="12" font-weight="800" fill="#334155">Immobilization</text>
+        <text x="38" y="410" font-family="Arial" font-size="10" fill="#475569">Mild hypercalcemia · normal 25(OH)D</text>
+      </g>
+
+      <!-- ============ PANEL 3: THE MISLABELED SUPPLEMENT ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">The Label Lied</text>
+
+        <!-- Bottle -->
+        <rect x="110" y="50" width="120" height="120" rx="8" fill="#ffffff" stroke="#b91c1c" stroke-width="2.5"/>
+        <rect x="110" y="50" width="120" height="28" rx="6" fill="url(#pillGrad)" stroke="#b91c1c" stroke-width="1.5"/>
+        <text x="170" y="70" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#ffffff">SUPPLEMENT</text>
+
+        <!-- Label -->
+        <rect x="120" y="86" width="100" height="40" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="170" y="102" text-anchor="middle" font-family="Arial" font-size="9" fill="#334155">Vitamin D3</text>
+        <text x="170" y="116" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#334155">150 IU/day</text>
+
+        <!-- actual -->
+        <rect x="120" y="132" width="100" height="26" rx="4" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.6"/>
+        <text x="170" y="149" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="800" fill="#991b1b">Actual: 150,000 IU/day</text>
+
+        <!-- arrow -->
+        <line x1="170" y1="170" x2="170" y2="192" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- 25(OH)D -->
+        <rect x="60" y="198" width="220" height="52" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="170" y="220" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">25(OH)D 574 ng/mL</text>
+        <text x="170" y="238" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">Normal: ~20–50 ng/mL · toxic: >150</text>
+
+        <!-- arrow -->
+        <line x1="170" y1="250" x2="170" y2="272" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- consequence -->
+        <rect x="40" y="278" width="260" height="60" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.4"/>
+        <text x="170" y="300" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">Massive substrate for 1α-hydroxylase</text>
+        <text x="170" y="318" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">→ excessive 1,25(OH)₂D → hypercalcemia</text>
+
+        <!-- symptoms -->
+        <rect x="30" y="348" width="280" height="66" rx="9" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+        <text x="170" y="368" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#991b1b">Symptoms of hypercalcemia</text>
+        <text x="170" y="386" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Confusion · imbalance · headache</text>
+        <text x="170" y="402" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Dry mouth · polyuria (nephrogenic DI)</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e3a8a">
+        Correct Answer: Vitamin D Intoxication
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        The 25(OH)D level of 574 ng/mL is the diagnostic clue. Sarcoidosis and lymphoma elevate 1,25(OH)₂D, not 25(OH)D.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        The supplement was mislabeled: it contained 150,000 IU/day instead of 150 IU/day. PTHrP is undetectable, excluding humoral hypercalcemia of malignancy.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#1d4ed8" opacity="0.9">Board trap: trusting the label and dismissing vitamin D toxicity because the reported dose was low.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Vitamin D Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v">Vitamin D intoxication</span></div>
+        <div class="row"><span class="k">Key lab</span><span class="v">25(OH)D 574</span></div>
+        <div class="row"><span class="k">PTH</span><span class="v">Suppressed (5)</span></div>
+        <div class="row"><span class="k">PTHrP</span><span class="v">Undetectable</span></div>
+        <div class="row"><span class="k">Label</span><span class="v">150 IU vs 150,000 IU</span></div>
+        <div class="row"><span class="k">Symptoms</span><span class="v">Confusion · polyuria</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Pathophysiology</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧪 Diagnostic Clues</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">What is the likely diagnosis?</p>
+      <ul>
+        <li><strong>A. Sarcoidosis</strong> — causes hypercalcemia via elevated 1,25(OH)₂D, not 25(OH)D. The 25(OH)D here is 574, which is diagnostic of vitamin D excess.</li>
+        <li><strong>B. Lymphoma</strong> — also causes hypercalcemia via elevated 1,25(OH)₂D, not 25(OH)D.</li>
+        <li><strong>C. Vitamin D intoxication</strong> — <strong>correct.</strong></li>
+        <li><strong>D. Immobilization</strong> — can cause mild hypercalcemia but not Ca 16 or a 25(OH)D of 574.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why C wins</h5>
+        <p>The <strong>25(OH)D of 574 ng/mL</strong> is the key. Normal is ~20–50 ng/mL; toxicity is typically >150 ng/mL. This massive elevation is diagnostic of <strong>vitamin D intoxication</strong>. The history reveals that the OTC product was mislabeled — it actually contained <strong>150,000 IU/day</strong> instead of the 150 IU/day on the label. The suppressed PTH (5 pg/mL) and undetectable PTHrP confirm a PTH-independent, non-malignant process.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: PATHOPHYSIOLOGY -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why vitamin D causes hypercalcemia</p>
+
+      <div class="diff-card blue">
+        <h5>1. 25(OH)D is the storage form</h5>
+        <p>Vitamin D from the skin or diet is converted in the liver to <strong>25-hydroxyvitamin D (25(OH)D)</strong> — the major circulating form and the best marker of vitamin D status. It is then converted in the kidney by <strong>1α-hydroxylase</strong> to the active hormone <strong>1,25(OH)₂D</strong>, which increases intestinal calcium absorption.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>2. Massive substrate drives excess active hormone</h5>
+        <p>When 25(OH)D is massively elevated (574 ng/mL), the kidney converts more of it to 1,25(OH)₂D, even though PTH is suppressed. The result is <strong>increased intestinal calcium absorption</strong>, leading to hypercalcemia.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>3. PTH is suppressed by the high calcium</h5>
+        <p>The resulting hypercalcemia suppresses PTH through negative feedback. A <strong>PTH of 5 pg/mL</strong> indicates a <strong>PTH-independent</strong> cause of hypercalcemia.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>4. PTHrP is undetectable</h5>
+        <p>Humoral hypercalcemia of malignancy is mediated by <strong>PTH-related protein (PTHrP)</strong>. An undetectable PTHrP makes this diagnosis unlikely.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Why the supplement was toxic</h5>
+        <p>The product was labeled as containing <strong>150 IU/day</strong> of vitamin D — a low, safe dose. In reality, measurement of the product showed it provided <strong>150,000 IU/day</strong> — a thousand-fold overdose. This is a classic example of <strong>mislabeled or adulterated supplements</strong> causing toxicity.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">PTH-independent hypercalcemia: the main contenders</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Condition</th><th>Key finding</th><th>25(OH)D</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Vitamin D intoxication</td>
+            <td class="hl">Massive 25(OH)D elevation</td>
+            <td class="hl"><strong>↑↑↑ (574)</strong></td>
+          </tr>
+          <tr>
+            <td>Sarcoidosis</td>
+            <td>Elevated 1,25(OH)₂D from macrophages</td>
+            <td>Normal</td>
+          </tr>
+          <tr>
+            <td>Lymphoma</td>
+            <td>Elevated 1,25(OH)₂D from lymphoma cells</td>
+            <td>Normal</td>
+          </tr>
+          <tr>
+            <td>Humoral hypercalcemia of malignancy</td>
+            <td>Elevated PTHrP</td>
+            <td>Normal</td>
+          </tr>
+          <tr>
+            <td>Immobilization</td>
+            <td>Increased bone resorption; mild hypercalcemia</td>
+            <td>Normal</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>Why sarcoidosis and lymphoma don't fit</h5>
+        <p>Both cause hypercalcemia by increasing <strong>1α-hydroxylase activity</strong> in macrophages or lymphoma cells, producing excess <strong>1,25(OH)₂D</strong>. The <strong>25(OH)D level is typically normal</strong>. In this patient, the 25(OH)D is 574 — pointing directly to vitamin D excess, not granulomatous conversion.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>Why immobilization doesn't fit</h5>
+        <p>Immobilization can cause hypercalcemia by increasing bone resorption, but it is usually <strong>mild</strong> and does not produce a 25(OH)D of 574. This patient's Ca of 16 is far too high for immobilization alone, and the 25(OH)D is diagnostic.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: DIAGNOSTIC CLUES -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Putting the labs together</p>
+
+      <div class="diff-card blue">
+        <h5>1. Calcium 16 mg/dL (corrected for albumin 4.0)</h5>
+        <p>Severe hypercalcemia. Symptoms include confusion, imbalance, headache, dry mouth, and polyuria — the latter from <strong>hypercalcemia-induced nephrogenic diabetes insipidus</strong>.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>2. PTH 5 pg/mL (suppressed)</h5>
+        <p>A suppressed PTH in the setting of hypercalcemia indicates a <strong>PTH-independent</strong> cause. Primary hyperparathyroidism would have an elevated or inappropriately normal PTH.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>3. PTHrP undetectable</h5>
+        <p>Rules out humoral hypercalcemia of malignancy, which is the most common PTH-independent cause in hospitalized patients.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>4. 25(OH)D 574 ng/mL</h5>
+        <p>This is the diagnostic test. Normal 25(OH)D is ~20–50 ng/mL; toxicity is typically >150 ng/mL. A level of 574 is unequivocally toxic and confirms <strong>vitamin D intoxication</strong>.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. The mislabeled supplement</h5>
+        <p>The label said 150 IU/day, but analysis showed <strong>150,000 IU/day</strong>. This explains the massive 25(OH)D elevation and the clinical picture. Always consider adulterated or mislabeled supplements in unexplained vitamin D toxicity.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE LABEL</span>
+        <h5>"She only took 150 IU/day — that can't cause toxicity"</h5>
+        <p>The label is the trap. It said 150 IU/day, but the actual product contained <strong>150,000 IU/day</strong>. If you trust the label, you will rule out vitamin D toxicity and miss the diagnosis.</p>
+        <div class="reframe"><strong>Beat it:</strong> When the biochemistry says vitamin D toxicity, believe the biochemistry over the label. Supplements can be mislabeled or adulterated.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · 25(OH)D vs 1,25(OH)₂D</span>
+        <h5>"High vitamin D metabolite — must be sarcoidosis or lymphoma"</h5>
+        <p>Sarcoidosis and lymphoma elevate <strong>1,25(OH)₂D</strong>, not 25(OH)D. The 25(OH)D is the storage form and is elevated in <strong>vitamin D intoxication</strong>. Confusing the two metabolites is a classic board trap.</p>
+        <div class="reframe"><strong>Beat it:</strong> 25(OH)D high = vitamin D intoxication. 1,25(OH)₂D high with normal 25(OH)D = granulomatous disease or lymphoma.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE SUPPRESSED PTH</span>
+        <h5>"Low PTH — maybe primary hyperparathyroidism?"</h5>
+        <p>Primary hyperparathyroidism has an <strong>elevated or inappropriately normal PTH</strong>, not a suppressed one. A PTH of 5 pg/mL in the setting of hypercalcemia indicates a PTH-independent cause.</p>
+        <div class="reframe"><strong>Beat it:</strong> Suppressed PTH = PTH-independent hypercalcemia. The differential includes vitamin D excess, malignancy, granulomatous disease, and immobilization.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · THE UNDETECTABLE PTHrP</span>
+        <h5>"Undetectable PTHrP — maybe the assay is wrong?"</h5>
+        <p>An undetectable PTHrP is meaningful: it rules out humoral hypercalcemia of malignancy. The board is telling you to look elsewhere for the cause.</p>
+        <div class="reframe"><strong>Beat it:</strong> Undetectable PTHrP + suppressed PTH + high 25(OH)D = vitamin D intoxication.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE IMMOBILIZATION DISTRACTOR</span>
+        <h5>"She had a fracture and is immobilized — that explains the calcium"</h5>
+        <p>Immobilization can cause hypercalcemia, but it is typically <strong>mild</strong> and does not produce a 25(OH)D of 574 or a calcium of 16. The fracture history is a distractor.</p>
+        <div class="reframe"><strong>Beat it:</strong> Immobilization hypercalcemia is mild and has a normal 25(OH)D. Severe hypercalcemia with high 25(OH)D points elsewhere.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE POLYURIA</span>
+        <h5>"Polyuria and dry mouth — is this diabetes insipidus?"</h5>
+        <p>Polyuria and dry mouth are symptoms of <strong>hypercalcemia-induced nephrogenic diabetes insipidus</strong>. They are not the primary diagnosis — they are a consequence of the hypercalcemia. Recognizing them as a clue to hypercalcemia helps confirm the severity of the problem.</p>
+        <div class="reframe"><strong>Beat it:</strong> Polyuria + hypercalcemia = nephrogenic DI from calcium-induced resistance to ADH. It supports the diagnosis, not an alternative one.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Interpret 25(OH)D vs 1,25(OH)₂D</strong> correctly: high 25(OH)D = vitamin D intoxication; high 1,25(OH)₂D = granulomatous disease or lymphoma.</li>
+          <li><strong>Recognize suppressed PTH</strong> as evidence of PTH-independent hypercalcemia.</li>
+          <li><strong>Use undetectable PTHrP</strong> to exclude humoral hypercalcemia of malignancy.</li>
+          <li><strong>Consider mislabeled or adulterated supplements</strong> when vitamin D toxicity is unexplained by the reported dose.</li>
+          <li><strong>Recognize the symptoms of hypercalcemia</strong>, including polyuria from nephrogenic DI.</li>
+          <li><strong>Distinguish immobilization hypercalcemia</strong> (mild, normal 25(OH)D) from vitamin D intoxication (severe, high 25(OH)D).</li>
+          <li><strong>Know that sarcoidosis and lymphoma</strong> cause hypercalcemia via 1,25(OH)₂D, not 25(OH)D.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card blue" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about hypercalcemia test whether you can <strong>follow the biochemistry</strong> rather than the history. The label said 150 IU. The patient said she took a normal dose. But the 25(OH)D of 574 told the real story: <strong>massive vitamin D intoxication from a mislabeled supplement</strong>. When the numbers and the history conflict, trust the numbers.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"25 high = D toxicity; 1,25 high = granuloma/lymphoma."</strong></li>
+        <li><strong>"PTH low = PTH-independent."</strong> Think vitamin D, malignancy, granulomatous disease, immobilization.</li>
+        <li><strong>"PTHrP undetectable = not humoral malignancy."</strong></li>
+        <li><strong>"Label lies."</strong> Mislabeled supplements can deliver 1000× the stated dose.</li>
+        <li><strong>"Polyuria + hypercalcemia = nephrogenic DI."</strong></li>
+        <li><strong>"Immobilization is mild; 16 mg/dL is not."</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Vitamin D intoxication</strong> is diagnosed by a markedly elevated <strong>25(OH)D</strong> level (574 ng/mL here). Sarcoidosis and lymphoma cause hypercalcemia via elevated <strong>1,25(OH)₂D</strong>, not 25(OH)D. The suppressed PTH (5 pg/mL) and undetectable PTHrP confirm a PTH-independent, non-malignant process. The history revealed a <strong>mislabeled supplement</strong> containing 150,000 IU/day instead of 150 IU/day — a classic cause of accidental vitamin D toxicity.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A patient with Ca 16, PTH 5, PTHrP undetectable, and 25(OH)D 574 ng/mL — what is the diagnosis?',
+    opts: [
+      { text: 'Vitamin D intoxication', correct: true, explain: 'The markedly elevated 25(OH)D is diagnostic. Sarcoidosis and lymphoma elevate 1,25(OH)₂D, not 25(OH)D.' },
+      { text: 'Sarcoidosis', correct: false, explain: 'Sarcoidosis causes hypercalcemia via elevated 1,25(OH)₂D, not 25(OH)D.' },
+      { text: 'Lymphoma', correct: false, explain: 'Lymphoma also elevates 1,25(OH)₂D, not 25(OH)D.' }
+    ]
+  },
+  {
+    prompt: '2. What is the key lab that distinguishes vitamin D intoxication from sarcoidosis/lymphoma?',
+    opts: [
+      { text: '25(OH)D level', correct: true, explain: '25(OH)D is elevated in vitamin D intoxication, while 1,25(OH)₂D is elevated in granulomatous disease and lymphoma.' },
+      { text: 'PTH level', correct: false, explain: 'PTH is suppressed in all of these causes of PTH-independent hypercalcemia.' },
+      { text: 'Calcium level', correct: false, explain: 'Calcium is elevated in all of them.' }
+    ]
+  },
+  {
+    prompt: '3. Why was the patient toxic despite a label showing 150 IU/day of vitamin D?',
+    opts: [
+      { text: 'The supplement was mislabeled and actually contained 150,000 IU/day', correct: true, explain: 'Adulterated or mislabeled supplements are a known cause of vitamin D toxicity.' },
+      { text: 'She was taking 150 IU/day but was hypersensitive', correct: false, explain: '150 IU/day is a low dose and would not cause this degree of toxicity.' },
+      { text: 'She was also taking calcium, which caused the toxicity', correct: false, explain: 'Calcium alone at 800 mg/day does not cause 25(OH)D of 574.' }
+    ]
+  },
+  {
+    prompt: '4. A suppressed PTH in a patient with hypercalcemia indicates which category of causes?',
+    opts: [
+      { text: 'PTH-independent hypercalcemia', correct: true, explain: 'Suppressed PTH means the hypercalcemia is not driven by PTH. Causes include malignancy, vitamin D excess, granulomatous disease, and immobilization.' },
+      { text: 'Primary hyperparathyroidism', correct: false, explain: 'Primary hyperparathyroidism has an elevated or inappropriately normal PTH.' },
+      { text: 'Secondary hyperparathyroidism', correct: false, explain: 'Secondary hyperparathyroidism is associated with low calcium, not high calcium.' }
+    ]
+  },
+  {
+    prompt: '5. Which condition is associated with elevated 1,25(OH)₂D rather than 25(OH)D?',
+    opts: [
+      { text: 'Sarcoidosis', correct: true, explain: 'Macrophages in sarcoidosis express 1α-hydroxylase and produce excess 1,25(OH)₂D.' },
+      { text: 'Vitamin D intoxication', correct: false, explain: 'Vitamin D intoxication elevates 25(OH)D.' },
+      { text: 'Immobilization', correct: false, explain: 'Immobilization does not elevate either vitamin D metabolite.' }
+    ]
+  },
+  {
+    prompt: '6. What is the mechanism of polyuria in this patient?',
+    opts: [
+      { text: 'Hypercalcemia-induced nephrogenic diabetes insipidus', correct: true, explain: 'High calcium impairs ADH-mediated water reabsorption in the collecting duct.' },
+      { text: 'Central diabetes insipidus', correct: false, explain: 'The defect is in the kidney, not the pituitary.' },
+      { text: 'Osmotic diuresis from glucosuria', correct: false, explain: 'Glucose is normal here.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker miss vitamin D intoxication?',
+    opts: [
+      { text: 'Trusting the reported supplement dose on the label', correct: true, explain: 'The label said 150 IU/day, but the actual product contained 150,000 IU/day.' },
+      { text: 'Checking the PTH level', correct: false, explain: 'Checking PTH supports the PTH-independent diagnosis.' },
+      { text: 'Checking the 25(OH)D level', correct: false, explain: 'Checking 25(OH)D is the correct step and confirms the diagnosis.' }
+    ]
+  },
+  {
+    prompt: '8. Why is immobilization less likely to be the sole cause of this patient\'s hypercalcemia?',
+    opts: [
+      { text: 'Immobilization causes mild hypercalcemia and does not elevate 25(OH)D', correct: true, explain: 'A calcium of 16 and a 25(OH)D of 574 are far beyond what immobilization alone would cause.' },
+      { text: 'Immobilization never causes hypercalcemia', correct: false, explain: 'It can, but it is usually mild.' },
+      { text: 'Immobilization causes hypocalcemia', correct: false, explain: 'Immobilization can cause hypercalcemia, not hypocalcemia.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

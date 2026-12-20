@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secondary Hyperparathyroidism in ESKD — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#4338ca; /* Indigo theme for Nephrology / Endocrine Surgery */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#eef2ff; border-color:#c7d2fe; color:#3730a3;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#e0e7ff; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#eef2ff;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.indigo { border-left-color: var(--accent); background: #eef2ff; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#eef2ff,#e0e7ff);
+    border:1px solid #a5b4fc; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#3730a3;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#3730a3; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#312e81); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(67,56,202,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#c7d2fe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#a5b4fc;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Secondary Hyperparathyroidism in ESKD</h1>
+      <p>Parathyroidectomy · Survival Benefit · Cinacalcet vs Surgery</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>Which is <strong>TRUE</strong> about treatment of secondary hyperparathyroidism in ESKD patients?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">ESKD</span>
+      <span class="lab-chip abn">Secondary HPT</span>
+      <span class="lab-chip abn">Parathyroidectomy</span>
+      <span class="lab-chip">Cinacalcet</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#4338ca" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="glandGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#c7d2fe"/>
+          <stop offset="100%" stop-color="#4338ca"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Parathyroidectomy in ESKD: The Survival Paradox
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Surgical parathyroidectomy is associated with improved survival · Medical therapy has not been shown to reduce mortality
+      </text>
+
+      <!-- ============ PANEL 1: SURVIVAL EVIDENCE ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#eef2ff" stroke="#4338ca" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#312e81">Parathyroidectomy &amp; Survival</text>
+
+        <!-- Surgery graphic -->
+        <rect x="110" y="46" width="120" height="80" rx="12" fill="url(#glandGrad)" stroke="#312e81" stroke-width="2"/>
+        <text x="170" y="78" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#ffffff">Surgery</text>
+        <text x="170" y="96" text-anchor="middle" font-family="Arial" font-size="9" fill="#e0e7ff">Removes glands</text>
+        <text x="170" y="112" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#a5b4fc">↓ PTH</text>
+
+        <!-- Arrow -->
+        <line x1="170" y1="126" x2="170" y2="144" stroke="#4338ca" stroke-width="2.5" marker-end="url(#arrowIndigo)"/>
+
+        <!-- Big HR -->
+        <circle cx="170" cy="206" r="48" fill="#ffffff" stroke="#16a34a" stroke-width="3"/>
+        <text x="170" y="200" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">HR 0.80</text>
+        <text x="170" y="220" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#15803d">(0.65–0.99)</text>
+
+        <text x="170" y="272" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#166534">Improved Survival</text>
+
+        <!-- Key point -->
+        <rect x="24" y="288" width="292" height="66" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.2"/>
+        <text x="170" y="310" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#166534">Dialysis patients undergoing</text>
+        <text x="170" y="328" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#166534">parathyroidectomy vs matched controls</text>
+        <text x="170" y="346" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#15803d">✓ Associated with improved survival</text>
+
+        <!-- note -->
+        <rect x="24" y="366" width="292" height="52" rx="8" fill="#ffffff" stroke="#4338ca" stroke-width="1.5"/>
+        <text x="170" y="386" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#312e81">This is the ONLY intervention</text>
+        <text x="170" y="404" text-anchor="middle" font-family="Arial" font-size="10" fill="#3730a3">shown to improve survival in this setting</text>
+      </g>
+
+      <!-- ============ PANEL 2: MEDICAL THERAPY ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">Medical Therapy (Cinacalcet)</text>
+
+        <!-- Pill -->
+        <rect x="126" y="44" width="88" height="46" rx="23" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+        <text x="170" y="72" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#334155">Cinacalcet</text>
+
+        <line x1="170" y1="90" x2="170" y2="108" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <!-- ADVANCE -->
+        <rect x="24" y="114" width="292" height="76" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+        <text x="170" y="134" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">ADVANCE Trial</text>
+        <text x="170" y="152" text-anchor="middle" font-family="Arial" font-size="10" fill="#475569">Evaluated cardiovascular calcification</text>
+        <text x="170" y="172" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">No significant effect</text>
+
+        <!-- EVOLVE -->
+        <rect x="24" y="198" width="292" height="76" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+        <text x="170" y="218" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">EVOLVE Trial</text>
+        <text x="170" y="236" text-anchor="middle" font-family="Arial" font-size="10" fill="#475569">Evaluated CV events and mortality</text>
+        <text x="170" y="256" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">No significant mortality reduction</text>
+
+        <line x1="170" y1="282" x2="170" y2="300" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Conclusion -->
+        <rect x="24" y="306" width="292" height="66" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="170" y="328" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">Cinacalcet / Paricalcitol</text>
+        <text x="170" y="346" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">have NOT been shown to improve</text>
+        <text x="170" y="362" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#b91c1c">overall mortality in ESKD</text>
+
+        <!-- note -->
+        <rect x="24" y="382" width="292" height="36" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+        <text x="170" y="400" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#334155">They lower PTH and Ca × P, but not mortality.</text>
+        <text x="170" y="414" text-anchor="middle" font-family="Arial" font-size="9" fill="#475569">This is why option A is false.</text>
+      </g>
+
+      <!-- ============ PANEL 3: ADYNAMIC BONE & ABLATION ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">Adynamic Bone &amp; Ablation</text>
+
+        <!-- Adynamic bone -->
+        <rect x="20" y="44" width="300" height="86" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="64" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">Adynamic Bone Disease</text>
+        <text x="34" y="82" font-family="Arial" font-size="10" fill="#7f1d1d">Oversuppression of PTH</text>
+        <text x="34" y="98" font-family="Arial" font-size="10" fill="#7f1d1d">Risk factors include:</text>
+        <text x="34" y="114" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">Parathyroidectomy, Ca loading, DM</text>
+
+        <!-- Arrow down -->
+        <line x1="170" y1="130" x2="170" y2="148" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Ablation -->
+        <rect x="20" y="154" width="300" height="96" rx="9" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="174" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">Percutaneous Alcohol Ablation</text>
+        <text x="34" y="192" font-family="Arial" font-size="10" fill="#7f1d1d">Alternative to surgery</text>
+        <text x="34" y="208" font-family="Arial" font-size="10" fill="#7f1d1d">Has NOT been shown to be more</text>
+        <text x="34" y="224" font-family="Arial" font-size="10" fill="#7f1d1d">effective than surgical parathyroidectomy</text>
+        <text x="34" y="242" font-family="Arial" font-size="10" font-weight="800" fill="#b91c1c">✕ Option D is FALSE</text>
+
+        <!-- Arrow down -->
+        <line x1="170" y1="250" x2="170" y2="268" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Surgery still standard -->
+        <rect x="20" y="274" width="300" height="56" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.2"/>
+        <text x="170" y="296" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#166534">Surgical Parathyroidectomy</text>
+        <text x="170" y="314" text-anchor="middle" font-family="Arial" font-size="10" fill="#15803d">Remains the standard for refractory cases</text>
+
+        <!-- note -->
+        <rect x="20" y="340" width="300" height="76" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+        <text x="170" y="360" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#334155">Surgical parathyroidectomy</text>
+        <text x="170" y="378" text-anchor="middle" font-family="Arial" font-size="10" fill="#475569">is a risk factor for adynamic bone disease</text>
+        <text x="170" y="396" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">✕ Option C is FALSE</text>
+        <text x="170" y="412" text-anchor="middle" font-family="Arial" font-size="9" fill="#475569">(But it still has a survival benefit!)</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#312e81">
+        Correct Answer: Surgical Parathyroidectomy is Associated with Improved Survival
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        A study of dialysis patients found a hazard ratio of 0.80 (0.65–0.99) for death after parathyroidectomy vs matched controls.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Cinacalcet/paricalcitol do not improve mortality (ADVANCE, EVOLVE). Ablation is not superior to surgery. Surgery is a risk factor for adynamic bone disease.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#4338ca" opacity="0.9">Board trap: assuming medical therapy improves survival — it lowers PTH but has not been shown to reduce mortality.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">HPT Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Best survival</span><span class="v">Parathyroidectomy</span></div>
+        <div class="row"><span class="k">Hazard ratio</span><span class="v">0.80 (0.65-0.99)</span></div>
+        <div class="row"><span class="k">Cinacalcet</span><span class="v">No mortality benefit</span></div>
+        <div class="row"><span class="k">Ablation</span><span class="v">Not superior to surgery</span></div>
+        <div class="row"><span class="k">Adynamic bone</span><span class="v">Surgery is a risk factor</span></div>
+        <div class="row"><span class="k">Trials</span><span class="v">ADVANCE, EVOLVE</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">📊 Survival Evidence</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">💊 Medical vs Surgical</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🦴 Adynamic Bone</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is TRUE about treatment of secondary hyperparathyroidism in ESKD patients?</p>
+      <ul>
+        <li><strong>A. Cinacalcet and paricalcitol improve overall mortality</strong> — <strong>FALSE.</strong> The ADVANCE and EVOLVE trials did not show a significant mortality benefit.</li>
+        <li><strong>B. Surgical parathyroidectomy is associated with improved survival</strong> — <strong>TRUE.</strong></li>
+        <li><strong>C. Surgical parathyroidectomy is not considered a risk factor for adynamic bone disease</strong> — <strong>FALSE.</strong> It <em>is</em> a risk factor.</li>
+        <li><strong>D. Repeated percutaneous alcohol ablation is more effective than surgery</strong> — <strong>FALSE.</strong> It has not been shown to be superior.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why B wins</h5>
+        <p>A large observational study found that dialysis patients who underwent parathyroidectomy had an <strong>adjusted hazard ratio of 0.80 (95% CI 0.65–0.99)</strong> for death compared with matched controls. This suggests that parathyroidectomy is associated with a <strong>20% reduction in mortality</strong> in this population. Despite the risk of adynamic bone disease, the survival benefit remains.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: SURVIVAL EVIDENCE -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">What the data show</p>
+
+      <div class="diff-card indigo">
+        <h5>1. The parathyroidectomy survival study</h5>
+        <p>An observational study compared dialysis patients undergoing parathyroidectomy with matched controls. The adjusted hazard ratio for death was <strong>0.80 (0.65–0.99)</strong>, indicating a statistically significant survival benefit.</p>
+      </div>
+
+      <div class="diff-card indigo">
+        <h5>2. Why might surgery improve survival?</h5>
+        <p>Severe secondary hyperparathyroidism is associated with vascular calcification, cardiovascular disease, and bone fractures. Parathyroidectomy rapidly and definitively lowers PTH, which may reduce these complications. Observational data suggest a survival advantage, though randomized trials are lacking.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>3. What about medical therapy?</h5>
+        <p>Cinacalcet and paricalcitol are effective at lowering PTH and managing mineral metabolism, but <strong>neither has been shown to improve overall mortality</strong>. The ADVANCE trial (calcification) and EVOLVE trial (CV events/mortality) failed to demonstrate a significant mortality benefit.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>4. The clinical implication</h5>
+        <p>For patients with severe, refractory secondary hyperparathyroidism despite medical therapy, parathyroidectomy should be considered not only for symptom control and mineral balance but also for a potential <strong>survival benefit</strong>. The decision should weigh the risks (adynamic bone disease, hypocalcemia) against this benefit.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: MEDICAL VS SURGICAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Comparing the options</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Intervention</th><th>Effect on PTH</th><th>Effect on Mortality</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Cinacalcet</td>
+            <td>Lowers PTH</td>
+            <td class="hl"><strong>No proven benefit</strong> (EVOLVE)</td>
+          </tr>
+          <tr>
+            <td>Paricalcitol</td>
+            <td>Lowers PTH</td>
+            <td class="hl"><strong>No proven benefit</strong> (ADVANCE)</td>
+          </tr>
+          <tr>
+            <td>Surgical parathyroidectomy</td>
+            <td>Rapid, definitive lowering</td>
+            <td class="hl"><strong>Improved survival</strong> (HR 0.80)</td>
+          </tr>
+          <tr>
+            <td>Percutaneous ablation</td>
+            <td>Lowers PTH</td>
+            <td class="hl">Not shown to be superior to surgery</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>The bottom line</h5>
+        <p>Medical therapy is first-line for secondary HPT, but when it fails, <strong>parathyroidectomy is the only intervention associated with a survival benefit</strong>. This is the key distinction that the board is testing.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: ADYNAMIC BONE DISEASE -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">The complication of over-suppression</p>
+
+      <div class="diff-card wrong">
+        <h5>1. What is adynamic bone disease?</h5>
+        <p>Adynamic bone disease is a condition of <strong>low bone turnover</strong> caused by <strong>oversuppression of PTH</strong>. Without adequate PTH stimulation, osteoblasts and osteoclasts become inactive, leading to poor bone quality and increased fracture risk.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>2. Risk factors</h5>
+        <p>Risk factors for adynamic bone disease include:</p>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li><strong>Parathyroidectomy</strong></li>
+          <li>Calcium loading (calcium-based binders)</li>
+          <li>Active vitamin D analogs</li>
+          <li>Diabetes mellitus</li>
+          <li>Aging</li>
+          <li>Hypogonadism</li>
+          <li>Peritoneal dialysis</li>
+          <li>Antiresorptive therapies (bisphosphonates)</li>
+        </ul>
+      </div>
+
+      <div class="diff-card right">
+        <h5>3. Why option C is false</h5>
+        <p>Option C states that surgical parathyroidectomy is <strong>not</strong> considered a risk factor for adynamic bone disease. This is false — it <strong>is</strong> a well-recognized risk factor. However, the survival benefit of surgery may still outweigh this risk in appropriately selected patients.</p>
+      </div>
+
+      <div class="diff-card indigo">
+        <h5>4. Clinical balance</h5>
+        <p>The goal is to avoid oversuppression of PTH while preventing the consequences of severe secondary HPT. This requires careful monitoring of PTH, calcium, and phosphate, and individualizing therapy.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE MEDICAL THERAPY ASSUMPTION</span>
+        <h5>“Cinacalcet and paricalcitol are newer, so they must improve survival”</h5>
+        <p>This is the most common trap. These drugs effectively lower PTH, but large randomized trials (ADVANCE and EVOLVE) <strong>failed to show a mortality benefit</strong>. The board is testing whether you know the trial data, not just the mechanism.</p>
+        <div class="reframe"><strong>Beat it:</strong> Know that medical therapy improves biochemistry but not hard outcomes like mortality.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE ADYNAMIC BONE DISTRACTOR</span>
+        <h5>“Surgery is not a risk factor for adynamic bone disease”</h5>
+        <p>Option C is a direct contradiction of known physiology. Parathyroidectomy removes the source of PTH, which can lead to oversuppression and adynamic bone disease. It <em>is</em> a risk factor.</p>
+        <div class="reframe"><strong>Beat it:</strong> Remember that parathyroidectomy is a risk factor for adynamic bone disease.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE ABLATION MISCONCEPTION</span>
+        <h5>“Percutaneous ablation is less invasive, so it must be better”</h5>
+        <p>Ablation is less invasive, but it has <strong>not been shown to be more effective</strong> than surgical parathyroidectomy. In fact, surgery remains the standard for refractory secondary HPT.</p>
+        <div class="reframe"><strong>Beat it:</strong> Do not assume that a less invasive procedure is more effective. The evidence does not support superiority.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · IGNORING THE SURVIVAL DATA</span>
+        <h5>“Surgery is risky, so it can't improve survival”</h5>
+        <p>Although surgery carries risks, the observational data show a <strong>20% reduction in mortality</strong> (HR 0.80). The board is testing whether you know this specific survival benefit, which is counterintuitive given the procedural risk.</p>
+        <div class="reframe"><strong>Beat it:</strong> Remember the HR of 0.80 — it is the key to this question.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE "NEWER IS BETTER" BIAS</span>
+        <h5>“Newer drugs and procedures must be superior”</h5>
+        <p>The board loves to test the “newer is better” bias. In this case, the older, more definitive intervention (surgery) is the one with the proven survival benefit. Newer medical therapies and ablation have not surpassed it in hard outcomes.</p>
+        <div class="reframe"><strong>Beat it:</strong> Focus on the evidence, not the novelty of the intervention.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · CONFUSING BIOCHEMICAL AND CLINICAL OUTCOMES</span>
+        <h5>“Lower PTH means better outcomes”</h5>
+        <p>Lowering PTH is a biochemical goal, but it does not automatically translate into improved survival. The EVOLVE trial showed that cinacalcet lowered PTH but did not significantly reduce mortality. The board wants you to distinguish between biochemical efficacy and clinical outcomes.</p>
+        <div class="reframe"><strong>Beat it:</strong> Separate the biochemical effect from the mortality benefit when evaluating therapies.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Know that parathyroidectomy is associated with improved survival</strong> (HR 0.80).</li>
+          <li><strong>Know that cinacalcet and paricalcitol have not been shown to reduce mortality</strong> (ADVANCE, EVOLVE).</li>
+          <li><strong>Know that parathyroidectomy is a risk factor for adynamic bone disease.</strong></li>
+          <li><strong>Know that percutaneous ablation is not superior</strong> to surgical parathyroidectomy.</li>
+          <li><strong>Understand the balance</strong> between biochemical control and clinical outcomes.</li>
+          <li><strong>Avoid the "newer is better" bias.</strong></li>
+          <li><strong>Recall the key trial names</strong>: ADVANCE (calcification) and EVOLVE (mortality).</li>
+        </ol>
+      </div>
+
+      <div class="diff-card indigo" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about secondary hyperparathyroidism test whether you can <strong>distinguish biochemical efficacy from hard clinical outcomes</strong>. Medical therapy lowers PTH but has not been proven to save lives. Surgery is more invasive but is the only intervention with a demonstrated survival benefit. The winning move is to know the evidence behind each option.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Surgery saves lives, drugs don't.”</strong> Parathyroidectomy has a survival benefit; cinacalcet/paricalcitol do not.</li>
+        <li><strong>“HR 0.80.”</strong> The 20% mortality reduction with parathyroidectomy.</li>
+        <li><strong>“ADVANCE and EVOLVE failed.”</strong> The trials of cinacalcet did not show a mortality benefit.</li>
+        <li><strong>“Ablation is not better.”</strong> Percutaneous alcohol ablation has not surpassed surgery.</li>
+        <li><strong>“Adynamic bone is a risk of surgery.”</strong> Oversuppression of PTH leads to low bone turnover.</li>
+        <li><strong>“Biochemical ≠ clinical.”</strong> Lowering PTH does not always mean better survival.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Surgical parathyroidectomy</strong> is associated with improved survival in dialysis patients (HR 0.80, 95% CI 0.65–0.99) compared with matched controls. <strong>Cinacalcet and paricalcitol</strong> lower PTH but have not been shown to improve mortality (ADVANCE and EVOLVE trials). <strong>Percutaneous alcohol ablation</strong> is not more effective than surgery. <strong>Adynamic bone disease</strong> is a known risk of parathyroidectomy and oversuppression of PTH, but the survival benefit may outweigh this risk in appropriate patients.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which statement about the treatment of secondary hyperparathyroidism in ESKD is TRUE?',
+    opts: [
+      { text: 'Surgical parathyroidectomy is associated with improved survival', correct: true, explain: 'Observational data show a hazard ratio of 0.80 for death after parathyroidectomy vs matched controls.' },
+      { text: 'Cinacalcet improves overall mortality', correct: false, explain: 'The EVOLVE trial did not show a significant mortality benefit with cinacalcet.' },
+      { text: 'Percutaneous ablation is more effective than surgery', correct: false, explain: 'Ablation has not been shown to be superior to surgical parathyroidectomy.' }
+    ]
+  },
+  {
+    prompt: '2. What was the hazard ratio for death associated with parathyroidectomy in the observational study?',
+    opts: [
+      { text: '0.80', correct: true, explain: 'The adjusted hazard ratio was 0.80 (95% CI 0.65-0.99).' },
+      { text: '1.20', correct: false, explain: 'A hazard ratio >1 would indicate increased risk, not benefit.' },
+      { text: '2.50', correct: false, explain: 'This is much higher than the observed benefit.' }
+    ]
+  },
+  {
+    prompt: '3. Which trial evaluated cinacalcet for cardiovascular events and mortality?',
+    opts: [
+      { text: 'EVOLVE', correct: true, explain: 'The EVOLVE trial assessed cinacalcet for CV events and mortality and did not find a significant benefit.' },
+      { text: 'ADVANCE', correct: false, explain: 'ADVANCE evaluated cardiovascular calcification.' },
+      { text: 'PRESERVE', correct: false, explain: 'This trial is not relevant to this question.' }
+    ]
+  },
+  {
+    prompt: '4. Which condition is a recognized risk factor for adynamic bone disease?',
+    opts: [
+      { text: 'Parathyroidectomy', correct: true, explain: 'Removing the parathyroid glands can lead to oversuppression of PTH and adynamic bone disease.' },
+      { text: 'High PTH levels', correct: false, explain: 'High PTH causes high-turnover bone disease, not adynamic bone disease.' },
+      { text: 'Hypercalcemia alone', correct: false, explain: 'Calcium loading is a risk factor, but hypercalcemia alone is not the primary driver.' }
+    ]
+  },
+  {
+    prompt: '5. Why is option C false?',
+    opts: [
+      { text: 'Surgical parathyroidectomy IS a risk factor for adynamic bone disease', correct: true, explain: 'Option C incorrectly states that surgery is not a risk factor.' },
+      { text: 'Adynamic bone disease does not exist', correct: false, explain: 'It is a well-recognized condition in CKD.' },
+      { text: 'Parathyroidectomy has no effect on bone', correct: false, explain: 'It has a significant effect on bone turnover.' }
+    ]
+  },
+  {
+    prompt: '6. Why is percutaneous alcohol ablation not considered superior to surgery?',
+    opts: [
+      { text: 'It has not been shown to be more effective in clinical studies', correct: true, explain: 'Studies have not demonstrated that ablation is superior to surgical parathyroidectomy.' },
+      { text: 'It is not available', correct: false, explain: 'It is available but not proven superior.' },
+      { text: 'It cannot lower PTH', correct: false, explain: 'It can lower PTH, but it is not more effective than surgery.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose cinacalcet for a mortality benefit?',
+    opts: [
+      { text: 'Assuming that a drug that lowers PTH must improve survival', correct: true, explain: 'Lowering PTH is a biochemical effect; it does not automatically translate to improved mortality.' },
+      { text: 'Noticing the high PTH', correct: false, explain: 'Recognizing high PTH is correct and points toward treatment, but not necessarily a mortality benefit.' },
+      { text: 'Reading the trial names', correct: false, explain: 'Knowing the trials helps you avoid this trap.' }
+    ]
+  },
+  {
+    prompt: '8. What is the clinical significance of the ADVANCE trial?',
+    opts: [
+      { text: 'It evaluated cardiovascular calcification with cinacalcet', correct: true, explain: 'ADVANCE assessed the effect of cinacalcet on cardiovascular calcification and did not find a significant benefit.' },
+      { text: 'It proved that cinacalcet improves survival', correct: false, explain: 'ADVANCE did not show a survival benefit.' },
+      { text: 'It compared surgery with ablation', correct: false, explain: 'ADVANCE was a medical therapy trial.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

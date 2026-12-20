@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autosomal Dominant Hypocalcemia (CaSR) — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0e7490; /* Deep cyan for Calcium Homeostasis */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#ecfeff; border-color:#a5f3fc; color:#155e75;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#cffafe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#ecfeff;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.cyan { border-left-color: var(--accent); background: #ecfeff; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#ecfeff,#cffafe);
+    border:1px solid #67e8f9; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#155e75;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#155e75; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#155e75); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(14,116,144,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#a5f3fc;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#67e8f9;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Autosomal Dominant Hypocalcemia</h1>
+      <p>Calcium-sensing receptor · Set-point reset · Hypercalciuria with low PTH</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>19-year-old man with hypocalcemia since a seizure 2 years ago. <strong>Ca 7.1–8.8 mg/dL</strong>, <strong>Mg 1.4 mg/dL</strong>, <strong>PTH 10 ng/L</strong>, <strong>spot urine Ca/Cr 0.37</strong> (high). Renal ultrasound: <strong>nephrocalcinosis</strong>. His <strong>father has asymptomatic hypocalcemia</strong> requiring no therapy. Which protein is mutated?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Ca 7.1–8.8</span>
+      <span class="lab-chip abn">PTH 10</span>
+      <span class="lab-chip abn">Urine Ca/Cr 0.37</span>
+      <span class="lab-chip abn">Nephrocalcinosis</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0e7490" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="casrGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#a5f3fc"/>
+          <stop offset="100%" stop-color="#0e7490"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        The Thermostat Is Set Too Low: Activating CaSR Mutations
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Gain-of-function CaSR → PTH suppressed at normal calcium → hypocalcemia + hypercalciuria
+      </text>
+
+      <!-- ============ PANEL 1: MECHANISM ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#ecfeff" stroke="#0e7490" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#155e75">Two Tissues, Two Effects</text>
+
+        <!-- CaSR -->
+        <rect x="46" y="44" width="248" height="48" rx="9" fill="#ffffff" stroke="#67e8f9" stroke-width="1.8"/>
+        <text x="170" y="64" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#155e75">Activating CaSR mutation</text>
+        <text x="170" y="81" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#0e7490">Gain of function · autosomal dominant</text>
+
+        <!-- split arrows -->
+        <line x1="110" y1="92" x2="80" y2="112" stroke="#0e7490" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+        <line x1="230" y1="92" x2="260" y2="112" stroke="#0e7490" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+
+        <!-- Parathyroid -->
+        <rect x="20" y="118" width="140" height="86" rx="8" fill="#ffffff" stroke="#0e7490" stroke-width="2"/>
+        <text x="90" y="138" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#155e75">Parathyroid</text>
+        <text x="90" y="156" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#0e7490">↑ sensitivity to Ca²⁺</text>
+        <text x="90" y="172" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">↓ PTH at normal Ca</text>
+        <text x="90" y="190" text-anchor="middle" font-family="Arial" font-size="9" fill="#7f1d1d">PTH 10 ng/L (low)</text>
+
+        <!-- TAL -->
+        <rect x="180" y="118" width="140" height="86" rx="8" fill="#ffffff" stroke="#0e7490" stroke-width="2"/>
+        <text x="250" y="138" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#155e75">TAL of loop</text>
+        <text x="250" y="156" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#0e7490">↓ paracellular</text>
+        <text x="250" y="172" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#0e7490">Ca²⁺/Mg²⁺ reabsorption</text>
+        <text x="250" y="190" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#b91c1c">↑ urine Ca · ↓ Mg</text>
+
+        <!-- arrows down -->
+        <line x1="90" y1="204" x2="90" y2="224" stroke="#0e7490" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+        <line x1="250" y1="204" x2="250" y2="224" stroke="#0e7490" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+
+        <!-- Hypocalcemia -->
+        <rect x="20" y="230" width="140" height="72" rx="8" fill="#fecaca" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="90" y="252" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#991b1b">Hypocalcemia</text>
+        <text x="90" y="270" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Ca 7.1–8.8</text>
+        <text x="90" y="286" text-anchor="middle" font-family="Arial" font-size="9" fill="#7f1d1d">seizure · cramps</text>
+
+        <!-- Renal calcification -->
+        <rect x="180" y="230" width="140" height="72" rx="8" fill="#fecaca" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="250" y="252" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#991b1b">Hypercalciuria</text>
+        <text x="250" y="270" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Urine Ca/Cr 0.37</text>
+        <text x="250" y="286" text-anchor="middle" font-family="Arial" font-size="9" fill="#7f1d1d">→ nephrocalcinosis</text>
+
+        <!-- combined -->
+        <line x1="170" y1="310" x2="170" y2="330" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <rect x="24" y="336" width="292" height="52" rx="9" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+        <text x="170" y="357" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#991b1b">Treating with Ca + vitamin D makes it worse</text>
+        <text x="170" y="375" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">More filtered Ca → more nephrocalcinosis</text>
+
+        <!-- note -->
+        <rect x="24" y="396" width="292" height="24" rx="6" fill="#cffafe" stroke="#0e7490" stroke-width="1.4"/>
+        <text x="170" y="412" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="800" fill="#155e75">The calcium “thermostat” is reset downward</text>
+      </g>
+
+      <!-- ============ PANEL 2: LAB COMPARISON ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">The Urine Calcium Tells All</text>
+
+        <!-- ADH -->
+        <rect x="18" y="42" width="304" height="96" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="32" y="62" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">ADH (CaSR gain of function)</text>
+        <text x="32" y="80" font-family="Arial" font-size="10" fill="#15803d">Ca ↓ · PTH ↓/normal · Mg ↓</text>
+        <text x="32" y="96" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">Urine Ca — HIGH (Ca/Cr 0.37)</text>
+        <text x="32" y="114" font-family="Arial" font-size="10" font-weight="700" fill="#166534">✓ Matches this patient</text>
+        <text x="32" y="130" font-family="Arial" font-size="9.5" fill="#15803d">Nephrocalcinosis · familial · asymptomatic</text>
+
+        <!-- Hypoparathyroidism -->
+        <rect x="18" y="146" width="304" height="86" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="32" y="166" font-family="Arial" font-size="12" font-weight="800" fill="#334155">Surgical / autoimmune hypoparathyroidism</text>
+        <text x="32" y="184" font-family="Arial" font-size="10" fill="#475569">Ca ↓ · PTH ↓</text>
+        <text x="32" y="200" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">Urine Ca — LOW</text>
+        <text x="32" y="218" font-family="Arial" font-size="9.5" fill="#475569">Kidney avidly conserves calcium</text>
+
+        <!-- Bartter I -->
+        <rect x="18" y="240" width="304" height="78" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="32" y="260" font-family="Arial" font-size="12" font-weight="800" fill="#334155">Bartter type I (NKCC2)</text>
+        <text x="32" y="278" font-family="Arial" font-size="10" fill="#475569">K ↓ · alkalosis · urine Ca HIGH</text>
+        <text x="32" y="294" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">Ca is NORMAL — not hypocalcemia</text>
+        <text x="32" y="310" font-family="Arial" font-size="9.5" fill="#475569">PTH is not suppressed</text>
+
+        <!-- HVDRR -->
+        <rect x="18" y="326" width="304" height="74" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="32" y="346" font-family="Arial" font-size="12" font-weight="800" fill="#334155">Vitamin D receptor mutation</text>
+        <text x="32" y="364" font-family="Arial" font-size="10" fill="#475569">Ca ↓ · PTH HIGH · 1,25(OH)₂D HIGH</text>
+        <text x="32" y="380" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">Rickets + alopecia — not this picture</text>
+
+        <!-- note -->
+        <rect x="18" y="406" width="304" height="18" rx="5" fill="#ecfeff" stroke="#0e7490" stroke-width="1.2"/>
+        <text x="170" y="419" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#155e75">Low Ca + low PTH + HIGH urine Ca = ADH</text>
+      </g>
+
+      <!-- ============ PANEL 3: FOUR OPTIONS ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">The Four Options</text>
+
+        <!-- A -->
+        <rect x="18" y="44" width="304" height="80" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="64" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">A. Vitamin D receptor</text>
+        <text x="32" y="82" font-family="Arial" font-size="10" fill="#7f1d1d">Hereditary vitamin D–resistant rickets</text>
+        <text x="32" y="98" font-family="Arial" font-size="10" fill="#7f1d1d">PTH is HIGH · 1,25(OH)₂D is HIGH</text>
+        <text x="32" y="114" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">✕ PTH here is low</text>
+
+        <!-- B -->
+        <rect x="18" y="134" width="304" height="96" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="32" y="156" font-family="Arial" font-size="13" font-weight="800" fill="#166534">B. Calcium-sensing receptor</text>
+        <text x="32" y="174" font-family="Arial" font-size="10" fill="#15803d">Activating (gain-of-function) mutation</text>
+        <text x="32" y="190" font-family="Arial" font-size="10" fill="#15803d">↓ PTH + ↓ TAL Ca reabsorption</text>
+        <text x="32" y="208" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ Hypocalcemia + hypercalciuria + nephrocalcinosis</text>
+        <text x="32" y="224" font-family="Arial" font-size="10" font-weight="700" fill="#166534">✓ CORRECT</text>
+
+        <!-- C -->
+        <rect x="18" y="240" width="304" height="86" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="260" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">C. NKCC2 (TAL cotransporter)</text>
+        <text x="32" y="278" font-family="Arial" font-size="10" fill="#7f1d1d">Bartter type I — salt wasting, hypokalemia</text>
+        <text x="32" y="294" font-family="Arial" font-size="10" fill="#7f1d1d">Calcium is NORMAL, PTH is not suppressed</text>
+        <text x="32" y="310" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">✕ Does not cause hypocalcemia</text>
+
+        <!-- D -->
+        <rect x="18" y="336" width="304" height="66" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="356" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">D. Calcitonin receptor</text>
+        <text x="32" y="374" font-family="Arial" font-size="10" fill="#7f1d1d">No human hypocalcemia syndrome</text>
+        <text x="32" y="390" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">✕ Not the mechanism</text>
+
+        <!-- footer -->
+        <rect x="18" y="408" width="304" height="16" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="1.2"/>
+        <text x="170" y="420" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#991b1b">Only a CaSR mutation explains all findings</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#ecfeff" stroke="#0e7490" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#155e75">
+        Correct Answer: Calcium-Sensing Receptor (CaSR)
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        An activating CaSR mutation resets the calcium set-point downward: PTH is suppressed at normal calcium (hypocalcemia) and TAL calcium reabsorption falls (hypercalciuria).
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        The high urine calcium with a low PTH is the fingerprint — surgical hypoparathyroidism would show LOW urine calcium.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#0e7490" opacity="0.9">Board trap: treating the number (calcium) and missing the urine calcium — supplementation worsens nephrocalcinosis.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">ADH Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v">ADH (CaSR)</span></div>
+        <div class="row"><span class="k">Mutation</span><span class="v">Activating (gain)</span></div>
+        <div class="row"><span class="k">PTH</span><span class="v">Low/normal (10)</span></div>
+        <div class="row"><span class="k">Urine Ca</span><span class="v">HIGH (0.37)</span></div>
+        <div class="row"><span class="k">Mg</span><span class="v">Low (1.4)</span></div>
+        <div class="row"><span class="k">Kidney</span><span class="v">Nephrocalcinosis</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Mechanism</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">💊 Management</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Mutations in which protein account for this patient's condition?</p>
+      <ul>
+        <li><strong>A. Vitamin D receptor</strong> — HVDRR causes hypocalcemia but with <strong>high PTH</strong> and high 1,25(OH)₂D, plus rickets and alopecia. Does not fit.</li>
+        <li><strong>B. Calcium-sensing receptor (CaSR)</strong> — <strong>correct.</strong></li>
+        <li><strong>C. NKCC2 in the TAL</strong> — Bartter type I causes hypercalciuria but <strong>normal calcium</strong> and does not suppress PTH.</li>
+        <li><strong>D. Calcitonin receptor</strong> — no human hypocalcemia syndrome of this kind.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why B wins</h5>
+        <p>This is <strong>autosomal dominant hypocalcemia (ADH)</strong>, caused by a <strong>gain-of-function mutation in the CaSR</strong>. The receptor becomes oversensitive to calcium, so the parathyroid glands suppress PTH at a calcium level that is actually low — producing hypocalcemia. The same receptor in the TAL inhibits paracellular calcium and magnesium reabsorption, producing <strong>hypercalciuria and hypomagnesemia</strong> and, over time, <strong>nephrocalcinosis</strong>. The family history and the high urine calcium with low PTH are the giveaways.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: MECHANISM -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">One mutation, two organs, three consequences</p>
+
+      <div class="diff-card cyan">
+        <h5>1. The CaSR is the calcium thermostat</h5>
+        <p>The calcium-sensing receptor on parathyroid chief cells detects extracellular calcium. When calcium rises, the receptor activates and <strong>suppresses PTH release</strong>. In ADH, an <strong>activating mutation</strong> makes the receptor fire at a lower calcium concentration — the set-point is reset downward.</p>
+      </div>
+
+      <div class="diff-card cyan">
+        <h5>2. Parathyroid effect: hypocalcemia with low PTH</h5>
+        <p>Because the receptor is over-sensitive, PTH is suppressed even when serum calcium is <strong>7.1–8.8 mg/dL</strong>. The result is hypocalcemia with an <strong>inappropriately low PTH (10 ng/L)</strong> — the biochemical signature of hypoparathyroidism, but here it is functional, not destructive.</p>
+      </div>
+
+      <div class="diff-card cyan">
+        <h5>3. Renal effect: hypercalciuria and hypomagnesemia</h5>
+        <p>The CaSR is also expressed in the <strong>thick ascending limb</strong>, where it normally restrains paracellular Ca²⁺ and Mg²⁺ reabsorption. Activating the receptor lowers that reabsorption, so <strong>urinary calcium rises (Ca/Cr 0.37)</strong> and <strong>magnesium falls (1.4 mg/dL)</strong>. This renal salt-wasting component is why some patients are labeled as having <strong>Bartter syndrome type V</strong>.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. The clinical consequence: nephrocalcinosis</h5>
+        <p>Chronic hypercalciuria leads to <strong>nephrocalcinosis and nephrolithiasis</strong>. Crucially, treating these patients with calcium and vitamin D <strong>increases the filtered calcium load</strong> and accelerates renal calcification — which is why asymptomatic patients should generally not be supplemented.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Genetics</h5>
+        <p>ADH is <strong>autosomal dominant</strong> with high penetrance but variable expressivity. Many affected relatives are <strong>asymptomatic</strong> and identified only incidentally — as in this patient's father. Most mutations are in the extracellular domain of the CaSR, though transmembrane mutations occur. <strong>ADH type 2</strong> is caused by mutations in the PTH gene itself (rare).</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Hypocalcemia with a low PTH: the key branch point</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Condition</th><th>PTH</th><th>Urine calcium</th><th>Clue</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ADH (CaSR activating)</td>
+            <td class="hl">Low / normal</td>
+            <td class="hl"><strong>HIGH</strong></td>
+            <td class="hl">Familial, asymptomatic relatives, nephrocalcinosis</td>
+          </tr>
+          <tr>
+            <td>Surgical / autoimmune hypoparathyroidism</td>
+            <td>Low</td>
+            <td><strong>LOW</strong></td>
+            <td>Neck surgery, autoimmune polyglandular disease</td>
+          </tr>
+          <tr>
+            <td>Hypomagnesemia-induced hypoparathyroidism</td>
+            <td>Low</td>
+            <td>Low</td>
+            <td>Mg very low; PTH recovers with Mg repletion</td>
+          </tr>
+          <tr>
+            <td>Pseudohypoparathyroidism</td>
+            <td><strong>HIGH</strong></td>
+            <td>Low</td>
+            <td>Albright hereditary osteodystrophy, resistance to PTH</td>
+          </tr>
+          <tr>
+            <td>HVDRR (VDR mutation)</td>
+            <td><strong>HIGH</strong></td>
+            <td>Variable</td>
+            <td>Rickets, alopecia, high 1,25(OH)₂D</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>The discriminating test</h5>
+        <p>In any patient with hypocalcemia and a low PTH, <strong>measure the urinary calcium</strong>. A <strong>low</strong> urine calcium points to true hypoparathyroidism. A <strong>high</strong> urine calcium points to <strong>ADH</strong> — and warns you that calcium supplementation will cause nephrocalcinosis.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>Why not Bartter type I?</h5>
+        <p>NKCC2 mutations cause salt wasting, hypokalemia, metabolic alkalosis, and hypercalciuria — but <strong>serum calcium is normal</strong> and PTH is not suppressed. This patient's hypocalcemia and low PTH exclude classic Bartter. The overlap is only the TAL calcium leak, which is why CaSR mutations are sometimes called <strong>Bartter type V</strong>.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: MANAGEMENT -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Treat the patient, not the number</p>
+
+      <div class="diff-card cyan">
+        <h5>1. Asymptomatic patients: no treatment</h5>
+        <p>Most patients with ADH are asymptomatic and do not require calcium or vitamin D. Supplementation raises the filtered calcium load and <strong>accelerates nephrocalcinosis</strong>. The father in this vignette is the model — asymptomatic and untreated.</p>
+      </div>
+
+      <div class="diff-card cyan">
+        <h5>2. Symptomatic patients: cautious active vitamin D</h5>
+        <p>When symptoms (seizures, tetany, cramps) require treatment, use <strong>calcitriol</strong> at the lowest effective dose rather than high-dose calcium. Target a calcium level that controls symptoms — not the normal range. Monitor urinary calcium closely.</p>
+      </div>
+
+      <div class="diff-card cyan">
+        <h5>3. Reduce urinary calcium if needed</h5>
+        <p><strong>Thiazide diuretics</strong> increase distal calcium reabsorption and can reduce hypercalciuria. They are used in selected patients, with monitoring for hypokalemia and volume depletion. Adequate hydration also helps reduce stone and nephrocalcinosis risk.</p>
+      </div>
+
+      <div class="diff-card cyan">
+        <h5>4. Avoid overtreatment</h5>
+        <p>Rapid correction of chronic hypocalcemia risks <strong>tetany, seizures, and cardiac arrhythmias</strong> — and in ADH specifically, it worsens renal calcification. Correct slowly, if at all.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. What about PTH analogs?</h5>
+        <p><strong>Recombinant PTH (teriparatide)</strong> has been used in selected patients with ADH to raise calcium while reducing urinary calcium. It remains an option in specialized centers rather than a standard first-line therapy.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE "LOW PTH MEANS HYPOPARATHYROIDISM" REFLEX</span>
+        <h5>Stopping at "hypoparathyroidism" and never checking urine calcium</h5>
+        <p>The biochemical picture — low calcium with low PTH — looks like hypoparathyroidism. But the <strong>high urine calcium</strong> is the twist that identifies ADH. If you never look at the urine calcium, you cannot make the diagnosis.</p>
+        <div class="reframe"><strong>Beat it:</strong> In hypocalcemia with low PTH, always check the urine calcium. Low = hypoparathyroidism. High = ADH.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE NKCC2 BAIT</span>
+        <h5>“TAL defect + hypercalciuria = Bartter type I”</h5>
+        <p>The TAL is involved, and hypercalciuria is present — so NKCC2 seems attractive. But NKCC2 mutations do <strong>not</strong> cause hypocalcemia or suppress PTH. The calcium is normal in classic Bartter.</p>
+        <div class="reframe"><strong>Beat it:</strong> Bartter = normal calcium. Hypocalcemia + hypercalciuria = CaSR, not NKCC2.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE VITAMIN D RECEPTOR DISTRACTOR</span>
+        <h5>“Hypocalcemia + a genetic cause = vitamin D receptor mutation”</h5>
+        <p>HVDRR causes hypocalcemia, but with <strong>high PTH</strong>, high 1,25(OH)₂D, rickets, and often alopecia. None of those are present. The low PTH here excludes it.</p>
+        <div class="reframe"><strong>Beat it:</strong> VDR mutation = high PTH. ADH = low PTH. The PTH level separates them.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · IGNORING THE FAMILY HISTORY</span>
+        <h5>“The father is just a coincidence”</h5>
+        <p>The father's asymptomatic hypocalcemia is not background noise — it is the <strong>autosomal dominant</strong> inheritance pattern of ADH. Board questions plant family history precisely to point you toward a genetic diagnosis.</p>
+        <div class="reframe"><strong>Beat it:</strong> Familial, asymptomatic hypocalcemia = think ADH and check the urine calcium.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE NEPHROCALCINOSIS MISREAD</span>
+        <h5>“Nephrocalcinosis means hyperparathyroidism or vitamin D excess”</h5>
+        <p>Nephrocalcinosis is usually associated with hypercalcemia. Here it occurs with <strong>hypocalcemia</strong> because of the TAL calcium leak. Recognizing that hypercalciuria can occur despite low serum calcium is the key insight.</p>
+        <div class="reframe"><strong>Beat it:</strong> Serum calcium and urine calcium can diverge. Measure both.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE TREATMENT TRAP</span>
+        <h5>“Just give calcium and vitamin D”</h5>
+        <p>Supplementing these patients raises the filtered calcium load and <strong>worsens nephrocalcinosis</strong>. The vignette's emphasis on renal calcification is a hint that aggressive calcium therapy is harmful in this disorder.</p>
+        <div class="reframe"><strong>Beat it:</strong> In ADH, treat symptoms with low-dose calcitriol — do not chase a "normal" calcium.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Recognize ADH</strong> from hypocalcemia + low/normal PTH + <strong>high urine calcium</strong>.</li>
+          <li><strong>Know the mutation is an activating (gain-of-function) CaSR mutation</strong>, inherited autosomal dominantly.</li>
+          <li><strong>Explain the dual effect</strong>: PTH suppression in the parathyroid and reduced Ca/Mg reabsorption in the TAL.</li>
+          <li><strong>Distinguish ADH from true hypoparathyroidism</strong> using the urinary calcium.</li>
+          <li><strong>Distinguish ADH from Bartter type I</strong> using the serum calcium and PTH.</li>
+          <li><strong>Know that supplementation worsens nephrocalcinosis</strong>; asymptomatic patients need no treatment.</li>
+          <li><strong>Use family history</strong> as a clue to a genetic, dominantly inherited disorder.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card cyan" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about hypocalcemia test whether you can <strong>branch on PTH and then branch again on urinary calcium</strong>. Low PTH with high urine calcium is the specific combination that points to a <strong>receptor that is too sensitive</strong> — the CaSR — rather than a gland that has failed.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“ADH = the thermostat is set too low.”</strong> The CaSR fires too early.</li>
+        <li><strong>“Low Ca + low PTH + HIGH urine Ca = ADH.”</strong></li>
+        <li><strong>“True hypoparathyroidism conserves calcium.”</strong> Urine calcium is low.</li>
+        <li><strong>“CaSR lives in two places.”</strong> Parathyroid (PTH) and TAL (calcium leak).</li>
+        <li><strong>“Bartter type V = CaSR.”</strong> The TAL connection is real but calcium is low, not normal.</li>
+        <li><strong>“Don't chase the number.”</strong> Supplementing worsens nephrocalcinosis.</li>
+        <li><strong>“Family history is the diagnosis.”</strong> Dominant, often asymptomatic.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Autosomal dominant hypocalcemia</strong> is caused by an <strong>activating (gain-of-function) mutation in the calcium-sensing receptor</strong>. PTH is suppressed at a low calcium level (hypocalcemia), and the same receptor in the thick ascending limb reduces calcium and magnesium reabsorption (<strong>hypercalciuria, hypomagnesemia</strong>), leading to <strong>nephrocalcinosis</strong>. The combination of <strong>low calcium, low PTH, and HIGH urinary calcium</strong> separates it from true hypoparathyroidism, where urinary calcium is low. Treatment is conservative — calcium and vitamin D supplementation worsen renal calcification.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A patient with hypocalcemia, PTH 10 ng/L, urine Ca/Cr 0.37, nephrocalcinosis, and an affected father most likely has a mutation in which protein?',
+    opts: [
+      { text: 'Calcium-sensing receptor (activating mutation)', correct: true, explain: 'ADH is caused by gain-of-function CaSR mutations, producing hypocalcemia with low PTH and hypercalciuria.' },
+      { text: 'Vitamin D receptor', correct: false, explain: 'VDR mutations cause high PTH and high 1,25(OH)₂D, with rickets and alopecia.' },
+      { text: 'NKCC2 in the thick ascending limb', correct: false, explain: 'NKCC2 mutations cause Bartter type I with normal serum calcium.' }
+    ]
+  },
+  {
+    prompt: '2. Which finding best distinguishes ADH from surgical hypoparathyroidism?',
+    opts: [
+      { text: 'Urinary calcium is HIGH in ADH but LOW in hypoparathyroidism', correct: true, explain: 'The CaSR activation in the TAL causes calcium wasting, whereas hypoparathyroidism causes avid renal calcium conservation.' },
+      { text: 'PTH is low in ADH but high in hypoparathyroidism', correct: false, explain: 'PTH is low in both.' },
+      { text: 'Serum calcium is low in ADH but normal in hypoparathyroidism', correct: false, explain: 'Both cause low serum calcium.' }
+    ]
+  },
+  {
+    prompt: '3. Why does an activating CaSR mutation cause hypocalcemia?',
+    opts: [
+      { text: 'The parathyroid glands sense calcium as "high" and suppress PTH at a low calcium level', correct: true, explain: 'The set-point is reset downward, so PTH is inappropriately low for the calcium level.' },
+      { text: 'It destroys parathyroid tissue', correct: false, explain: 'The glands are intact; the receptor is over-sensitive.' },
+      { text: 'It blocks PTH action at the kidney and bone', correct: false, explain: 'The defect is in calcium sensing, not PTH action (that would be pseudohypoparathyroidism).' }
+    ]
+  },
+  {
+    prompt: '4. Where is the CaSR expressed that explains the hypercalciuria in ADH?',
+    opts: [
+      { text: 'The thick ascending limb of the loop of Henle', correct: true, explain: 'CaSR activation in the TAL reduces paracellular Ca²⁺ and Mg²⁺ reabsorption, causing hypercalciuria and hypomagnesemia.' },
+      { text: 'The proximal tubule', correct: false, explain: 'The proximal tubule is not the main site of the CaSR effect on calcium handling.' },
+      { text: 'The collecting duct', correct: false, explain: 'The collecting duct is not the key site here.' }
+    ]
+  },
+  {
+    prompt: '5. Why should asymptomatic patients with ADH generally not receive calcium and vitamin D supplementation?',
+    opts: [
+      { text: 'It increases the filtered calcium load and worsens nephrocalcinosis', correct: true, explain: 'Supplementation accelerates renal calcification in a patient who is already hypercalciuric.' },
+      { text: 'It causes hyperkalemia', correct: false, explain: 'Supplementation does not cause hyperkalemia.' },
+      { text: 'It suppresses PTH further, which is protective', correct: false, explain: 'Further PTH suppression is not protective; the concern is renal calcification.' }
+    ]
+  },
+  {
+    prompt: '6. Which condition is sometimes called "Bartter syndrome type V"?',
+    opts: [
+      { text: 'Activating CaSR mutations (ADH with a Bartter-like phenotype)', correct: true, explain: 'Because the CaSR in the TAL produces salt wasting and hypercalciuria, ADH is sometimes labeled Bartter type V.' },
+      { text: 'NKCC2 mutations', correct: false, explain: 'NKCC2 mutations are Bartter type I.' },
+      { text: 'ROMK mutations', correct: false, explain: 'ROMK mutations are Bartter type II.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose NKCC2?',
+    opts: [
+      { text: 'Focusing on the hypercalciuria and TAL involvement without checking the serum calcium and PTH', correct: true, explain: 'NKCC2 mutations cause hypercalciuria but normal calcium and normal PTH; this patient has hypocalcemia and low PTH.' },
+      { text: 'Noticing the family history', correct: false, explain: 'Family history supports a genetic diagnosis and does not point specifically to NKCC2.' },
+      { text: 'Checking the urine calcium', correct: false, explain: 'Checking urine calcium is the correct step and supports ADH.' }
+    ]
+  },
+  {
+    prompt: '8. What is the most appropriate management for a symptomatic patient with ADH?',
+    opts: [
+      { text: 'Lowest effective dose of calcitriol, with close monitoring of urinary calcium', correct: true, explain: 'Treat symptoms with minimal active vitamin D and watch for worsening hypercalciuria.' },
+      { text: 'High-dose calcium carbonate to normalize serum calcium', correct: false, explain: 'This worsens hypercalciuria and nephrocalcinosis.' },
+      { text: 'Parathyroidectomy', correct: false, explain: 'The parathyroid glands are not the problem; the receptor is.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

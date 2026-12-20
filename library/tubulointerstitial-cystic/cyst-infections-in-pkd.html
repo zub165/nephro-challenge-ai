@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyst Infections in PKD — Board Review</title>
+<!--
+  ============================================================================
+  HOW TO REUSE THIS TEMPLATE
+  ============================================================================
+  1. Edit ONLY the CONFIG object at the bottom of this file.
+  2. Everything else renders automatically.
+  3. Diagram text does not wrap — keep each line <= ~32 characters.
+  4. Re-skin with --accent in :root.
+  ============================================================================
+-->
+<style>
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none; touch-action:none;
+    background:#ccfbf1; transition:background .2s ease; outline-offset:2px;}
+  .info-header:active { cursor:grabbing; }
+  .info-header:focus-visible{ outline:2px solid var(--accent); }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit;
+    display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz-head{display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .quiz-head h3{margin:0; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .reset-btn{background:#f8fafc; border:1px solid var(--line); color:var(--muted);
+    font:inherit; font-size:.78rem; font-weight:700; padding:6px 12px;
+    border-radius:8px; cursor:pointer;}
+  .reset-btn:hover{background:#e2e8f0; color:var(--ink);}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+  .opt.locked{cursor:default;}
+  .opt.locked:not(.correct):not(.wrong):hover{border-color:var(--line);}
+
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top" id="hdr"></header>
+
+  <div class="case-strip" id="caseStrip"></div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" id="diagramSvg" preserveAspectRatio="xMidYMid meet"
+         xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle" tabindex="0" role="button"
+           aria-expanded="true" aria-controls="infoBody"
+           title="Drag to move · Click to collapse">
+        <h4 id="infoTitle"></h4>
+        <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody"></div>
+    </div>
+  </section>
+
+  <div class="unified-panel">
+    <div class="inner-tabs" id="tabBar" role="tablist"></div>
+    <div id="tabPanels"></div>
+  </div>
+
+  <div id="alertMount"></div>
+
+  <section class="quiz">
+    <div class="quiz-head">
+      <h3 id="quizTitle"></h3>
+      <button class="reset-btn" id="resetQuiz" type="button">↺ Reset answers</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer" id="footer"></footer>
+
+</div>
+
+<script>
+/* ============================================================================
+   ██  CONFIG — EDIT EVERYTHING HERE  ██
+   ============================================================================ */
+const CONFIG = {
+
+  header: {
+    title:    'Resistant UTI in Polycystic Kidney Disease',
+    subtitle: 'Cyst Penetration Is the Deciding Pharmacologic Property',
+    badge:    'Educational Gift'
+  },
+
+  vignette: {
+    title: 'Clinical Scenario',
+    text:  'A patient with polycystic kidney disease (PKD) and CKD stage V develops a resistant upper urinary tract infection. Which therapy BEST manages this infection?'
+  },
+  chips: [
+    { text: 'PKD / ADPKD',      abn: false },
+    { text: 'CKD Stage V',      abn: true  },
+    { text: 'Resistant UTI',    abn: true  },
+    { text: 'Upper tract',      abn: false }
+  ],
+
+  /* ---- DIAGRAM (auto-laid-out SVG; lines do not wrap) ---------------- */
+  diagram: {
+    title:    'Resistant UTI in PKD: Which Antibiotic Actually Reaches the Cyst?',
+    subtitle: 'Cyst penetration decides the answer — not renal dosing convenience',
+    columns: [
+      {
+        tone: 'good',
+        title: '1. The Answer: A',
+        boxes: [
+          { lines: ['Fluoroquinolones'] },
+          { lines: ['Penetrate Cysts and', 'Renal Parenchyma'] }
+        ],
+        notes: ['Also need only minimal', 'dose adjustment in CKD —', 'levels stay therapeutic.'],
+        highlight: 'Best Cyst Penetration'
+      },
+      {
+        tone: 'bad',
+        title: '2. Why B & C Fail',
+        boxes: [
+          { lines: ['B: Cephalosporins'] },
+          { lines: ['C: Gentamicin / Meropenem'] }
+        ],
+        notes: ['Neither class penetrates', 'cysts well. Gentamicin adds', 'nephro- and ototoxicity.'],
+        highlight: null
+      },
+      {
+        tone: 'info',
+        title: '3. Why D & E Fail',
+        boxes: [
+          { lines: ['D: TMP/SMX — Renal-Adjusted'] },
+          { lines: ['E: Bilateral Nephrectomy'] }
+        ],
+        notes: ['Dosing TMP/SMX to the GFR', 'gives low urine and cyst levels.', 'Nephrectomy is too radical', 'unless abscess + drug failure.'],
+        highlight: 'Both Defeat the Goal'
+      }
+    ],
+    banner: {
+      title: 'Correct Answer: A — Fluoroquinolones',
+      sub:   'They penetrate cysts and renal parenchyma and need minimal dose adjustment. TMP/SMX penetrates only if dosed normally.'
+    }
+  },
+
+  panel: {
+    title: 'Answer at a Glance',
+    rows: [
+      { k: 'Best answer',   v: 'A — Fluoroquinolones' },
+      { k: 'Penetrate cysts', v: 'Fluoroquinolones + TMP/SMX' },
+      { k: 'B',             v: 'Poor cyst penetration' },
+      { k: 'C',             v: 'Poor cyst penetration + toxicity' },
+      { k: 'D',             v: 'Renal-adjusted dose = low cyst levels' },
+      { k: 'E',             v: 'Too radical; reserve for abscess' }
+    ]
+  },
+
+  /* ---- TEACHING TABS (first tab is active) ---------------------------- */
+  tabs: [
+    { label: '📋 The Question', html: `
+      <p class="tagline">What BEST manages resistant upper urinary tract infections in patients with PKD and CKD stage V?</p>
+      <ul>
+        <li><strong>Patient:</strong> Polycystic kidney disease with CKD stage V, presenting with a resistant upper urinary tract infection.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Fluoroquinolones</li>
+            <li>B. High-dose cephalosporins</li>
+            <li>C. Gentamicin / meropenem</li>
+            <li>D. Trimethoprim/sulfamethoxazole adjusted to the level of kidney function</li>
+            <li>E. Bilateral nephrectomy</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option A.</li>
+        <li><strong>What the question is really testing:</strong> Not which antibiotic is "strongest" or which is easiest to dose in kidney failure — but <strong>which drug actually reaches the infected cyst</strong>. Cysts in ADPKD are closed, poorly vascularized compartments. An antibiotic that cannot diffuse into them will fail no matter how high the serum level.</li>
+        <li><strong>The two-part trap:</strong> Option D names a drug that <em>does</em> penetrate cysts — but pairs it with renal dose adjustment, which <strong>undoes</strong> that advantage. Option A names a drug that penetrates <em>and</em> needs minimal adjustment.</li>
+      </ul>` },
+
+    { label: '🗣️ Simple English', html: `
+      <p class="tagline">"The Drug Has to Get Inside the Cyst"</p>
+      <ul>
+        <li><strong>The Setup:</strong> In polycystic kidney disease, the infection is not sitting in normal kidney tissue or urine — it is inside <strong>cysts</strong>. Those are walled-off sacs with little blood supply. Many antibiotics never get in.</li>
+        <li><strong>Who gets in:</strong> Only a few antibiotics penetrate cysts and renal parenchyma well. The two named in the question are <strong>fluoroquinolones</strong> and <strong>trimethoprim/sulfamethoxazole</strong>.</li>
+        <li><strong>Why A beats D:</strong> Both penetrate — but fluoroquinolones need only <strong>minimal dose adjustment</strong> in kidney failure, so you can keep levels therapeutic. If you <strong>adjust TMP/SMX down to the GFR</strong>, you end up with <strong>low urinary and low cyst concentrations</strong>. That defeats the purpose. If TMP/SMX is used at all, the doses should be <strong>normal</strong>.</li>
+        <li><strong>Why B and C fail:</strong> <strong>Gentamicin and cephalosporins do not penetrate cysts well.</strong> Raising the dose does not fix a diffusion problem — and gentamicin adds nephrotoxicity and ototoxicity, which is especially unwelcome in CKD stage V.</li>
+        <li><strong>Why E fails:</strong> Bilateral nephrectomy is <strong>too radical</strong> as a treatment for infection. It is reserved for <strong>abscess formation with failure of antibiotic therapy</strong> — not as a first-line answer.</li>
+        <li><strong>The Bottom Line:</strong> Choose the antibiotic by <strong>tissue penetration</strong> first, then confirm you can dose it safely. Option A satisfies both.</li>
+      </ul>` },
+
+    { label: '⚖️ Differential', html: `
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>A. Fluoroquinolones</h5>
+        <p><strong>Correct.</strong> Fluoroquinolones are among the antibiotics known to <strong>penetrate cysts and renal parenchyma</strong> in patients with ADPKD. In contrast to TMP/SMX, they require only <strong>minimal dose adjustment</strong> in kidney failure — so therapeutic concentrations are maintained in both serum and cyst fluid.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. High-dose cephalosporins</h5>
+        <p><strong>Incorrect.</strong> Cephalosporins <strong>do not penetrate cysts well</strong>. Increasing the dose does not overcome a partition-coefficient problem — the drug simply does not distribute into the cyst compartment.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Gentamicin / meropenem</h5>
+        <p><strong>Incorrect.</strong> <strong>Gentamicin does not penetrate cysts well</strong> and carries nephrotoxic and ototoxic risk, which is particularly undesirable in CKD stage V. This option fails on penetration grounds regardless of which agent in the pair is considered.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. TMP/SMX adjusted to the level of kidney function</h5>
+        <p><strong>Incorrect — and this is the subtlest distractor.</strong> TMP/SMX <em>does</em> penetrate cysts and renal parenchyma. But <strong>adjusting it to the level of kidney function produces low urinary and low cyst concentrations</strong>. If the drug is used in this setting, <strong>the doses should be normal</strong>. The dose adjustment is what breaks the option, not the drug.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Bilateral nephrectomy</h5>
+        <p><strong>Incorrect.</strong> Far too radical for the routine management of an upper urinary tract infection. It is reserved for <strong>abscess formation with failure of antibiotic treatment</strong>.</p>
+      </div>` },
+
+    { label: '🧠 Memory Hook', html: `
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Only two get into the cyst: FLOX and TMP/SMX."</strong></li>
+        <li><strong>"FLOX in, dose fine. TMP/SMX in — but only at full dose."</strong></li>
+        <li><strong>"Adjusting TMP/SMX to the GFR = treating the serum, not the cyst."</strong></li>
+        <li><strong>"Cephalosporins and gentamicin knock on the cyst wall — nobody answers."</strong></li>
+        <li><strong>"Nephrectomy is for the abscess that won't quit, not the UTI that won't."</strong></li>
+        <li><strong>"Pick by penetration, then by dosing safety — in that order."</strong></li>
+      </ul>` },
+
+    { label: '🎯 Board Focus', html: `
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>The governing principle:</strong> In ADPKD, cyst infections require an antibiotic that <strong>penetrates cysts and renal parenchyma</strong>. Serum-level thinking alone is insufficient.</li>
+        <li><strong>Which antibiotics penetrate:</strong> <strong>Fluoroquinolones</strong> and <strong>trimethoprim/sulfamethoxazole</strong>.</li>
+        <li><strong>The critical asymmetry:</strong>
+          <ul>
+            <li><strong>Fluoroquinolones</strong> — minimal dose adjustment needed → therapeutic levels maintained.</li>
+            <li><strong>TMP/SMX</strong> — renal dose adjustment yields <strong>low urinary and cyst concentrations</strong>. If used, give <strong>normal doses</strong>.</li>
+          </ul>
+        </li>
+        <li><strong>Which antibiotics do NOT penetrate:</strong> <strong>Gentamicin</strong> and <strong>cephalosporins</strong>.</li>
+        <li><strong>Surgery:</strong> <strong>Bilateral nephrectomy</strong> is too radical — reserved for <strong>abscess formation with failure of antibiotic therapy</strong>.</li>
+        <li><strong>Test-taking heuristic:</strong> When an option contains a correct drug paired with an incorrect modifier ("TMP/SMX <em>adjusted to renal function</em>"), the modifier is the trap. Read the whole option, not just the drug name.</li>
+      </ul>` },
+
+    { label: '📖 Deep Dive', html: `
+      <p class="tagline">Why cysts are pharmacologically hostile — and what follows clinically</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 Why Cyst Penetration Is Hard</h5>
+        <p>ADPKD cysts are <strong>closed, epithelial-lined compartments</strong> that lose continuity with the tubule as they enlarge. They have <strong>poor or absent blood flow</strong>, so drug delivery depends on <strong>diffusion across the cyst wall</strong> rather than bulk perfusion. Antibiotics that are highly lipid-soluble, have a large volume of distribution, and are not heavily protein-bound diffuse best — which is why <strong>fluoroquinolones</strong> achieve useful intracystic concentrations. Highly polar, renally cleared agents such as <strong>aminoglycosides</strong> are largely excluded. Many cysts also contain purulent, acidic, protein-rich fluid that further reduces antibiotic activity.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>⚖️ The TMP/SMX Paradox</h5>
+        <p>TMP/SMX is one of the few agents that <em>does</em> penetrate cysts — so it looks like an equal to fluoroquinolones. The difference is what happens in kidney failure. Standard teaching for this scenario is that <strong>renal dose reduction produces subtherapeutic urinary and cyst concentrations</strong>, so if TMP/SMX is used for a cyst infection, the doses should be <strong>normal</strong>. Clinically this creates a real bind in CKD stage V: you are using full doses in a patient with little renal reserve. That tension is precisely why the fluoroquinolone option wins — it penetrates <em>and</em> tolerates impaired clearance.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Clinical Practice in Cyst Infections</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Duration:</strong> Cyst infections are notoriously indolent and frequently require <strong>prolonged courses</strong> (often weeks), because the cyst compartment clears drug poorly.</li>
+          <li><strong>Source control:</strong> If fever persists on appropriate therapy, look for an <strong>infected cyst or abscess</strong> requiring drainage — this is where procedural management enters.</li>
+          <li><strong>Imaging:</strong> Localizing the infected cyst can be difficult; functional imaging and MRI are often more informative than CT.</li>
+          <li><strong>When nephrectomy is considered:</strong> Recurrent or refractory cyst/abscess infection despite adequate antibiotics, intractable pain, massive organ size, recurrent hemorrhage, or preparation for transplantation.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>⚠️ Agent-Specific Dosing Nuance</h5>
+        <p>The source teaching is that fluoroquinolones require only <strong>minimal dose adjustment</strong>. In practice, this varies by agent: <strong>ciprofloxacin</strong> needs only modest adjustment, whereas <strong>levofloxacin</strong> is predominantly renally cleared and requires meaningful reduction in advanced CKD. Moxifloxacin is largely hepatic and needs little adjustment. The exam-level principle — "fluoroquinolones are the practical choice because penetration is good and dosing is comparatively forgiving" — holds; the specific agent still deserves a dosing check. Meropenem, by contrast, requires substantial dose reduction in CKD stage V, which compounds its poor cyst penetration.</p>
+      </div>` }
+  ],
+
+  alert: {
+    icon: '💡',
+    title: 'Key Teaching Point',
+    html: 'In ADPKD, only <strong>fluoroquinolones</strong> and <strong>TMP/SMX</strong> penetrate cysts and renal parenchyma. Fluoroquinolones need <strong>minimal dose adjustment</strong>; <strong>renal-adjusted TMP/SMX produces low urinary and cyst concentrations</strong> — if used at all, doses should be normal. <strong>Gentamicin and cephalosporins do not penetrate cysts well</strong>, and <strong>bilateral nephrectomy</strong> is reserved for abscess with antibiotic failure.'
+  },
+
+  quizTitle: '✅ Quick Check (6 Questions)',
+
+  quiz: [
+    {
+      prompt: '1. Which therapy BEST manages a resistant upper urinary tract infection in a patient with PKD and CKD stage V?',
+      opts: [
+        { text: 'Fluoroquinolones',                              correct: true,  explain: 'They penetrate cysts and renal parenchyma and require only minimal dose adjustment in kidney failure.' },
+        { text: 'High-dose cephalosporins',                      correct: false, explain: 'Cephalosporins do not penetrate cysts well, regardless of dose.' },
+        { text: 'TMP/SMX adjusted to the level of kidney function', correct: false, explain: 'TMP/SMX penetrates, but renal dose adjustment yields low urinary and cyst concentrations.' }
+      ]
+    },
+    {
+      prompt: '2. Which two antibiotics are known to penetrate cysts and renal parenchyma in ADPKD?',
+      opts: [
+        { text: 'Fluoroquinolones and trimethoprim/sulfamethoxazole', correct: true,  explain: 'These are the two agents highlighted for cyst penetration.' },
+        { text: 'Gentamicin and cephalosporins',                      correct: false, explain: 'Neither penetrates cysts well.' },
+        { text: 'Meropenem and gentamicin',                           correct: false, explain: 'Both are poor cyst penetrators.' }
+      ]
+    },
+    {
+      prompt: '3. Why does renal dose adjustment of TMP/SMX defeat its purpose in a cyst infection?',
+      opts: [
+        { text: 'It produces low urinary and low cyst concentrations', correct: true,  explain: 'If TMP/SMX is used in this setting, the doses should be normal — adjustment lowers levels where the infection actually is.' },
+        { text: 'It causes crystallization in the cysts',              correct: false, explain: 'Crystalluria is a concern with sulfonamides but is not the reason this option fails.' },
+        { text: 'It increases the risk of hyperkalemia',               correct: false, explain: 'Trimethoprim can raise potassium, but that is not why the adjusted dose fails here.' }
+      ]
+    },
+    {
+      prompt: '4. Why do cephalosporins fail in this scenario?',
+      opts: [
+        { text: 'They do not penetrate cysts well',       correct: true,  explain: 'Poor diffusion into the cyst compartment — a higher dose does not overcome it.' },
+        { text: 'They are ineffective against gram-negative organisms', correct: false, explain: 'Many cephalosporins cover gram-negatives well; the problem is penetration.' },
+        { text: 'They require no dose adjustment in CKD',  correct: false, explain: 'Dosing convenience is not the issue — penetration is.' }
+      ]
+    },
+    {
+      prompt: '5. When is bilateral nephrectomy appropriate in this context?',
+      opts: [
+        { text: 'Abscess formation with failure of antibiotic treatment', correct: true,  explain: 'Nephrectomy is too radical as routine therapy and is reserved for abscess with antibiotic failure.' },
+        { text: 'First-line therapy for any resistant UTI in PKD',        correct: false, explain: 'Far too aggressive as an initial approach.' },
+        { text: 'Whenever the patient reaches CKD stage V',               correct: false, explain: 'Stage V alone is not an indication for bilateral nephrectomy.' }
+      ]
+    },
+    {
+      prompt: '6. Which additional concern makes gentamicin a poor choice here?',
+      opts: [
+        { text: 'Nephrotoxicity and ototoxicity in a patient with CKD stage V', correct: true,  explain: 'Beyond poor cyst penetration, aminoglycoside toxicity is especially undesirable in advanced CKD.' },
+        { text: 'It is inactivated by cyst fluid pH',                           correct: false, explain: 'Activity in acidic cyst fluid is a general concern, but the dominant issue is poor penetration plus toxicity.' },
+        { text: 'It cannot be given intravenously',                             correct: false, explain: 'It is given intravenously routinely.' }
+      ]
+    }
+  ],
+
+  footer: '<strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice'
+};
+
+/* ============================================================================
+   RENDERERS — no need to edit below this line
+   ============================================================================ */
+const C = CONFIG;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+document.getElementById('hdr').innerHTML =
+  `<div><h1>${C.header.title}</h1><p>${C.header.subtitle}</p></div>
+   <div class="badge">${C.header.badge}</div>`;
+
+document.getElementById('caseStrip').innerHTML =
+  `<div><h2>${C.vignette.title}</h2><p>${C.vignette.text}</p></div>
+   <div class="labs">${C.chips.map(c =>
+     `<span class="lab-chip${c.abn ? ' abn' : ''}">${c.text}</span>`).join('')}</div>`;
+
+document.getElementById('infoTitle').textContent = C.panel.title;
+document.getElementById('infoBody').innerHTML = C.panel.rows.map(r =>
+  `<div class="row"><span class="k">${r.k}</span><span class="v">${r.v}</span></div>`).join('');
+
+(function renderTabs() {
+  const bar = document.getElementById('tabBar');
+  const panels = document.getElementById('tabPanels');
+
+  C.tabs.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'inner-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = t.label;
+    btn.id = 'tab-' + i;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(i === 0));
+    btn.setAttribute('aria-controls', 'panel-' + i);
+    btn.addEventListener('click', () => selectTab(i));
+    bar.appendChild(btn);
+
+    const panel = document.createElement('div');
+    panel.className = 'inner-content' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + i;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'tab-' + i);
+    panel.innerHTML = t.html;
+    panels.appendChild(panel);
+  });
+
+  function selectTab(idx) {
+    bar.querySelectorAll('.inner-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+      b.setAttribute('aria-selected', String(i === idx));
+    });
+    panels.querySelectorAll('.inner-content').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+    });
+  }
+  window.selectTab = selectTab;
+})();
+
+document.getElementById('alertMount').innerHTML =
+  `<div class="alert">
+     <div class="icon">${C.alert.icon}</div>
+     <div class="txt"><h3>${C.alert.title}</h3><p>${C.alert.html}</p></div>
+   </div>`;
+
+document.getElementById('quizTitle').innerHTML = C.quizTitle;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  C.quiz.forEach(q => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const prompt = document.createElement('p');
+    prompt.textContent = q.prompt;
+    qDiv.appendChild(prompt);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', () => answer(qDiv, q, idx));
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explain = document.createElement('div');
+    explain.className = 'explain';
+    qDiv.appendChild(explain);
+
+    container.appendChild(qDiv);
+  });
+}
+
+function answer(qEl, q, chosenIdx) {
+  if (qEl.dataset.answered) return;
+  qEl.dataset.answered = '1';
+
+  const btns = [...qEl.querySelectorAll('.opt')];
+  btns.forEach(b => b.classList.add('locked'));
+
+  const chosen = q.opts[chosenIdx];
+  const correctIdx = q.opts.findIndex(o => o.correct);
+
+  btns[chosenIdx].classList.add(chosen.correct ? 'correct' : 'wrong');
+  if (!chosen.correct) btns[correctIdx].classList.add('correct');
+
+  const ex = qEl.querySelector('.explain');
+  if (chosen.correct) {
+    ex.className = 'explain show correct-explain';
+    ex.innerHTML = `<strong class="correct">✔ Correct.</strong> ${chosen.explain}`;
+  } else {
+    ex.className = 'explain show wrong-explain';
+    ex.innerHTML =
+      `<strong class="wrong">✘ Incorrect.</strong> ${chosen.explain}<br>` +
+      `<strong class="correct">Correct answer:</strong> ${q.opts[correctIdx].text} — ${q.opts[correctIdx].explain}`;
+  }
+}
+
+document.getElementById('resetQuiz').addEventListener('click', renderQuiz);
+renderQuiz();
+
+document.getElementById('footer').innerHTML = C.footer;
+
+/* ---------- diagram (auto-layout SVG) ---------- */
+const TONES = {
+  good: { fill: '#dcfce7', stroke: '#16a34a', ink: '#166534' },
+  bad:  { fill: '#fef2f2', stroke: '#dc2626', ink: '#991b1b' },
+  info: { fill: '#e0f2fe', stroke: '#0284c7', ink: '#075985' }
+};
+const BODY_INK = '#475569';
+
+function svg(tag, attrs = {}, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+function renderDiagram(D) {
+  const root = document.getElementById('diagramSvg');
+  root.innerHTML = '';
+  if (!D || !D.columns || !D.columns.length) return;
+
+  const W = 1200, MARGIN = 100, GAP = 50, COL_Y = 150;
+  const n = D.columns.length;
+  const colW = (W - MARGIN * 2 - GAP * (n - 1)) / n;
+
+  const layouts = D.columns.map(col => {
+    const items = [];
+    let y = 70;
+
+    (col.boxes || []).forEach(b => {
+      const lines = b.lines || [];
+      const hgt = 40 + (lines.length - 1) * 22;
+      items.push({ kind: 'box', y, hgt, lines });
+      y += hgt + 15;
+    });
+
+    if (col.notes && col.notes.length) {
+      y += 10;
+      col.notes.forEach(t => { items.push({ kind: 'text', y, text: t }); y += 25; });
+    }
+
+    if (col.highlight) {
+      y += 18;
+      items.push({ kind: 'highlight', y, text: col.highlight });
+      y += 8;
+    }
+    return { items, bottom: y };
+  });
+
+  const colH = Math.max(400, ...layouts.map(l => l.bottom + 15));
+
+  root.appendChild(svg('text', { x: W / 2, y: 50, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 24, 'font-weight': 800, fill: '#0f172a' }, D.title));
+  root.appendChild(svg('text', { x: W / 2, y: 80, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 16, fill: '#64748b' }, D.subtitle));
+
+  D.columns.forEach((col, i) => {
+    const x = MARGIN + i * (colW + GAP);
+    const tone = TONES[col.tone] || TONES.info;
+    const g = svg('g', { transform: `translate(${x},${COL_Y})` });
+
+    g.appendChild(svg('rect', { x: 0, y: 0, width: colW, height: colH, rx: 16,
+      fill: tone.fill, stroke: tone.stroke, 'stroke-width': 3 }));
+    g.appendChild(svg('text', { x: colW / 2, y: 40, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: tone.ink }, col.title));
+
+    layouts[i].items.forEach(it => {
+      if (it.kind === 'box') {
+        g.appendChild(svg('rect', { x: 20, y: it.y, width: colW - 40, height: it.hgt,
+          rx: 6, fill: '#fff', stroke: tone.stroke, 'stroke-width': 2 }));
+        it.lines.forEach((ln, j) => {
+          const bold = j === 0;
+          g.appendChild(svg('text', {
+            x: colW / 2, y: it.y + 26 + j * 22, 'text-anchor': 'middle',
+            'font-family': 'Arial', 'font-size': bold ? 14 : 12,
+            'font-weight': bold ? 700 : 400,
+            fill: bold ? tone.ink : BODY_INK
+          }, ln));
+        });
+      } else if (it.kind === 'text') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, fill: BODY_INK }, it.text));
+      } else if (it.kind === 'highlight') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, 'font-weight': 800,
+          fill: col.highlightColor || '#16a34a' }, it.text));
+      }
+    });
+
+    root.appendChild(g);
+  });
+
+  let H = COL_Y + colH + 20;
+  if (D.banner) {
+    const bH = 80;
+    const bW = Math.min(800, W - 200);
+    const bY = COL_Y + colH + 50;
+    root.appendChild(svg('rect', { x: (W - bW) / 2, y: bY, width: bW, height: bH,
+      rx: 12, fill: '#ccfbf1', stroke: '#0d9488', 'stroke-width': 2 }));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 35, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: '#115e59' }, D.banner.title));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 60, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 16, fill: BODY_INK }, D.banner.sub));
+    H = bY + bH + 40;
+  }
+
+  root.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+renderDiagram(C.diagram);
+
+/* ============================================================================
+   DRAGGABLE PANEL — pointer events, no drift
+   ============================================================================ */
+(function initDrag() {
+  const panel  = document.getElementById('infoPanel');
+  const handle = document.getElementById('dragHandle');
+  const toggle = document.getElementById('toggleBtn');
+  const stage  = document.getElementById('diagramStage');
+
+  let dragging = false, moved = false;
+  let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+  function setToggleLabel() {
+    const collapsed = panel.classList.contains('collapsed');
+    toggle.textContent = collapsed ? '▼ Show' : '▲ Hide';
+    handle.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function togglePanel() {
+    panel.classList.toggle('collapsed');
+    setToggleLabel();
+  }
+
+  toggle.addEventListener('click', e => { e.stopPropagation(); togglePanel(); });
+
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('.toggle-btn')) return;
+
+    const sr = stage.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    startLeft = pr.left - (sr.left + stage.clientLeft);
+    startTop  = pr.top  - (sr.top  + stage.clientTop);
+
+    panel.style.right = 'auto';
+    panel.style.left  = startLeft + 'px';
+    panel.style.top   = startTop + 'px';
+
+    startX = e.clientX; startY = e.clientY;
+    dragging = true; moved = false;
+
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+    handle.focus({ preventScroll: true });
+  });
+
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!moved && Math.hypot(dx, dy) > 3) moved = true;
+    if (!moved) return;
+
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+
+    panel.style.left = Math.min(maxL, Math.max(0, startLeft + dx)) + 'px';
+    panel.style.top  = Math.min(maxT, Math.max(0, startTop  + dy)) + 'px';
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    if (!moved) togglePanel();
+  }
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', () => {
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  });
+
+  handle.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePanel();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (panel.style.left === '') return;
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+    panel.style.left = Math.min(parseFloat(panel.style.left), maxL) + 'px';
+    panel.style.top  = Math.min(parseFloat(panel.style.top),  maxT) + 'px';
+  });
+
+  setToggleLabel();
+})();
+</script>
+</body>
+</html>

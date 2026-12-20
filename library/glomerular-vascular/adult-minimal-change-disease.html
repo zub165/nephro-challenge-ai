@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adult Minimal Change Disease — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#2563eb; /* Blue theme for nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#eff6ff; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#1d4ed8); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(37,99,235,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#bfdbfe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Adult Minimal Change Disease</h1>
+      <p>Prognosis, Treatment Response, and Clinical Course</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Question</h2>
+      <p>Which comment regarding adults with the nephrotic syndrome due to idiopathic minimal change disease (MCD) is correct?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip">Adult MCD</span>
+      <span class="lab-chip">Steroid Response</span>
+      <span class="lab-chip">ESKD Risk</span>
+      <span class="lab-chip">Spontaneous Remission</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Time to Steroid Response in MCD
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Adults take significantly longer to respond than children
+      </text>
+
+      <!-- Children -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="450" height="200" rx="16" fill="#ecfdf5" stroke="#16a34a" stroke-width="3"/>
+        <text x="225" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#065f46">Children</text>
+        
+        <!-- Timeline -->
+        <line x1="50" y1="100" x2="400" y2="100" stroke="#cbd5e1" stroke-width="6"/>
+        <circle cx="100" cy="100" r="10" fill="#16a34a"/>
+        <text x="100" y="130" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#475569">Start</text>
+        
+        <circle cx="200" cy="100" r="10" fill="#16a34a"/>
+        <text x="200" y="130" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#475569">4 Weeks</text>
+
+        <text x="225" y="170" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">Rapid Response</text>
+      </g>
+
+      <!-- Adults -->
+      <g transform="translate(650, 150)">
+        <rect x="0" y="0" width="450" height="200" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+        <text x="225" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e40af">Adults</text>
+        
+        <!-- Timeline -->
+        <line x1="50" y1="100" x2="400" y2="100" stroke="#cbd5e1" stroke-width="6"/>
+        <circle cx="100" cy="100" r="10" fill="#2563eb"/>
+        <text x="100" y="130" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#475569">Start</text>
+        
+        <circle cx="350" cy="100" r="10" fill="#dc2626"/>
+        <text x="350" y="130" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">16 Weeks</text>
+
+        <text x="225" y="170" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#1e40af">Delayed Response (up to 16 wks)</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="450" width="800" height="180" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      
+      <text x="600" y="490" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0f172a">Key Facts:</text>
+      
+      <text x="250" y="530" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">• ESKD is rare (unlike FSGS)</text>
+      <text x="250" y="560" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">• Most common in children, NOT adults</text>
+      <text x="250" y="590" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">• Spontaneous remission DOES occur (but takes up to 2 yrs)</text>
+      <text x="250" y="620" font-family="Arial" font-size="16" font-weight="800" fill="#16a34a">• Response to steroids may take up to 16 weeks</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Key Facts</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Steroid Response</span><span class="v" id="iVal1">Up to 16 weeks</span></div>
+        <div class="row"><span class="k">ESKD Risk</span><span class="v" id="iVal2">Rare</span></div>
+        <div class="row"><span class="k">Spontaneous Remission</span><span class="v" id="iVal3">Can take &gt;2 years</span></div>
+        <div class="row"><span class="k">Most Common In</span><span class="v" id="iVal4">Children</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Features</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which comment regarding adults with the nephrotic syndrome due to idiopathic minimal change disease (MCD) is correct?</p>
+      <ul>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Progression to ESKD is common</li>
+            <li>B. It is the most common cause of nephrotic syndrome in adults</li>
+            <li>C. Spontaneous remission of the nephrotic syndrome does not occur</li>
+            <li>D. The response to steroids may take up to 16 weeks</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option D.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: DIFFERENTIAL -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>D. The response to steroids may take up to 16 weeks</h5>
+        <p><strong>Correct.</strong> While children with MCD often respond to steroids within 4 weeks, adults have a slower response time. It can take up to 16 weeks to achieve remission.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Progression to ESKD is common</h5>
+        <p>Progression to end-stage kidney disease (ESKD) is <strong>rare</strong> in patients with MCD, especially with treatment. Most patients achieve remission.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. It is the most common cause of nephrotic syndrome in adults</h5>
+        <p>MCD is the most common cause of nephrotic syndrome in <strong>children</strong>. In adults, FSGS and Membranous Nephropathy are more common causes of nephrotic syndrome.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Spontaneous remission of the nephrotic syndrome does not occur</h5>
+        <p>Spontaneous remission <strong>does occur</strong>, but it may take up to 2 years or more. Because of the risks associated with prolonged nephrotic syndrome (thrombosis, infection), we treat early rather than wait.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 3: FEATURES -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Key features of Adult MCD</p>
+      <ul>
+        <li><strong>Prevalence:</strong> Accounts for ~10-15% of adult nephrotic syndrome cases.</li>
+        <li><strong>Pathology:</strong> Light microscopy is normal. EM shows effacement of podocyte foot processes.</li>
+        <li><strong>Treatment:</strong> High-dose steroids (>90% response rate).</li>
+        <li><strong>Time to Response:</strong> Adults may take up to 16 weeks to respond, compared to ~4 weeks in children.</li>
+        <li><strong>Prognosis:</strong> Excellent. Progression to ESKD is rare.</li>
+        <li><strong>Complications of Untreated Disease:</strong> Thromboembolism (due to loss of antithrombin III), infection (due to loss of immunoglobulins), and AKI (due to hypovolemia).</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Adults are Slow, Kids are Fast."</strong> (Adults take up to 16 weeks to respond to steroids; kids take ~4 weeks).</li>
+        <li><strong>"MCD is a Kids' Disease."</strong> It's the most common nephrotic syndrome in kids, but not adults (FSGS/Membranous are more common).</li>
+        <li><strong>"Don't wait for spontaneous remission."</strong> It takes 2 years, and the risk of clots/infections is too high.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p>Adults with Minimal Change Disease have an excellent prognosis (rare ESKD), but their <strong>response to steroids is slower than children</strong>, taking up to <strong>16 weeks</strong>. Spontaneous remission can occur but may take years, so early treatment with steroids is the standard of care.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. How long can it take for an adult with Minimal Change Disease to respond to steroid therapy?',
+    opts: [
+      { text: 'Up to 16 weeks', correct: true, explain: 'Adults have a slower response to steroids than children, taking up to 16 weeks to achieve remission.' },
+      { text: 'Up to 4 weeks', correct: false, explain: 'This is the typical response time in children.' },
+      { text: 'Up to 48 hours', correct: false, explain: 'This is too fast for MCD.' }
+    ]
+  },
+  {
+    prompt: '2. What is the risk of progression to ESKD in adults with idiopathic MCD?',
+    opts: [
+      { text: 'It is rare', correct: true, explain: 'Progression to ESKD is rare in MCD, especially with appropriate treatment.' },
+      { text: 'It is common', correct: false, explain: 'This is incorrect; ESKD is rare in MCD.' },
+      { text: 'It is guaranteed', correct: false, explain: 'Most patients achieve remission.' }
+    ]
+  },
+  {
+    prompt: '3. Is Minimal Change Disease the most common cause of nephrotic syndrome in adults?',
+    opts: [
+      { text: 'No, it is the most common in children, but not adults.', correct: true, explain: 'In adults, FSGS and membranous nephropathy are more common causes of nephrotic syndrome.' },
+      { text: 'Yes, it is the most common in both children and adults.', correct: false, explain: 'It is most common in children.' },
+      { text: 'No, it is equally common in both.', correct: false, explain: 'It is much more common in children.' }
+    ]
+  },
+  {
+    prompt: '4. Does spontaneous remission occur in adult MCD?',
+    opts: [
+      { text: 'Yes, but it may take up to 2 years or more.', correct: true, explain: 'Spontaneous remissions do occur, but they take too long to be the preferred management strategy.' },
+      { text: 'No, it never occurs.', correct: false, explain: 'It does occur, just slowly.' },
+      { text: 'Yes, and it occurs within 2 weeks.', correct: false, explain: 'It is not that fast.' }
+    ]
+  },
+  {
+    prompt: '5. What is a major reason to treat adult MCD early with steroids rather than waiting for spontaneous remission?',
+    opts: [
+      { text: 'To prevent complications of prolonged nephrotic syndrome (thrombosis, infection).', correct: true, explain: 'Persistent nephrotic syndrome carries significant risks, so early treatment is preferred.' },
+      { text: 'To prevent progression to ESKD.', correct: false, explain: 'ESKD is rare either way.' },
+      { text: 'Because steroids have no side effects.', correct: false, explain: 'Steroids have side effects, but the benefits outweigh the risks here.' }
+    ]
+  },
+  {
+    prompt: '6. What is the classic EM finding in MCD?',
+    opts: [
+      { text: 'Effacement of podocyte foot processes', correct: true, explain: 'This is the hallmark of MCD on electron microscopy.' },
+      { text: 'Electron-dense deposits', correct: false, explain: 'This is seen in immune complex diseases like IgA or membranous.' },
+      { text: 'Thickened basement membrane', correct: false, explain: 'This is seen in membranous nephropathy.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

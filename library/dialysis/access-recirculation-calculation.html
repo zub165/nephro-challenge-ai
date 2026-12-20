@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Access Recirculation Calculation — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#dc2626; /* Red theme for access failure */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fef2f2; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#991b1b); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(220,38,38,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fecaca;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Access Recirculation Calculation</h1>
+      <p>Assessing Hemodialysis Vascular Access Function</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>58-year-old man on hemodialysis with declining delivered dose. Fistula shows a prominent pulsatile segment and prolonged bleeding. Calculate access recirculation using the standard urea-based formula.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Systemic (S): 60</span>
+      <span class="lab-chip abn">Arterial (A): 45</span>
+      <span class="lab-chip">Venous (V): 15</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626" />
+        </marker>
+        <marker id="arrowBlue" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Access Recirculation Formula
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        AR = [(S - A) / (S - V)] x 100
+      </text>
+
+      <!-- Left: Systemic Circulation -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="200" height="300" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+        <text x="100" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#334155">Systemic</text>
+        
+        <circle cx="100" cy="120" r="40" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+        <text x="100" y="125" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#991b1b">60</text>
+        
+        <text x="100" y="190" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#475569">BUN (S)</text>
+        
+        <text x="100" y="240" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">Peripheral blood</text>
+        <text x="100" y="260" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">(Before dialyzer)</text>
+      </g>
+
+      <!-- Middle: Recirculation Loop -->
+      <g transform="translate(400, 150)">
+        <rect x="0" y="0" width="400" height="300" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="200" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Access Recirculation</text>
+        
+        <!-- Arrow down from S -->
+        <path d="M 50 80 L 50 150 L 150 150" fill="none" stroke="#dc2626" stroke-width="4" marker-end="url(#arrowRed)"/>
+        <text x="80" y="130" font-family="Arial" font-size="14" fill="#dc2626">Mixed Blood</text>
+
+        <!-- Arrow up from V -->
+        <path d="M 350 220 L 350 150 L 250 150" fill="none" stroke="#2563eb" stroke-width="4" marker-end="url(#arrowBlue)"/>
+        <text x="260" y="130" font-family="Arial" font-size="14" fill="#2563eb">Recirculated</text>
+
+        <!-- Dialyzer -->
+        <rect x="130" y="160" width="140" height="100" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>
+        <text x="200" y="215" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#475569">Dialyzer</text>
+        
+        <!-- A Inlet -->
+        <circle cx="130" cy="180" r="15" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+        <text x="130" y="185" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#713f12">45</text>
+        <text x="90" y="185" text-anchor="end" font-family="Arial" font-size="14" font-weight="700" fill="#ca8a04">(A)</text>
+
+        <!-- V Outlet -->
+        <circle cx="270" cy="240" r="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+        <text x="270" y="245" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0369a1">15</text>
+        <text x="310" y="245" text-anchor="start" font-family="Arial" font-size="14" font-weight="700" fill="#0284c7">(V)</text>
+      </g>
+
+      <!-- Right: Calculation -->
+      <g transform="translate(850, 150)">
+        <rect x="0" y="0" width="250" height="300" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+        <text x="125" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e40af">Calculation</text>
+        
+        <text x="125" y="90" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#475569">AR = (S - A) / (S - V)</text>
+        <text x="125" y="120" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#475569">AR = (60 - 45) / (60 - 15)</text>
+        <text x="125" y="150" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#475569">AR = 15 / 45</text>
+        <text x="125" y="190" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#dc2626">AR = 33%</text>
+        
+        <text x="125" y="250" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">S = Systemic</text>
+        <text x="125" y="270" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">A = Arterial</text>
+        <text x="125" y="290" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">V = Venous</text>
+      </g>
+
+      <!-- Arrows connecting -->
+      <line x1="300" y1="300" x2="400" y2="300" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+      <line x1="800" y1="300" x2="850" y2="300" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="560" width="800" height="100" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+      <text x="600" y="600" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Correct Answer: 33%</text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Recirculation &gt; 10-15% indicates access dysfunction (e.g., stenosis).</text>
+      <text x="600" y="650" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Prominent pulsatile segment + prolonged bleeding = outflow stenosis.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Recirculation Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Systemic (S)</span><span class="v" id="iVal1">60 mg/dL</span></div>
+        <div class="row"><span class="k">Arterial (A)</span><span class="v" id="iVal2">45 mg/dL</span></div>
+        <div class="row"><span class="k">Venous (V)</span><span class="v" id="iVal3">15 mg/dL</span></div>
+        <div class="row"><span class="k">Recirculation</span><span class="v" id="iVal4">33%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">🧬 <span id="innerTabLabel1">Mechanism</span></button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🎯 <span id="innerTabLabel2">Board Focus</span></button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🧠 <span id="innerTabLabel3">Memory Hook</span></button>
+    </div>
+    
+    <div class="inner-content active" id="tab1">
+      <p class="tagline" id="panel1-tagline">Why recirculation reduces dialysis dose</p>
+      <ul id="panel1-list">
+        <li>Recirculation occurs when dialyzed blood returning to the patient via the venous needle is immediately pulled back into the arterial needle.</li>
+        <li>This is typically caused by <strong>venous outflow stenosis</strong> (causing the pulsatile segment and prolonged bleeding) or improperly placed needles.</li>
+        <li>Because the blood entering the dialyzer (A) is a mix of fresh systemic blood (S) and already-dialyzed blood (V), the BUN of (A) is lower than (S).</li>
+        <li>This leads to reduced clearance and a decreased delivered dialysis dose (Kt/V).</li>
+      </ul>
+    </div>
+    
+    <div class="inner-content" id="tab2">
+      <p class="tagline" id="panel2-tagline">What the board is testing</p>
+      <ul id="panel2-list">
+        <li>Do you know the standard formula for calculating access recirculation? <strong>(S - A) / (S - V) x 100</strong>.</li>
+        <li>Can you differentiate the sampling sites? Systemic (peripheral), Arterial (pre-dialyzer), Venous (post-dialyzer).</li>
+        <li>Do you know the clinical threshold? Recirculation > 10-15% is abnormal and suggests access dysfunction.</li>
+      </ul>
+    </div>
+    
+    <div class="inner-content" id="tab3">
+      <p class="tagline" id="panel3-tagline">How to remember this</p>
+      <ul id="tab3-list">
+        <li><strong>“S - A over S - V.”</strong> (Think: Systemic goes to Arterial, Systemic goes to Venous).</li>
+        <li><strong>“Fresh minus Mixed over Fresh minus Clean.”</strong> (S = fresh, A = mixed, V = clean/dialyzed).</li>
+        <li>If A is much lower than S, recirculation is high.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p>The formula for access recirculation is <strong>[(Systemic - Arterial) / (Systemic - Venous)] x 100</strong>. A result of 33% indicates significant recirculation, likely due to an outflow stenosis, which requires intervention (e.g., angioplasty) to improve dialysis adequacy.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Using the formula AR = [(S - A) / (S - V)] x 100, what is the recirculation percentage for S=60, A=45, V=15?',
+    opts: [
+      { text: '33%', correct: true, explain: '(60 - 45) / (60 - 15) = 15 / 45 = 0.33 or 33%.' },
+      { text: '25%', correct: false, explain: 'This would be (60 - 45) / 60, which is the wrong formula.' },
+      { text: '50%', correct: false, explain: 'This would be 30/60, which does not match the values.' }
+    ]
+  },
+  {
+    prompt: '2. What is the standard threshold for abnormal access recirculation?',
+    opts: [
+      { text: '> 10-15%', correct: true, explain: 'Recirculation greater than 10-15% indicates access dysfunction and warrants further investigation.' },
+      { text: '> 50%', correct: false, explain: 'This is way too high; significant dysfunction occurs at much lower levels.' },
+      { text: '> 1%', correct: false, explain: 'A small amount of recirculation may be normal; >10-15% is the threshold for concern.' }
+    ]
+  },
+  {
+    prompt: '3. A patient has a prominent pulsatile segment in their fistula and prolonged bleeding after needle removal. What is the likely cause of their recirculation?',
+    opts: [
+      { text: 'Venous outflow stenosis', correct: true, explain: 'A pulsatile segment and prolonged bleeding suggest a downstream stenosis limiting venous return.' },
+      { text: 'Arterial inflow stenosis', correct: false, explain: 'This would present with a weak pulse and poor flow, not a prominent pulsatile segment.' },
+      { text: 'Reversed needle placement', correct: false, explain: 'While possible, the physical exam findings point to an anatomic stenosis.' }
+    ]
+  },
+  {
+    prompt: '4. Which sampling site represents the "Systemic" (S) blood in the recirculation formula?',
+    opts: [
+      { text: 'A peripheral vein away from the access', correct: true, explain: 'Systemic blood is drawn from a peripheral vein (not the access arm) to get a true baseline BUN.' },
+      { text: 'The arterial needle pre-dialyzer', correct: false, explain: 'This is (A).' },
+      { text: 'The venous needle post-dialyzer', correct: false, explain: 'This is (V).' }
+    ]
+  },
+  {
+    prompt: '5. If recirculation is 33%, what is the clinical consequence?',
+    opts: [
+      { text: 'Decreased delivered dialysis dose (Kt/V)', correct: true, explain: 'Recirculated blood has already been dialyzed, so the effective clearance is reduced.' },
+      { text: 'Increased delivered dialysis dose', correct: false, explain: 'Recirculation always decreases the delivered dose.' },
+      { text: 'No effect on dialysis dose', correct: false, explain: 'It directly affects the adequacy of the treatment.' }
+    ]
+  },
+  {
+    prompt: '6. A patient has reversed their arterial and venous needles. What happens to the recirculation?',
+    opts: [
+      { text: 'It increases significantly.', correct: true, explain: 'Placing the needles too close together or reversing them causes dialyzed blood to be immediately pulled back into the arterial line.' },
+      { text: 'It decreases.', correct: false, explain: 'Reversing needles increases recirculation.' },
+      { text: 'It remains the same.', correct: false, explain: 'Needle placement is a major determinant of recirculation.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

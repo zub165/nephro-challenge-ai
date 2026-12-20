@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distal RTA &amp; Nephrolithiasis — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#ea580c; /* Orange theme for Nephrology/Urology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ffedd5; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#c2410c); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(234,88,12,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fed7aa;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Distal RTA &amp; Calcium Phosphate Stones</h1>
+      <p>Type 1 Renal Tubular Acidosis</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>46-year-old woman with recurrent calcium phosphate stones, hypokalemia (3.1), normal anion gap metabolic acidosis (HCO3 16, AG 11), and bilateral nephrocalcinosis. Urine pH is inappropriately high at 6.5. 24-hr urine shows hypocitraturia and hypercalciuria.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">HCO3 16</span>
+      <span class="lab-chip abn">K 3.1</span>
+      <span class="lab-chip abn">Urine pH 6.5</span>
+      <span class="lab-chip abn">Hypocitraturia</span>
+      <span class="lab-chip abn">Nephrocalcinosis</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Distal (Type 1) RTA: The Acidification Defect
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Inability to secrete H+ leads to high urine pH, hypercalciuria, and stones
+      </text>
+
+      <!-- Left: Normal Physiology -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f1f5f9" stroke="#64748b" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0f172a">Normal Distal Tubule</text>
+        
+        <!-- H+ ATPase -->
+        <rect x="80" y="70" width="140" height="40" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">H+ ATPase Works</text>
+
+        <text x="150" y="160" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Acid is secreted into the urine.</text>
+        <text x="150" y="185" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Urine pH drops (acidic).</text>
+
+        <!-- Citrate -->
+        <text x="150" y="240" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Citrate is reabsorbed, so less</text>
+        <text x="150" y="265" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">is lost in the urine.</text>
+
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#16a34a">Urine pH &lt; 5.5</text>
+      </g>
+
+      <!-- Middle: Type 1 RTA -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#ffedd5" stroke="#ea580c" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#9a3412">Type 1 RTA</text>
+        
+        <!-- H+ ATPase broken -->
+        <rect x="80" y="70" width="140" height="40" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">H+ ATPase Defective</text>
+
+        <text x="150" y="160" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Acid builds up in the blood</text>
+        <text x="150" y="185" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">(metabolic acidosis).</text>
+
+        <!-- Citrate leak -->
+        <text x="150" y="240" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Citrate leaks into urine</text>
+        <text x="150" y="265" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">(hypocitraturia).</text>
+
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Urine pH &gt; 5.5</text>
+      </g>
+
+      <!-- Right: Consequences -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Consequences</text>
+        
+        <rect x="40" y="70" width="220" height="50" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="90" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Hypokalemia</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">K+ wasting</text>
+
+        <rect x="40" y="140" width="220" height="50" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="160" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Hypercalciuria</text>
+        <text x="150" y="180" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Bone buffers acid, releasing Ca</text>
+
+        <rect x="40" y="210" width="220" height="50" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="230" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Calcium Phosphate Stones</text>
+        <text x="150" y="250" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">High urine pH + Ca + low citrate</text>
+
+        <rect x="40" y="280" width="220" height="50" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="300" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">Treatment</text>
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Potassium Citrate</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#9a3412">Correct Answer: Potassium Citrate</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Fixes acidosis, corrects K+, and raises urinary citrate.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">Distal (Type 1) RTA</span></div>
+        <div class="row"><span class="k">Stones</span><span class="v" id="iVal2">Calcium Phosphate</span></div>
+        <div class="row"><span class="k">Urine pH</span><span class="v" id="iVal3">&gt; 5.5</span></div>
+        <div class="row"><span class="k">Treatment</span><span class="v" id="iVal4">Potassium Citrate</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which of the following is the most appropriate long-term treatment to reduce stone recurrence and correct the underlying metabolic disturbance?</p>
+      <ul>
+        <li><strong>Patient:</strong> 46F with recurrent calcium phosphate stones, hypokalemia (3.1), normal-AG acidosis (HCO3 16), and nephrocalcinosis.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Ammonium chloride</li>
+            <li>B. Acetazolamide</li>
+            <li>C. Restrict dietary calcium to <200 mg/day</li>
+            <li>D. Potassium citrate therapy, titrated to correct acidosis and potassium deficiency</li>
+            <li>E. Chronic sodium bicarbonate loading without monitoring</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option D.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: SIMPLE ENGLISH -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The "Leaky Acid Pump" Problem</p>
+      <ul>
+        <li><strong>The Problem:</strong> In the distal tubule of the kidney, there is a pump that secretes acid (H+) into the urine. In Type 1 (Distal) RTA, this pump is broken. Acid builds up in the blood (metabolic acidosis), and the urine becomes too alkaline (pH > 5.5).</li>
+        <li><strong>Why Stones Form:</strong> 
+          <ul>
+            <li><strong>Low Citrate:</strong> The body tries to compensate for the acidosis by reabsorbing more citrate (a natural stone inhibitor) from the urine. This means less citrate in the urine to prevent stones.</li>
+            <li><strong>High Calcium:</strong> Bone buffers the excess acid by releasing calcium, which is then peed out (hypercalciuria).</li>
+            <li><strong>High Urine pH:</strong> Alkaline urine + calcium + phosphate = calcium phosphate stones and nephrocalcinosis.</li>
+          </ul>
+        </li>
+        <li><strong>The Treatment:</strong> We give <strong>Potassium Citrate</strong>. 
+          <ul>
+            <li>The citrate is converted to bicarbonate in the liver, fixing the acidosis.</li>
+            <li>The potassium fixes the low potassium (hypokalemia).</li>
+            <li>The extra citrate goes into the urine, where it acts like a shield to prevent stone formation.</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+    
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>D. Initiate potassium citrate therapy, titrated to correct systemic acidosis and potassium deficiency, with monitoring of urine pH and calcium phosphate supersaturation</h5>
+        <p><strong>Correct.</strong> Potassium citrate corrects the acidosis, replaces potassium, and increases urinary citrate, which inhibits stone formation.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Administer ammonium chloride to lower urine pH</h5>
+        <p>Ammonium chloride is an acidifier. It would lower urine pH but would worsen the systemic metabolic acidosis and is not a treatment for RTA.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Initiate acetazolamide to enhance urinary bicarbonate excretion</h5>
+        <p>Acetazolamide is a carbonic anhydrase inhibitor that causes a proximal RTA-like state. It would worsen the acidosis and increase urine pH further, worsening calcium phosphate precipitation.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Restrict dietary calcium to less than 200 mg/day while maintaining a high sodium intake</h5>
+        <p>Severe calcium restriction is generally not recommended and can increase oxalate absorption, worsening stone risk. High sodium intake increases hypercalciuria (sodium and calcium compete for reabsorption).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Initiate chronic sodium bicarbonate loading without monitoring urinary calcium or stone risk</h5>
+        <p>Sodium bicarbonate can correct the acidosis but does not provide citrate or potassium. Also, the sodium load can worsen hypercalciuria.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Type 1 RTA = High urine pH + Low K+ + Stones."</strong></li>
+        <li><strong>"Broken H+ pump = Alkaline urine."</strong></li>
+        <li><strong>"Treat with Potassium Citrate."</strong></li>
+        <li><strong>"Citrate fixes the acid and stops the stones."</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>Distal (Type 1) RTA:</strong> Caused by impaired H+ secretion in the distal nephron. Urine pH is inappropriately high (> 5.5) despite metabolic acidosis.</li>
+        <li><strong>Complications:</strong> Hypokalemia, hypercalciuria, hypocitraturia, nephrocalcinosis, and recurrent calcium phosphate stones.</li>
+        <li><strong>Treatment:</strong> Potassium citrate is the treatment of choice. It corrects the acidosis, replaces potassium, and increases urinary citrate. Sodium bicarbonate can be used if potassium citrate is not tolerated, but it lacks the citrate benefit and may worsen hypercalciuria due to the sodium load.</li>
+        <li><strong>Monitoring:</strong> Titrate to normalize serum bicarbonate and maintain urine pH around 6.5–7.0 to maximize citrate excretion and minimize calcium phosphate supersaturation. Avoid alkalinizing too much (pH > 7.0), which can promote calcium phosphate stones.</li>
+        <li><strong>Other Causes of Type 1 RTA:</strong> Autoimmune diseases (Sjögren's, SLE), amphotericin B, lithium, obstructive uropathy, and genetic mutations.</li>
+      </ul>
+    </div>
+
+    <!-- TAB 6: DEEP DIVE -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Pathophysiology &amp; Management</p>
+      
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 Pathophysiology of Distal RTA</h5>
+        <p>In the alpha-intercalated cells of the distal nephron, the H+-ATPase pump is responsible for secreting hydrogen ions into the tubular lumen. In distal RTA, this pump is defective or cannot function properly (often due to autoimmune damage or drug toxicity). As a result, the urine cannot be acidified (pH remains > 5.5) despite systemic acidosis. The acidosis causes bone to release calcium (leading to hypercalciuria) and the kidneys to reabsorb citrate (leading to hypocitraturia). The combination of high urine pH, hypercalciuria, and low urine citrate leads to the precipitation of calcium phosphate, causing nephrocalcinosis and recurrent kidney stones.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Clinical Manifestations</h5>
+        <p>Patients may present with recurrent calcium phosphate stones (often bilateral and multiple), nephrocalcinosis, and symptoms of hypokalemia (muscle weakness, fatigue). The metabolic acidosis can also contribute to bone demineralization (osteomalacia).</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Management</h5>
+        <p>The mainstay of therapy is alkali replacement. Potassium citrate is preferred over sodium bicarbonate because it provides both alkali and citrate (which inhibits stone formation) without a sodium load (which can worsen hypercalciuria). The dose should be titrated to normalize serum bicarbonate and maintain urine pH around 6.5–7.0. It is important to monitor urine pH and calcium phosphate supersaturation to avoid excessive alkalinization, which can paradoxically worsen calcium phosphate stone formation.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Distal (Type 1) RTA</strong> causes calcium phosphate stones, hypokalemia, and an inappropriately high urine pH (>5.5) due to a defective H+ pump. The best treatment is <strong>potassium citrate</strong>, which corrects the acidosis, replaces potassium, and increases urinary citrate to prevent stones.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the expected urine pH in a patient with distal (Type 1) RTA?',
+    opts: [
+      { text: '> 5.5 (inappropriately alkaline)', correct: true, explain: 'The inability to secrete H+ prevents urine acidification, so the urine pH remains >5.5.' },
+      { text: '< 5.5 (appropriately acidic)', correct: false, explain: 'This is seen in proximal RTA or GI losses.' },
+      { text: 'Exactly 7.0', correct: false, explain: 'Urine pH is typically >5.5, but not necessarily exactly 7.0.' }
+    ]
+  },
+  {
+    prompt: '2. Which type of kidney stones is most classically associated with distal RTA?',
+    opts: [
+      { text: 'Calcium phosphate stones', correct: true, explain: 'Alkaline urine, hypercalciuria, and hypocitraturia lead to calcium phosphate stones.' },
+      { text: 'Uric acid stones', correct: false, explain: 'Associated with acidic urine (e.g., chronic diarrhea).' },
+      { text: 'Struvite stones', correct: false, explain: 'Associated with urease-producing bacteria (e.g., Proteus).' }
+    ]
+  },
+  {
+    prompt: '3. Why is potassium citrate preferred over sodium bicarbonate for the treatment of distal RTA?',
+    opts: [
+      { text: 'It provides citrate to inhibit stone formation and avoids a sodium load.', correct: true, explain: 'Potassium citrate increases urinary citrate (a stone inhibitor) and avoids the hypercalciuric effect of sodium.' },
+      { text: 'It is more effective at correcting acidosis.', correct: false, explain: 'Both correct acidosis, but potassium citrate has additional benefits.' },
+      { text: 'It lowers urine pH.', correct: false, explain: 'It actually alkalinizes the urine.' }
+    ]
+  },
+  {
+    prompt: '4. What causes hypocitraturia in distal RTA?',
+    opts: [
+      { text: 'The acidosis stimulates proximal tubular reabsorption of citrate.', correct: true, explain: 'Acidosis increases citrate reabsorption, leaving less in the urine.' },
+      { text: 'The kidneys directly excrete citrate.', correct: false, explain: 'The opposite happens; citrate is retained.' },
+      { text: 'Decreased dietary citrate intake.', correct: false, explain: 'Not the primary mechanism.' }
+    ]
+  },
+  {
+    prompt: '5. A patient with distal RTA and recurrent stones is started on potassium citrate. What is the target urine pH range?',
+    opts: [
+      { text: '6.5 - 7.0', correct: true, explain: 'This range maximizes citrate excretion without promoting calcium phosphate precipitation.' },
+      { text: '< 5.5', correct: false, explain: 'Too acidic.' },
+      { text: '> 8.0', correct: false, explain: 'Too alkaline; can worsen calcium phosphate stones.' }
+    ]
+  },
+  {
+    prompt: '6. Which of the following is NOT a cause of distal (Type 1) RTA?',
+    opts: [
+      { text: 'Loop diuretics', correct: true, explain: 'Loop diuretics cause a different type of acid-base disturbance (metabolic alkalosis) and do not cause distal RTA.' },
+      { text: 'Sjögren syndrome', correct: false, explain: 'Autoimmune disease is a common cause of distal RTA.' },
+      { text: 'Amphotericin B', correct: false, explain: 'Amphotericin B can cause distal RTA.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

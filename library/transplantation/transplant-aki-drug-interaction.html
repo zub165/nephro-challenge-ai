@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transplant AKI: Drug Interaction — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#c2410c; /* Orange theme for Pharmacology / Transplant */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fff7ed; border-color:#fed7aa; color:#9a3412;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ffedd5; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#fff7ed;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.orange { border-left-color: var(--accent); background: #fff7ed; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#fff7ed,#ffedd5);
+    border:1px solid #fdba74; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#9a3412;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#9a3412; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#7c2d12); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(194,65,12,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fed7aa;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fdba74;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Transplant AKI: Drug Interaction vs. Rejection</h1>
+      <p>Cyclosporine toxicity · Macrolide interaction · CYP450 inhibition</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>26-year-old African-American man, 6 weeks post deceased donor renal transplant. CMV D+/R+. On MMF, <strong>cyclosporine 200 mg BID</strong>, prednisone. Presents with fever, cough, pleuritic chest pain. CXR shows LLL infiltrate. Treated with <strong>azithromycin</strong> for 3 days. 1 week later, feels much better, but <strong>Cr is up to 1.7</strong> (from baseline), BUN 27. Euvolemic. What to do immediately?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Cr 1.7</span>
+      <span class="lab-chip abn">BUN 27</span>
+      <span class="lab-chip abn">Azithromycin Course</span>
+      <span class="lab-chip abn">6 wks post-transplant</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c2410c" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="liverGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fed7aa"/>
+          <stop offset="100%" stop-color="#c2410c"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Why Did the Creatinine Rise? The Macrolide-Cyclosporine Interaction
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Azithromycin inhibits CYP3A4 → Cyclosporine levels rise → Renal vasoconstriction → AKI
+      </text>
+
+      <!-- ============ PANEL 1: THE TIMELINE ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fff7ed" stroke="#c2410c" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#7c2d12">The Timeline</text>
+
+        <!-- Step 1 -->
+        <rect x="22" y="44" width="296" height="52" rx="8" fill="#ffffff" stroke="#fdba74" stroke-width="1.8"/>
+        <text x="38" y="64" font-family="Arial" font-size="11.5" font-weight="800" fill="#7c2d12">1. 6 weeks post-transplant</text>
+        <text x="38" y="82" font-family="Arial" font-size="10" fill="#9a3412">Stable on cyclosporine</text>
+
+        <line x1="170" y1="96" x2="170" y2="112" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrowOrange)"/>
+
+        <!-- Step 2 -->
+        <rect x="22" y="118" width="296" height="52" rx="8" fill="#ffffff" stroke="#fdba74" stroke-width="1.8"/>
+        <text x="38" y="138" font-family="Arial" font-size="11.5" font-weight="800" fill="#7c2d12">2. Respiratory infection</text>
+        <text x="38" y="156" font-family="Arial" font-size="10" fill="#9a3412">Cough, fever, infiltrate</text>
+
+        <line x1="170" y1="170" x2="170" y2="186" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrowOrange)"/>
+
+        <!-- Step 3 -->
+        <rect x="22" y="192" width="296" height="52" rx="8" fill="#ffffff" stroke="#fdba74" stroke-width="1.8"/>
+        <text x="38" y="212" font-family="Arial" font-size="11.5" font-weight="800" fill="#7c2d12">3. Azithromycin course</text>
+        <text x="38" y="230" font-family="Arial" font-size="10" fill="#9a3412">Macrolide antibiotic</text>
+
+        <line x1="170" y1="244" x2="170" y2="260" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Step 4 -->
+        <rect x="22" y="266" width="296" height="52" rx="8" fill="#fecaca" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="38" y="286" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">4. CYP3A4 inhibition</text>
+        <text x="38" y="304" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">Cyclosporine levels ↑</text>
+
+        <line x1="170" y1="318" x2="170" y2="334" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Step 5 -->
+        <rect x="22" y="340" width="296" height="66" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.4"/>
+        <text x="170" y="362" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">Renal vasoconstriction</text>
+        <text x="170" y="380" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">Creatinine rises (1.7) despite feeling better</text>
+        <text x="170" y="396" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">Self-resolves once antibiotic cleared</text>
+      </g>
+
+      <!-- ============ PANEL 2: THE MECHANISM ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">The CYP450 Interaction</text>
+
+        <!-- Liver -->
+        <rect x="40" y="44" width="260" height="60" rx="10" fill="url(#liverGrad)" stroke="#7c2d12" stroke-width="2"/>
+        <text x="170" y="68" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#ffffff">Liver (CYP3A4)</text>
+        <text x="170" y="86" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#fed7aa">Metabolizes cyclosporine</text>
+
+        <!-- Azithromycin -->
+        <rect x="40" y="120" width="120" height="46" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.8"/>
+        <text x="100" y="140" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#991b1b">Azithromycin</text>
+        <text x="100" y="156" text-anchor="middle" font-family="Arial" font-size="9" fill="#7f1d1d">Macrolide</text>
+
+        <!-- Cyclosporine -->
+        <rect x="180" y="120" width="120" height="46" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+        <text x="240" y="140" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#0369a1">Cyclosporine</text>
+        <text x="240" y="156" text-anchor="middle" font-family="Arial" font-size="9" fill="#075985">Calcineurin inhibitor</text>
+
+        <!-- Arrows to liver -->
+        <line x1="100" y1="166" x2="100" y2="190" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+        <line x1="240" y1="166" x2="240" y2="190" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <!-- Interaction -->
+        <rect x="40" y="200" width="260" height="56" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+        <text x="170" y="222" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#78350f">Competitive Inhibition</text>
+        <text x="170" y="240" text-anchor="middle" font-family="Arial" font-size="10" fill="#92400e">Azithromycin blocks CYP3A4</text>
+        <text x="170" y="252" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#b45309">Cyclosporine cannot be metabolized</text>
+
+        <line x1="170" y1="256" x2="170" y2="276" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrowOrange)"/>
+
+        <!-- Result -->
+        <rect x="40" y="282" width="260" height="66" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="170" y="304" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">↑ Cyclosporine Levels</text>
+        <text x="170" y="322" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">Afferent arteriolar vasoconstriction</text>
+        <text x="170" y="338" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">→ Acute kidney injury</text>
+
+        <!-- note -->
+        <rect x="40" y="366" width="260" height="50" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="170" y="386" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#334155">Once antibiotic is cleared</text>
+        <text x="170" y="404" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#475569">Cyclosporine levels fall and Cr returns to baseline</text>
+      </g>
+
+      <!-- ============ PANEL 3: DIFFERENTIAL ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">The Differential</text>
+
+        <!-- A -->
+        <rect x="18" y="44" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="64" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">A. Biopsy + treat rejection</text>
+        <text x="32" y="82" font-family="Arial" font-size="9.5" fill="#7f1d1d">No fever, graft tenderness, or oliguria</text>
+        <text x="32" y="98" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ Unnecessary and invasive</text>
+
+        <!-- B -->
+        <rect x="18" y="112" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="132" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">B. Draw donor-specific antibodies</text>
+        <text x="32" y="150" font-family="Arial" font-size="9.5" fill="#7f1d1d">No evidence of humoral rejection</text>
+        <text x="32" y="166" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ Not indicated</text>
+
+        <!-- C -->
+        <rect x="18" y="180" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="200" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">C. Reduce cyclosporine dose</text>
+        <text x="32" y="218" font-family="Arial" font-size="9.5" fill="#7f1d1d">Premature — wait for antibiotic clearance</text>
+        <text x="32" y="234" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ Likely to resolve on its own</text>
+
+        <!-- D -->
+        <rect x="18" y="248" width="304" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="32" y="270" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">D. Observe and recheck labs</text>
+        <text x="32" y="288" font-family="Arial" font-size="10" fill="#15803d">Clinical picture improved</text>
+        <text x="32" y="304" font-family="Arial" font-size="10" fill="#15803d">Cr rise is drug interaction</text>
+        <text x="32" y="326" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT</text>
+
+        <!-- E -->
+        <rect x="18" y="342" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="362" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">E. Stat ultrasound</text>
+        <text x="32" y="380" font-family="Arial" font-size="9.5" fill="#7f1d1d">No hydronephrosis symptoms</text>
+        <text x="32" y="396" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ Unlikely to be obstruction</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#7c2d12">
+        Correct Answer: Observe the Patient and Recheck Labs
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        The patient is clinically improving. The rise in creatinine is likely due to azithromycin inhibiting CYP3A4 and increasing cyclosporine levels.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        This is a self-limited interaction that resolves once the antibiotic is cleared. No need for biopsy, DSA, or dose reduction yet.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#c2410c" opacity="0.9">Board trap: jumping to a biopsy for acute rejection when the clinical picture points to a drug-drug interaction.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">AKI Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v">Cyclosporine toxicity</span></div>
+        <div class="row"><span class="k">Cause</span><span class="v">Azithromycin interaction</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v">CYP3A4 inhibition</span></div>
+        <div class="row"><span class="k">Clinical</span><span class="v">Improving</span></div>
+        <div class="row"><span class="k">Action</span><span class="v">Observe</span></div>
+        <div class="row"><span class="k">Cr</span><span class="v">1.7 (from baseline)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Mechanism</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Why Not Others</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">💊 Drug Interactions</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">What would you immediately do?</p>
+      <ul>
+        <li><strong>A. Biopsy and treat for acute rejection</strong> — Incorrect. The patient is clinically improving and has no signs of rejection (fever resolved, no graft tenderness). The rise in creatinine is better explained by a drug interaction.</li>
+        <li><strong>B. Draw donor-specific antibodies</strong> — Incorrect. There is no evidence of a humoral process. This would not change immediate management.</li>
+        <li><strong>C. Reduce his cyclosporine dose</strong> — Incorrect. The interaction is self-limited. Reducing the dose prematurely could lead to under-immunosuppression once the antibiotic clears.</li>
+        <li><strong>D. Observe the patient for a few days and recheck labs</strong> — <strong>Correct.</strong></li>
+        <li><strong>E. Get a stat ultrasound to exclude ureteral obstruction</strong> — Incorrect. There are no symptoms of obstruction (e.g., anuria, flank pain), and the clinical picture fits a drug interaction.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why D wins</h5>
+        <p>The patient was treated with <strong>azithromycin</strong>, a macrolide antibiotic that inhibits the CYP3A4 enzyme. This impairs the metabolism of <strong>cyclosporine</strong>, leading to elevated levels and acute kidney injury (Cr 1.7). Because the patient is clinically improving and the antibiotic course is complete, the cyclosporine levels will fall and the creatinine should return to baseline. <strong>Observation</strong> is the most appropriate next step.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: MECHANISM -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">How azithromycin raises cyclosporine levels</p>
+
+      <div class="diff-card orange">
+        <h5>1. Cyclosporine metabolism</h5>
+        <p>Cyclosporine is metabolized by the cytochrome P450 enzyme system, specifically <strong>CYP3A4</strong>, in the liver and intestinal wall.</p>
+      </div>
+
+      <div class="diff-card orange">
+        <h5>2. Azithromycin inhibition</h5>
+        <p>Macrolide antibiotics (erythromycin, clarithromycin, and azithromycin) inhibit CYP3A4. This <strong>competitive inhibition</strong> slows the breakdown of cyclosporine, causing its blood levels to rise.</p>
+      </div>
+
+      <div class="diff-card orange">
+        <h5>3. Renal vasoconstriction</h5>
+        <p>High levels of cyclosporine cause <strong>afferent arteriolar vasoconstriction</strong> in the kidney, reducing renal blood flow and GFR. This manifests as a rise in serum creatinine (AKI).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. Self-limited course</h5>
+        <p>Once the antibiotic is stopped and cleared from the body, CYP3A4 activity returns to normal. Cyclosporine levels fall, and the creatinine normalizes. This is why <strong>observation</strong> is the correct answer.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Other interacting drugs</h5>
+        <p>The same interaction occurs with <strong>azole antifungals</strong> (ketoconazole, fluconazole), <strong>calcium channel blockers</strong> (diltiazem, verapamil), and <strong>grapefruit juice</strong>. Always review the medication list for CYP3A4 inhibitors when a transplant patient's creatinine rises.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: WHY NOT OTHERS -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are incorrect</p>
+
+      <div class="diff-card wrong">
+        <h5>A. Biopsy and treat for acute rejection</h5>
+        <p>Acute rejection typically presents with fever, graft tenderness, oliguria, and a rising creatinine. This patient is <strong>clinically improving</strong> (fever and cough resolved). The only abnormality is the creatinine, which is fully explained by the drug interaction. Biopsy is invasive and unnecessary here.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Draw donor-specific antibodies</h5>
+        <p>DSA testing is useful for diagnosing antibody-mediated rejection. There is no clinical evidence of a humoral process (no fever, no graft dysfunction beyond the mild creatinine bump). It would not change immediate management.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Reduce his cyclosporine dose</h5>
+        <p>Reducing the cyclosporine dose might lower the levels, but it risks <strong>under-immunosuppression</strong> once the azithromycin is cleared. The interaction is self-limited; the dose should remain unchanged unless levels remain dangerously high or the creatinine continues to rise.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>D. Observe and recheck labs — correct</h5>
+        <p>This is the safest and most appropriate approach. The patient is improving, the interaction is known, and the creatinine should normalize on its own.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Stat ultrasound</h5>
+        <p>Ureteral obstruction would present with anuria, severe flank pain, or hydronephrosis on ultrasound. This patient has none of these symptoms, and the clinical context points to a drug interaction.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: DRUG INTERACTIONS -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Important drug interactions with calcineurin inhibitors</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Drug Class</th><th>Effect on Cyclosporine/Tacrolimus</th><th>Examples</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Macrolide antibiotics</td>
+            <td class="hl"><strong>↑ Levels (CYP3A4 inhibition)</strong></td>
+            <td>Erythromycin, clarithromycin, azithromycin</td>
+          </tr>
+          <tr>
+            <td>Azole antifungals</td>
+            <td class="hl"><strong>↑ Levels (CYP3A4 inhibition)</strong></td>
+            <td>Ketoconazole, fluconazole, itraconazole</td>
+          </tr>
+          <tr>
+            <td>Calcium channel blockers</td>
+            <td class="hl"><strong>↑ Levels (CYP3A4 inhibition)</strong></td>
+            <td>Diltiazem, verapamil</td>
+          </tr>
+          <tr>
+            <td>Grapefruit juice</td>
+            <td class="hl"><strong>↑ Levels (CYP3A4 inhibition)</strong></td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Rifampin</td>
+            <td class="hl"><strong>↓ Levels (CYP3A4 induction)</strong></td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Phenytoin, carbamazepine</td>
+            <td class="hl"><strong>↓ Levels (CYP3A4 induction)</strong></td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>The clinical pearl</h5>
+        <p>Whenever a transplant patient starts a new medication, always check for <strong>CYP3A4 interactions</strong> with their calcineurin inhibitor. A rise in creatinine is often the first clue.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE "RISE IN CR = REJECTION" REFLEX</span>
+        <h5>“Creatinine is up — must be acute rejection”</h5>
+        <p>This is the most common trap. A rising creatinine in a transplant patient often triggers thoughts of rejection. However, the clinical context (recent antibiotic course, improving symptoms) points to a drug interaction.</p>
+        <div class="reframe"><strong>Beat it:</strong> Always review the medication list for CYP3A4 inhibitors before assuming rejection.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE BIOPSY IMPULSE</span>
+        <h5>“We need a biopsy to be sure”</h5>
+        <p>Biopsy is the gold standard for diagnosing rejection, but it is invasive and unnecessary when the clinical picture is classic for a drug interaction. Observation is safer and more appropriate here.</p>
+        <div class="reframe"><strong>Beat it:</strong> Do not biopsy when a reversible, self-limited cause is evident.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE "REDUCE THE DOSE" MISTAKE</span>
+        <h5>“Just lower the cyclosporine dose”</h5>
+        <p>While lowering the dose might temporarily help, it risks under-immunosuppression once the antibiotic clears. The interaction is self-limited, so the dose should remain stable unless levels are dangerously high.</p>
+        <div class="reframe"><strong>Beat it:</strong> Do not adjust immunosuppression based on a transient interaction.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · THE "OBSTRUCTION" DISTRACTOR</span>
+        <h5>“Get an ultrasound to rule out obstruction”</h5>
+        <p>Ureteral obstruction is a common cause of AKI post-transplant, but it presents with anuria, severe pain, or hydronephrosis. This patient has none of these. The ultrasound is unnecessary.</p>
+        <div class="reframe"><strong>Beat it:</strong> Match the diagnostic test to the clinical picture.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE CMV CONFUSION</span>
+        <h5>“He is CMV D+/R+ — could this be CMV?”</h5>
+        <p>CMV disease can occur, but this patient is early post-transplant (6 weeks) and improving. CMV typically presents with fever, leukopenia, and elevated transaminases, not an isolated creatinine bump after antibiotics.</p>
+        <div class="reframe"><strong>Beat it:</strong> Focus on the timeline and the drug interaction.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · IGNORING THE MACROLIDE</span>
+        <h5>“Azithromycin is just an antibiotic — it shouldn't affect the kidney”</h5>
+        <p>The trap is forgetting that macrolides interact with calcineurin inhibitors. The rise in creatinine is not from the antibiotic directly but from its effect on cyclosporine metabolism.</p>
+        <div class="reframe"><strong>Beat it:</strong> Remember the CYP3A4 pathway when starting macrolides in transplant patients.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Recognize the CYP3A4 drug interaction</strong> between macrolides and cyclosporine.</li>
+          <li><strong>Know the clinical presentation</strong>: rising creatinine without signs of rejection.</li>
+          <li><strong>Choose observation</strong> over invasive testing or dose adjustments.</li>
+          <li><strong>Avoid unnecessary biopsy or DSA testing</strong> when a reversible cause is evident.</li>
+          <li><strong>Know the mechanism of cyclosporine toxicity</strong>: afferent arteriolar vasoconstriction.</li>
+          <li><strong>Understand the self-limited nature</strong> of the interaction once the antibiotic is cleared.</li>
+          <li><strong>Review the medication list</strong> for CYP3A4 inhibitors when creatinine rises.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card orange" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about post-transplant AKI test whether you can <strong>differentiate rejection from drug toxicity</strong>. The key is the clinical context: if the patient is improving and there is a recent medication change, think drug interaction before rejection. Observation is often the best answer.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Macrolides and cyclosporine don't mix.”</strong> Azithromycin blocks CYP3A4, raising cyclosporine levels.</li>
+        <li><strong>“High cyclosporine constricts the kidney.”</strong> Afferent arteriolar vasoconstriction → AKI.</li>
+        <li><strong>“Improving infection + rising Cr = drug interaction.”</strong></li>
+        <li><strong>“Observe before you biopsy.”</strong> The interaction is self-limited.</li>
+        <li><strong>“Don't reduce the dose prematurely.”</strong> Wait for the antibiotic to clear.</li>
+        <li><strong>“CYP3A4 inhibitors: macrolides, azoles, CCBs, grapefruit.”</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Azithromycin</strong> and other macrolides inhibit <strong>CYP3A4</strong>, which metabolizes <strong>cyclosporine</strong>. This interaction raises cyclosporine levels, causing <strong>afferent arteriolar vasoconstriction</strong> and acute kidney injury. The rise in creatinine is <strong>self-limited</strong> and resolves once the antibiotic is cleared. The best next step is <strong>observation and rechecking labs</strong>, not biopsy, dose reduction, or ultrasound.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A renal transplant patient on cyclosporine develops a rising creatinine after a course of azithromycin. What is the most likely cause?',
+    opts: [
+      { text: 'Cyclosporine toxicity due to CYP3A4 inhibition', correct: true, explain: 'Azithromycin inhibits CYP3A4, raising cyclosporine levels and causing vasoconstriction-mediated AKI.' },
+      { text: 'Acute cellular rejection', correct: false, explain: 'The patient is clinically improving; rejection is less likely.' },
+      { text: 'Ureteral obstruction', correct: false, explain: 'No symptoms or signs of obstruction are present.' }
+    ]
+  },
+  {
+    prompt: '2. What is the best next step in this patient?',
+    opts: [
+      { text: 'Observe and recheck labs', correct: true, explain: 'The interaction is self-limited and resolves once the antibiotic is cleared.' },
+      { text: 'Biopsy and treat for rejection', correct: false, explain: 'Invasive and unnecessary given the clinical context.' },
+      { text: 'Reduce the cyclosporine dose', correct: false, explain: 'Risks under-immunosuppression once the antibiotic clears.' }
+    ]
+  },
+  {
+    prompt: '3. Which enzyme is inhibited by azithromycin, leading to elevated cyclosporine levels?',
+    opts: [
+      { text: 'CYP3A4', correct: true, explain: 'Macrolides inhibit CYP3A4, which metabolizes cyclosporine.' },
+      { text: 'CYP2D6', correct: false, explain: 'CYP2D6 is not the primary enzyme for cyclosporine.' },
+      { text: 'CYP1A2', correct: false, explain: 'CYP1A2 is not relevant here.' }
+    ]
+  },
+  {
+    prompt: '4. What is the mechanism of cyclosporine-induced acute kidney injury?',
+    opts: [
+      { text: 'Afferent arteriolar vasoconstriction', correct: true, explain: 'High cyclosporine levels cause vasoconstriction of the afferent arteriole, reducing GFR.' },
+      { text: 'Direct tubular toxicity', correct: false, explain: 'The primary mechanism is hemodynamic, not direct tubular toxicity.' },
+      { text: 'Acute interstitial nephritis', correct: false, explain: 'AIN is less common; vasoconstriction is the classic mechanism.' }
+    ]
+  },
+  {
+    prompt: '5. Why is a biopsy not indicated in this patient?',
+    opts: [
+      { text: 'The clinical picture is classic for a drug interaction', correct: true, explain: 'Biopsy should be reserved for cases where the diagnosis is unclear or rejection is strongly suspected.' },
+      { text: 'Biopsy is contraindicated in transplant patients', correct: false, explain: 'Biopsy is frequently performed when indicated; it is just not indicated here.' },
+      { text: 'The patient is too early post-transplant', correct: false, explain: '6 weeks is sufficient time for rejection to occur, but the clinical context does not suggest it.' }
+    ]
+  },
+  {
+    prompt: '6. Which of the following is another drug class that can increase cyclosporine levels?',
+    opts: [
+      { text: 'Azole antifungals', correct: true, explain: 'Azoles like fluconazole and ketoconazole are potent CYP3A4 inhibitors.' },
+      { text: 'Beta-blockers', correct: false, explain: 'Beta-blockers do not significantly affect cyclosporine levels.' },
+      { text: 'Proton pump inhibitors', correct: false, explain: 'PPIs have minimal effect on cyclosporine.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose biopsy?',
+    opts: [
+      { text: 'Assuming any rise in creatinine means rejection', correct: true, explain: 'Rising creatinine has multiple causes; the clinical context is key.' },
+      { text: 'Noticing the patient is 6 weeks post-transplant', correct: false, explain: 'The timing is consistent with both rejection and drug toxicity.' },
+      { text: 'Checking the medication list', correct: false, explain: 'Checking the medication list points toward the drug interaction.' }
+    ]
+  },
+  {
+    prompt: '8. What is the expected course of this patient\'s creatinine?',
+    opts: [
+      { text: 'It will normalize once the azithromycin is fully cleared', correct: true, explain: 'The interaction is self-limited; cyclosporine levels fall and Cr returns to baseline.' },
+      { text: 'It will continue to rise indefinitely', correct: false, explain: 'The interaction is transient.' },
+      { text: 'It will require dialysis', correct: false, explain: 'The AKI is typically mild and reversible.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

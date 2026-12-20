@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BP Management in Hemodialysis — Board Review</title>
+<!--
+  ============================================================================
+  HOW TO REUSE THIS TEMPLATE
+  ============================================================================
+  1. Edit ONLY the CONFIG object at the bottom of this file.
+  2. Everything else renders automatically.
+  3. Diagram text does not wrap — keep each line <= ~32 characters.
+  4. Re-skin with --accent in :root.
+  ============================================================================
+-->
+<style>
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:320px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none; touch-action:none;
+    background:#ccfbf1; transition:background .2s ease; outline-offset:2px;}
+  .info-header:active { cursor:grabbing; }
+  .info-header:focus-visible{ outline:2px solid var(--accent); }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between; align-items: flex-start;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0; max-width:45%;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; flex:1; padding-left:8px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit;
+    display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz-head{display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .quiz-head h3{margin:0; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .reset-btn{background:#f8fafc; border:1px solid var(--line); color:var(--muted);
+    font:inherit; font-size:.78rem; font-weight:700; padding:6px 12px;
+    border-radius:8px; cursor:pointer;}
+  .reset-btn:hover{background:#e2e8f0; color:var(--ink);}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+  .opt.locked{cursor:default;}
+  .opt.locked:not(.correct):not(.wrong):hover{border-color:var(--line);}
+
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top" id="hdr"></header>
+
+  <div class="case-strip" id="caseStrip"></div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" id="diagramSvg" preserveAspectRatio="xMidYMid meet"
+         xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle" tabindex="0" role="button"
+           aria-expanded="true" aria-controls="infoBody"
+           title="Drag to move · Click to collapse">
+        <h4 id="infoTitle"></h4>
+        <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody"></div>
+    </div>
+  </section>
+
+  <div class="unified-panel">
+    <div class="inner-tabs" id="tabBar" role="tablist"></div>
+    <div id="tabPanels"></div>
+  </div>
+
+  <div id="alertMount"></div>
+
+  <section class="quiz">
+    <div class="quiz-head">
+      <h3 id="quizTitle"></h3>
+      <button class="reset-btn" id="resetQuiz" type="button">↺ Reset answers</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer" id="footer"></footer>
+
+</div>
+
+<script>
+/* ============================================================================
+   ██  CONFIG — EDIT EVERYTHING HERE  ██
+   ============================================================================ */
+const CONFIG = {
+
+  header: {
+    title:    'BP Management in Hemodialysis',
+    subtitle: 'Dry Weight, Antihypertensives & Frequent Dialysis',
+    badge:    'Educational Gift'
+  },
+
+  vignette: {
+    title: 'Clinical Vignette',
+    text:  '65-year-old woman on hemodialysis (4 hr M/W/F; dialysate Na 140; Qb 500; Qd 800 via AVF). Dry weight 62 kg with interdialytic weight gain 2–3 kg. BP 150/90 predialysis and 145/85 postdialysis, without intradialytic hypotension. No edema. spKt/V 1.62. On sevelamer, Toprol XL, lisinopril, amlodipine, renal vitamin, doxercalciferol, and Epogen. Which statement about treating her BP is TRUE?'
+  },
+  chips: [
+    { text: 'IDWG 2–3 kg',     abn: true  },
+    { text: 'BP 150/90',       abn: true  },
+    { text: 'Dry weight 62 kg', abn: false },
+    { text: 'No IDH',          abn: false },
+    { text: 'No edema',        abn: false },
+    { text: 'spKt/V 1.62',     abn: false }
+  ],
+
+  /* ---- DIAGRAM (auto-laid-out SVG; lines do not wrap) ---------------- */
+  diagram: {
+    title:    'Treating BP in Hemodialysis: What Is True?',
+    subtitle: 'Only frequent hemodialysis has trial evidence for lowering BP and outcomes',
+    columns: [
+      {
+        tone: 'good',
+        title: '1. The Answer: D',
+        boxes: [
+          { lines: ['Frequent Hemodialysis'] },
+          { lines: ['10 mm Hg Lower SBP', 'Lower LV Mass & Death'] }
+        ],
+        notes: ['FHN trial: 6x vs 3x per week.', 'Predialysis SBP fell ~10 mm Hg.', 'LV mass and mortality both', 'decreased.'],
+        highlight: 'Proven Benefit'
+      },
+      {
+        tone: 'bad',
+        title: '2. Why A & B Fail',
+        boxes: [
+          { lines: ['A: Only If Overloaded'] },
+          { lines: ['B: HTN Rx ↓ Survival'] }
+        ],
+        notes: ['DRIP: dry weight challenge', 'lowered ABPM 7 mm Hg at 8 weeks', 'WITHOUT volume overload signs.', 'Meta-analyses: better survival.'],
+        highlight: null
+      },
+      {
+        tone: 'info',
+        title: '3. Why C Fails',
+        boxes: [
+          { lines: ['C: 50% ↑ IDH Risk'] }
+        ],
+        notes: ['Davenport: unit-level link only', 'Does not prove that targeting', 'a lower BP causes IDH.', 'The 50% figure is unproven.'],
+        highlight: 'Association ≠ Causation'
+      }
+    ],
+    banner: {
+      title: 'Correct Answer: D — Frequent hemodialysis',
+      sub:   'FHN trial: 6x/week lowered predialysis SBP ~10 mm Hg and reduced LV mass and mortality.'
+    }
+  },
+
+  panel: {
+    title: 'Answer at a Glance',
+    rows: [
+      { k: 'Best answer',    v: 'D — Frequent HD' },
+      { k: 'SBP reduction',  v: '~10 mm Hg' },
+      { k: 'Also reduced',   v: 'LV mass + mortality' },
+      { k: 'A (DRIP)',       v: 'Works without overload' },
+      { k: 'B (Meta-analyses)', v: 'Better survival' },
+      { k: 'C (Davenport)',  v: 'Association only' }
+    ]
+  },
+
+  /* ---- TEACHING TABS (first tab is active) ---------------------------- */
+  tabs: [
+    { label: '📋 The Question', html: `
+      <p class="tagline">Which statement about treating this patient's BP is TRUE?</p>
+      <ul>
+        <li><strong>Patient:</strong> 65F on HD (M/W/F, 4 hr). Dry weight 62 kg, IDWG 2–3 kg. BP 150/90 pre → 145/85 post, <strong>no intradialytic hypotension</strong>. <strong>No edema</strong>. Already on four antihypertensives plus a beta-blocker. spKt/V 1.62.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Challenging dry weight is only effective at lowering BP in dialysis patients who have signs of volume overload</li>
+            <li>B. Observational data suggest that antihypertensive treatment may decrease survival</li>
+            <li>C. There is a 50% increased risk of intradialytic hypotension with targeting postdialysis BP &lt;130/80 mm Hg</li>
+            <li>D. Daily hemodialysis has been shown to lower systolic BP and to reduce left ventricular mass and death</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option D.</li>
+        <li><strong>The structure of this question:</strong> Three options are <em>plausible-sounding claims</em> backed by incomplete or misapplied evidence. Only one rests on a randomized trial with the outcomes claimed. The vignette's details (no edema, no IDH) exist to make A and C feel believable.</li>
+      </ul>` },
+
+    { label: '🗣️ Simple English', html: `
+      <p class="tagline">"Three Sound Reasonable — One Has the Trial"</p>
+      <ul>
+        <li><strong>Why D wins:</strong> In the <strong>Frequent Hemodialysis Network (FHN) trial</strong>, patients randomized to <strong>six times per week</strong> dialysis versus three times per week had a <strong>10 mm Hg lower predialysis systolic BP</strong>, along with <strong>lower left ventricular mass</strong> and <strong>lower mortality</strong>. That is a real trial with real outcomes.</li>
+        <li><strong>Why A is wrong:</strong> The <strong>DRIP trial</strong> challenged dry weight in patients who <strong>did not have signs of volume overload</strong> — and they still got a <strong>7 mm Hg lower ambulatory BP at 8 weeks</strong> compared with usual care. So dry weight challenge works even without obvious overload. Her lack of edema does not rule it out.</li>
+        <li><strong>Why B is wrong:</strong> It sounds plausible because of "reverse epidemiology" — the observation that low BP in dialysis patients sometimes tracks with worse outcomes. But <strong>two recent meta-analyses</strong> show an association between antihypertensive treatment and <strong>better</strong> survival, not worse.</li>
+        <li><strong>Why C is wrong:</strong> <strong>Davenport et al.</strong> showed that dialysis units where more patients met the KDOQI target of &lt;130/80 had <em>more</em> intradialytic hypotension <em>within that unit</em>. But that is a unit-level association. It does <strong>not</strong> answer whether targeting a lower BP in an individual increases IDH risk. The <strong>"50%" figure is invented</strong>.</li>
+        <li><strong>The Bottom Line:</strong> Do not choose an option because it sounds physiologically reasonable. Choose the one whose specific claim matches the specific evidence.</li>
+      </ul>` },
+
+    { label: '⚖️ Differential', html: `
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>D. Daily hemodialysis lowers systolic BP and reduces LV mass and death</h5>
+        <p><strong>Correct.</strong> In the <strong>Frequent Hemodialysis Network trial</strong>, patients randomized to six times per week versus three times per week dialysis had a <strong>10 mm Hg lower predialysis systolic BP</strong> and <strong>lower LV mass and mortality</strong>.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Challenging dry weight only works if there are signs of volume overload</h5>
+        <p><strong>Incorrect.</strong> In the <strong>DRIP (Dry Weight Reduction Intervention) trial</strong>, challenging dry weight <strong>(0.1/kg per treatment)</strong> resulted in a <strong>7 mm Hg lower ambulatory BP at 8 weeks</strong> compared with usual care. These patients <strong>did not have signs of volume overload</strong> on exam — which is exactly why this option is false.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Observational data suggest antihypertensive treatment may decrease survival</h5>
+        <p><strong>Incorrect.</strong> Two recent <strong>meta-analyses</strong> have shown an association between antihypertensive treatment and <strong>better</strong> survival. The historical "reverse epidemiology" observation does not survive careful pooled analysis.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. There is a 50% increased risk of IDH when targeting postdialysis BP &lt;130/80</h5>
+        <p><strong>Incorrect.</strong> In a <strong>retrospective study, Davenport et al.</strong> demonstrated that the greater the number of patients at the KDOQI target of &lt;130/80 mm Hg <em>within an individual dialysis unit</em>, the greater the incidence of intradialytic hypotension <em>within that unit</em>. But this <strong>did not answer whether targeting to lower BP increases the risk of intradialytic hypotension</strong> — and the <strong>50% figure is not established</strong>.</p>
+      </div>` },
+
+    { label: '🧠 Memory Hook', html: `
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"DRIP proves dry weight works — even without edema."</strong></li>
+        <li><strong>"Meta-analyses say antihypertensives help survival, not hurt."</strong></li>
+        <li><strong>"Davenport is a unit-level association, not a causal claim — and there's no 50%."</strong></li>
+        <li><strong>"FHN: six sessions a week, 10 mm Hg lower, lighter heart, fewer deaths."</strong></li>
+        <li><strong>"Match the claim to the evidence — not the claim to the physiology."</strong></li>
+      </ul>` },
+
+    { label: '🎯 Board Focus', html: `
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>DRIP trial:</strong> Challenging dry weight <strong>(0.1/kg per treatment)</strong> produced a <strong>7 mm Hg lower ambulatory BP at 8 weeks</strong> vs. usual care — in patients <strong>without signs of volume overload</strong>.</li>
+        <li><strong>Antihypertensive treatment and survival:</strong> <strong>Two recent meta-analyses</strong> show an association between antihypertensive treatment and <strong>better survival</strong>.</li>
+        <li><strong>Davenport et al. (retrospective):</strong> The more patients in a unit at the KDOQI target of &lt;130/80 mm Hg, the higher that unit's incidence of intradialytic hypotension. This is a <strong>unit-level association</strong> and does <strong>not</strong> establish that targeting lower BP causes IDH.</li>
+        <li><strong>FHN trial:</strong> Six times per week vs. three times per week dialysis → <strong>10 mm Hg lower predialysis systolic BP</strong>, <strong>lower LV mass</strong>, and <strong>lower mortality</strong>. This is the correct answer.</li>
+        <li><strong>The distractor pattern:</strong>
+          <ul>
+            <li>A — real trial (DRIP), <strong>wrong conclusion</strong> about who benefits.</li>
+            <li>B — real phenomenon (reverse epidemiology), <strong>superseded</strong> by meta-analyses.</li>
+            <li>C — real study (Davenport), <strong>misused</strong> as causal, plus a <strong>fabricated number</strong>.</li>
+            <li>D — real trial (FHN) with the outcomes stated correctly.</li>
+          </ul>
+        </li>
+        <li><strong>Test-taking heuristic:</strong> When an option includes a precise percentage ("50% increased risk"), check whether that number appears anywhere in the evidence. Fabricated statistics are a common tell.</li>
+      </ul>` },
+
+    { label: '📖 Deep Dive', html: `
+      <p class="tagline">The trials, the traps, and the clinical approach</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💧 DRIP: Dry Weight Reduction Intervention</h5>
+        <p>Investigators challenged dry weight by <strong>0.1 kg per kg per treatment</strong> and compared the result against usual care. At <strong>8 weeks</strong>, ambulatory BP was <strong>7 mm Hg lower</strong> in the intervention arm. Critically, the enrolled patients <strong>did not have clinical signs of volume overload</strong> at baseline. This is the empirical refutation of option A: the absence of edema does not mean dry weight probing is futile — subclinical volume excess is common in dialysis patients and is invisible to physical exam.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🔄 Reverse Epidemiology — Why B Is Tempting</h5>
+        <p>Observational dialysis cohorts have long shown a U-shaped or even inverse relationship between BP and mortality. Low predialysis BP often reflects <strong>malnutrition, inflammation, or heart failure</strong> rather than good health — confounding that makes low BP look harmful. Option B draws on this legacy. But pooled analyses are more informative than single-cohort observations, and <strong>two recent meta-analyses</strong> associate antihypertensive treatment with <strong>better survival</strong>. The option states the older, weaker claim as if it were settled.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>📊 Davenport et al. — The Ecological Fallacy</h5>
+        <p>Davenport's retrospective analysis is at the level of the <strong>dialysis unit</strong>, not the individual patient. It found that units whose patients were more often at the KDOQI target of &lt;130/80 mm Hg also had higher rates of intradialytic hypotension. Two problems follow:</p>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Ecological fallacy:</strong> a unit-level correlation cannot be used to infer individual-level causation. The patients with IDH may not be the ones at target.</li>
+          <li><strong>It doesn't answer the causal question:</strong> the study was not designed to test whether actively targeting lower BP increases IDH risk.</li>
+        </ul>
+        <p style="margin-top:8px; font-size:0.85rem;">The <strong>"50%" figure is not established</strong> by this study or any cited source.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>❤️ FHN: Frequent Hemodialysis Network Trial</h5>
+        <p>Patients were randomized to <strong>six times per week</strong> versus <strong>three times per week</strong> hemodialysis. The frequent arm achieved a <strong>10 mm Hg lower predialysis systolic BP</strong>, with <strong>lower left ventricular mass</strong> and <strong>lower mortality</strong>. This is a randomized comparison with hard outcomes — which is why option D stands apart from the other three.</p>
+        <p style="margin-top:8px; font-size:0.85rem;">Note the clinical logic: more frequent dialysis controls volume and sodium more effectively than any drug adjustment, which is why the BP effect is substantial.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Practical Approach to Hypertension in This Patient</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>First, probe dry weight.</strong> Her IDWG of 2–3 kg on a 62 kg dry weight is modest, but DRIP shows probing helps even without edema.</li>
+          <li><strong>Assess volume objectively.</strong> Consider bioimpedance or inferior vena cava ultrasound rather than relying on exam alone.</li>
+          <li><strong>Review the dialysate sodium.</strong> A prescription of 140 mEq/L with modest IDWG suggests sodium balance is not the dominant driver here.</li>
+          <li><strong>Then adjust medications.</strong> She is already on four agents. Adding more without addressing volume or dialysis frequency has limited yield.</li>
+          <li><strong>Consider dialysis frequency or duration.</strong> The FHN result is the strongest evidence for a BP-lowering intervention in this population.</li>
+        </ul>
+        <p style="margin-top:8px; font-size:0.85rem;">Note: this card is standard clinical context; the source explanation addresses only the four options.</p>
+      </div>` }
+  ],
+
+  alert: {
+    icon: '💡',
+    title: 'Key Teaching Point',
+    html: '<strong>DRIP:</strong> challenging dry weight (0.1/kg per treatment) lowered ambulatory BP by <strong>7 mm Hg at 8 weeks</strong> even <strong>without volume overload signs</strong>. <strong>Meta-analyses</strong> associate antihypertensive treatment with <strong>better survival</strong>. <strong>Davenport</strong> showed only a <strong>unit-level association</strong> with IDH — not causation, and no 50% figure. <strong>FHN:</strong> 6x/week dialysis lowered predialysis SBP ~<strong>10 mm Hg</strong> and reduced <strong>LV mass and mortality</strong>.'
+  },
+
+  quizTitle: '✅ Quick Check (6 Questions)',
+
+  quiz: [
+    {
+      prompt: '1. Which statement about treating this patient\'s BP is TRUE?',
+      opts: [
+        { text: 'Daily (frequent) hemodialysis lowers systolic BP and reduces LV mass and death', correct: true,  explain: 'The FHN trial randomized patients to 6x vs 3x per week and found a 10 mm Hg lower predialysis SBP with lower LV mass and mortality.' },
+        { text: 'Challenging dry weight only works if there are signs of volume overload',        correct: false, explain: 'DRIP showed a 7 mm Hg lower ambulatory BP at 8 weeks in patients WITHOUT volume overload signs.' },
+        { text: 'Observational data suggest antihypertensive treatment decreases survival',       correct: false, explain: 'Two recent meta-analyses associate antihypertensive treatment with better survival.' }
+      ]
+    },
+    {
+      prompt: '2. What did the DRIP trial demonstrate?',
+      opts: [
+        { text: 'Dry weight challenge lowered ambulatory BP by 7 mm Hg at 8 weeks, even without volume overload signs', correct: true,  explain: 'DRIP challenged dry weight by 0.1/kg per treatment and found a 7 mm Hg lower ambulatory BP vs usual care.' },
+        { text: 'Dry weight challenge only worked in patients with edema',                                              correct: false, explain: 'The enrolled patients did not have volume overload signs — the opposite of this claim.' },
+        { text: 'Dry weight challenge had no effect on BP',                                                             correct: false, explain: 'It produced a measurable 7 mm Hg reduction.' }
+      ]
+    },
+    {
+      prompt: '3. What do recent meta-analyses show about antihypertensive treatment in dialysis patients?',
+      opts: [
+        { text: 'An association with better survival',    correct: true,  explain: 'Two recent meta-analyses associate antihypertensive treatment with better survival.' },
+        { text: 'An association with worse survival',     correct: false, explain: 'That is the older "reverse epidemiology" framing, superseded by pooled analyses.' },
+        { text: 'No relationship with survival at all',   correct: false, explain: 'An association with better survival has been reported.' }
+      ]
+    },
+    {
+      prompt: '4. What did the Frequent Hemodialysis Network trial show?',
+      opts: [
+        { text: '6x/week dialysis produced a 10 mm Hg lower predialysis SBP, lower LV mass, and lower mortality', correct: true,  explain: 'These were the randomized findings comparing six vs three sessions per week.' },
+        { text: '6x/week dialysis raised BP but improved quality of life',                                        correct: false, explain: 'BP fell, not rose.' },
+        { text: '3x/week dialysis produced better cardiovascular outcomes',                                      correct: false, explain: 'The frequent arm had the better outcomes.' }
+      ]
+    },
+    {
+      prompt: '5. What did Davenport et al. actually demonstrate?',
+      opts: [
+        { text: 'A unit-level association: more patients at KDOQI BP target → more IDH within that unit', correct: true,  explain: 'This is an ecological association and does not establish that targeting lower BP causes IDH.' },
+        { text: 'A proven causal link between BP targets and IDH in individual patients',                  correct: false, explain: 'The study was not designed to test that, and unit-level data cannot establish individual causation.' },
+        { text: 'That a 50% increased IDH risk accompanies a <130/80 target',                              correct: false, explain: 'The 50% figure is not established by this study or any cited source.' }
+      ]
+    },
+    {
+      prompt: '6. Why does option C fail even though it cites a real study?',
+      opts: [
+        { text: 'It converts a unit-level association into a causal individual-level claim, and adds a fabricated 50% figure', correct: true,  explain: 'Davenport showed an ecological association only; the precise percentage is invented.' },
+        { text: 'Davenport et al. never studied intradialytic hypotension',                                                    correct: false, explain: 'They did study IDH — but only at the unit level.' },
+        { text: 'The KDOQI target is actually <120/70 mm Hg',                                                                  correct: false, explain: 'The target referenced is <130/80 mm Hg; the error is the causal claim and the number.' }
+      ]
+    }
+  ],
+
+  footer: '<strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice'
+};
+
+/* ============================================================================
+   RENDERERS — no need to edit below this line
+   ============================================================================ */
+const C = CONFIG;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+document.getElementById('hdr').innerHTML =
+  `<div><h1>${C.header.title}</h1><p>${C.header.subtitle}</p></div>
+   <div class="badge">${C.header.badge}</div>`;
+
+document.getElementById('caseStrip').innerHTML =
+  `<div><h2>${C.vignette.title}</h2><p>${C.vignette.text}</p></div>
+   <div class="labs">${C.chips.map(c =>
+     `<span class="lab-chip${c.abn ? ' abn' : ''}">${c.text}</span>`).join('')}</div>`;
+
+document.getElementById('infoTitle').textContent = C.panel.title;
+document.getElementById('infoBody').innerHTML = C.panel.rows.map(r =>
+  `<div class="row"><span class="k">${r.k}</span><span class="v">${r.v}</span></div>`).join('');
+
+(function renderTabs() {
+  const bar = document.getElementById('tabBar');
+  const panels = document.getElementById('tabPanels');
+
+  C.tabs.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'inner-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = t.label;
+    btn.id = 'tab-' + i;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(i === 0));
+    btn.setAttribute('aria-controls', 'panel-' + i);
+    btn.addEventListener('click', () => selectTab(i));
+    bar.appendChild(btn);
+
+    const panel = document.createElement('div');
+    panel.className = 'inner-content' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + i;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'tab-' + i);
+    panel.innerHTML = t.html;
+    panels.appendChild(panel);
+  });
+
+  function selectTab(idx) {
+    bar.querySelectorAll('.inner-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+      b.setAttribute('aria-selected', String(i === idx));
+    });
+    panels.querySelectorAll('.inner-content').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+    });
+  }
+  window.selectTab = selectTab;
+})();
+
+document.getElementById('alertMount').innerHTML =
+  `<div class="alert">
+     <div class="icon">${C.alert.icon}</div>
+     <div class="txt"><h3>${C.alert.title}</h3><p>${C.alert.html}</p></div>
+   </div>`;
+
+document.getElementById('quizTitle').innerHTML = C.quizTitle;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  C.quiz.forEach(q => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const prompt = document.createElement('p');
+    prompt.textContent = q.prompt;
+    qDiv.appendChild(prompt);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', () => answer(qDiv, q, idx));
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explain = document.createElement('div');
+    explain.className = 'explain';
+    qDiv.appendChild(explain);
+
+    container.appendChild(qDiv);
+  });
+}
+
+function answer(qEl, q, chosenIdx) {
+  if (qEl.dataset.answered) return;
+  qEl.dataset.answered = '1';
+
+  const btns = [...qEl.querySelectorAll('.opt')];
+  btns.forEach(b => b.classList.add('locked'));
+
+  const chosen = q.opts[chosenIdx];
+  const correctIdx = q.opts.findIndex(o => o.correct);
+
+  btns[chosenIdx].classList.add(chosen.correct ? 'correct' : 'wrong');
+  if (!chosen.correct) btns[correctIdx].classList.add('correct');
+
+  const ex = qEl.querySelector('.explain');
+  if (chosen.correct) {
+    ex.className = 'explain show correct-explain';
+    ex.innerHTML = `<strong class="correct">✔ Correct.</strong> ${chosen.explain}`;
+  } else {
+    ex.className = 'explain show wrong-explain';
+    ex.innerHTML =
+      `<strong class="wrong">✘ Incorrect.</strong> ${chosen.explain}<br>` +
+      `<strong class="correct">Correct answer:</strong> ${q.opts[correctIdx].text} — ${q.opts[correctIdx].explain}`;
+  }
+}
+
+document.getElementById('resetQuiz').addEventListener('click', renderQuiz);
+renderQuiz();
+
+document.getElementById('footer').innerHTML = C.footer;
+
+/* ---------- diagram (auto-layout SVG) ---------- */
+const TONES = {
+  good: { fill: '#dcfce7', stroke: '#16a34a', ink: '#166534' },
+  bad:  { fill: '#fef2f2', stroke: '#dc2626', ink: '#991b1b' },
+  info: { fill: '#e0f2fe', stroke: '#0284c7', ink: '#075985' }
+};
+const BODY_INK = '#475569';
+
+function svg(tag, attrs = {}, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+function renderDiagram(D) {
+  const root = document.getElementById('diagramSvg');
+  root.innerHTML = '';
+  if (!D || !D.columns || !D.columns.length) return;
+
+  const W = 1200, MARGIN = 100, GAP = 50, COL_Y = 150;
+  const n = D.columns.length;
+  const colW = (W - MARGIN * 2 - GAP * (n - 1)) / n;
+
+  const layouts = D.columns.map(col => {
+    const items = [];
+    let y = 70;
+
+    (col.boxes || []).forEach(b => {
+      const lines = b.lines || [];
+      const hgt = 40 + (lines.length - 1) * 22;
+      items.push({ kind: 'box', y, hgt, lines });
+      y += hgt + 15;
+    });
+
+    if (col.notes && col.notes.length) {
+      y += 10;
+      col.notes.forEach(t => { items.push({ kind: 'text', y, text: t }); y += 25; });
+    }
+
+    if (col.highlight) {
+      y += 18;
+      items.push({ kind: 'highlight', y, text: col.highlight });
+      y += 8;
+    }
+    return { items, bottom: y };
+  });
+
+  const colH = Math.max(400, ...layouts.map(l => l.bottom + 15));
+
+  root.appendChild(svg('text', { x: W / 2, y: 50, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 24, 'font-weight': 800, fill: '#0f172a' }, D.title));
+  root.appendChild(svg('text', { x: W / 2, y: 80, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 16, fill: '#64748b' }, D.subtitle));
+
+  D.columns.forEach((col, i) => {
+    const x = MARGIN + i * (colW + GAP);
+    const tone = TONES[col.tone] || TONES.info;
+    const g = svg('g', { transform: `translate(${x},${COL_Y})` });
+
+    g.appendChild(svg('rect', { x: 0, y: 0, width: colW, height: colH, rx: 16,
+      fill: tone.fill, stroke: tone.stroke, 'stroke-width': 3 }));
+    g.appendChild(svg('text', { x: colW / 2, y: 40, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: tone.ink }, col.title));
+
+    layouts[i].items.forEach(it => {
+      if (it.kind === 'box') {
+        g.appendChild(svg('rect', { x: 20, y: it.y, width: colW - 40, height: it.hgt,
+          rx: 6, fill: '#fff', stroke: tone.stroke, 'stroke-width': 2 }));
+        it.lines.forEach((ln, j) => {
+          const bold = j === 0;
+          g.appendChild(svg('text', {
+            x: colW / 2, y: it.y + 26 + j * 22, 'text-anchor': 'middle',
+            'font-family': 'Arial', 'font-size': bold ? 14 : 12,
+            'font-weight': bold ? 700 : 400,
+            fill: bold ? tone.ink : BODY_INK
+          }, ln));
+        });
+      } else if (it.kind === 'text') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, fill: BODY_INK }, it.text));
+      } else if (it.kind === 'highlight') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, 'font-weight': 800,
+          fill: col.highlightColor || '#16a34a' }, it.text));
+      }
+    });
+
+    root.appendChild(g);
+  });
+
+  let H = COL_Y + colH + 20;
+  if (D.banner) {
+    const bH = 80;
+    const bW = Math.min(800, W - 200);
+    const bY = COL_Y + colH + 50;
+    root.appendChild(svg('rect', { x: (W - bW) / 2, y: bY, width: bW, height: bH,
+      rx: 12, fill: '#ccfbf1', stroke: '#0d9488', 'stroke-width': 2 }));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 35, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: '#115e59' }, D.banner.title));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 60, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 16, fill: BODY_INK }, D.banner.sub));
+    H = bY + bH + 40;
+  }
+
+  root.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+renderDiagram(C.diagram);
+
+/* ============================================================================
+   DRAGGABLE PANEL — pointer events, no drift
+   ============================================================================ */
+(function initDrag() {
+  const panel  = document.getElementById('infoPanel');
+  const handle = document.getElementById('dragHandle');
+  const toggle = document.getElementById('toggleBtn');
+  const stage  = document.getElementById('diagramStage');
+
+  let dragging = false, moved = false;
+  let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+  function setToggleLabel() {
+    const collapsed = panel.classList.contains('collapsed');
+    toggle.textContent = collapsed ? '▼ Show' : '▲ Hide';
+    handle.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function togglePanel() {
+    panel.classList.toggle('collapsed');
+    setToggleLabel();
+  }
+
+  toggle.addEventListener('click', e => { e.stopPropagation(); togglePanel(); });
+
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('.toggle-btn')) return;
+
+    const sr = stage.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    startLeft = pr.left - (sr.left + stage.clientLeft);
+    startTop  = pr.top  - (sr.top  + stage.clientTop);
+
+    panel.style.right = 'auto';
+    panel.style.left  = startLeft + 'px';
+    panel.style.top   = startTop + 'px';
+
+    startX = e.clientX; startY = e.clientY;
+    dragging = true; moved = false;
+
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+    handle.focus({ preventScroll: true });
+  });
+
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!moved && Math.hypot(dx, dy) > 3) moved = true;
+    if (!moved) return;
+
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+
+    panel.style.left = Math.min(maxL, Math.max(0, startLeft + dx)) + 'px';
+    panel.style.top  = Math.min(maxT, Math.max(0, startTop  + dy)) + 'px';
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    if (!moved) togglePanel();
+  }
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', () => {
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  });
+
+  handle.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePanel();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (panel.style.left === '') return;
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+    panel.style.left = Math.min(parseFloat(panel.style.left), maxL) + 'px';
+    panel.style.top  = Math.min(parseFloat(panel.style.top),  maxT) + 'px';
+  });
+
+  setToggleLabel();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenofovir Fanconi Syndrome — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#8b5cf6; /* Violet theme for Nephrology/Pharmacology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ede9fe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#6d28d9); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(139,92,246,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#ddd6fe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Tenofovir-induced Fanconi Syndrome</h1>
+      <p>Proximal Tubular Mitochondrial Toxicity</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>43-year-old man with HIV on TDF, FTC, and dolutegravir. Presents with weakness, bone pain, and osteomalacia (pseudofractures). Labs show normal-AG acidosis, hypophosphatemia, hypouricemia, normoglycemic glycosuria, and low-molecular-weight proteinuria.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Cr 1.6 (baseline 0.9)</span>
+      <span class="lab-chip abn">PO4 1.3</span>
+      <span class="lab-chip abn">Uric Acid 2.0</span>
+      <span class="lab-chip abn">Urine Glucose 3+</span>
+      <span class="lab-chip abn">Bicarb 16</span>
+      <span class="lab-chip">Pseudofractures</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Tenofovir Toxicity: Proximal Tubule Damage
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Mitochondrial toxicity leads to global failure of proximal reabsorption
+      </text>
+
+      <!-- Left: Mechanism -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#ede9fe" stroke="#8b5cf6" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#5b21b6">Mechanism</text>
+        
+        <!-- TDF -->
+        <rect x="70" y="70" width="160" height="34" rx="8" fill="#fff" stroke="#8b5cf6" stroke-width="2"/>
+        <text x="150" y="92" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#5b21b6">Tenofovir (TDF)</text>
+        
+        <line x1="150" y1="104" x2="150" y2="126" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- Mito Toxicity -->
+        <rect x="60" y="128" width="180" height="34" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="150" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Inhibits mtDNA Polymerase</text>
+        
+        <line x1="150" y1="162" x2="150" y2="184" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- ATP Depletion -->
+        <rect x="60" y="186" width="180" height="34" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="208" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">ATP Depletion</text>
+
+        <text x="150" y="260" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Without ATP, the Na+/K+</text>
+        <text x="150" y="285" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">ATPase and co-transporters</text>
+        <text x="150" y="310" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">fail to function.</text>
+      </g>
+
+      <!-- Middle: Fanconi Syndrome -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Fanconi Syndrome</text>
+        
+        <rect x="40" y="70" width="220" height="40" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Glycosuria (glucose in urine)</text>
+
+        <rect x="40" y="125" width="220" height="40" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="150" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Phosphaturia (PO4 loss)</text>
+
+        <rect x="40" y="180" width="220" height="40" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="205" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Bicarbonate loss (Type 2 RTA)</text>
+
+        <rect x="40" y="235" width="220" height="40" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="260" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Uricosuria (low uric acid)</text>
+
+        <rect x="40" y="290" width="220" height="40" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="315" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Low-molecular-weight proteinuria</text>
+      </g>
+
+      <!-- Right: Consequences -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e293b">Clinical Effects</text>
+        
+        <rect x="40" y="70" width="220" height="60" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Hypophosphatemia</text>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#dc2626">Osteomalacia / Pseudofractures</text>
+
+        <rect x="40" y="145" width="220" height="60" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="170" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Hypokalemia</text>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="12" fill="#dc2626">Muscle weakness</text>
+
+        <rect x="40" y="220" width="220" height="60" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="245" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Metabolic Acidosis</text>
+        <text x="150" y="265" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Type 2 RTA</text>
+
+        <rect x="40" y="295" width="220" height="60" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">Treatment</text>
+        <text x="150" y="340" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Stop TDF; switch to TAF</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#5b21b6">Correct Answer: Drug-induced proximal tubular mitochondrial toxicity</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">TDF causes global proximal tubular dysfunction (Fanconi syndrome).</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">Fanconi Syndrome</span></div>
+        <div class="row"><span class="k">Cause</span><span class="v" id="iVal2">Tenofovir (TDF)</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v" id="iVal3">Mitochondrial Toxicity</span></div>
+        <div class="row"><span class="k">Treatment</span><span class="v" id="iVal4">Stop TDF / Switch to TAF</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which mechanism best explains this patient's kidney disorder?</p>
+      <ul>
+        <li><strong>Patient:</strong> 43M with HIV on TDF. Progressive weakness, bone pain, osteomalacia. Labs show normoglycemic glycosuria, hypophosphatemia (FE PO4 38%), hypouricemia, normal-AG metabolic acidosis, and low-molecular-weight proteinuria.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Selective impairment of distal collecting-duct H+ secretion</li>
+            <li>B. Drug-induced proximal tubular mitochondrial toxicity</li>
+            <li>C. FGF23-mediated inhibition of renal phosphate transport</li>
+            <li>D. Autoimmune destruction of the thick ascending limb</li>
+            <li>E. Increased aldosterone secretion</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option B.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: SIMPLE ENGLISH -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the Proximal Tubule Fails</p>
+      <ul>
+        <li><strong>The Drug:</strong> Tenofovir (TDF) is an excellent HIV medication, but it can be toxic to the proximal tubule cells in the kidney.</li>
+        <li><strong>The Mechanism:</strong> TDF inhibits an enzyme in the mitochondria (the cell's energy factories). This leads to a lack of ATP (energy). Without energy, the sodium-potassium pumps on the surface of the proximal tubule cells fail. These pumps are necessary to create the gradient that allows the cell to reabsorb glucose, amino acids, phosphate, uric acid, and bicarbonate.</li>
+        <li><strong>The Result (Fanconi Syndrome):</strong> Everything that should be reabsorbed leaks into the urine. This includes glucose (glycosuria), phosphate (phosphaturia), bicarbonate (Type 2 RTA), potassium, and uric acid.</li>
+        <li><strong>Clinical Consequences:</strong> Loss of phosphate causes bone weakening (osteomalacia) and pseudofractures. Loss of potassium causes muscle weakness. Loss of bicarbonate causes metabolic acidosis.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>B. Drug-induced proximal tubular mitochondrial toxicity causing generalized impairment of solute reabsorption</h5>
+        <p><strong>Correct.</strong> This perfectly describes TDF-induced Fanconi syndrome. It explains the glycosuria, phosphaturia, hypouricemia, and Type 2 RTA.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Selective impairment of distal collecting-duct hydrogen ion secretion</h5>
+        <p>This describes Distal (Type 1) RTA. It would present with an inappropriately alkaline urine (pH > 5.5) and lacks the widespread solute wasting (glycosuria, phosphaturia, etc.) seen here.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. FGF23-mediated inhibition of renal phosphate transport</h5>
+        <p>FGF23 causes phosphate wasting but does not cause glycosuria, hypouricemia, or Type 2 RTA.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Autoimmune destruction of the thick ascending limb</h5>
+        <p>This describes Bartter syndrome, which causes hypokalemic metabolic alkalosis, not metabolic acidosis with Fanconi syndrome.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Increased aldosterone secretion</h5>
+        <p>Hyperaldosteronism causes hypokalemic metabolic alkalosis, not metabolic acidosis.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Tenofovir = Mitochondrial Toxicity = Fanconi Syndrome."</strong></li>
+        <li><strong>"Fanconi = Proximal tubule loses everything (glucose, PO4, uric acid, HCO3)."</strong></li>
+        <li><strong>"Normal glucose + Glycosuria = Proximal tubule problem."</strong></li>
+        <li><strong>"TDF causes bone pain (osteomalacia) and weakness."</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>Fanconi Syndrome:</strong> Global proximal tubular dysfunction. Features include normoglycemic glycosuria, aminoaciduria, phosphaturia, uricosuria, and proximal (Type 2) RTA.</li>
+        <li><strong>Drug Causes of Fanconi:</strong> Tenofovir disoproxil fumarate (TDF), ifosfamide, cisplatin, aminoglycosides, and valproic acid.</li>
+        <li><strong>Type 2 RTA:</strong> Bicarbonate wasting in the proximal tubule. The urine pH can be acidic (< 5.5) once the serum bicarbonate drops below the reabsorptive threshold.</li>
+        <li><strong>TDF vs. TAF:</strong> Tenofovir alafenamide (TAF) is a newer formulation that is more stable in plasma and achieves higher intracellular levels, allowing for lower doses and significantly less kidney and bone toxicity. Patients with TDF-induced Fanconi syndrome should be switched to TAF or an alternative agent.</li>
+      </ul>
+    </div>
+
+    <!-- TAB 6: DEEP DIVE -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Pathophysiology &amp; Management</p>
+      
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 Pathophysiology of TDF Nephrotoxicity</h5>
+        <p>Tenofovir disoproxil fumarate (TDF) is an acyclic nucleotide analog. In the proximal tubule, it is taken up by the organic anion transporters (OAT1 and OAT3) on the basolateral membrane and concentrated intracellularly. TDF is a potent inhibitor of mitochondrial DNA polymerase gamma, the enzyme responsible for replicating mitochondrial DNA. This leads to mitochondrial depletion and dysfunction, causing a decrease in ATP production. Without adequate ATP, the Na+/K+ ATPase on the basolateral membrane cannot maintain the sodium gradient necessary for the reabsorption of glucose, amino acids, phosphate, uric acid, and bicarbonate via apical transporters. This results in global proximal tubular dysfunction (Fanconi syndrome).</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Clinical Manifestations</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Renal:</strong> Non-anion gap metabolic acidosis (Type 2 RTA), hypophosphatemia (due to phosphaturia), hypokalemia (due to increased distal delivery of bicarbonate), hypouricemia (due to uricosuria), normoglycemic glycosuria, and low-molecular-weight proteinuria (due to impaired reabsorption of filtered proteins).</li>
+          <li><strong>Bone:</strong> Loss of phosphate leads to impaired bone mineralization, causing osteomalacia, bone pain, and pseudofractures (Looser zones) in adults.</li>
+          <li><strong>Muscle:</strong> Hypokalemia and hypophosphatemia contribute to muscle weakness.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Management</h5>
+        <p>The most important step is to discontinue the offending agent (TDF) and switch to a less nephrotoxic antiretroviral, such as tenofovir alafenamide (TAF) or an alternative regimen. TAF is a prodrug that is more stable in plasma, allowing for lower systemic exposure and less accumulation in proximal tubule cells. Electrolyte abnormalities (especially phosphate and potassium) should be corrected. Renal function and bone density typically improve after discontinuation of TDF, but complete recovery may take months.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Tenofovir (TDF)</strong> causes <strong>proximal tubular mitochondrial toxicity</strong>, leading to <strong>Fanconi syndrome</strong> (glycosuria, phosphaturia, hypouricemia, Type 2 RTA). This can cause osteomalacia and muscle weakness. Discontinue TDF and switch to TAF.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which of the following is the mechanism of tenofovir-induced Fanconi syndrome?',
+    opts: [
+      { text: 'Inhibition of mitochondrial DNA polymerase gamma', correct: true, explain: 'Tenofovir inhibits mitochondrial DNA polymerase, leading to ATP depletion and failure of proximal tubular transport.' },
+      { text: 'Direct toxicity to the distal tubule', correct: false, explain: 'The toxicity is primarily in the proximal tubule.' },
+      { text: 'Immune complex deposition in the glomerulus', correct: false, explain: 'Not the mechanism.' }
+    ]
+  },
+  {
+    prompt: '2. Which finding is characteristic of Fanconi syndrome?',
+    opts: [
+      { text: 'Normoglycemic glycosuria', correct: true, explain: 'Glucose is present in the urine despite normal blood glucose because the proximal tubule cannot reabsorb it.' },
+      { text: 'Hyperuricemia', correct: false, explain: 'Fanconi syndrome causes uricosuria and hypouricemia.' },
+      { text: 'Alkaline urine pH', correct: false, explain: 'Type 2 RTA can have acidic urine once the bicarbonate threshold is surpassed.' }
+    ]
+  },
+  {
+    prompt: '3. A patient with HIV on TDF develops bone pain. What is the likely cause?',
+    opts: [
+      { text: 'Hypophosphatemia leading to osteomalacia', correct: true, explain: 'Proximal phosphate wasting causes hypophosphatemia, leading to osteomalacia and pseudofractures.' },
+      { text: 'Hypercalcemia', correct: false, explain: 'Not the mechanism.' },
+      { text: 'Vitamin D toxicity', correct: false, explain: 'Not related to TDF.' }
+    ]
+  },
+  {
+    prompt: '4. Which type of renal tubular acidosis is associated with Fanconi syndrome?',
+    opts: [
+      { text: 'Type 2 (Proximal) RTA', correct: true, explain: 'Fanconi syndrome involves proximal tubular dysfunction, including bicarbonate wasting (Type 2 RTA).' },
+      { text: 'Type 1 (Distal) RTA', correct: false, explain: 'Type 1 RTA is a distal tubular defect.' },
+      { text: 'Type 4 RTA', correct: false, explain: 'Type 4 is associated with hypoaldosteronism and hyperkalemia.' }
+    ]
+  },
+  {
+    prompt: '5. What is the most appropriate management for TDF-induced Fanconi syndrome?',
+    opts: [
+      { text: 'Discontinue TDF and switch to an alternative agent like TAF', correct: true, explain: 'Stopping the offending drug is the primary treatment. TAF has less renal toxicity.' },
+      { text: 'Continue TDF but add phosphate supplements', correct: false, explain: 'The drug should be stopped.' },
+      { text: 'Start high-dose furosemide', correct: false, explain: 'Not indicated.' }
+    ]
+  },
+  {
+    prompt: '6. Which of the following is NOT a feature of Fanconi syndrome?',
+    opts: [
+      { text: 'Hyperkalemia', correct: true, explain: 'Fanconi syndrome causes hypokalemia due to increased distal delivery of bicarbonate and secondary hyperaldosteronism.' },
+      { text: 'Hypophosphatemia', correct: false, explain: 'Phosphaturia leads to hypophosphatemia.' },
+      { text: 'Metabolic acidosis', correct: false, explain: 'Type 2 RTA causes metabolic acidosis.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

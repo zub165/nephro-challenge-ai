@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geller's Syndrome — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#db2777; /* Pink theme for Geller's / Pregnancy-related */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fce7f3; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#9d174d); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(219,39,119,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fbcfe8;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Geller's Syndrome</h1>
+      <p>Mineralocorticoid Receptor Mutation (MR 810)</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>22-year-old woman with resistant HTN and hypokalemia despite amlodipine, labetalol, losartan, and spironolactone. History of 3 severe pregnancy-associated hypertensive episodes in the 3rd trimester. Sister had similar pregnancies. Labs: PRA 1.1, Aldosterone &lt;3.1 (suppressed).</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">K 3.1</span>
+      <span class="lab-chip abn">PRA 1.1 (Low)</span>
+      <span class="lab-chip abn">Aldo &lt;3.1 (Low)</span>
+      <span class="lab-chip">Pregnancy Exacerbated</span>
+      <span class="lab-chip">Spironolactone Worsens</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Geller's Syndrome (MR Mutation)
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Progesterone and Spironolactone act as MR Agonists
+      </text>
+
+      <!-- Left: Normal Physiology -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f1f5f9" stroke="#64748b" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0f172a">Normal MR</text>
+        
+        <!-- Aldosterone -->
+        <rect x="80" y="80" width="140" height="34" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="150" y="102" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#1e3a8a">Aldosterone</text>
+        
+        <line x1="150" y1="114" x2="150" y2="136" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- MR Activation -->
+        <rect x="60" y="138" width="180" height="34" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="160" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">MR Activation</text>
+        
+        <line x1="150" y1="172" x2="150" y2="194" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- Effect -->
+        <rect x="60" y="196" width="180" height="34" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="218" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Na+ Retention, K+ Loss</text>
+
+        <!-- Progesterone Antagonizes -->
+        <rect x="80" y="270" width="140" height="34" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="292" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Progesterone</text>
+        
+        <line x1="150" y1="304" x2="150" y2="326" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Antagonizes MR</text>
+      </g>
+
+      <!-- Middle: Geller's Syndrome -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fce7f3" stroke="#db2777" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#9d174d">Geller's (MR 810)</text>
+        
+        <!-- Progesterone -->
+        <rect x="80" y="80" width="140" height="34" rx="8" fill="#fbcfe8" stroke="#db2777" stroke-width="2"/>
+        <text x="150" y="102" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#9d174d">Progesterone</text>
+        
+        <line x1="150" y1="114" x2="150" y2="136" stroke="#db2777" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- Mutated MR Activation -->
+        <rect x="60" y="138" width="180" height="34" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="160" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">ACTIVATES Mutated MR</text>
+        
+        <line x1="150" y1="172" x2="150" y2="194" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- Effect -->
+        <rect x="60" y="196" width="180" height="34" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="218" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Severe HTN, Hypokalemia</text>
+
+        <!-- Spironolactone -->
+        <rect x="80" y="270" width="140" height="34" rx="8" fill="#fbcfe8" stroke="#db2777" stroke-width="2"/>
+        <text x="150" y="292" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#9d174d">Spironolactone</text>
+        
+        <line x1="150" y1="304" x2="150" y2="326" stroke="#db2777" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Also Acts as Agonist!</text>
+      </g>
+
+      <!-- Right: Management -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#eef2ff" stroke="#4f46e5" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#312e81">Management</text>
+        
+        <!-- Stop Spironolactone -->
+        <rect x="30" y="70" width="240" height="60" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#991b1b">STOP Spironolactone</text>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">It acts as an agonist</text>
+
+        <line x1="150" y1="130" x2="150" y2="160" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <!-- Amiloride -->
+        <rect x="30" y="160" width="240" height="50" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+        <text x="150" y="180" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#312e81">Consider Amiloride</text>
+        <text x="150" y="200" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">ENaC blocker (bypasses MR)</text>
+
+        <line x1="150" y1="210" x2="150" y2="240" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <!-- Delivery -->
+        <rect x="30" y="240" width="240" height="50" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="260" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#166534">Pregnancy: Urgent Delivery</text>
+        <text x="150" y="280" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Definitive treatment for trimester</text>
+
+        <text x="150" y="340" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Avoid Progesterone/Spiro</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#9d174d">Correct Answer: Geller's Syndrome — Discontinue Spironolactone</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Progesterone and spironolactone activate the mutated mineralocorticoid receptor.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">Geller's Syndrome</span></div>
+        <div class="row"><span class="k">Mutation</span><span class="v" id="iVal2">MR 810</span></div>
+        <div class="row"><span class="k">Labs</span><span class="v" id="iVal3">Low Renin, Low Aldo</span></div>
+        <div class="row"><span class="k">Management</span><span class="v" id="iVal4">Stop Spironolactone</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Features</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">What is the MOST appropriate diagnosis and management for her current resistant hypertension and hypokalemia?</p>
+      <ul>
+        <li><strong>Patient:</strong> 22F with resistant HTN and hypokalemia. History of severe pregnancy-associated HTN in the 3rd trimester. Sister has similar history.</li>
+        <li><strong>Labs:</strong> Low PRA (1.1), low aldosterone (&lt;3.1). Currently on spironolactone.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Primary aldosteronism requiring increased spironolactone</li>
+            <li>B. Renal artery stenosis due to FMD requiring angioplasty</li>
+            <li>C. GRA requiring addition of dexamethasone</li>
+            <li>D. Mineralocorticoid receptor mutation (Geller's syndrome) requiring discontinuation of spironolactone</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option D — Geller's syndrome requiring discontinuation of spironolactone.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: DIFFERENTIAL -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>D. Geller's syndrome requiring discontinuation of spironolactone</h5>
+        <p><strong>Correct.</strong> The MR 810 mutation causes progesterone and spironolactone to act as agonists, worsening hypertension and hypokalemia. Low renin and low aldosterone confirm this. Discontinuing spironolactone is essential.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Primary aldosteronism requiring increased spironolactone</h5>
+        <p>In primary aldosteronism, aldosterone is high. This patient's aldosterone is suppressed (&lt;3.1). Increasing spironolactone would worsen her condition in Geller's syndrome.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Renal artery stenosis due to FMD requiring angioplasty</h5>
+        <p>FMD typically causes high renin and high aldosterone. This patient has low renin and low aldosterone, and her symptoms are specifically triggered by pregnancy.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. GRA requiring addition of dexamethasone</h5>
+        <p>GRA presents with high aldosterone and elevated 18-OH cortisol. This patient has low aldosterone, ruling out GRA.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 3: FEATURES -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Key features of Geller's Syndrome (MR 810 Mutation)</p>
+      <ul>
+        <li><strong>Genetics:</strong> Autosomal dominant gain-of-function mutation in the mineralocorticoid receptor (MR 810).</li>
+        <li><strong>Pathophysiology:</strong> Normally, progesterone antagonizes the MR. In Geller's syndrome, progesterone (which rises dramatically in pregnancy) acts as a potent <strong>agonist</strong>. Spironolactone also acts as an agonist.</li>
+        <li><strong>Clinical:</strong> Severe hypertension, hypokalemia, and metabolic alkalosis, particularly during the second and third trimesters of pregnancy when progesterone levels are highest. Exacerbated by spironolactone.</li>
+        <li><strong>Biochemistry:</strong> Low plasma renin activity (PRA) and suppressed aldosterone levels (because the MR is activated without aldosterone).</li>
+        <li><strong>Management:</strong> Discontinue spironolactone. Use ENaC blockers like amiloride to control BP and potassium. Urgent delivery may be necessary in severe pregnancy cases.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Geller's = Progesterone + Spironolactone = Agonists."</strong></li>
+        <li><strong>"Low Renin + Low Aldo + Pregnancy = Geller's."</strong></li>
+        <li><strong>"Stop the spironolactone, it's making it worse!"</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>The "Low Renin, Low Aldosterone" Differential:</strong> This is the key to diagnosing Geller's syndrome. The board expects you to know the causes of apparent mineralocorticoid excess (AME):
+          <ul>
+            <li><strong>Geller's Syndrome (MR Mutation):</strong> Exacerbated by pregnancy (progesterone) and spironolactone. Treatment: Stop spiro, use amiloride.</li>
+            <li><strong>Liddle Syndrome:</strong> ENaC gain-of-function. Treatment: Amiloride or triamterene.</li>
+            <li><strong>11&beta;-HSD2 Deficiency (AME):</strong> Cortisol activates MR. Can be genetic or acquired (licorice). Treatment: Spironolactone or dexamethasone.</li>
+          </ul>
+        </li>
+        <li><strong>The Spironolactone Trap:</strong> In most causes of hypertension, spironolactone is an antagonist. However, in Geller's syndrome, the mutated receptor treats spironolactone as an <strong>agonist</strong>, making the hypertension and hypokalemia worse. This is a classic board question twist.</li>
+        <li><strong>Pregnancy Trigger:</strong> The vignette will often describe a young woman whose severe hypertension and hypokalemia are strictly tied to pregnancy (especially late third trimester). This is the hallmark of Geller's syndrome due to high progesterone levels.</li>
+        <li><strong>Distinguishing from GRA:</strong> GRA (glucocorticoid remediable aldosteronism) also causes early-onset hypertension and has a family history, but aldosterone is <em>high</em> in GRA, not suppressed. GRA is treated with dexamethasone.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Geller's Syndrome</strong> (MR 810 mutation) causes severe hypertension and hypokalemia during pregnancy due to progesterone activating the mutated mineralocorticoid receptor. <strong>Spironolactone acts as an agonist</strong> in this condition and must be discontinued. Aldosterone and renin will both be suppressed.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the underlying genetic defect in Geller\'s syndrome?',
+    opts: [
+      { text: 'A gain-of-function mutation in the mineralocorticoid receptor', correct: true, explain: 'The MR 810 mutation makes the receptor responsive to progesterone and spironolactone as agonists.' },
+      { text: 'A gain-of-function mutation in the ENaC channel', correct: false, explain: 'This is Liddle syndrome.' },
+      { text: 'A chimeric gene causing ACTH-driven aldosterone', correct: false, explain: 'This is GRA.' }
+    ]
+  },
+  {
+    prompt: '2. Why does pregnancy exacerbate Geller\'s syndrome?',
+    opts: [
+      { text: 'Progesterone levels rise and act as MR agonists', correct: true, explain: 'In Geller\'s syndrome, the mutated MR is activated by high levels of progesterone seen in pregnancy.' },
+      { text: 'Aldosterone levels increase', correct: false, explain: 'Aldosterone is suppressed in Geller\'s syndrome.' },
+      { text: 'Renin increases due to volume depletion', correct: false, explain: 'Renin is suppressed due to volume expansion.' }
+    ]
+  },
+  {
+    prompt: '3. What happens when a patient with Geller\'s syndrome takes spironolactone?',
+    opts: [
+      { text: 'It acts as an agonist and worsens hypertension/hypokalemia', correct: true, explain: 'Spironolactone binds to the mutated MR and activates it, worsening the condition.' },
+      { text: 'It acts as an antagonist and corrects potassium', correct: false, explain: 'This occurs in normal physiology but not in Geller\'s syndrome.' },
+      { text: 'It has no effect', correct: false, explain: 'It acts as a potent agonist.' }
+    ]
+  },
+  {
+    prompt: '4. Which biochemical profile is expected in a patient with Geller\'s syndrome?',
+    opts: [
+      { text: 'Low renin, low aldosterone', correct: true, explain: 'Volume expansion suppresses renin, and aldosterone is suppressed because the MR is activated independently.' },
+      { text: 'Low renin, high aldosterone', correct: false, explain: 'Seen in primary aldosteronism or GRA.' },
+      { text: 'High renin, high aldosterone', correct: false, explain: 'Seen in renal artery stenosis or malignant hypertension.' }
+    ]
+  },
+  {
+    prompt: '5. Which of the following is a first-line alternative to manage hypertension in a non-pregnant patient with Geller\'s syndrome?',
+    opts: [
+      { text: 'Amiloride', correct: true, explain: 'Amiloride blocks ENaC directly, bypassing the abnormal MR, to control BP and potassium.' },
+      { text: 'Spironolactone', correct: false, explain: 'This would worsen the condition.' },
+      { text: 'Dexamethasone', correct: false, explain: 'Used for GRA, not Geller\'s.' }
+    ]
+  },
+  {
+    prompt: '6. How does Geller\'s syndrome differ from GRA (Glucocorticoid Remediable Aldosteronism)?',
+    opts: [
+      { text: 'Aldosterone is suppressed in Geller\'s, but high in GRA.', correct: true, explain: 'GRA is ACTH-driven and produces high aldosterone, whereas Geller\'s is an MR mutation with suppressed aldosterone.' },
+      { text: 'Geller\'s is treated with dexamethasone.', correct: false, explain: 'Geller\'s is treated by stopping spironolactone; GRA is treated with dexamethasone.' },
+      { text: 'Geller\'s is associated with high renin.', correct: false, explain: 'Renin is suppressed in both conditions.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

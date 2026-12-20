@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Non-Anion Gap Acidosis (GI) — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#c2410c; /* Orange/Rust theme for GI/Nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ffedd5; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#9a3412); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(194,65,12,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fed7aa;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>GI-Induced Non-Anion Gap Acidosis</h1>
+      <p>Short Bowel Syndrome &amp; Bicarbonate Loss</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>44-year-old woman with short bowel syndrome (multiple bowel resections) presents with severe weakness and orthostatic dizziness. Labs show severe non-anion gap metabolic acidosis (pH 7.11, HCO3 5, Cl 125), hypokalemia (2.5), and a negative urine anion gap.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">pH 7.11</span>
+      <span class="lab-chip abn">HCO3 5</span>
+      <span class="lab-chip abn">Cl 125</span>
+      <span class="lab-chip abn">K 2.5</span>
+      <span class="lab-chip">Anion Gap = 10</span>
+      <span class="lab-chip">Negative UAG</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Short Bowel Syndrome: Non-Anion Gap Acidosis
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        GI bicarbonate loss leads to hyperchloremia and a negative UAG
+      </text>
+
+      <!-- Left: Mechanism -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#ffedd5" stroke="#c2410c" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#9a3412">GI Bicarbonate Loss</text>
+        
+        <!-- Short Bowel -->
+        <rect x="70" y="70" width="160" height="34" rx="8" fill="#fff" stroke="#c2410c" stroke-width="2"/>
+        <text x="150" y="92" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#9a3412">Short Bowel Syndrome</text>
+        
+        <line x1="150" y1="104" x2="150" y2="126" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- Bicarbonate Loss -->
+        <rect x="60" y="128" width="180" height="34" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="150" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Loss of HCO3- in Stool</text>
+        
+        <line x1="150" y1="162" x2="150" y2="184" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- Hyperchloremia -->
+        <rect x="60" y="186" width="180" height="34" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="208" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Hyperchloremia (Cl 125)</text>
+
+        <text x="150" y="260" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Loss of HCO3- causes kidneys</text>
+        <text x="150" y="285" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">to retain Cl- to maintain</text>
+        <text x="150" y="310" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">electroneutrality.</text>
+      </g>
+
+      <!-- Middle: Urine Anion Gap -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#075985">Urine Anion Gap</text>
+        
+        <text x="150" y="80" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#0f172a">UAG = (UNa + UK) - UCl</text>
+        
+        <!-- Calculation -->
+        <rect x="40" y="100" width="220" height="60" rx="8" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="125" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">(20 + 10) - 65</text>
+        <text x="150" y="145" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#991b1b">-35 (Negative)</text>
+
+        <text x="150" y="200" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#166534">Negative UAG:</text>
+        <text x="150" y="225" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">The kidneys are appropriately</text>
+        <text x="150" y="250" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">excreting NH4+ to eliminate H+.</text>
+        <text x="150" y="275" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">This confirms an <strong>extrarenal</strong></text>
+        <text x="150" y="300" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#991b1b">(GI) cause.</text>
+      </g>
+
+      <!-- Right: Compensation & Diagnosis -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e293b">Compensation &amp; Type</text>
+        
+        <text x="150" y="80" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#0f172a">Winter's Formula</text>
+        
+        <rect x="40" y="100" width="220" height="50" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="120" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#0f172a">Expected pCO2 = 1.5(5) + 8</text>
+        <text x="150" y="140" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#16a34a">= 15.5 ± 2</text>
+
+        <text x="150" y="180" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Actual pCO2 = 16</text>
+        <text x="150" y="205" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#166534">Appropriate Compensation</text>
+
+        <line x1="50" y1="230" x2="250" y2="230" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4"/>
+
+        <rect x="40" y="250" width="220" height="50" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="270" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#991b1b">Non-Anion Gap Acidosis</text>
+        <text x="150" y="290" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">(Anion Gap = 10)</text>
+
+        <text x="150" y="340" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Hypokalemia is from GI losses</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#9a3412">Correct Answer: Non-Anion Gap Metabolic Acidosis</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">GI loss of HCO3- causes hyperchloremic acidosis with a negative UAG.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">Non-AG Acidosis</span></div>
+        <div class="row"><span class="k">Cause</span><span class="v" id="iVal2">GI HCO3 Loss</span></div>
+        <div class="row"><span class="k">Anion Gap</span><span class="v" id="iVal3">10 (Normal)</span></div>
+        <div class="row"><span class="k">Urine Anion Gap</span><span class="v" id="iVal4">-35 (Negative)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Features</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the BEST acid-base diagnosis?</p>
+      <ul>
+        <li><strong>Patient:</strong> 44F with short bowel syndrome, severe weakness, orthostatic dizziness.</li>
+        <li><strong>Labs:</strong> Na 140, K 2.5, Cl 125, HCO3 5. pH 7.11, pCO2 16. Albumin 4.1. Urine Na 20, K 10, Cl 65. Urine pH 6.0.</li>
+        <li><strong>Calculations:</strong>
+          <ul>
+            <li>Anion Gap = 140 - (125 + 5) = <strong>10</strong> (Normal).</li>
+            <li>Urine Anion Gap = (20 + 10) - 65 = <strong>-35</strong> (Negative).</li>
+            <li>Winter's Formula: Expected pCO2 = (1.5 × 5) + 8 = <strong>15.5</strong>. Actual pCO2 is 16. Appropriate compensation.</li>
+          </ul>
+        </li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Anion gap metabolic acidosis</li>
+            <li>B. Mixed metabolic acidosis–metabolic alkalosis</li>
+            <li>C. Non–anion gap metabolic acidosis</li>
+            <li>D. Mixed metabolic acid–respiratory alkalosis</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option C — Non–anion gap metabolic acidosis.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: DIFFERENTIAL -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>C. Non–anion gap metabolic acidosis</h5>
+        <p><strong>Correct.</strong> The patient has a normal anion gap (10) and a low bicarbonate (5) with acidemia (pH 7.11). The negative urine anion gap confirms the acidosis is due to gastrointestinal bicarbonate loss (short bowel syndrome), not a renal cause.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Anion gap metabolic acidosis</h5>
+        <p>The anion gap is 10, which is normal. A high anion gap acidosis would have an elevated AG (e.g., DKA, lactic acidosis, renal failure).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Mixed metabolic acidosis–metabolic alkalosis</h5>
+        <p>There is no evidence of a concurrent metabolic alkalosis. The bicarbonate is very low (5), and the urine chloride is high, consistent with GI loss rather than vomiting (which would cause a low urine chloride).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Mixed metabolic acid–respiratory alkalosis</h5>
+        <p>The pCO2 of 16 is exactly what is expected via Winter's formula for a bicarbonate of 5 (expected 15.5 ± 2). This indicates appropriate respiratory compensation, not a primary respiratory alkalosis.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 3: FEATURES -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Key features of GI-Induced Non-Anion Gap Acidosis</p>
+      <ul>
+        <li><strong>Pathophysiology:</strong> Loss of bicarbonate-rich fluid from the GI tract (diarrhea, short bowel syndrome, ureterosigmoidostomy) leads to a decrease in serum HCO3. The kidneys retain chloride to maintain electroneutrality, causing a hyperchloremic non-anion gap metabolic acidosis.</li>
+        <li><strong>Urine Anion Gap (UAG):</strong> Calculated as (UNa + UK) - UCl. A <strong>negative UAG</strong> indicates that the kidneys are appropriately excreting NH4+ to eliminate H+ in response to the acidosis, confirming a renal response to an extrarenal (GI) cause.</li>
+        <li><strong>Urine pH:</strong> Typically acidic (< 5.5) because the distal tubule is functioning normally and can acidify the urine, unlike in distal RTA (Type 1).</li>
+        <li><strong>Hypokalemia:</strong> GI fluids are rich in potassium. Loss of potassium from the GI tract leads to hypokalemia, which can cause muscle weakness.</li>
+        <li><strong>Compensation:</strong> Respiratory compensation via hyperventilation lowers pCO2. Winter's formula predicts the expected pCO2.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Negative UAG = GI Cause."</strong></li>
+        <li><strong>"Positive UAG = Renal Cause (RTA)."</strong></li>
+        <li><strong>"Short bowel = Loss of HCO3 = Non-gap acidosis."</strong></li>
+        <li><strong>"Winter's formula: 1.5 × HCO3 + 8 ± 2."</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>The Urine Anion Gap (UAG) Calculation:</strong> This is a classic high-yield board test. You must memorize the formula: <strong>UAG = (Urine Na + Urine K) - Urine Cl</strong>.
+          <ul>
+            <li><strong>Negative UAG:</strong> Indicates high NH4+ excretion (adequate renal response to acidosis). Etiology is likely <strong>GI loss</strong> (diarrhea, short bowel, etc.).</li>
+            <li><strong>Positive UAG:</strong> Indicates low NH4+ excretion (impaired renal acid excretion). Etiology is likely <strong>Renal Tubular Acidosis (RTA)</strong>.</li>
+          </ul>
+        </li>
+        <li><strong>Winter's Formula:</strong> Use this to verify respiratory compensation in metabolic acidosis. <strong>Expected pCO2 = (1.5 × HCO3) + 8 ± 2</strong>. In this case, the pCO2 of 16 is exactly what is expected for an HCO3 of 5, confirming appropriate compensation and ruling out a mixed disorder.</li>
+        <li><strong>Albumin Correction:</strong> The patient's albumin is normal (4.1), so the calculated anion gap (10) is reliable. If the albumin were low, the anion gap would need to be adjusted upward (add ~2.5 for every 1 g/dL drop below 4).</li>
+        <li><strong>Hyperchloremia:</strong> In non-anion gap metabolic acidosis, the lost HCO3 is replaced by Cl-. The chloride of 125 (elevated) is a key clue to the non-gap nature of the acidosis.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Non-anion gap metabolic acidosis</strong> from GI bicarbonate loss (e.g., short bowel syndrome) is characterized by a normal anion gap, hyperchloremia, and a <strong>negative urine anion gap</strong>. The negative UAG confirms the kidneys are responding appropriately by excreting ammonium.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the calculated anion gap in this patient? (Na 140, Cl 125, HCO3 5)',
+    opts: [
+      { text: '10 (Normal)', correct: true, explain: 'Anion Gap = 140 - (125 + 5) = 10. This is normal.' },
+      { text: '25 (High)', correct: false, explain: 'Miscalculation.' },
+      { text: '15 (Normal)', correct: false, explain: 'Miscalculation.' }
+    ]
+  },
+  {
+    prompt: '2. What is the primary acid-base disorder in this patient?',
+    opts: [
+      { text: 'Non-anion gap metabolic acidosis', correct: true, explain: 'The low pH and low HCO3 indicate metabolic acidosis. The normal anion gap makes it a non-anion gap (hyperchloremic) acidosis.' },
+      { text: 'High anion gap metabolic acidosis', correct: false, explain: 'The anion gap is 10, which is normal.' },
+      { text: 'Respiratory alkalosis', correct: false, explain: 'The pH is 7.11 (acidemia), not alkalemia.' }
+    ]
+  },
+  {
+    prompt: '3. Using Winter\'s formula, is the respiratory compensation appropriate? (HCO3 = 5, pCO2 = 16)',
+    opts: [
+      { text: 'Yes, expected pCO2 is ~15.5 ± 2.', correct: true, explain: 'Winter\'s formula: Expected pCO2 = (1.5 × 5) + 8 = 15.5. The actual pCO2 of 16 is appropriate.' },
+      { text: 'No, expected pCO2 should be ~25.', correct: false, explain: 'Miscalculation.' },
+      { text: 'No, expected pCO2 should be ~40.', correct: false, explain: 'This would indicate no respiratory compensation.' }
+    ]
+  },
+  {
+    prompt: '4. How do you calculate the urine anion gap (UAG)?',
+    opts: [
+      { text: '(Urine Na + Urine K) - Urine Cl', correct: true, explain: 'This is the formula for the urine anion gap.' },
+      { text: 'Urine Na - (Urine Cl + Urine HCO3)', correct: false, explain: 'This is the serum anion gap formula.' },
+      { text: '(Urine Cl + Urine HCO3) - Urine Na', correct: false, explain: 'This is not the correct formula.' }
+    ]
+  },
+  {
+    prompt: '5. What does a negative urine anion gap indicate in a patient with non-anion gap metabolic acidosis?',
+    opts: [
+      { text: 'A gastrointestinal cause of bicarbonate loss', correct: true, explain: 'A negative UAG indicates high NH4+ excretion, meaning the kidneys are responding appropriately to an extrarenal (GI) cause of acidosis.' },
+      { text: 'A renal tubular acidosis', correct: false, explain: 'RTA would have a positive UAG.' },
+      { text: 'A high anion gap acidosis', correct: false, explain: 'The UAG is used for non-anion gap acidosis.' }
+    ]
+  },
+  {
+    prompt: '6. Which of the following is a classic cause of non-anion gap metabolic acidosis with a negative urine anion gap?',
+    opts: [
+      { text: 'Diarrhea', correct: true, explain: 'Diarrhea causes GI bicarbonate loss, leading to a non-anion gap acidosis with a negative UAG.' },
+      { text: 'Renal tubular acidosis (Type 1)', correct: false, explain: 'RTA causes a positive UAG.' },
+      { text: 'Diabetic ketoacidosis', correct: false, explain: 'Causes a high anion gap acidosis.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

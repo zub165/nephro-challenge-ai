@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timing of KRT in AKI — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#2563eb; /* Blue theme for ICU/Critical Care */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#eff6ff; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#1d4ed8); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(37,99,235,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#bfdbfe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Timing of KRT in AKI</h1>
+      <p>Indications for Dialysis and the "Watchful Waiting" Approach</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>67-year-old man with septic shock and ischemic ATI (KDIGO Stage 3). Oliguric (<0.2 mL/kg/h for 20h), Cr 4.6, BUN 76. However, no severe hyperkalemia, acidosis, fluid overload, or uremic symptoms.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Cr 4.6</span>
+      <span class="lab-chip abn">Oliguria</span>
+      <span class="lab-chip">K 5.1 (Stable)</span>
+      <span class="lab-chip">pH 7.32</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Indications for Kidney Replacement Therapy (KRT)
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        The AEIOU Mnemonic
+      </text>
+
+      <!-- Left Side: AEIOU -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="500" height="400" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+        <text x="250" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#334155">Indications</text>
+        
+        <!-- A -->
+        <rect x="40" y="80" width="420" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="60" y="110" font-family="Arial" font-size="16" font-weight="800" fill="#1e40af">A:</text>
+        <text x="90" y="110" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Acidosis (Refractory metabolic)</text>
+
+        <!-- E -->
+        <rect x="40" y="140" width="420" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="60" y="170" font-family="Arial" font-size="16" font-weight="800" fill="#1e40af">E:</text>
+        <text x="90" y="170" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Electrolytes (Refractory hyperkalemia)</text>
+
+        <!-- I -->
+        <rect x="40" y="200" width="420" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="60" y="230" font-family="Arial" font-size="16" font-weight="800" fill="#1e40af">I:</text>
+        <text x="90" y="230" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Intoxications (Dialyzable toxins)</text>
+
+        <!-- O -->
+        <rect x="40" y="260" width="420" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="60" y="290" font-family="Arial" font-size="16" font-weight="800" fill="#1e40af">O:</text>
+        <text x="90" y="290" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Overload (Refractory fluid/edema)</text>
+
+        <!-- U -->
+        <rect x="40" y="320" width="420" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="60" y="350" font-family="Arial" font-size="16" font-weight="800" fill="#1e40af">U:</text>
+        <text x="90" y="350" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Uremia (Pericarditis, Encephalopathy)</text>
+      </g>
+
+      <!-- Right Side: The Patient -->
+      <g transform="translate(650, 150)">
+        <rect x="0" y="0" width="450" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="225" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">This Patient</text>
+        
+        <!-- Checkboxes showing none are met -->
+        <text x="50" y="90" font-family="Arial" font-size="16" font-weight="700" fill="#475569">❌ No severe acidosis (pH 7.32)</text>
+        <text x="50" y="130" font-family="Arial" font-size="16" font-weight="700" fill="#475569">❌ No hyperkalemia (K 5.1)</text>
+        <text x="50" y="170" font-family="Arial" font-size="16" font-weight="700" fill="#475569">❌ No dialyzable toxin</text>
+        <text x="50" y="210" font-family="Arial" font-size="16" font-weight="700" fill="#475569">❌ No pulmonary edema (Stable O2)</text>
+        <text x="50" y="250" font-family="Arial" font-size="16" font-weight="700" fill="#475569">❌ No uremic symptoms</text>
+
+        <text x="225" y="320" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#16a34a">No urgent indication for KRT</text>
+        <text x="225" y="350" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">(Wait and monitor)</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e40af">Correct Answer: Continue close monitoring</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">KDIGO Stage 3 alone is not an absolute indication for dialysis.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Indication Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Mnemonic</span><span class="v" id="iVal1">AEIOU</span></div>
+        <div class="row"><span class="k">Patient Status</span><span class="v" id="iVal2">Stable</span></div>
+        <div class="row"><span class="k">Indication</span><span class="v" id="iVal3">None currently</span></div>
+        <div class="row"><span class="k">Action</span><span class="v" id="iVal4">Monitor closely</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Features</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the most appropriate management strategy?</p>
+      <ul>
+        <li><strong>Patient:</strong> 67M with septic shock and AKI stage 3.</li>
+        <li><strong>Status:</strong> Cr 4.6, BUN 76, K 5.1, HCO3 19. Urine output <0.2 mL/kg/h. No pulmonary edema, pericarditis, encephalopathy, or refractory electrolyte issues.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Initiate CKRT immediately because KDIGO stage 3 is an absolute indication.</li>
+            <li>B. Initiate intermittent hemodialysis immediately because Cr > 4 mg/dL.</li>
+            <li>C. Administer high-dose furosemide to force diuresis.</li>
+            <li>D. Continue close monitoring and supportive management with a delayed, indication-based approach to KRT.</li>
+            <li>E. Defer KRT until BUN > 150.</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option D.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: DIFFERENTIAL -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>D. Continue close monitoring and supportive management with a delayed, indication-based approach to kidney replacement therapy...</h5>
+        <p><strong>Correct.</strong> KDIGO Stage 3 AKI alone (based on creatinine or oliguria) is not an absolute indication for RRT if the patient does not have life-threatening complications (AEIOU). A "watchful waiting" approach is standard unless an urgent indication develops.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Initiate CKRT immediately because KDIGO stage 3 AKI is an absolute indication</h5>
+        <p>False. While Stage 3 is severe, RRT is not mandatory until a specific indication (AEIOU) is met. Early initiation of RRT in the absence of indications has not been shown to improve outcomes in large trials.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Initiate intermittent hemodialysis immediately because serum creatinine > 4 mg/dL</h5>
+        <p>False. A creatinine > 4 alone is not an indication for dialysis. Furthermore, IHD is poorly tolerated in hemodynamically unstable patients (on pressors).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Administer high-dose furosemide to force diuresis</h5>
+        <p>False. High-dose furosemide is not recommended to prevent dialysis-dependent AKI. It may increase ototoxicity and does not improve renal recovery or mortality.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Defer KRT until BUN > 150</h5>
+        <p>False. Waiting for an arbitrary BUN threshold is dangerous. If symptoms of uremia (e.g., pericarditis) develop, you must initiate RRT regardless of the BUN.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 3: FEATURES -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">The AEIOU Mnemonic</p>
+      <ul>
+        <li><strong>A:</strong> Acidosis (severe, refractory metabolic acidosis, e.g., pH < 7.2).</li>
+        <li><strong>E:</strong> Electrolytes (refractory hyperkalemia, e.g., K > 6.5).</li>
+        <li><strong>I:</strong> Intoxications (dialyzable toxins like lithium, methanol, ethylene glycol).</li>
+        <li><strong>O:</strong> Overload (refractory fluid overload/pulmonary edema).</li>
+        <li><strong>U:</strong> Uremia (pericarditis, encephalopathy, bleeding).</li>
+        <li><strong>KDIGO Stage 3:</strong> While severe, RRT initiation is based on clinical complications (AEIOU), not just the creatinine or oliguria.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"AEIOU = The Dialysis Trigger."</strong> If the patient doesn't have A, E, I, O, or U, you don't dialyze them yet.</li>
+        <li><strong>"Treat the patient, not the number."</strong> A high Cr or low UO is not a reason to dialyze unless the patient is sick from it.</li>
+        <li><strong>Early vs. Late:</strong> Studies show "delayed" (indication-based) initiation is as safe as early initiation and avoids unnecessary vascular access and bleeding risks.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p>KDIGO Stage 3 AKI by itself is <strong>not</strong> an absolute indication for immediate kidney replacement therapy. RRT should be initiated when life-threatening complications occur (using the <strong>AEIOU</strong> mnemonic). In stable patients without these complications, a delayed approach with close monitoring is appropriate.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which of the following is an absolute indication for kidney replacement therapy in AKI?',
+    opts: [
+      { text: 'Refractory hyperkalemia', correct: true, explain: 'This is the "E" in the AEIOU mnemonic.' },
+      { text: 'Creatinine > 4.0 mg/dL', correct: false, explain: 'A high creatinine alone is not an indication.' },
+      { text: 'Oliguria for 12 hours', correct: false, explain: 'While concerning, it is not an absolute indication without complications.' }
+    ]
+  },
+  {
+    prompt: '2. A patient with severe AKI has a pH of 7.25. Is this an indication for immediate dialysis?',
+    opts: [
+      { text: 'No, unless the acidosis is refractory to medical management.', correct: true, explain: 'The "A" (Acidosis) must be severe and refractory.' },
+      { text: 'Yes, any pH below 7.3 requires dialysis.', correct: false, explain: 'Not all acidosis requires dialysis.' },
+      { text: 'Yes, because acidosis is the most common indication.', correct: false, explain: 'It must be refractory.' }
+    ]
+  },
+  {
+    prompt: '3. What is the most appropriate management for a patient with stable AKI stage 3 but no symptoms of uremia or volume overload?',
+    opts: [
+      { text: 'Careful monitoring with a delayed approach to KRT', correct: true, explain: 'Watchful waiting is appropriate if no indications (AEIOU) are met.' },
+      { text: 'Immediate initiation of CRRT', correct: false, explain: 'Not indicated without complications.' },
+      { text: 'Emergent hemodialysis', correct: false, explain: 'Also not indicated.' }
+    ]
+  },
+  {
+    prompt: '4. Which of the following is the "U" in the AEIOU mnemonic for dialysis indications?',
+    opts: [
+      { text: 'Uremia (pericarditis, encephalopathy)', correct: true, explain: 'Uremia refers to symptomatic buildup of toxins, not just a BUN number.' },
+      { text: 'Uric acid elevation', correct: false, explain: 'Hyperuricemia is not an indication.' },
+      { text: 'Urine output reduction', correct: false, explain: 'Oliguria alone is not an indication.' }
+    ]
+  },
+  {
+    prompt: '5. Why is a "delayed" strategy for initiating KRT in AKI increasingly preferred?',
+    opts: [
+      { text: 'It avoids unnecessary vascular access and procedural complications in stable patients.', correct: true, explain: 'Large trials show no mortality benefit to early initiation, but there are procedure-related risks.' },
+      { text: 'It reduces the need for antibiotics.', correct: false, explain: 'Not the primary reason.' },
+      { text: 'It improves long-term renal recovery.', correct: false, explain: 'No clear benefit to early initiation for renal recovery.' }
+    ]
+  },
+  {
+    prompt: '6. Which of the following is NOT a typical indication for dialysis in AKI?',
+    opts: [
+      { text: 'BUN > 80 mg/dL in an asymptomatic patient', correct: true, explain: 'BUN level alone is not an indication. Uremic symptoms are what matter.' },
+      { text: 'Severe pulmonary edema refractory to diuretics', correct: false, explain: 'This is an "O" indication (Overload).' },
+      { text: 'Uremic pericarditis', correct: false, explain: 'This is a "U" indication.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

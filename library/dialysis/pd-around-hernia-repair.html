@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PD Around Hernia Repair — Board Review</title>
+<!--
+  ============================================================================
+  HOW TO REUSE THIS TEMPLATE
+  ============================================================================
+  1. Edit ONLY the CONFIG object at the bottom of this file.
+  2. Everything else renders automatically.
+  3. Diagram text does not wrap — keep each line <= ~32 characters.
+  4. Re-skin with --accent in :root.
+  ============================================================================
+-->
+<style>
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:320px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none; touch-action:none;
+    background:#ccfbf1; transition:background .2s ease; outline-offset:2px;}
+  .info-header:active { cursor:grabbing; }
+  .info-header:focus-visible{ outline:2px solid var(--accent); }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between; align-items: flex-start;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0; max-width:45%;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; flex:1; padding-left:8px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit;
+    display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz-head{display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .quiz-head h3{margin:0; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .reset-btn{background:#f8fafc; border:1px solid var(--line); color:var(--muted);
+    font:inherit; font-size:.78rem; font-weight:700; padding:6px 12px;
+    border-radius:8px; cursor:pointer;}
+  .reset-btn:hover{background:#e2e8f0; color:var(--ink);}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+  .opt.locked{cursor:default;}
+  .opt.locked:not(.correct):not(.wrong):hover{border-color:var(--line);}
+
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top" id="hdr"></header>
+
+  <div class="case-strip" id="caseStrip"></div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" id="diagramSvg" preserveAspectRatio="xMidYMid meet"
+         xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle" tabindex="0" role="button"
+           aria-expanded="true" aria-controls="infoBody"
+           title="Drag to move · Click to collapse">
+        <h4 id="infoTitle"></h4>
+        <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody"></div>
+    </div>
+  </section>
+
+  <div class="unified-panel">
+    <div class="inner-tabs" id="tabBar" role="tablist"></div>
+    <div id="tabPanels"></div>
+  </div>
+
+  <div id="alertMount"></div>
+
+  <section class="quiz">
+    <div class="quiz-head">
+      <h3 id="quizTitle"></h3>
+      <button class="reset-btn" id="resetQuiz" type="button">↺ Reset answers</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer" id="footer"></footer>
+
+</div>
+
+<script>
+/* ============================================================================
+   ██  CONFIG — EDIT EVERYTHING HERE  ██
+   ============================================================================ */
+const CONFIG = {
+
+  header: {
+    title:    'PD Around Hernia Repair',
+    subtitle: 'Minimizing Intraperitoneal Pressure After Hernioplasty',
+    badge:    'Educational Gift'
+  },
+
+  vignette: {
+    title: 'Clinical Vignette',
+    text:  '45-year-old woman with ESKD from ADPKD on peritoneal dialysis for 6 months. Prescription: 4 exchanges of 2.0 L overnight, 2-L last bag fill carried during the day. Last adequacy: weekly Kt/V 1.76, renal Kt/V 0.15. She now has an umbilical hernia; the surgeon plans a tension-free hernioplasty with polypropylene mesh. What is the BEST approach to dialysis management around hernia repair?'
+  },
+  chips: [
+    { text: 'ADPKD',        abn: false },
+    { text: 'Kt/V 1.76',    abn: false },
+    { text: 'Renal 0.15',   abn: true  },
+    { text: 'Umbilical hernia', abn: true  },
+    { text: 'Mesh repair',  abn: false }
+  ],
+
+  /* ---- DIAGRAM (auto-laid-out SVG; lines do not wrap) ---------------- */
+  diagram: {
+    title:    'PD After Hernia Repair: The Best Approach',
+    subtitle: 'Low intraperitoneal pressure is the goal — supine, low-volume PD (C)',
+    columns: [
+      {
+        tone: 'good',
+        title: '1. The Answer: C',
+        boxes: [
+          { lines: ['Low-Volume Supine PD'] },
+          { lines: ['for 4–6 Weeks'] }
+        ],
+        notes: ['Minimizes intraperitoneal', 'pressure while still providing', 'dialysis. Less morbidity than', 'a central line.'],
+        highlight: 'Preferred Approach'
+      },
+      {
+        tone: 'bad',
+        title: '2. Why A & D Fail',
+        boxes: [
+          { lines: ['A: Observe (No Dialysis)'] },
+          { lines: ['D: No Change (Usual PD)'] }
+        ],
+        notes: ['A: her renal Kt/V is only', '0.15 — she needs dialysis.', 'D: usual volumes raise', 'pressure, risking recurrence.'],
+        highlight: null
+      },
+      {
+        tone: 'info',
+        title: '3. Why B Fails',
+        boxes: [
+          { lines: ['B: HD via Central Line'] }
+        ],
+        notes: ['Temporary HD requires a', 'catheter, which has higher', 'morbidity than low-volume PD.', 'Save it for when PD fails.'],
+        highlight: 'More Morbidity'
+      }
+    ],
+    banner: {
+      title: 'Correct Answer: C — Low-volume supine PD for 4–6 weeks',
+      sub:   'Keeps intraperitoneal pressure low, allows continued dialysis, and avoids the risks of a central venous catheter.'
+    }
+  },
+
+  panel: {
+    title: 'Answer at a Glance',
+    rows: [
+      { k: 'Best answer',   v: 'C — Low-volume supine PD' },
+      { k: 'Duration',      v: '4–6 weeks' },
+      { k: 'Why not A',     v: 'Renal Kt/V only 0.15' },
+      { k: 'Why not B',     v: 'Central line = more morbidity' },
+      { k: 'Why not D',     v: 'Usual volumes ↑ pressure' }
+    ]
+  },
+
+  /* ---- TEACHING TABS (first tab is active) ---------------------------- */
+  tabs: [
+    { label: '📋 The Question', html: `
+      <p class="tagline">Which represents the BEST approach to dialysis management around hernia repair?</p>
+      <ul>
+        <li><strong>Patient:</strong> 45F, ESKD from ADPKD, on PD for 6 months. Current prescription: 4 × 2.0 L overnight, 2-L last bag fill during the day.</li>
+        <li><strong>Adequacy:</strong> Total weekly Kt/V 1.76; <strong>renal Kt/V 0.15</strong> (very low residual function).</li>
+        <li><strong>Problem:</strong> Umbilical hernia. Planned tension-free hernioplasty with polypropylene mesh.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Observe for 4 weeks without any peritoneal or hemodialysis treatment</li>
+            <li>B. Hemodialysis via a central venous catheter</li>
+            <li>C. Low-volume supine peritoneal dialysis for 4–6 weeks</li>
+            <li>D. No change in peritoneal dialysis prescription is needed around the time of hernia surgery</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option C.</li>
+        <li><strong>The key principle:</strong> After hernia repair, <strong>minimize intraperitoneal pressure</strong> to reduce recurrence and leak risk. That means <strong>low fill volumes</strong> and <strong>supine position only</strong> (no upright dwelling with fluid in the abdomen).</li>
+        <li><strong>Why observation (A) is unsafe:</strong> Her renal Kt/V is only 0.15 — she is nearly anuric. She needs dialysis. A 4-week hiatus without any dialysis would be dangerous.</li>
+        <li><strong>Why temporary HD (B) is not ideal:</strong> It requires a central venous catheter, which carries risks (infection, thrombosis, pneumothorax). Low-volume PD has considerably less morbidity and uses her existing access.</li>
+        <li><strong>Why no change (D) is unsafe:</strong> Continuing usual fill volumes (2.0 L) and carrying a 2-L last bag while upright increases intraperitoneal pressure, risking hernia recurrence or leak.</li>
+      </ul>` },
+
+    { label: '🗣️ Simple English', html: `
+      <p class="tagline">"Keep the Belly Pressure Low"</p>
+      <ul>
+        <li><strong>The Problem:</strong> After a hernia is repaired with mesh, you want the repair to heal without being pushed on from the inside. Large volumes of fluid in the abdomen (especially while standing) increase intra-abdominal pressure and can pop the repair.</li>
+        <li><strong>The Solution:</strong> Use <strong>smaller fill volumes</strong> and keep the patient <strong>lying flat (supine)</strong> during the dwell. This reduces pressure on the healing hernia while still providing dialysis.</li>
+        <li><strong>Why not just stop dialysis?</strong> Her kidneys barely work (renal Kt/V 0.15). She needs dialysis to survive.</li>
+        <li><strong>Why not switch to hemodialysis?</strong> That requires a central line, which has its own serious risks. If you can manage with low-volume PD, that is safer and less invasive.</li>
+        <li><strong>Why not keep the usual prescription?</strong> The usual 2-L volumes and daytime bag will stress the repair.</li>
+        <li><strong>The plan:</strong> Low-volume supine PD for <strong>4–6 weeks</strong> to allow the hernia repair to heal, then gradually return to the usual prescription.</li>
+      </ul>` },
+
+    { label: '⚖️ Differential', html: `
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>C. Low-volume supine peritoneal dialysis for 4–6 weeks</h5>
+        <p><strong>Correct.</strong> This minimizes intraperitoneal pressure (lower fill volumes, supine position) while maintaining dialysis. There is considerable published experience demonstrating its safety and it has considerably less morbidity than placing a central venous catheter.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Observe for 4 weeks without any peritoneal or hemodialysis treatment</h5>
+        <p><strong>Incorrect.</strong> In patients with significant residual kidney function, observation might be possible. However, this patient has a <strong>renal Kt/V of only 0.15</strong> — insufficient residual function. She requires continued dialysis support.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Hemodialysis via a central venous catheter</h5>
+        <p><strong>Incorrect.</strong> Temporary HD via a central catheter is more invasive and carries higher morbidity (infection, thrombosis, pneumothorax) compared with low-volume PD. It should be reserved for when PD cannot be performed.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. No change in peritoneal dialysis prescription</h5>
+        <p><strong>Incorrect.</strong> Continuing usual fill volumes (2.0 L) and the daytime last bag while upright clearly increases intraperitoneal pressure, raising the risk of hernia recurrence and leak. The prescription must be modified.</p>
+      </div>` },
+
+    { label: '🧠 Memory Hook', html: `
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Low and slow, flat and supine."</strong></li>
+        <li><strong>"Small volumes, lying down, for 4–6 weeks."</strong></li>
+        <li><strong>"Don't stop dialysis if the kidneys don't work."</strong></li>
+        <li><strong>"A central line is more morbid than low-volume PD."</strong></li>
+        <li><strong>"Keep the pressure off the mesh."</strong></li>
+      </ul>` },
+
+    { label: '🎯 Board Focus', html: `
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>The principle:</strong> After hernia repair (or any abdominal surgery), <strong>minimize intraperitoneal pressure</strong> to reduce recurrence and leak risk.</li>
+        <li><strong>The correct approach:</strong> <strong>Low-volume supine PD</strong> for <strong>4–6 weeks</strong>. The patient must remain supine during dwells; no upright dwelling with fluid in the abdomen.</li>
+        <li><strong>Why observation is wrong:</strong> Only safe if the patient has <strong>significant residual kidney function</strong>. This patient's renal Kt/V is only <strong>0.15</strong> — she needs dialysis.</li>
+        <li><strong>Why temporary HD is wrong:</strong> Central venous catheters carry higher morbidity (infection, thrombosis, pneumothorax). Low-volume PD has less morbidity and uses existing access.</li>
+        <li><strong>Why continuing usual PD is wrong:</strong> Usual fill volumes and daytime dwelling (upright) increase intraperitoneal pressure, risking recurrence.</li>
+        <li><strong>Clinical pearl:</strong> Always assess residual kidney function when deciding whether dialysis can be temporarily withheld. A renal Kt/V &lt; 0.3 generally indicates the need for continued dialysis.</li>
+      </ul>` },
+
+    { label: '📖 Deep Dive', html: `
+      <p class="tagline">Physiology & surgical considerations</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>📐 Intraperitoneal Pressure and Hernia Recurrence</h5>
+        <p>Intraperitoneal pressure (IPP) increases with fill volume and with upright posture. In a patient with a fresh hernia repair, elevated IPP stresses the repair site and promotes recurrence or leak. Low-volume exchanges (e.g., 1.0–1.5 L) and strict supine positioning during dwells keep IPP low while still allowing solute clearance. The duration of 4–6 weeks allows adequate tissue healing before returning to higher volumes.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Assessing Residual Kidney Function</h5>
+        <p>In this patient, the total weekly Kt/V is 1.76, but the renal contribution is only 0.15. That means the peritoneal membrane is doing the vast majority of clearance. Stopping dialysis for even a few days could lead to dangerous accumulation of uremic toxins. Therefore, option A (observation) is unsafe. By contrast, if her renal Kt/V were, say, 0.8–1.0, short-term observation might be considered.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🔧 Surgical Technique: Tension-Free Hernioplasty</h5>
+        <p>The surgeon plans a tension-free repair with polypropylene mesh. This technique reduces recurrence compared with primary suture repair. However, the mesh still needs to heal without excessive mechanical stress. Minimizing intra-abdominal pressure in the postoperative period is a key adjunct to surgical technique.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>⚠️ When to Consider Temporary HD</h5>
+        <p>If the patient cannot tolerate even low-volume supine PD (e.g., due to pain, drain issues, or peritonitis), or if the hernia repair is complex and the surgeon insists on complete avoidance of peritoneal fluid, then temporary HD via a central catheter becomes necessary. But it is not the first choice.</p>
+      </div>` }
+  ],
+
+  alert: {
+    icon: '💡',
+    title: 'Key Teaching Point',
+    html: 'After hernia repair in a PD patient, <strong>minimize intraperitoneal pressure</strong>. The best approach is <strong>low-volume supine PD for 4–6 weeks</strong>. Do not simply observe (renal Kt/V 0.15 = insufficient residual function) or continue usual volumes (high pressure risks recurrence). Temporary HD via central catheter has more morbidity than low-volume PD.'
+  },
+
+  quizTitle: '✅ Quick Check (6 Questions)',
+
+  quiz: [
+    {
+      prompt: '1. What is the BEST approach to dialysis management around hernia repair in this patient?',
+      opts: [
+        { text: 'Low-volume supine peritoneal dialysis for 4–6 weeks', correct: true,  explain: 'This minimizes intraperitoneal pressure while maintaining dialysis.' },
+        { text: 'Observe for 4 weeks without any dialysis',            correct: false, explain: 'Her renal Kt/V is only 0.15 — she needs dialysis.' },
+        { text: 'Hemodialysis via a central venous catheter',          correct: false, explain: 'More morbid than low-volume PD.' }
+      ]
+    },
+    {
+      prompt: '2. Why is observation without dialysis (A) unsafe in this patient?',
+      opts: [
+        { text: 'Her renal Kt/V is only 0.15, indicating minimal residual function', correct: true,  explain: 'With a renal Kt/V of 0.15, she is dependent on dialysis.' },
+        { text: 'Observation is never safe after hernia repair',                     correct: false, explain: 'It can be safe if residual kidney function is adequate.' },
+        { text: 'She has a polypropylene mesh, which requires dialysis',              correct: false, explain: 'The mesh does not require dialysis; the issue is her kidney function.' }
+      ]
+    },
+    {
+      prompt: '3. Why is continuing the usual PD prescription (D) inappropriate?',
+      opts: [
+        { text: 'Usual fill volumes and upright dwelling increase intraperitoneal pressure', correct: true,  explain: 'High pressure can cause hernia recurrence or leak.' },
+        { text: 'The patient is allergic to polypropylene',                                  correct: false, explain: 'There is no mention of allergy; the issue is pressure.' },
+        { text: 'PD cannot be performed after hernia repair',                                correct: false, explain: 'PD can be performed with modifications (low volume, supine).' }
+      ]
+    },
+    {
+      prompt: '4. Why is temporary hemodialysis via central catheter (B) less preferred?',
+      opts: [
+        { text: 'It carries higher morbidity (infection, thrombosis) than low-volume PD', correct: true,  explain: 'Central lines have significant risks; low-volume PD is safer.' },
+        { text: 'Hemodialysis is contraindicated after hernia repair',                     correct: false, explain: 'It is not contraindicated, just more morbid.' },
+        { text: 'The patient refuses hemodialysis',                                        correct: false, explain: 'Refusal is not mentioned; the decision is clinical.' }
+      ]
+    },
+    {
+      prompt: '5. How long should low-volume supine PD be continued after hernia repair?',
+      opts: [
+        { text: '4–6 weeks', correct: true,  explain: 'This allows adequate tissue healing before returning to usual volumes.' },
+        { text: '1 week',    correct: false, explain: 'Too short for adequate healing.' },
+        { text: '6 months',  correct: false, explain: 'Longer than necessary; 4–6 weeks is standard.' }
+      ]
+    },
+    {
+      prompt: '6. What is the key physiological goal of low-volume supine PD after hernia repair?',
+      opts: [
+        { text: 'Minimize intraperitoneal pressure', correct: true,  explain: 'Lower volumes and supine position reduce pressure on the healing repair.' },
+        { text: 'Maximize urea clearance',            correct: false, explain: 'Clearance is secondary to protecting the repair.' },
+        { text: 'Prevent peritonitis',                correct: false, explain: 'Peritonitis prevention is always important but not the specific goal here.' }
+      ]
+    }
+  ],
+
+  footer: '<strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice'
+};
+
+/* ============================================================================
+   RENDERERS — no need to edit below this line
+   ============================================================================ */
+const C = CONFIG;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+document.getElementById('hdr').innerHTML =
+  `<div><h1>${C.header.title}</h1><p>${C.header.subtitle}</p></div>
+   <div class="badge">${C.header.badge}</div>`;
+
+document.getElementById('caseStrip').innerHTML =
+  `<div><h2>${C.vignette.title}</h2><p>${C.vignette.text}</p></div>
+   <div class="labs">${C.chips.map(c =>
+     `<span class="lab-chip${c.abn ? ' abn' : ''}">${c.text}</span>`).join('')}</div>`;
+
+document.getElementById('infoTitle').textContent = C.panel.title;
+document.getElementById('infoBody').innerHTML = C.panel.rows.map(r =>
+  `<div class="row"><span class="k">${r.k}</span><span class="v">${r.v}</span></div>`).join('');
+
+(function renderTabs() {
+  const bar = document.getElementById('tabBar');
+  const panels = document.getElementById('tabPanels');
+
+  C.tabs.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'inner-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = t.label;
+    btn.id = 'tab-' + i;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(i === 0));
+    btn.setAttribute('aria-controls', 'panel-' + i);
+    btn.addEventListener('click', () => selectTab(i));
+    bar.appendChild(btn);
+
+    const panel = document.createElement('div');
+    panel.className = 'inner-content' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + i;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'tab-' + i);
+    panel.innerHTML = t.html;
+    panels.appendChild(panel);
+  });
+
+  function selectTab(idx) {
+    bar.querySelectorAll('.inner-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+      b.setAttribute('aria-selected', String(i === idx));
+    });
+    panels.querySelectorAll('.inner-content').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+    });
+  }
+  window.selectTab = selectTab;
+})();
+
+document.getElementById('alertMount').innerHTML =
+  `<div class="alert">
+     <div class="icon">${C.alert.icon}</div>
+     <div class="txt"><h3>${C.alert.title}</h3><p>${C.alert.html}</p></div>
+   </div>`;
+
+document.getElementById('quizTitle').innerHTML = C.quizTitle;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  C.quiz.forEach(q => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const prompt = document.createElement('p');
+    prompt.textContent = q.prompt;
+    qDiv.appendChild(prompt);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', () => answer(qDiv, q, idx));
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explain = document.createElement('div');
+    explain.className = 'explain';
+    qDiv.appendChild(explain);
+
+    container.appendChild(qDiv);
+  });
+}
+
+function answer(qEl, q, chosenIdx) {
+  if (qEl.dataset.answered) return;
+  qEl.dataset.answered = '1';
+
+  const btns = [...qEl.querySelectorAll('.opt')];
+  btns.forEach(b => b.classList.add('locked'));
+
+  const chosen = q.opts[chosenIdx];
+  const correctIdx = q.opts.findIndex(o => o.correct);
+
+  btns[chosenIdx].classList.add(chosen.correct ? 'correct' : 'wrong');
+  if (!chosen.correct) btns[correctIdx].classList.add('correct');
+
+  const ex = qEl.querySelector('.explain');
+  if (chosen.correct) {
+    ex.className = 'explain show correct-explain';
+    ex.innerHTML = `<strong class="correct">✔ Correct.</strong> ${chosen.explain}`;
+  } else {
+    ex.className = 'explain show wrong-explain';
+    ex.innerHTML =
+      `<strong class="wrong">✘ Incorrect.</strong> ${chosen.explain}<br>` +
+      `<strong class="correct">Correct answer:</strong> ${q.opts[correctIdx].text} — ${q.opts[correctIdx].explain}`;
+  }
+}
+
+document.getElementById('resetQuiz').addEventListener('click', renderQuiz);
+renderQuiz();
+
+document.getElementById('footer').innerHTML = C.footer;
+
+/* ---------- diagram (auto-layout SVG) ---------- */
+const TONES = {
+  good: { fill: '#dcfce7', stroke: '#16a34a', ink: '#166534' },
+  bad:  { fill: '#fef2f2', stroke: '#dc2626', ink: '#991b1b' },
+  info: { fill: '#e0f2fe', stroke: '#0284c7', ink: '#075985' }
+};
+const BODY_INK = '#475569';
+
+function svg(tag, attrs = {}, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+function renderDiagram(D) {
+  const root = document.getElementById('diagramSvg');
+  root.innerHTML = '';
+  if (!D || !D.columns || !D.columns.length) return;
+
+  const W = 1200, MARGIN = 100, GAP = 50, COL_Y = 150;
+  const n = D.columns.length;
+  const colW = (W - MARGIN * 2 - GAP * (n - 1)) / n;
+
+  const layouts = D.columns.map(col => {
+    const items = [];
+    let y = 70;
+
+    (col.boxes || []).forEach(b => {
+      const lines = b.lines || [];
+      const hgt = 40 + (lines.length - 1) * 22;
+      items.push({ kind: 'box', y, hgt, lines });
+      y += hgt + 15;
+    });
+
+    if (col.notes && col.notes.length) {
+      y += 10;
+      col.notes.forEach(t => { items.push({ kind: 'text', y, text: t }); y += 25; });
+    }
+
+    if (col.highlight) {
+      y += 18;
+      items.push({ kind: 'highlight', y, text: col.highlight });
+      y += 8;
+    }
+    return { items, bottom: y };
+  });
+
+  const colH = Math.max(400, ...layouts.map(l => l.bottom + 15));
+
+  root.appendChild(svg('text', { x: W / 2, y: 50, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 24, 'font-weight': 800, fill: '#0f172a' }, D.title));
+  root.appendChild(svg('text', { x: W / 2, y: 80, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 16, fill: '#64748b' }, D.subtitle));
+
+  D.columns.forEach((col, i) => {
+    const x = MARGIN + i * (colW + GAP);
+    const tone = TONES[col.tone] || TONES.info;
+    const g = svg('g', { transform: `translate(${x},${COL_Y})` });
+
+    g.appendChild(svg('rect', { x: 0, y: 0, width: colW, height: colH, rx: 16,
+      fill: tone.fill, stroke: tone.stroke, 'stroke-width': 3 }));
+    g.appendChild(svg('text', { x: colW / 2, y: 40, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: tone.ink }, col.title));
+
+    layouts[i].items.forEach(it => {
+      if (it.kind === 'box') {
+        g.appendChild(svg('rect', { x: 20, y: it.y, width: colW - 40, height: it.hgt,
+          rx: 6, fill: '#fff', stroke: tone.stroke, 'stroke-width': 2 }));
+        it.lines.forEach((ln, j) => {
+          const bold = j === 0;
+          g.appendChild(svg('text', {
+            x: colW / 2, y: it.y + 26 + j * 22, 'text-anchor': 'middle',
+            'font-family': 'Arial', 'font-size': bold ? 14 : 12,
+            'font-weight': bold ? 700 : 400,
+            fill: bold ? tone.ink : BODY_INK
+          }, ln));
+        });
+      } else if (it.kind === 'text') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, fill: BODY_INK }, it.text));
+      } else if (it.kind === 'highlight') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, 'font-weight': 800,
+          fill: col.highlightColor || '#16a34a' }, it.text));
+      }
+    });
+
+    root.appendChild(g);
+  });
+
+  let H = COL_Y + colH + 20;
+  if (D.banner) {
+    const bH = 80;
+    const bW = Math.min(800, W - 200);
+    const bY = COL_Y + colH + 50;
+    root.appendChild(svg('rect', { x: (W - bW) / 2, y: bY, width: bW, height: bH,
+      rx: 12, fill: '#ccfbf1', stroke: '#0d9488', 'stroke-width': 2 }));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 35, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: '#115e59' }, D.banner.title));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 60, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 16, fill: BODY_INK }, D.banner.sub));
+    H = bY + bH + 40;
+  }
+
+  root.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+renderDiagram(C.diagram);
+
+/* ============================================================================
+   DRAGGABLE PANEL — pointer events, no drift
+   ============================================================================ */
+(function initDrag() {
+  const panel  = document.getElementById('infoPanel');
+  const handle = document.getElementById('dragHandle');
+  const toggle = document.getElementById('toggleBtn');
+  const stage  = document.getElementById('diagramStage');
+
+  let dragging = false, moved = false;
+  let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+  function setToggleLabel() {
+    const collapsed = panel.classList.contains('collapsed');
+    toggle.textContent = collapsed ? '▼ Show' : '▲ Hide';
+    handle.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function togglePanel() {
+    panel.classList.toggle('collapsed');
+    setToggleLabel();
+  }
+
+  toggle.addEventListener('click', e => { e.stopPropagation(); togglePanel(); });
+
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('.toggle-btn')) return;
+
+    const sr = stage.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    startLeft = pr.left - (sr.left + stage.clientLeft);
+    startTop  = pr.top  - (sr.top  + stage.clientTop);
+
+    panel.style.right = 'auto';
+    panel.style.left  = startLeft + 'px';
+    panel.style.top   = startTop + 'px';
+
+    startX = e.clientX; startY = e.clientY;
+    dragging = true; moved = false;
+
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+    handle.focus({ preventScroll: true });
+  });
+
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!moved && Math.hypot(dx, dy) > 3) moved = true;
+    if (!moved) return;
+
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+
+    panel.style.left = Math.min(maxL, Math.max(0, startLeft + dx)) + 'px';
+    panel.style.top  = Math.min(maxT, Math.max(0, startTop  + dy)) + 'px';
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    if (!moved) togglePanel();
+  }
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', () => {
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  });
+
+  handle.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePanel();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (panel.style.left === '') return;
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+    panel.style.left = Math.min(parseFloat(panel.style.left), maxL) + 'px';
+    panel.style.top  = Math.min(parseFloat(panel.style.top),  maxT) + 'px';
+  });
+
+  setToggleLabel();
+})();
+</script>
+</body>
+</html>

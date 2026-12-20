@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPAP and Blood Pressure in OSA — Board Review</title>
+<style>
+  /* ============================================================
+     BOARD REVIEW TEMPLATE — Amber theme
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b45309; /* Amber-700 */
+    --accent-soft:#fef3c7;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;
+    justify-content:space-between;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55; max-width:720px;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:var(--accent-soft); transition:background .2s ease;
+    touch-action:none;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer; flex-shrink:0;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px;
+    margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.note  { border-left-color: var(--accent); background: #fffbeb; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ILLUSTRATION TAB */
+  .illustration-grid { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+  .ill-box { flex: 1; min-width: 280px; border-radius: 16px; padding: 24px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+  .ill-box.red { border: 3px solid #dc2626; background: #fef2f2; }
+  .ill-box.green { border: 3px solid #16a34a; background: #f0fdf4; }
+  .ill-box h3 { margin: 0 0 10px 0; font-size: 1.15rem; }
+  .ill-box.red h3 { color: #991b1b; }
+  .ill-box.green h3 { color: #166534; }
+  .ill-box svg { width: 100%; height: auto; max-height: 160px; margin: 10px 0; }
+  .ill-text { font-size: 0.9rem; line-height: 1.5; }
+  .ill-box.red .ill-text { color: #991b1b; }
+  .ill-box.green .ill-text { color: #166534; }
+  .ill-text strong { display: block; font-weight: 800; margin-bottom: 4px; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#78350f); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(180,83,9,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0; line-height:1;}
+  .alert > div:last-child{min-width:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fecaca; border:2px solid #b91c1c; color:#7f1d1d; font-weight:800;}
+  .opt.correct{border-width:2px;font-weight:800;}
+  .explain .why-wrong{color:#991b1b;font-weight:700;}
+  .explain .why-right{color:#166534;font-weight:700;margin-top:7px;}
+  .opt[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fbbf24;}
+
+  :root{color-scheme:light;--focus:#2563eb}
+  body.dark{--ink:#e2e8f0;--muted:#a7b5c8;--line:#334155;--bg:#0b1220;color-scheme:dark}
+  body.dark .stage,body.dark .case-strip,body.dark .unified-panel,body.dark .quiz,body.dark .q,body.dark .info-float{background:#172235;color:#e2e8f0}
+  body.dark .case-strip p,body.dark .q p,body.dark .inner-content ul,body.dark .tagline{color:#cbd5e1}
+  body.dark .inner-tab{background:#273449;color:#e2e8f0}
+  body.dark .inner-tab.active{background:var(--accent);color:white}
+  body.dark .opt{background:#233047;color:#e2e8f0}
+  body.dark .info-header{background:#65400d}
+  body.dark .info-header h4,body.dark .info-float .v{color:#fff}
+  body.dark .info-float .k{color:#cbd5e1}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tool-btn{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:600 .8rem inherit;cursor:pointer;color:#0f172a}
+  .quiz-status{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-weight:700;font-size:.88rem}
+  .quiz-status progress{flex:1;min-width:120px;accent-color:var(--accent);height:12px}
+  @media(max-width:600px){.wrap{padding:10px 9px 28px}.stage{padding:5px}.info-float{position:relative;top:auto!important;left:auto!important;right:auto!important;width:100%;max-width:100%;margin-top:8px}.quiz{padding:16px}.unified-panel{padding:14px}.ill-box{min-width:0;width:100%}.alert{padding:15px}.inner-tab{padding:8px 10px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media print{.toolbar,.quiz,.info-float{display:none!important}body{background:#fff}.inner-content{display:block!important;break-inside:avoid}.stage,.unified-panel{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>CPAP and Blood Pressure in OSA</h1>
+      <p>Board Review · Sleep Medicine, Hypertension &amp; CKD</p>
+    </div>
+    <div class="toolbar">
+      <span class="badge">Question 171</span>
+      <button class="tool-btn" id="themeToggle" type="button" aria-pressed="false">Dark mode</button>
+      <button class="tool-btn" type="button" onclick="window.print()">Print / PDF</button>
+    </div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>A 52-year-old obese white man is referred for hypertension (BP 150/90 mm Hg) and excessive snoring/insomnia suggestive of <strong>obstructive sleep apnea (OSA)</strong>. A sleep study confirms OSA with a high apnea–hypopnea index (AHI &gt;20). <strong>CPAP therapy is recommended.</strong></p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">BP 150/90</span>
+      <span class="lab-chip abn">AHI &gt;20</span>
+      <span class="lab-chip abn">Obese</span>
+      <span class="lab-chip">OSA confirmed</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <text x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        CPAP for OSA: How Much BP Lowering?
+      </text>
+      <text x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        The observational number is large; the randomized treatment effect is small
+      </text>
+
+      <!-- LEFT: THE ANSWER -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">1. The Answer</text>
+
+        <rect x="30" y="62" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Arial" font-size="15" font-weight="700" fill="#166534">-3 / -2 mm Hg</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Systolic / diastolic</text>
+
+        <rect x="30" y="140" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="166" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">After 4–8 weeks of CPAP</text>
+        <text x="150" y="188" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Meta-analysis of RCTs</text>
+
+        <rect x="30" y="218" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="150" y="244" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Range: -1 to -3 / -0.7 to -2</text>
+        <text x="150" y="266" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Real, but modest</text>
+
+        <text x="150" y="318" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">CPAP is not an</text>
+        <text x="150" y="342" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">antihypertensive drug —</text>
+        <text x="150" y="366" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">it is an adjunct.</text>
+      </g>
+
+      <!-- MIDDLE: THE TRAP -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">2. The Traps</text>
+
+        <rect x="30" y="62" width="240" height="66" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">-15 / -10 mm Hg</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Overestimates the treatment effect</text>
+
+        <rect x="30" y="140" width="240" height="66" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="166" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">No effect</text>
+        <text x="150" y="188" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Wrong — the effect is small, not zero</text>
+
+        <rect x="30" y="218" width="240" height="66" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="244" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">+4 / +2 mm Hg</text>
+        <text x="150" y="266" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Wrong direction entirely</text>
+
+        <text x="150" y="318" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">7–15 / 4–10 mm Hg is the</text>
+        <text x="150" y="342" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">OSA-attributable BP rise —</text>
+        <text x="150" y="366" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">NOT the CPAP effect.</text>
+      </g>
+
+      <!-- RIGHT: CLINICAL CONTEXT -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#075985">3. Clinical Context</text>
+
+        <rect x="30" y="62" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Arial" font-size="15" font-weight="700" fill="#075985">CKD / ESKD</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">High OSA prevalence, high BP burden</text>
+
+        <rect x="30" y="140" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="166" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">Keep antihypertensives</text>
+        <text x="150" y="188" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Reassess — do not stop</text>
+
+        <rect x="30" y="218" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="244" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">Check CPAP adherence</text>
+        <text x="150" y="266" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Hours used, mask fit, leaks</text>
+
+        <text x="150" y="318" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Treat the OSA — but</text>
+        <text x="150" y="342" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">keep the BP goal</text>
+        <text x="150" y="366" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">in sight.</text>
+      </g>
+
+      <!-- ANSWER BAR -->
+      <rect x="150" y="640" width="900" height="80" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#78350f">Correct Answer: C. -3 / -2 mm Hg</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="15" fill="#475569">RCT meta-analyses of 4–8 weeks of CPAP show only a modest BP reduction (about -1 to -3 / -0.7 to -2).</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">OSA / CPAP Summary</h4>
+        <button type="button" class="toggle-btn" id="toggleBtn" aria-expanded="true" onclick="togglePanel(event)">▲ Hide</button>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Condition</span><span class="v">OSA (AHI &gt;20)</span></div>
+        <div class="row"><span class="k">Intervention</span><span class="v">CPAP × 4–8 weeks</span></div>
+        <div class="row"><span class="k">Expected Δ BP</span><span class="v">-3 / -2 mm Hg</span></div>
+        <div class="row"><span class="k">OSA-attributable</span><span class="v">7–15 / 4–10 mm Hg</span></div>
+        <div class="row"><span class="k">Action</span><span class="v">Continue antihypertensives</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs" role="tablist" aria-label="Teaching topics">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab-ill', event)">🖼️ Illustration</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">What is the likely effect of CPAP after 1 month of therapy on his systolic and diastolic BP?</p>
+      <ul>
+        <li><strong>Patient:</strong> 52M, obese, BP 150/90, excessive snoring and insomnia. Sleep study confirms OSA with AHI &gt;20. CPAP recommended.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. -15 / -10 mm Hg</li>
+            <li>B. -10 / -6 mm Hg</li>
+            <li>C. -3 / -2 mm Hg</li>
+            <li>D. No effect</li>
+            <li>E. +4 / +2 mm Hg</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option C — a modest reduction of about -3/-2 mm Hg.</li>
+      </ul>
+    </div>
+
+    <!-- ILLUSTRATION TAB -->
+    <div class="inner-content" id="tab-ill">
+      <p class="tagline">Two different numbers — do not confuse them</p>
+
+      <div class="illustration-grid">
+
+        <!-- Left Box: the trap -->
+        <div class="ill-box red">
+          <h3>The trap: -15 / -10 mm Hg</h3>
+
+          <svg viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">
+            <text x="150" y="18" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Observational cohort data</text>
+
+            <rect x="30" y="32" width="240" height="62" rx="10" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/>
+            <text x="150" y="58" text-anchor="middle" font-family="Arial" font-size="15" font-weight="700" fill="#991b1b">OSA vs matched controls</text>
+            <text x="150" y="80" text-anchor="middle" font-family="Arial" font-size="14" fill="#991b1b">BP higher by 7–15 / 4–10</text>
+
+            <line x1="60" y1="112" x2="240" y2="112" stroke="#b91c1c" stroke-width="3"/>
+            <polygon points="240,105 260,112 240,119" fill="#b91c1c"/>
+            <text x="150" y="134" text-anchor="middle" font-family="Arial" font-size="12" fill="#991b1b">This is the disease burden, not the cure</text>
+          </svg>
+
+          <div class="ill-text">
+            <strong>Big number = how much OSA costs you</strong>
+            It describes the BP gap between OSA patients and matched controls — not what CPAP gives back
+          </div>
+        </div>
+
+        <!-- Right Box: the reality -->
+        <div class="ill-box green">
+          <h3>Reality: -3 / -2 mm Hg</h3>
+
+          <svg viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">
+            <text x="150" y="18" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Meta-analysis of RCTs</text>
+
+            <rect x="30" y="32" width="240" height="62" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="150" y="58" text-anchor="middle" font-family="Arial" font-size="15" font-weight="700" fill="#166534">CPAP × 4–8 weeks</text>
+            <text x="150" y="80" text-anchor="middle" font-family="Arial" font-size="14" fill="#166534">BP lower by 1–3 / 0.7–2</text>
+
+            <line x1="60" y1="112" x2="240" y2="112" stroke="#15803d" stroke-width="3"/>
+            <polygon points="240,105 260,112 240,119" fill="#15803d"/>
+            <text x="150" y="134" text-anchor="middle" font-family="Arial" font-size="12" fill="#166534">Small, real, and reproducible</text>
+          </svg>
+
+          <div class="ill-text">
+            <strong>Small number = what CPAP gives back</strong>
+            A genuine but modest reduction — not enough to replace antihypertensive therapy
+          </div>
+        </div>
+
+      </div>
+      <p style="font-size:0.75rem; color:#64748b; margin-top:20px;">Schematic only, not to scale.</p>
+    </div>
+
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The “Big Number vs Small Number” Rule</p>
+      <ul>
+        <li><strong>The Setup:</strong> A hypertensive man with newly diagnosed OSA starts CPAP. How much will his blood pressure fall in a month?</li>
+        <li><strong>The Intuition Trap:</strong> You remember that OSA raises BP by a lot (7–15/4–10 mm Hg vs matched controls). It is tempting to assume that fixing the OSA reverses that whole gap. It does not. That number describes the <em>disease burden</em>, not the <em>treatment effect</em>.</li>
+        <li><strong>The Answer:</strong> Randomized trials of 4–8 weeks of CPAP show only a <strong>modest</strong> reduction — roughly <strong>1–3 mm Hg systolic and 0.7–2 mm Hg diastolic</strong>. Answer C (-3/-2) is the closest fit.</li>
+        <li><strong>Why it matters clinically:</strong> Do not stop or reduce antihypertensive medications just because CPAP was started. Reassess BP after a few months and titrate as needed.</li>
+        <li><strong>The Bottom Line:</strong> CPAP is an <strong>adjunct</strong> to BP control in OSA, not a replacement for antihypertensive therapy.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>C. -3 / -2 mm Hg</h5>
+        <p><strong>Correct.</strong> Meta-analyses of RCTs evaluating 4–8 weeks of CPAP show only a modest reduction in BP of about 1–3 / 0.7–2 mm Hg. -3/-2 fits this range.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. -15 / -10 mm Hg</h5>
+        <p>Incorrect. This is roughly the magnitude of BP <em>elevation</em> attributable to OSA in observational cohort studies (7–15 / 4–10 mm Hg vs matched controls) — not the effect of CPAP therapy.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. -10 / -6 mm Hg</h5>
+        <p>Incorrect. Too large. This overstates the treatment effect; randomized CPAP trials do not show reductions of this magnitude at 4–8 weeks.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. No effect</h5>
+        <p>Incorrect. The effect is small but real — pooled RCT data show a statistically significant, if modest, BP reduction with CPAP.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. +4 / +2 mm Hg</h5>
+        <p>Incorrect. Wrong direction. CPAP does not raise blood pressure; it lowers it slightly.</p>
+      </div>
+    </div>
+
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“OSA costs 15; CPAP pays back 3.”</strong></li>
+        <li><strong>“Big gap, small fix.”</strong> The disease burden and the treatment effect are different numbers.</li>
+        <li><strong>“CPAP is an adjunct, not an antihypertensive.”</strong></li>
+        <li><strong>“1 to 3 over 0.7 to 2.”</strong> Memorize the RCT range.</li>
+        <li><strong>“Don’t stop the pills when you start the mask.”</strong></li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>OSA and hypertension:</strong> Observational data suggest OSA is associated with a moderate BP increase of roughly 7–15 / 4–10 mm Hg compared with matched cohorts.</li>
+        <li><strong>CPAP treatment effect:</strong> Meta-analyses of RCTs of 4–8 weeks of CPAP show only a modest BP reduction of about 1–3 / 0.7–2 mm Hg.</li>
+        <li><strong>Clinical implication:</strong> A hypertensive patient with OSA should expect only modest improvement in BP control from CPAP; remain vigilant for the need for antihypertensive medications.</li>
+        <li><strong>Populations at high risk:</strong> OSA is highly prevalent in CKD and ESKD populations, who carry a high burden of hypertensive disease.</li>
+        <li><strong>Do not confuse:</strong> the OSA-attributable BP elevation (large) with the CPAP treatment effect (small). This is the classic distractor pair in this question.</li>
+        <li><strong>Management pearls:</strong> Confirm adherence and mask fit, address weight loss and sleep position, and continue to treat hypertension pharmacologically as indicated.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Physiology &amp; Evidence</p>
+
+      <div class="diff-card note">
+        <h5>🧬 How OSA Raises Blood Pressure</h5>
+        <p>Repetitive upper-airway collapse produces intermittent hypoxemia, arousals, and large negative intrathoracic pressure swings. This drives sympathetic activation, renin–angiotensin–aldosterone activation, endothelial dysfunction, and increased arterial stiffness — producing sustained hypertension, often with a non-dipping nocturnal pattern.</p>
+      </div>
+
+      <div class="diff-card note">
+        <h5>📊 Why Observational and Randomized Data Differ</h5>
+        <p>Observational cohorts compare OSA patients with matched controls and capture the <em>cumulative</em> burden of years of untreated disease, plus shared risk factors such as obesity. RCTs of CPAP test a shorter, narrower question — how much BP falls when OSA is treated for a few weeks — and typically enroll patients with established hypertension already on therapy. The two numbers answer different questions.</p>
+      </div>
+
+      <div class="diff-card note">
+        <h5>💊 Practical Management Sequence</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>Confirm the diagnosis</strong> with sleep study (AHI, oxygen desaturation index, symptoms).</li>
+          <li><strong>Start CPAP</strong> and verify adherence (objective hours used, residual AHI, mask leak).</li>
+          <li><strong>Do not stop antihypertensives</strong> at CPAP initiation; reassess BP at follow-up and titrate.</li>
+          <li><strong>Address weight</strong> — weight loss has a larger BP effect than CPAP alone in obese patients.</li>
+          <li><strong>Screen high-risk groups</strong> — CKD, ESKD, resistant hypertension, heart failure, atrial fibrillation.</li>
+          <li><strong>Reassess at 2–3 months</strong> rather than at 1 month; the modest effect may grow with sustained adherence.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>⚠️ Interpretation Caveat</h5>
+        <p>BP effects of CPAP depend heavily on adherence and baseline BP. Patients with poorly controlled or resistant hypertension, higher baseline BP, and greater nightly CPAP use tend to show larger reductions. The average effect remains modest, so individual response should be assessed clinically rather than assumed.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Do not confuse the disease burden with the treatment effect.</strong> OSA is associated with a BP elevation of roughly <strong>7–15 / 4–10 mm Hg</strong>, but 4–8 weeks of CPAP lowers BP by only about <strong>1–3 / 0.7–2 mm Hg</strong>. CPAP is an adjunct — continue antihypertensive therapy and reassess. Remember the high prevalence of OSA in CKD and ESKD populations.</p>
+    </div>
+  </div>
+
+  <p style="font-size:.82rem;color:var(--muted);margin:12px 4px">Educational use only. This is not medical advice. Hypertension management, CPAP initiation, and titration require individual clinical assessment. Screen high-risk patients (CKD/ESKD, resistant hypertension, heart failure) for OSA and interpret CPAP trial data in the context of adherence and baseline BP.</p>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-status">
+      <span id="quizScore" aria-live="polite">Score: 0 / 6</span>
+      <progress id="quizProgress" value="0" max="6" aria-label="Questions answered"></progress>
+      <button type="button" class="tool-btn" id="resetQuiz">Try again</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the expected BP reduction after 4–8 weeks of CPAP in a hypertensive patient with OSA?',
+    opts: [
+      { text: 'About -1 to -3 / -0.7 to -2 mm Hg', correct: true,  explain: 'Meta-analyses of RCTs of 4–8 weeks of CPAP show only a modest BP reduction in this range.' },
+      { text: 'About -15 / -10 mm Hg',             correct: false, explain: 'That is roughly the OSA-attributable BP elevation from observational studies, not the CPAP treatment effect.' },
+      { text: 'No effect at all',                  correct: false, explain: 'The effect is small but real and statistically significant in pooled RCT data.' }
+    ]
+  },
+  {
+    prompt: '2. Observational cohort studies suggest OSA is associated with what BP increase compared with matched controls?',
+    opts: [
+      { text: '7–15 / 4–10 mm Hg', correct: true,  explain: 'Cohort studies suggest a moderate increase of about 7–15 systolic and 4–10 diastolic mm Hg.' },
+      { text: '1–3 / 0.7–2 mm Hg', correct: false, explain: 'That is the CPAP treatment effect from randomized trials.' },
+      { text: '25–30 / 15–20 mm Hg', correct: false, explain: 'Far too large; this is not the reported OSA-attributable difference.' }
+    ]
+  },
+  {
+    prompt: '3. A patient with OSA starts CPAP. What should happen to his antihypertensive regimen?',
+    opts: [
+      { text: 'Continue and reassess — CPAP alone is unlikely to control BP', correct: true,  explain: 'The CPAP effect is modest; remain vigilant for the need for antihypertensive medications.' },
+      { text: 'Stop all antihypertensives immediately',                        correct: false, explain: 'The expected BP reduction is far too small to justify stopping therapy.' },
+      { text: 'Double the dose preemptively',                                  correct: false, explain: 'No — reassess BP and titrate based on measured values.' }
+    ]
+  },
+  {
+    prompt: '4. Why is -15/-10 mm Hg the wrong answer for the CPAP effect?',
+    opts: [
+      { text: 'It is the OSA-attributable BP elevation, not the treatment effect', correct: true,  explain: 'Observational data describe the disease burden; RCTs describe what treating it reverses at 4–8 weeks.' },
+      { text: 'CPAP has no measurable effect on BP',                               correct: false, explain: 'It does have a small, real effect.' },
+      { text: 'CPAP raises BP in patients with OSA',                               correct: false, explain: 'The effect is a slight reduction, not an increase.' }
+    ]
+  },
+  {
+    prompt: '5. In which population is OSA especially prevalent, alongside a high burden of hypertensive disease?',
+    opts: [
+      { text: 'CKD and ESKD',            correct: true,  explain: 'OSA is highly prevalent in CKD and ESKD populations, who carry a high burden of hypertensive disease.' },
+      { text: 'Young adults with normal BMI', correct: false, explain: 'OSA prevalence is highest with obesity and in CKD/ESKD, not in young normal-BMI adults.' },
+      { text: 'Patients with type 1 diabetes alone', correct: false, explain: 'Not the classic high-prevalence association highlighted here.' }
+    ]
+  },
+  {
+    prompt: '6. Which best characterizes the role of CPAP in blood pressure management for OSA?',
+    opts: [
+      { text: 'An adjunct that produces a small but real reduction', correct: true,  explain: 'CPAP lowers BP modestly and complements — but does not replace — antihypertensive therapy.' },
+      { text: 'A replacement for antihypertensive medication',       correct: false, explain: 'The effect is too small; medications remain necessary in most hypertensive patients.' },
+      { text: 'A therapy with no role in BP management',             correct: false, explain: 'CPAP does have a small, measurable, beneficial effect on BP.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER QUIZ
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.replaceChildren();
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, q, idx);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+
+  document.getElementById('quizProgress').max = quizData.length;
+  updateScore();
+}
+
+function answerWithFeedback(btn, q, idx) {
+  const box = btn.closest('.q');
+  box.classList.add('answered');
+  box.dataset.correct = String(q.opts[idx].correct);
+
+  const buttons = box.querySelectorAll('.opt');
+
+  buttons.forEach((b, i) => {
+    b.classList.toggle('correct', q.opts[i].correct);
+    b.classList.toggle('wrong', i === idx && !q.opts[i].correct);
+    b.setAttribute('aria-pressed', String(i === idx));
+  });
+
+  const isCorrect = q.opts[idx].correct;
+  updateScore();
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  const correctOption = q.opts.find(option => option.correct);
+  explain.replaceChildren();
+  const heading = document.createElement('strong');
+  heading.textContent = isCorrect ? '✓ Correct answer' : '✗ Incorrect answer';
+  heading.className = isCorrect ? 'correct' : 'wrong';
+  explain.appendChild(heading);
+  const why = document.createElement('div');
+  why.className = isCorrect ? 'why-right' : 'why-wrong';
+  why.textContent = (isCorrect ? 'Why this is correct: ' : 'Why your answer is wrong: ') + q.opts[idx].explain;
+  explain.appendChild(why);
+  if (!isCorrect) {
+    const right = document.createElement('div');
+    right.className = 'why-right';
+    right.textContent = 'Correct answer: ' + correctOption.text + '. ' + correctOption.explain;
+    explain.appendChild(right);
+  }
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function setInnerTab(tabId, event) {
+  document.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.inner-tab').forEach(t=>{t.setAttribute('aria-selected',String(t===event.currentTarget));t.tabIndex=t===event.currentTarget?0:-1});
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+/* ============================================================
+   FLOATING PANEL
+   ============================================================ */
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  document.getElementById('infoPanel').classList.toggle('collapsed', panelCollapsed);
+  document.getElementById('toggleBtn').textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+  document.getElementById('toggleBtn').setAttribute('aria-expanded',String(!panelCollapsed));
+}
+
+const infoPanel   = document.getElementById('infoPanel');
+const dragHandle  = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false, hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+  e.preventDefault();
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top  = (rect.top  - parentRect.top)  + 'px';
+  infoPanel.classList.add('dragging');
+
+  try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  if (!hasDragged) return;
+
+  const parentRect = diagramStage.getBoundingClientRect();
+  let newLeft = e.clientX - offsetX - parentRect.left;
+  let newTop  = e.clientY - offsetY - parentRect.top;
+
+  newLeft = Math.max(0, Math.min(newLeft, parentRect.width  - infoPanel.offsetWidth));
+  newTop  = Math.max(0, Math.min(newTop,  parentRect.height - infoPanel.offsetHeight));
+
+  infoPanel.style.left = newLeft + 'px';
+  infoPanel.style.top  = newTop  + 'px';
+});
+
+function endDrag(e) {
+  if (!isDragging) return;
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+}
+dragHandle.addEventListener('pointerup', endDrag);
+dragHandle.addEventListener('pointercancel', endDrag);
+
+function updateScore(){
+  const answered=[...document.querySelectorAll('.q.answered')];
+  const correct=answered.filter(q=>q.dataset.correct==='true').length;
+  document.getElementById('quizScore').textContent=`Score: ${correct} / ${quizData.length} · Answered: ${answered.length}`;
+  document.getElementById('quizProgress').value=answered.length;
+}
+document.getElementById('resetQuiz').addEventListener('click',()=>{renderQuiz();updateScore()});
+document.getElementById('themeToggle').addEventListener('click',e=>{
+ const dark=document.body.classList.toggle('dark');
+ e.currentTarget.textContent=dark?'Light mode':'Dark mode';
+ e.currentTarget.setAttribute('aria-pressed',String(dark));
+});
+window.addEventListener('resize',()=>{
+ if(window.innerWidth<=600){infoPanel.style.left='';infoPanel.style.top='';infoPanel.style.right=''}
+ else if(infoPanel.style.left){
+  infoPanel.style.left=Math.max(0,Math.min(parseFloat(infoPanel.style.left)||0,diagramStage.clientWidth-infoPanel.offsetWidth))+'px';
+  infoPanel.style.top=Math.max(0,Math.min(parseFloat(infoPanel.style.top)||0,diagramStage.clientHeight-infoPanel.offsetHeight))+'px';
+ }
+});
+// Keyboard-accessible tab navigation
+const tabs=[...document.querySelectorAll('.inner-tab')];
+tabs.forEach((tab,i)=>{
+ tab.setAttribute('role','tab');tab.setAttribute('tabindex',i===0?'0':'-1');
+ tab.setAttribute('aria-selected',String(i===0));
+ tab.addEventListener('keydown',e=>{
+  if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+  tabs[n].click();tabs[n].focus();
+ });
+});
+renderQuiz();
+</script>
+</body>
+</html>

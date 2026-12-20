@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crescentic IgA Nephropathy — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#4338ca; /* Indigo theme for RPGN/Immunology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#eef2ff; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#3730a3); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(67,56,202,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#c7d2fe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Crescentic IgA Nephropathy</h1>
+      <p>Rapidly Progressive Glomerulonephritis (RPGN)</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>42-year-old man with 3 weeks of edema, HTN, and cola-colored urine. Cr rose from 0.9 to 3.4. Labs: UPCR 2.6, dysmorphic RBCs, RBC casts. Normal complements, negative ANA, ANCA, and anti-GBM. Biopsy: 65% cellular crescents, dominant mesangial IgA deposits.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Cr 3.4</span>
+      <span class="lab-chip abn">RBC Casts</span>
+      <span class="lab-chip abn">IgA Deposits</span>
+      <span class="lab-chip abn">Crescents 65%</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Pathophysiology of Crescentic IgA
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        From mesangial deposition to severe glomerular injury
+      </text>
+
+      <!-- Left: Normal Glomerulus -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#334155">Normal Glomerulus</text>
+        
+        <!-- Glomerulus outline -->
+        <circle cx="150" cy="200" r="90" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3"/>
+        
+        <!-- Capillary loops -->
+        <path d="M 80 200 Q 120 120 180 150 T 220 250" fill="none" stroke="#cbd5e1" stroke-width="10"/>
+        <path d="M 100 250 Q 150 200 200 220" fill="none" stroke="#cbd5e1" stroke-width="10"/>
+        <path d="M 120 150 Q 160 250 220 180" fill="none" stroke="#cbd5e1" stroke-width="10"/>
+
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Bowman's Space</text>
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">(Clear, open)</text>
+      </g>
+
+      <!-- Middle: IgA Deposition -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e40af">IgA Deposition</text>
+        
+        <!-- Glomerulus outline -->
+        <circle cx="150" cy="200" r="90" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+        
+        <!-- Mesangial deposits (Blue dots) -->
+        <circle cx="150" cy="170" r="12" fill="#3b82f6"/>
+        <circle cx="180" cy="210" r="12" fill="#3b82f6"/>
+        <circle cx="120" cy="220" r="12" fill="#3b82f6"/>
+        <circle cx="160" cy="250" r="12" fill="#3b82f6"/>
+        
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#1e40af">Mesangial IgA</text>
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="14" fill="#2563eb">(Initiates inflammation)</text>
+      </g>
+
+      <!-- Right: Crescent Formation -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Crescent Formation</text>
+        
+        <!-- Glomerulus outline -->
+        <circle cx="150" cy="200" r="90" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        
+        <!-- Collapsed tuft -->
+        <circle cx="150" cy="210" r="50" fill="#fca5a5" stroke="#dc2626" stroke-width="2"/>
+        
+        <!-- Crescent (Producing cells) -->
+        <path d="M 70 180 Q 150 90 230 180 Q 150 140 70 180 Z" fill="#dc2626"/>
+        <text x="150" y="140" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#fff">Crescent</text>
+
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">RPGN</text>
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">(Rapid loss of function)</text>
+      </g>
+
+      <!-- Arrows -->
+      <line x1="400" y1="350" x2="450" y2="350" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+      <line x1="750" y1="350" x2="800" y2="350" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#312e81">Treatment: Steroids + Cyclophosphamide</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Aggressive immunosuppression is required to halt crescent formation.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Treatment Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">Crescentic IgA</span></div>
+        <div class="row"><span class="k">Induction</span><span class="v" id="iVal2">Steroids + Cyclophosphamide</span></div>
+        <div class="row"><span class="k">Pathology</span><span class="v" id="iVal3">Mesangial IgA + Crescents</span></div>
+        <div class="row"><span class="k">Urgency</span><span class="v" id="iVal4">High (RPGN)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Features</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the most appropriate initial treatment?</p>
+      <ul>
+        <li><strong>Patient:</strong> 42-year-old man with RPGN (Cr 0.9 -> 3.4).</li>
+        <li><strong>Labs:</strong> Nephritic syndrome (dysmorphic RBCs, RBC casts), normal complements, negative autoantibodies (ANA, ANCA, anti-GBM).</li>
+        <li><strong>Biopsy:</strong> 65% cellular crescents, dominant granular mesangial IgA deposits with C3.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Supportive treatment with RAAS inhibition alone for 3-6 months</li>
+            <li>B. High-dose glucocorticoids with cyclophosphamide as induction therapy</li>
+            <li>C. Rituximab monotherapy without glucocorticoids</li>
+            <li>D. Plasma exchange alone without immunosuppressive therapy</li>
+            <li>E. Eculizumab to inhibit terminal complement activation</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option B.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: DIFFERENTIAL -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>B. High-dose glucocorticoids with cyclophosphamide as induction therapy</h5>
+        <p><strong>Correct.</strong> The presence of >50% cellular crescents indicates severe, rapidly progressive glomerulonephritis (RPGN). Immediate aggressive immunosuppression with steroids + cyclophosphamide is required to prevent irreversible loss of kidney function.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Supportive treatment with RAAS inhibition alone</h5>
+        <p>Supportive care is insufficient for crescentic IgA. Waiting 3-6 months would result in irreversible ESKD.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Rituximab monotherapy</h5>
+        <p>While rituximab is used for some forms of ANCA-associated vasculitis and sometimes in IgA, the standard first-line treatment for severe crescentic IgA (RPGN) is cyclophosphamide plus steroids.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Plasma exchange alone</h5>
+        <p>Plasma exchange is the treatment for anti-GBM disease (Goodpasture's) and severe ANCA vasculitis with pulmonary hemorrhage. It is not standard for IgA nephropathy.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Eculizumab</h5>
+        <p>Eculizumab is a complement inhibitor used for C3 glomerulopathy or atypical HUS, not primary IgA nephropathy.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 3: FEATURES -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Key features of Crescentic IgA Nephropathy</p>
+      <ul>
+        <li><strong>Pathology:</strong> Dominant mesangial IgA deposits (by IF) + formation of cellular crescents in >50% of glomeruli.</li>
+        <li><strong>Clinical:</strong> Rapidly progressive glomerulonephritis (RPGN) with rapid loss of GFR, often presenting with hematuria and hypertension.</li>
+        <li><strong>Pathogenesis:</strong> Mesangial IgA deposition triggers complement activation and cytokine release, leading to severe inflammation and crescent formation.</li>
+        <li><strong>Treatment:</strong> Aggressive immunosuppression (high-dose steroids + cyclophosphamide) is required for severe cases with crescents.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Crescents = Crisis."</strong> Requires aggressive treatment (Steroids + Cyclophosphamide).</li>
+        <li><strong>"IgA = Mesangial."</strong> The presence of crescents on top of IgA indicates a severe, rapidly progressive form.</li>
+        <li>Remember the major causes of RPGN: Anti-GBM, ANCA, and Immune Complex (like IgA/Lupus).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p>The presence of <strong>crescents in >50% of glomeruli</strong> indicates Rapidly Progressive Glomerulonephritis (RPGN), a medical emergency. In the setting of dominant IgA deposits, this requires immediate induction therapy with <strong>high-dose glucocorticoids and cyclophosphamide</strong> to halt irreversible kidney damage.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What percentage of glomeruli must have crescents to define rapidly progressive glomerulonephritis (RPGN)?',
+    opts: [
+      { text: '>50%', correct: true, explain: 'The presence of crescents in >50% of glomeruli defines RPGN and dictates aggressive therapy.' },
+      { text: '10-20%', correct: false, explain: 'While some crescents can occur, >50% indicates the rapidly progressive phenotype.' },
+      { text: '>90%', correct: false, explain: 'This is too high.' }
+    ]
+  },
+  {
+    prompt: '2. What is the most appropriate treatment for crescentic IgA nephropathy with >50% crescents?',
+    opts: [
+      { text: 'High-dose glucocorticoids with cyclophosphamide', correct: true, explain: 'This is the standard induction therapy for severe crescentic IgA to prevent ESKD.' },
+      { text: 'Supportive care with RAAS inhibitors', correct: false, explain: 'This is insufficient for RPGN.' },
+      { text: 'Rituximab alone', correct: false, explain: 'Not the standard first-line for severe IgA crescentic disease.' }
+    ]
+  },
+  {
+    prompt: '3. Why is plasma exchange not the primary treatment for this patient?',
+    opts: [
+      { text: 'It is reserved for anti-GBM disease and ANCA vasculitis, not primary IgA.', correct: true, explain: 'Plasma exchange is not standard for IgA nephropathy unless there are specific other indications.' },
+      { text: 'It is too expensive.', correct: false, explain: 'The primary reason is lack of efficacy in this condition.' },
+      { text: 'It causes too many allergic reactions.', correct: false, explain: 'While reactions can occur, lack of indication is the main reason.' }
+    ]
+  },
+  {
+    prompt: '4. What immunofluorescence pattern is diagnostic of IgA nephropathy?',
+    opts: [
+      { text: 'Dominant granular mesangial IgA deposits', correct: true, explain: 'This is the hallmark of IgA nephropathy.' },
+      { text: 'Linear IgG along the GBM', correct: false, explain: 'This is seen in Goodpasture disease.' },
+      { text: 'Pauci-immune pattern', correct: false, explain: 'This is seen in ANCA vasculitis.' }
+    ]
+  },
+  {
+    prompt: '5. A patient with IgA nephropathy has a normal complement and negative autoantibodies. What is the underlying mechanism of their disease?',
+    opts: [
+      { text: 'Mesangial deposition of IgA immune complexes triggering inflammation', correct: true, explain: 'IgA nephropathy is caused by mesangial IgA deposition.' },
+      { text: 'Anti-GBM antibody binding', correct: false, explain: 'Autoantibodies are negative.' },
+      { text: 'Complement C3 mutation', correct: false, explain: 'C3 levels are normal.' }
+    ]
+  },
+  {
+    prompt: '6. What is the prognosis if crescentic IgA is left untreated?',
+    opts: [
+      { text: 'Rapid progression to end-stage kidney disease', correct: true, explain: 'Without prompt immunosuppression, the crescents cause irreversible damage and rapid loss of renal function.' },
+      { text: 'Spontaneous remission', correct: false, explain: 'Unlikely in severe RPGN.' },
+      { text: 'Stable renal function', correct: false, explain: 'RPGN progresses rapidly.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

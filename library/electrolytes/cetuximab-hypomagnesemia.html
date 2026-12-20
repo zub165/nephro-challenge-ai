@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cetuximab Hypomagnesemia — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0284c7; /* Sky Blue theme for Nephrology/Oncology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#e0f2fe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#0369a1); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(2,132,199,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#bae6fd;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Cetuximab-Induced Hypomagnesemia</h1>
+      <p>EGFR Inhibition &amp; Renal Magnesium Wasting</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>61-year-old man with metastatic colorectal cancer on cetuximab. Presents with fatigue, cramps, and palpitations. Labs show severe hypomagnesemia (0.8), hypokalemia (2.9), and hypocalcemia (7.5). ECG shows PVCs and prolonged QT. FE Mg is 12%.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Mg 0.8</span>
+      <span class="lab-chip abn">K 2.9</span>
+      <span class="lab-chip abn">Ca 7.5</span>
+      <span class="lab-chip abn">FE Mg 12%</span>
+      <span class="lab-chip abn">Prolonged QT</span>
+      <span class="lab-chip">Cetuximab</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Cetuximab Toxicity: TRPM6 Inhibition
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        EGFR blockade in the distal convoluted tubule causes magnesium wasting
+      </text>
+
+      <!-- Left: Normal Physiology -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#075985">Normal DCT Cell</text>
+        
+        <!-- EGFR -->
+        <rect x="80" y="70" width="140" height="34" rx="8" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="92" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#075985">EGFR Signaling</text>
+        
+        <line x1="150" y1="104" x2="150" y2="126" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- TRPM6 -->
+        <rect x="60" y="128" width="180" height="34" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="150" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">TRPM6 Channel Active</text>
+
+        <text x="150" y="210" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Magnesium is reabsorbed</text>
+        <text x="150" y="235" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">from the urine into the blood.</text>
+
+        <text x="150" y="290" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#16a34a">Normal Mg</text>
+      </g>
+
+      <!-- Middle: Cetuximab Effect -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Cetuximab Effect</text>
+        
+        <!-- Cetuximab -->
+        <rect x="80" y="70" width="140" height="34" rx="8" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="92" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Cetuximab</text>
+        
+        <!-- Blocks EGFR -->
+        <line x1="150" y1="104" x2="150" y2="126" stroke="#dc2626" stroke-width="2"/>
+        <line x1="120" y1="110" x2="180" y2="120" stroke="#dc2626" stroke-width="4"/>
+        
+        <!-- TRPM6 Downregulated -->
+        <rect x="60" y="128" width="180" height="34" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="150" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">TRPM6 Downregulated</text>
+
+        <text x="150" y="210" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Magnesium leaks into the</text>
+        <text x="150" y="235" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">urine (renal wasting).</text>
+
+        <text x="150" y="290" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Severe Hypomagnesemia</text>
+      </g>
+
+      <!-- Right: Consequences -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e293b">Consequences</text>
+        
+        <rect x="40" y="70" width="220" height="50" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="90" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Refractory Hypokalemia</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Renal K wasting</text>
+
+        <rect x="40" y="140" width="220" height="50" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="160" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Hypocalcemia</text>
+        <text x="150" y="180" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Impaired PTH secretion/action</text>
+
+        <rect x="40" y="210" width="220" height="50" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="150" y="230" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0f172a">Cardiac Effects</text>
+        <text x="150" y="250" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Prolonged QT, arrhythmias</text>
+
+        <rect x="40" y="280" width="220" height="50" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="300" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Treatment</text>
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">IV Magnesium Sulfate</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0369a1">Correct Answer: Inhibition of TRPM6 in the DCT</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Cetuximab blocks EGFR, leading to reduced Mg reabsorption.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Drug</span><span class="v" id="iVal1">Cetuximab</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v" id="iVal2">TRPM6 Inhibition</span></div>
+        <div class="row"><span class="k">Key Lab</span><span class="v" id="iVal3">Low Mg, K, Ca</span></div>
+        <div class="row"><span class="k">Treatment</span><span class="v" id="iVal4">IV Magnesium</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which of the following best explains the mechanism of his electrolyte abnormalities?</p>
+      <ul>
+        <li><strong>Patient:</strong> 61M on cetuximab. Severe hypomagnesemia, hypokalemia, hypocalcemia. ECG changes.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Inhibition of TRPM6 in the distal convoluted tubule due to blockade of EGFR signaling</li>
+            <li>B. Increased magnesium secretion via aldosterone-dependent ENaC</li>
+            <li>C. Reduced intestinal absorption via SGLT1 inhibition</li>
+            <li>D. Increased urinary loss via Na-K-2Cl inhibition in the thick ascending limb</li>
+            <li>E. Autoimmune destruction of parathyroid glands</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option A.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: SIMPLE ENGLISH -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The "Leaky Kidney" Problem</p>
+      <ul>
+        <li><strong>The Drug:</strong> Cetuximab is a chemotherapy drug that blocks a receptor called EGFR (Epidermal Growth Factor Receptor) to stop cancer growth.</li>
+        <li><strong>The Side Effect:</strong> However, this receptor is also found in the kidney, specifically in the tubes that reabsorb magnesium (the distal convoluted tubule). Blocking EGFR turns off the magnesium channel (TRPM6).</li>
+        <li><strong>The Result:</strong> Without the channel working, magnesium leaks out into the urine instead of being reabsorbed. This causes severe hypomagnesemia.</li>
+        <li><strong>The Domino Effect:</strong> 
+          <ul>
+            <li><strong>Low Potassium:</strong> Without magnesium, the kidney cannot hold onto potassium, causing hypokalemia that is "refractory" (won't fix until you fix the magnesium).</li>
+            <li><strong>Low Calcium:</strong> Magnesium is needed to make and release PTH (parathyroid hormone). Without it, calcium drops.</li>
+          </ul>
+        </li>
+        <li><strong>The Treatment:</strong> You must give IV magnesium to fix the magnesium, and then the potassium and calcium will follow.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>A. Inhibition of the epithelial magnesium channel TRPM6 in the distal convoluted tubule due to blockade of epidermal growth factor receptor signaling</h5>
+        <p><strong>Correct.</strong> Cetuximab blocks EGFR, which is required for the activation and expression of TRPM6, the primary magnesium channel in the DCT. This leads to renal magnesium wasting.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Increased magnesium secretion by the collecting duct through aldosterone-dependent epithelial sodium channels</h5>
+        <p>Incorrect. While aldosterone can affect potassium, it is not the mechanism of magnesium wasting with cetuximab.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Reduced intestinal magnesium absorption caused by direct inhibition of the sodium-glucose cotransporter SGLT1</h5>
+        <p>Incorrect. Cetuximab does not inhibit SGLT1. The primary mechanism is renal wasting, not intestinal malabsorption.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Increased urinary magnesium loss caused by inhibition of the Na-K-2Cl cotransporter in the thick ascending limb</h5>
+        <p>Incorrect. Loop diuretics (like furosemide) inhibit the Na-K-2Cl cotransporter and cause magnesium wasting, but cetuximab acts on the DCT (TRPM6), not the thick ascending limb.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Autoimmune destruction of parathyroid glands resulting in isolated magnesium deficiency</h5>
+        <p>Incorrect. This describes autoimmune polyglandular syndrome, which causes hypoparathyroidism. Cetuximab is a drug, not an autoimmune disease, and it causes primary magnesium deficiency.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Cetuximab = TRPM6 block = Low Mg."</strong></li>
+        <li><strong>"Low Mg = Low K + Low Ca."</strong></li>
+        <li><strong>"Fix the Mg first, or the K won't fix."</strong></li>
+        <li><strong>"High FE Mg means renal wasting."</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking for (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>Cetuximab and Hypomagnesemia:</strong> Cetuximab (and other EGFR inhibitors like panitumumab, erlotinib, gefitinib) are classic causes of severe hypomagnesemia due to renal magnesium wasting. The mechanism is inhibition of the EGFR signaling pathway, which normally upregulates the TRPM6 magnesium channel in the DCT.</li>
+        <li><strong>The Triad:</strong> Severe hypomagnesemia causes:
+          <ul>
+            <li><strong>Refractory Hypokalemia:</strong> Due to increased renal outer medullary potassium (ROMK) channel activity in the TAL. Potassium cannot be corrected until magnesium is replaced.</li>
+            <li><strong>Hypocalcemia:</strong> Due to impaired PTH secretion and end-organ resistance to PTH.</li>
+            <li><strong>Cardiac Effects:</strong> Prolonged QT, arrhythmias, torsades de pointes.</li>
+          </ul>
+        </li>
+        <li><strong>Fractional Excretion of Magnesium:</strong> A high FE Mg (>4%) indicates renal magnesium wasting, confirming the kidney is the source of the loss.</li>
+        <li><strong>Treatment:</strong> IV magnesium sulfate (or oral magnesium if mild). Monitor for signs of hypermagnesemia (loss of deep tendon reflexes, respiratory depression) as the patient is already symptomatic and receiving IV Mg.</li>
+      </ul>
+    </div>
+
+    <!-- TAB 6: DEEP DIVE -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Pathophysiology &amp; Management</p>
+      
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 Pathophysiology of Cetuximab-Induced Hypomagnesemia</h5>
+        <p>The EGFR is expressed in the basolateral membrane of the distal convoluted tubule (DCT). Activation of EGFR by EGF-like ligands stimulates the expression and activity of TRPM6, the apical magnesium channel responsible for active magnesium reabsorption in the DCT. Cetuximab binds to the EGFR and prevents its activation, leading to downregulation of TRPM6 and reduced magnesium reabsorption. This results in renal magnesium wasting and severe hypomagnesemia.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Clinical Manifestations</h5>
+        <p>Patients may present with non-specific symptoms such as fatigue, muscle cramps, weakness, and anorexia. Severe cases can lead to cardiac arrhythmias (including torsades de pointes), seizures, and tetany. Hypomagnesemia also impairs the secretion and action of parathyroid hormone, leading to hypocalcemia. Additionally, it causes increased renal potassium excretion, leading to refractory hypokalemia.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Management</h5>
+        <p>The cornerstone of therapy is magnesium replacement. Mild cases may be treated with oral magnesium oxide, but it often causes diarrhea. Symptomatic or severe cases require intravenous magnesium sulfate. It is crucial to correct magnesium levels before attempting to correct potassium or calcium, as they will remain low (refractory) until magnesium is normalized. Patients with cetuximab-induced hypomagnesemia may require lifelong oral magnesium supplementation or intermittent IV magnesium infusions while on the drug.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Cetuximab</strong> (an EGFR inhibitor) causes <strong>severe hypomagnesemia</strong> by inhibiting the TRPM6 channel in the DCT. This leads to <strong>refractory hypokalemia</strong> and <strong>hypocalcemia</strong>. Treat with IV magnesium.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the mechanism of hypomagnesemia caused by cetuximab?',
+    opts: [
+      { text: 'Inhibition of the TRPM6 magnesium channel in the distal convoluted tubule', correct: true, explain: 'Cetuximab blocks EGFR, which is required for TRPM6 expression and function, leading to renal magnesium wasting.' },
+      { text: 'Inhibition of the Na-K-2Cl cotransporter in the thick ascending limb', correct: false, explain: 'This is the mechanism of loop diuretics.' },
+      { text: 'Direct toxicity to the proximal tubule', correct: false, explain: 'Not the mechanism.' }
+    ]
+  },
+  {
+    prompt: '2. A patient on cetuximab has a serum magnesium of 0.8 mg/dL and a potassium of 2.9 mEq/L. What is the most appropriate first step?',
+    opts: [
+      { text: 'Administer intravenous magnesium', correct: true, explain: 'Hypokalemia is refractory to treatment until magnesium is corrected. Administer IV magnesium first.' },
+      { text: 'Administer intravenous potassium only', correct: false, explain: 'Potassium will not correct without magnesium.' },
+      { text: 'Initiate oral potassium', correct: false, explain: 'The kidneys will continue to waste potassium until magnesium is replaced.' }
+    ]
+  },
+  {
+    prompt: '3. Why does severe hypomagnesemia cause hypocalcemia?',
+    opts: [
+      { text: 'Impaired PTH secretion and end-organ resistance to PTH', correct: true, explain: 'Magnesium is required for both the secretion and action of PTH.' },
+      { text: 'Increased calcium excretion in the urine', correct: false, explain: 'Not the primary mechanism.' },
+      { text: 'Vitamin D deficiency', correct: false, explain: 'While magnesium is needed to activate vitamin D, the primary acute issue is PTH.' }
+    ]
+  },
+  {
+    prompt: '4. Which of the following is a potential cardiac complication of severe hypomagnesemia?',
+    opts: [
+      { text: 'Prolonged QT interval and torsades de pointes', correct: true, explain: 'Hypomagnesemia can prolong the QT interval and trigger arrhythmias like torsades de pointes.' },
+      { text: 'Ventricular hypertrophy', correct: false, explain: 'Not an acute complication.' },
+      { text: 'Myocardial infarction', correct: false, explain: 'Not a direct complication.' }
+    ]
+  },
+  {
+    prompt: '5. How do you differentiate renal magnesium wasting from other causes of hypomagnesemia?',
+    opts: [
+      { text: 'Fractional excretion of magnesium (FE Mg) > 4%', correct: true, explain: 'A high FE Mg indicates the kidney is wasting magnesium.' },
+      { text: 'Fractional excretion of magnesium (FE Mg) < 2%', correct: false, explain: 'A low FE Mg suggests extrarenal causes (e.g., GI loss).' },
+      { text: 'Serum PTH level', correct: false, explain: 'Does not distinguish renal from extrarenal causes.' }
+    ]
+  },
+  {
+    prompt: '6. Which other medications can cause hypomagnesemia by inhibiting the Na-K-2Cl cotransporter in the thick ascending limb?',
+    opts: [
+      { text: 'Loop diuretics (e.g., furosemide)', correct: true, explain: 'Loop diuretics inhibit the Na-K-2Cl cotransporter, leading to magnesium and potassium wasting.' },
+      { text: 'Thiazide diuretics', correct: false, explain: 'Thiazides cause calcium retention, not magnesium wasting.' },
+      { text: 'ACE inhibitors', correct: false, explain: 'ACE inhibitors can cause hyperkalemia, not hypomagnesemia.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

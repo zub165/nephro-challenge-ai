@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APOL1 Nephropathy Associations — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488; /* Teal theme for Genetics/Nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#f0fdfa; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#0f766e); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#ccfbf1;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>APOL1 Nephropathy Associations</h1>
+      <p>High-Risk Alleles and Kidney Disease in African Ancestry</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Question</h2>
+      <p>Which form of nephropathy is LEAST strongly associated with autosomal recessive mutations in the apolipoprotein L1 (APOL1) gene in individuals of African ancestry?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip">APOL1 G1/G2</span>
+      <span class="lab-chip abn">Diabetic Nephropathy</span>
+      <span class="lab-chip">FSGS</span>
+      <span class="lab-chip">HIVAN</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        APOL1 High-Risk Alleles (G1/G2)
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Strongly associated with non-diabetic kidney diseases
+      </text>
+
+      <!-- Center: APOL1 Gene -->
+      <g transform="translate(600, 180)">
+        <circle cx="0" cy="0" r="60" fill="#f0fdfa" stroke="#0d9488" stroke-width="4"/>
+        <text x="0" y="10" text-anchor="middle" font-family="Arial" font-size="22" font-weight="800" fill="#0f766e">APOL1</text>
+      </g>
+
+      <!-- Left: Strongly Associated -->
+      <g transform="translate(100, 300)">
+        <rect x="0" y="0" width="450" height="350" rx="16" fill="#ecfdf5" stroke="#16a34a" stroke-width="3"/>
+        <text x="225" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#065f46">Strongly Associated</text>
+        
+        <!-- Diseases -->
+        <rect x="50" y="80" width="350" height="50" rx="8" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
+        <text x="225" y="110" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#166534">FSGS (Focal Segmental Glomerulosclerosis)</text>
+
+        <rect x="50" y="150" width="350" height="50" rx="8" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
+        <text x="225" y="180" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#166534">HIV-Associated Nephropathy (HIVAN)</text>
+
+        <rect x="50" y="220" width="350" height="50" rx="8" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
+        <text x="225" y="250" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#166534">Sickle Cell Nephropathy</text>
+
+        <rect x="50" y="290" width="350" height="50" rx="8" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
+        <text x="225" y="320" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#166534">Lupus-Associated Collapsing GN</text>
+
+        <!-- Arrow -->
+        <line x1="450" y1="175" x2="550" y2="175" stroke="#16a34a" stroke-width="4" marker-end="url(#arrow)"/>
+      </g>
+
+      <!-- Right: Least Associated -->
+      <g transform="translate(650, 300)">
+        <rect x="0" y="0" width="450" height="350" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="225" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Least Associated</text>
+        
+        <!-- Disease -->
+        <rect x="50" y="150" width="350" height="50" rx="8" fill="#fecaca" stroke="#dc2626" stroke-width="2"/>
+        <text x="225" y="180" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">Type 2 Diabetic Kidney Disease</text>
+
+        <!-- Cross out -->
+        <line x1="50" y1="150" x2="400" y2="200" stroke="#dc2626" stroke-width="4"/>
+        <line x1="400" y1="150" x2="50" y2="200" stroke="#dc2626" stroke-width="4"/>
+
+        <text x="225" y="260" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#dc2626">No strong genetic association</text>
+        
+        <!-- Arrow -->
+        <line x1="-100" y1="175" x2="0" y2="175" stroke="#dc2626" stroke-width="4" marker-end="url(#arrow)"/>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="680" width="800" height="80" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+      <text x="600" y="715" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#115e59">Correct Answer: Type 2 Diabetic Kidney Disease</text>
+      <text x="600" y="740" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">APOL1 is linked to non-diabetic nephropathies.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Association Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">APOL1</span><span class="v" id="iVal1">G1/G2 Alleles</span></div>
+        <div class="row"><span class="k">Strongly Linked</span><span class="v" id="iVal2">FSGS, HIVAN, Sickle</span></div>
+        <div class="row"><span class="k">Not Linked</span><span class="v" id="iVal3">Diabetic Nephropathy</span></div>
+        <div class="row"><span class="k">Population</span><span class="v" id="iVal4">African Ancestry</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Features</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which form of nephropathy is LEAST strongly associated with autosomal recessive mutations in APOL1?</p>
+      <ul>
+        <li><strong>Patient Population:</strong> Individuals of African ancestry.</li>
+        <li><strong>Gene:</strong> APOL1 (Apolipoprotein L1).</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Type 2 diabetic kidney disease</li>
+            <li>B. FSGS</li>
+            <li>C. HIV-associated nephropathy (HIVAN)</li>
+            <li>D. Collapsing glomerulosclerosis associated with systemic lupus erythematosus</li>
+            <li>E. Sickle cell disease–associated nephropathy</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option A.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: DIFFERENTIAL -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>A. Type 2 diabetic kidney disease</h5>
+        <p><strong>Correct.</strong> APOL1 high-risk alleles are strongly associated with <em>nondiabetic</em> kidney diseases. They are not strongly associated with diabetic nephropathy. In fact, testing for APOL1 helps distinguish nondiabetic kidney disease in patients with diabetes.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. FSGS</h5>
+        <p>Strongly associated. APOL1 risk variants are a major cause of primary FSGS in individuals of African descent.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. HIV-associated nephropathy (HIVAN)</h5>
+        <p>Strongly associated. HIVAN (collapsing FSGS) is highly linked to APOL1 risk alleles.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Collapsing glomerulosclerosis associated with SLE</h5>
+        <p>Strongly associated. Lupus can cause a collapsing variant of FSGS, which is linked to APOL1.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Sickle cell disease–associated nephropathy</h5>
+        <p>Strongly associated. APOL1 risk alleles increase the risk of nephropathy in patients with sickle cell disease.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 3: FEATURES -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Key features of APOL1 Nephropathy</p>
+      <ul>
+        <li><strong>Genetics:</strong> The G1 and G2 high-risk alleles in the APOL1 gene are found almost exclusively in individuals of African ancestry. They provide protection against African sleeping sickness (Trypanosoma brucei rhodesiense) but confer a high risk of kidney disease when two high-risk alleles are inherited (recessive pattern).</li>
+        <li><strong>Associated Diseases:</strong>
+          <ul>
+            <li>Idiopathic FSGS (especially collapsing variant).</li>
+            <li>HIV-associated nephropathy (HIVAN).</li>
+            <li>Sickle cell nephropathy.</li>
+            <li>Lupus-associated collapsing glomerulosclerosis.</li>
+            <li>Hypertension-attributed nephropathy (focal global glomerulosclerosis).</li>
+          </ul>
+        </li>
+        <li><strong>Not Associated:</strong> Diabetic nephropathy.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="tab-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"APOL1 = Nondiabetic."</strong> It's linked to FSGS, HIVAN, Sickle Cell, and Lupus collapsing, but NOT diabetes.</li>
+        <li><strong>"Collapsing = APOL1."</strong> If you see collapsing FSGS (especially in HIV or Lupus), think APOL1.</li>
+        <li>Don't confuse diabetic nephropathy with APOL1-associated nephropathy.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>APOL1 high-risk alleles</strong> (G1/G2) are strongly associated with <strong>nondiabetic</strong> kidney diseases, including FSGS, HIVAN, Sickle cell nephropathy, and Lupus collapsing GN. They are <strong>not</strong> strongly associated with diabetic nephropathy.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which kidney disease is LEAST strongly associated with APOL1 high-risk alleles?',
+    opts: [
+      { text: 'Type 2 diabetic kidney disease', correct: true, explain: 'APOL1 is associated with nondiabetic kidney diseases, not diabetic nephropathy.' },
+      { text: 'FSGS', correct: false, explain: 'Strongly associated with APOL1.' },
+      { text: 'HIV-associated nephropathy', correct: false, explain: 'Strongly associated with APOL1.' }
+    ]
+  },
+  {
+    prompt: '2. In which population are APOL1 high-risk alleles most commonly found?',
+    opts: [
+      { text: 'Individuals of African ancestry', correct: true, explain: 'APOL1 G1/G2 alleles are found almost exclusively in individuals of African descent.' },
+      { text: 'Individuals of European ancestry', correct: false, explain: 'Rare in European populations.' },
+      { text: 'Individuals of Asian ancestry', correct: false, explain: 'Rare in Asian populations.' }
+    ]
+  },
+  {
+    prompt: '3. A patient with sickle cell disease develops nephropathy. Which genetic factor increases this risk?',
+    opts: [
+      { text: 'APOL1 high-risk alleles', correct: true, explain: 'APOL1 risk variants increase the risk of nephropathy in sickle cell disease.' },
+      { text: 'HLA-B27', correct: false, explain: 'Associated with ankylosing spondylitis.' },
+      { text: 'PKD1 mutation', correct: false, explain: 'Associated with ADPKD.' }
+    ]
+  },
+  {
+    prompt: '4. APOL1 high-risk alleles are associated with which type of FSGS?',
+    opts: [
+      { text: 'Collapsing variant', correct: true, explain: 'APOL1 is strongly linked to collapsing FSGS, especially in HIV and lupus.' },
+      { text: 'Tip variant', correct: false, explain: 'Tip variant is typically not APOL1-associated.' },
+      { text: 'Perihilar variant', correct: false, explain: 'Perihilar is associated with secondary/adaptive FSGS.' }
+    ]
+  },
+  {
+    prompt: '5. Why might APOL1 genotyping be useful in a patient with diabetes and proteinuria?',
+    opts: [
+      { text: 'To help distinguish nondiabetic kidney disease from diabetic nephropathy', correct: true, explain: 'APOL1 testing can suggest an alternative cause when a patient with diabetes has kidney disease.' },
+      { text: 'To diagnose diabetic nephropathy', correct: false, explain: 'It is not used to diagnose diabetic nephropathy.' },
+      { text: 'To determine the need for dialysis', correct: false, explain: 'Not used for this purpose.' }
+    ]
+  },
+  {
+    prompt: '6. Which of the following is NOT an APOL1-associated kidney disease?',
+    opts: [
+      { text: 'Membranous nephropathy', correct: true, explain: 'Membranous nephropathy is associated with anti-PLA2R and other antibodies, not APOL1.' },
+      { text: 'HIVAN', correct: false, explain: 'APOL1-associated.' },
+      { text: 'Lupus collapsing GN', correct: false, explain: 'APOL1-associated.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

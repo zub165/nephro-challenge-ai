@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resistant Hypertension — Board Review</title>
+<style>
+  /* ============================================================
+     BOARD REVIEW TEMPLATE — Amber theme
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b45309; /* Amber-700 */
+    --accent-soft:#fef3c7;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;
+    justify-content:space-between;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55; max-width:720px;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:var(--accent-soft); transition:background .2s ease;
+    touch-action:none;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer; flex-shrink:0;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px;
+    margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.note  { border-left-color: var(--accent); background: #fffbeb; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ILLUSTRATION TAB */
+  .illustration-grid { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+  .ill-box { flex: 1; min-width: 280px; border-radius: 16px; padding: 24px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+  .ill-box.red { border: 3px solid #dc2626; background: #fef2f2; }
+  .ill-box.green { border: 3px solid #16a34a; background: #f0fdf4; }
+  .ill-box h3 { margin: 0 0 10px 0; font-size: 1.15rem; }
+  .ill-box.red h3 { color: #991b1b; }
+  .ill-box.green h3 { color: #166534; }
+  .ill-box svg { width: 100%; height: auto; max-height: 160px; margin: 10px 0; }
+  .ill-text { font-size: 0.9rem; line-height: 1.5; }
+  .ill-box.red .ill-text { color: #991b1b; }
+  .ill-box.green .ill-text { color: #166534; }
+  .ill-text strong { display: block; font-weight: 800; margin-bottom: 4px; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#78350f); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(180,83,9,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0; line-height:1;}
+  .alert > div:last-child{min-width:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fecaca; border:2px solid #b91c1c; color:#7f1d1d; font-weight:800;}
+  .opt.correct{border-width:2px;font-weight:800;}
+  .explain .why-wrong{color:#991b1b;font-weight:700;}
+  .explain .why-right{color:#166534;font-weight:700;margin-top:7px;}
+  .opt[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fbbf24;}
+
+  :root{color-scheme:light;--focus:#2563eb}
+  body.dark{--ink:#e2e8f0;--muted:#a7b5c8;--line:#334155;--bg:#0b1220;color-scheme:dark}
+  body.dark .stage,body.dark .case-strip,body.dark .unified-panel,body.dark .quiz,body.dark .q,body.dark .info-float{background:#172235;color:#e2e8f0}
+  body.dark .case-strip p,body.dark .q p,body.dark .inner-content ul,body.dark .tagline{color:#cbd5e1}
+  body.dark .inner-tab{background:#273449;color:#e2e8f0}
+  body.dark .inner-tab.active{background:var(--accent);color:white}
+  body.dark .opt{background:#233047;color:#e2e8f0}
+  body.dark .info-header{background:#65400d}
+  body.dark .info-header h4,body.dark .info-float .v{color:#fff}
+  body.dark .info-float .k{color:#cbd5e1}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tool-btn{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:600 .8rem inherit;cursor:pointer;color:#0f172a}
+  .quiz-status{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-weight:700;font-size:.88rem}
+  .quiz-status progress{flex:1;min-width:120px;accent-color:var(--accent);height:12px}
+  @media(max-width:600px){.wrap{padding:10px 9px 28px}.stage{padding:5px}.info-float{position:relative;top:auto!important;left:auto!important;right:auto!important;width:100%;max-width:100%;margin-top:8px}.quiz{padding:16px}.unified-panel{padding:14px}.ill-box{min-width:0;width:100%}.alert{padding:15px}.inner-tab{padding:8px 10px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media print{.toolbar,.quiz,.info-float{display:none!important}body{background:#fff}.inner-content{display:block!important;break-inside:avoid}.stage,.unified-panel{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Resistant Hypertension</h1>
+      <p>Board Review · Hypertension &amp; Mineralocorticoid Receptor Antagonists</p>
+    </div>
+    <div class="toolbar">
+      <span class="badge">Question 175</span>
+      <button class="tool-btn" id="themeToggle" type="button" aria-pressed="false">Dark mode</button>
+      <button class="tool-btn" type="button" onclick="window.print()">Print / PDF</button>
+    </div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>A <strong>68-year-old man</strong> has been treated for hypertension for 20 years and has gained about <strong>15 lbs</strong> over that time. Medications: <strong>lisinopril 20 mg</strong>, <strong>amlodipine 10 mg</strong>, and <strong>hydrochlorothiazide 25 mg</strong> daily. BP is <strong>160/95 mm Hg</strong>. Labs are normal, including potassium and kidney function. <strong>Workup for secondary hypertension is negative.</strong></p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">BP 160/95</span>
+      <span class="lab-chip abn">3 drugs</span>
+      <span class="lab-chip">K normal</span>
+      <span class="lab-chip">Cr normal</span>
+      <span class="lab-chip">Secondary workup negative</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <text x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Resistant Hypertension: What to Add Next?
+      </text>
+      <text x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Three drugs and still above goal — the best fourth agent is a mineralocorticoid receptor antagonist
+      </text>
+
+      <!-- LEFT: THE ANSWER -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">1. The Answer</text>
+
+        <rect x="30" y="62" width="240" height="70" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="90" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#166534">Add Spironolactone</text>
+        <text x="150" y="112" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Mineralocorticoid receptor antagonist</text>
+
+        <rect x="30" y="144" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="170" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Particularly effective</text>
+        <text x="150" y="192" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">in resistant hypertension</text>
+
+        <rect x="30" y="222" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="150" y="248" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Check K and Cr first</text>
+        <text x="150" y="270" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">and monitor after starting</text>
+
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">A fourth drug for</text>
+        <text x="150" y="344" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">a patient already</text>
+        <text x="150" y="368" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">on three.</text>
+      </g>
+
+      <!-- MIDDLE: THE TRAPS -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">2. The Traps</text>
+
+        <rect x="30" y="62" width="240" height="66" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Atenolol</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Questionable in older patients</text>
+
+        <rect x="30" y="142" width="240" height="66" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="168" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Doxazosin</text>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Weaker CV endpoint data</text>
+
+        <rect x="30" y="222" width="240" height="66" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="248" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Clonidine</text>
+        <text x="150" y="270" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Side effects; less rigorously studied</text>
+
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Each lowers BP, but</text>
+        <text x="150" y="344" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">none is the best evidence-</text>
+        <text x="150" y="368" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">based fourth agent.</text>
+      </g>
+
+      <!-- RIGHT: WHY IT WORKS -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#075985">3. Why Spironolactone</text>
+
+        <rect x="30" y="62" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">Resistant HTN</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Poorly controlled on 3 drugs</text>
+
+        <rect x="30" y="140" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="166" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">High proportion have</text>
+        <text x="150" y="188" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">primary aldosteronism</text>
+
+        <rect x="30" y="218" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="244" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">MRAs demonstrated</text>
+        <text x="150" y="266" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">particularly effective</text>
+
+        <text x="150" y="318" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Also address lifestyle,</text>
+        <text x="150" y="342" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">interfering drugs, and</text>
+        <text x="150" y="366" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">secondary causes.</text>
+      </g>
+
+      <!-- ANSWER BAR -->
+      <rect x="150" y="640" width="900" height="80" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#78350f">Correct Answer: C. Add Spironolactone</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="15" fill="#475569">Mineralocorticoid receptor antagonists are particularly effective in resistant hypertension.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Resistant HTN Summary</h4>
+        <button type="button" class="toggle-btn" id="toggleBtn" aria-expanded="true" onclick="togglePanel(event)">▲ Hide</button>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Definition</span><span class="v">Uncontrolled on 3 drugs</span></div>
+        <div class="row"><span class="k">Current</span><span class="v">ACEi + CCB + thiazide</span></div>
+        <div class="row"><span class="k">Best add-on</span><span class="v">Spironolactone</span></div>
+        <div class="row"><span class="k">Common cause</span><span class="v">Primary aldosteronism</span></div>
+        <div class="row"><span class="k">Monitor</span><span class="v">K⁺ and creatinine</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs" role="tablist" aria-label="Teaching topics">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab-ill', event)">🖼️ Illustration</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the BEST treatment?</p>
+      <ul>
+        <li><strong>Patient:</strong> 68M, hypertension for 20 years, gained 15 lbs. On lisinopril 20 mg, amlodipine 10 mg, HCTZ 25 mg. BP 160/95. Labs normal. Secondary workup negative.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Add atenolol</li>
+            <li>B. Add doxazosin</li>
+            <li>C. Add spironolactone</li>
+            <li>D. Add clonidine</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option C — add spironolactone.</li>
+      </ul>
+    </div>
+
+    <!-- ILLUSTRATION TAB -->
+    <div class="inner-content" id="tab-ill">
+      <p class="tagline">Why the fourth drug should be a mineralocorticoid receptor antagonist</p>
+
+      <div class="illustration-grid">
+
+        <!-- Left Box: the trap -->
+        <div class="ill-box red">
+          <h3>Adding another vasodilator or sympatholytic</h3>
+
+          <svg viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">
+            <text x="150" y="18" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Lowering BP ≠ best evidence</text>
+
+            <rect x="30" y="32" width="240" height="62" rx="10" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/>
+            <text x="150" y="56" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Beta blocker: questionable in older</text>
+            <text x="150" y="78" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Doxazosin: weaker endpoint data</text>
+
+            <line x1="60" y1="112" x2="240" y2="112" stroke="#b91c1c" stroke-width="3"/>
+            <polygon points="240,105 260,112 240,119" fill="#b91c1c"/>
+            <text x="150" y="134" text-anchor="middle" font-family="Arial" font-size="12" fill="#991b1b">Clonidine: side effects, less rigorously studied</text>
+          </svg>
+
+          <div class="ill-text">
+            <strong>All lower pressure, but none is the best fourth agent</strong>
+            In resistant hypertension, the evidence specifically favors mineralocorticoid receptor antagonists
+          </div>
+        </div>
+
+        <!-- Right Box: the answer -->
+        <div class="ill-box green">
+          <h3>Add spironolactone</h3>
+
+          <svg viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">
+            <rect x="30" y="25" width="240" height="70" rx="35" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+
+            <text x="90" y="58" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Aldosterone</text>
+            <text x="210" y="58" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">blockade</text>
+            <text x="150" y="82" text-anchor="middle" font-family="Arial" font-size="12" fill="#166534">MRA: spironolactone, eplerenone, amiloride</text>
+
+            <line x1="50" y1="120" x2="220" y2="120" stroke="#15803d" stroke-width="4"/>
+            <polygon points="220,110 245,120 220,130" fill="#15803d"/>
+            <text x="150" y="112" text-anchor="middle" font-family="Arial" font-size="12" fill="#166534">Particularly effective in resistant HTN</text>
+          </svg>
+
+          <div class="ill-text">
+            <strong>Target the aldosterone pathway</strong>
+            A high proportion of resistant hypertension is driven by primary aldosteronism
+          </div>
+        </div>
+
+      </div>
+      <p style="font-size:0.75rem; color:#64748b; margin-top:20px;">Schematic only, not to scale.</p>
+    </div>
+
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The “Fourth Drug Is Spironolactone” Rule</p>
+      <ul>
+        <li><strong>The Setup:</strong> A 68-year-old man is on three antihypertensives — an ACE inhibitor, a calcium channel blocker, and a thiazide — and his BP is still 160/95. Secondary workup is negative. What do you add?</li>
+        <li><strong>The Intuition Trap:</strong> Reaching for a beta blocker, an alpha blocker, or a central agonist feels natural — they all lower BP. But in resistant hypertension, the evidence specifically favors a <strong>mineralocorticoid receptor antagonist</strong>.</li>
+        <li><strong>Why he counts as resistant:</strong> He has poorly controlled BP despite three medications. Characteristics associated with resistant hypertension include older age, BMI &gt;30, higher baseline BP, diabetes, and African-American race. Excess dietary salt and heavy alcohol intake are also well-recognized contributors.</li>
+        <li><strong>Why aldosterone matters:</strong> A high proportion of patients with resistant hypertension have secondary hypertension due to either <strong>primary aldosteronism</strong> or renovascular hypertension — so these should be ruled out with appropriate testing.</li>
+        <li><strong>Why spironolactone wins:</strong> Mineralocorticoid receptor antagonists (spironolactone, amiloride, eplerenone) have been demonstrated to be particularly effective in resistant hypertension.</li>
+        <li><strong>Why the others lose:</strong> Atenolol — beta blockers are of questionable efficacy in older patients, who are more likely to respond to calcium channel blockers or diuretics. Doxazosin — not shown to be as effective as other drugs in reducing cardiovascular endpoints. Clonidine — may lower BP but has significant side effects and has not been evaluated as rigorously as spironolactone in resistant hypertension.</li>
+        <li><strong>The Bottom Line:</strong> For resistant hypertension, the best fourth drug is a <strong>mineralocorticoid receptor antagonist</strong> — plus lifestyle modification, withdrawal of interfering medications, and correction of secondary causes.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>C. Add spironolactone</h5>
+        <p><strong>Correct.</strong> Mineralocorticoid receptor antagonists (spironolactone, amiloride, eplerenone) have been demonstrated to be particularly effective in resistant hypertension. A high proportion of resistant hypertension is due to primary aldosteronism or renovascular hypertension, which should be ruled out.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Add atenolol</h5>
+        <p>Incorrect. Beta blockers are of questionable efficacy in older patients, who are more likely to respond to calcium channel blockers or diuretics.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Add doxazosin</h5>
+        <p>Incorrect. Doxazosin has not been shown to be as effective as other drugs in reducing cardiovascular endpoints.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Add clonidine</h5>
+        <p>Incorrect. Although clonidine may be effective in lowering BP, it is associated with significant side effects and has not been evaluated as rigorously as spironolactone in patients with resistant hypertension.</p>
+      </div>
+    </div>
+
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Three drugs and still high? Add spironolactone.”</strong></li>
+        <li><strong>“Resistant = aldosterone until proven otherwise.”</strong></li>
+        <li><strong>“ACEi + CCB + thiazide + MRA.”</strong> The classic fourth step.</li>
+        <li><strong>“Beta blockers: not first in the elderly.”</strong></li>
+        <li><strong>“Doxazosin: BP down, endpoints not proven.”</strong></li>
+        <li><strong>“Clonidine works but bites back.”</strong></li>
+        <li><strong>“Check K and Cr before and after starting an MRA.”</strong></li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>Definition of resistant hypertension:</strong> Poorly controlled BP despite three medications, ideally including a diuretic.</li>
+        <li><strong>Patient characteristics:</strong> Older age, BMI &gt;30 kg/m², higher baseline BP, diabetes, and African-American race. Excess dietary salt and heavy alcohol intake contribute.</li>
+        <li><strong>Secondary causes:</strong> A high proportion of resistant hypertension is due to primary aldosteronism or renovascular hypertension — test for these.</li>
+        <li><strong>Best fourth agent:</strong> Mineralocorticoid receptor antagonists (spironolactone, amiloride, eplerenone) are particularly effective in resistant hypertension.</li>
+        <li><strong>Why not beta blockers:</strong> Questionable efficacy in older patients, who respond better to calcium channel blockers or diuretics.</li>
+        <li><strong>Why not doxazosin:</strong> Not shown to be as effective as other drugs in reducing cardiovascular endpoints.</li>
+        <li><strong>Why not clonidine:</strong> Significant side effects and less rigorous evidence in resistant hypertension than spironolactone.</li>
+        <li><strong>Management package:</strong> Lifestyle modification, withdrawal of interfering medications (NSAIDs, sympathomimetics, decongestants, excess alcohol), correction of secondary causes, and appropriate drug addition.</li>
+        <li><strong>Monitoring with an MRA:</strong> Check potassium and creatinine at baseline and after initiation, especially in CKD or with ACE inhibitor/ARB co-therapy.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Physiology &amp; Management</p>
+
+      <div class="diff-card note">
+        <h5>🧬 Why Aldosterone Is the Target</h5>
+        <p>Aldosterone promotes sodium reabsorption and potassium excretion in the distal nephron. In primary aldosteronism — and in a substantial fraction of apparently “essential” resistant hypertension — this pathway is inappropriately active, driving volume expansion and hypertension that is relatively resistant to ACE inhibitors, ARBs, and thiazides. Blocking the mineralocorticoid receptor addresses the mechanism directly, which is why MRAs outperform simple vasodilators as the fourth agent.</p>
+      </div>
+
+      <div class="diff-card note">
+        <h5>📊 The Evidence for MRAs</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>Spironolactone:</strong> The best-studied fourth-line agent in resistant hypertension; PATHWAY-2 demonstrated superiority over bisoprolol and doxazosin.</li>
+          <li><strong>Eplerenone:</strong> A more selective MRA with less gynecomastia, useful when spironolactone is poorly tolerated.</li>
+          <li><strong>Amiloride:</strong> Blocks the epithelial sodium channel downstream of the mineralocorticoid receptor; effective in resistant hypertension, particularly with low renin.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>💊 Practical Sequence for This Patient</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>Step 1:</strong> Confirm true resistance — proper technique, adherence, and 24-hour ambulatory BP monitoring where feasible.</li>
+          <li><strong>Step 2:</strong> Review interfering substances — NSAIDs, decongestants, stimulants, licorice, excess alcohol, some herbal products.</li>
+          <li><strong>Step 3:</strong> Reinforce lifestyle — sodium restriction, weight loss, exercise, alcohol moderation. His 15-lb weight gain is relevant.</li>
+          <li><strong>Step 4:</strong> Recheck for secondary causes — aldosterone–renin ratio, renovascular imaging if clinically suspected.</li>
+          <li><strong>Step 5:</strong> Add spironolactone (typically 12.5–25 mg daily), with potassium and creatinine checked at baseline and again after 1–2 weeks.</li>
+          <li><strong>Step 6:</strong> Reassess BP in 4–6 weeks and titrate or substitute as needed.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>⚠️ Safety Caveats</h5>
+        <p>Spironolactone risks hyperkalemia and worsening renal function, particularly with concurrent ACE inhibitor or ARB therapy and in CKD. Gynecologic side effects (gynecomastia, breast tenderness, menstrual irregularity) may limit tolerability in men and women. Eplerenone has less endocrine activity but weaker potency. Do not start an MRA if baseline potassium is elevated or eGFR is severely reduced without specialist input.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Resistant hypertension — uncontrolled on three drugs including a diuretic — is best treated by adding a mineralocorticoid receptor antagonist (spironolactone, eplerenone, amiloride).</strong> A high proportion of resistant hypertension is due to primary aldosteronism or renovascular hypertension, so rule these out. Beta blockers, doxazosin, and clonidine are not the best fourth agent. Remember lifestyle modification, withdrawal of interfering medications, and correction of secondary causes.</p>
+    </div>
+  </div>
+
+  <p style="font-size:.82rem;color:var(--muted);margin:12px 4px">Educational use only. This is not medical advice. Resistant hypertension requires confirmation of true resistance, exclusion of secondary causes, and careful monitoring of potassium and renal function when a mineralocorticoid receptor antagonist is added. Coordinate with nephrology or hypertension specialists when appropriate.</p>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-status">
+      <span id="quizScore" aria-live="polite">Score: 0 / 6</span>
+      <progress id="quizProgress" value="0" max="6" aria-label="Questions answered"></progress>
+      <button type="button" class="tool-btn" id="resetQuiz">Try again</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A patient remains above goal on lisinopril, amlodipine, and HCTZ. What is the BEST fourth agent?',
+    opts: [
+      { text: 'Spironolactone', correct: true,  explain: 'Mineralocorticoid receptor antagonists are particularly effective in resistant hypertension.' },
+      { text: 'Atenolol',       correct: false, explain: 'Beta blockers are of questionable efficacy in older patients.' },
+      { text: 'Clonidine',      correct: false, explain: 'May lower BP but has significant side effects and less rigorous evidence in resistant hypertension.' }
+    ]
+  },
+  {
+    prompt: '2. Which secondary cause is particularly common in resistant hypertension and should be tested for?',
+    opts: [
+      { text: 'Primary aldosteronism', correct: true,  explain: 'A high proportion of resistant hypertension is due to primary aldosteronism or renovascular hypertension.' },
+      { text: 'Pheochromocytoma',      correct: false, explain: 'Possible but far less common than aldosteronism in this context.' },
+      { text: 'Thyrotoxicosis',        correct: false, explain: 'Not a classic driver of resistant hypertension.' }
+    ]
+  },
+  {
+    prompt: '3. Why is atenolol NOT the best choice in this 68-year-old patient?',
+    opts: [
+      { text: 'Beta blockers have questionable efficacy in older patients', correct: true,  explain: 'Older patients are more likely to respond to calcium channel blockers or diuretics.' },
+      { text: 'Beta blockers are contraindicated after age 65',             correct: false, explain: 'Not contraindicated — just less reliably effective as a fourth agent.' },
+      { text: 'Beta blockers cause hyperkalemia',                           correct: false, explain: 'Hyperkalemia is not the reason; efficacy is the issue.' }
+    ]
+  },
+  {
+    prompt: '4. Which statement about doxazosin is correct?',
+    opts: [
+      { text: 'It has not been shown to be as effective as other drugs in reducing cardiovascular endpoints', correct: true,  explain: 'This is why it is not the preferred fourth agent.' },
+      { text: 'It is the most effective fourth-line agent',                                                   correct: false, explain: 'Spironolactone has the stronger evidence in resistant hypertension.' },
+      { text: 'It is contraindicated in resistant hypertension',                                               correct: false, explain: 'It is not contraindicated, but it is not the best choice.' }
+    ]
+  },
+  {
+    prompt: '5. Which patient characteristics are associated with resistant hypertension?',
+    opts: [
+      { text: 'Older age, BMI &gt;30, higher baseline BP, diabetes, African-American race', correct: true,  explain: 'These are the recognized associations, along with high salt and alcohol intake.' },
+      { text: 'Young age and low baseline BP',                                               correct: false, explain: 'The opposite pattern is associated with resistant hypertension.' },
+      { text: 'Only genetic factors',                                                        correct: false, explain: 'Lifestyle and demographic factors matter substantially.' }
+    ]
+  },
+  {
+    prompt: '6. What monitoring is required after starting spironolactone?',
+    opts: [
+      { text: 'Potassium and creatinine at baseline and after initiation', correct: true,  explain: 'MRAs risk hyperkalemia and renal function decline, especially with ACE inhibitors or ARBs.' },
+      { text: 'No monitoring is needed',                                  correct: false, explain: 'Hyperkalemia is a real risk and requires monitoring.' },
+      { text: 'Only blood pressure checks',                               correct: false, explain: 'BP alone is insufficient; potassium and creatinine must be followed.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER QUIZ
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.replaceChildren();
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.innerHTML = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, q, idx);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+
+  document.getElementById('quizProgress').max = quizData.length;
+  updateScore();
+}
+
+function answerWithFeedback(btn, q, idx) {
+  const box = btn.closest('.q');
+  box.classList.add('answered');
+  box.dataset.correct = String(q.opts[idx].correct);
+
+  const buttons = box.querySelectorAll('.opt');
+
+  buttons.forEach((b, i) => {
+    b.classList.toggle('correct', q.opts[i].correct);
+    b.classList.toggle('wrong', i === idx && !q.opts[i].correct);
+    b.setAttribute('aria-pressed', String(i === idx));
+  });
+
+  const isCorrect = q.opts[idx].correct;
+  updateScore();
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  const correctOption = q.opts.find(option => option.correct);
+  explain.replaceChildren();
+  const heading = document.createElement('strong');
+  heading.textContent = isCorrect ? '✓ Correct answer' : '✗ Incorrect answer';
+  heading.className = isCorrect ? 'correct' : 'wrong';
+  explain.appendChild(heading);
+  const why = document.createElement('div');
+  why.className = isCorrect ? 'why-right' : 'why-wrong';
+  why.innerHTML = (isCorrect ? 'Why this is correct: ' : 'Why your answer is wrong: ') + q.opts[idx].explain;
+  explain.appendChild(why);
+  if (!isCorrect) {
+    const right = document.createElement('div');
+    right.className = 'why-right';
+    right.innerHTML = 'Correct answer: ' + correctOption.text + '. ' + correctOption.explain;
+    explain.appendChild(right);
+  }
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function setInnerTab(tabId, event) {
+  document.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.inner-tab').forEach(t=>{t.setAttribute('aria-selected',String(t===event.currentTarget));t.tabIndex=t===event.currentTarget?0:-1});
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+/* ============================================================
+   FLOATING PANEL
+   ============================================================ */
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  document.getElementById('infoPanel').classList.toggle('collapsed', panelCollapsed);
+  document.getElementById('toggleBtn').textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+  document.getElementById('toggleBtn').setAttribute('aria-expanded',String(!panelCollapsed));
+}
+
+const infoPanel   = document.getElementById('infoPanel');
+const dragHandle  = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false, hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+  e.preventDefault();
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top  = (rect.top  - parentRect.top)  + 'px';
+  infoPanel.classList.add('dragging');
+
+  try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  if (!hasDragged) return;
+
+  const parentRect = diagramStage.getBoundingClientRect();
+  let newLeft = e.clientX - offsetX - parentRect.left;
+  let newTop  = e.clientY - offsetY - parentRect.top;
+
+  newLeft = Math.max(0, Math.min(newLeft, parentRect.width  - infoPanel.offsetWidth));
+  newTop  = Math.max(0, Math.min(newTop,  parentRect.height - infoPanel.offsetHeight));
+
+  infoPanel.style.left = newLeft + 'px';
+  infoPanel.style.top  = newTop  + 'px';
+});
+
+function endDrag(e) {
+  if (!isDragging) return;
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+}
+dragHandle.addEventListener('pointerup', endDrag);
+dragHandle.addEventListener('pointercancel', endDrag);
+
+function updateScore(){
+  const answered=[...document.querySelectorAll('.q.answered')];
+  const correct=answered.filter(q=>q.dataset.correct==='true').length;
+  document.getElementById('quizScore').textContent=`Score: ${correct} / ${quizData.length} · Answered: ${answered.length}`;
+  document.getElementById('quizProgress').value=answered.length;
+}
+document.getElementById('resetQuiz').addEventListener('click',()=>{renderQuiz();updateScore()});
+document.getElementById('themeToggle').addEventListener('click',e=>{
+ const dark=document.body.classList.toggle('dark');
+ e.currentTarget.textContent=dark?'Light mode':'Dark mode';
+ e.currentTarget.setAttribute('aria-pressed',String(dark));
+});
+window.addEventListener('resize',()=>{
+ if(window.innerWidth<=600){infoPanel.style.left='';infoPanel.style.top='';infoPanel.style.right=''}
+ else if(infoPanel.style.left){
+  infoPanel.style.left=Math.max(0,Math.min(parseFloat(infoPanel.style.left)||0,diagramStage.clientWidth-infoPanel.offsetWidth))+'px';
+  infoPanel.style.top=Math.max(0,Math.min(parseFloat(infoPanel.style.top)||0,diagramStage.clientHeight-infoPanel.offsetHeight))+'px';
+ }
+});
+// Keyboard-accessible tab navigation
+const tabs=[...document.querySelectorAll('.inner-tab')];
+tabs.forEach((tab,i)=>{
+ tab.setAttribute('role','tab');tab.setAttribute('tabindex',i===0?'0':'-1');
+ tab.setAttribute('aria-selected',String(i===0));
+ tab.addEventListener('keydown',e=>{
+  if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+  tabs[n].click();tabs[n].focus();
+ });
+});
+renderQuiz();
+</script>
+</body>
+</html>

@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prehypertension Management — Board Review</title>
+<!--
+  ============================================================================
+  HOW TO REUSE THIS TEMPLATE
+  ============================================================================
+  1. Edit ONLY the CONFIG object at the bottom of this file.
+  2. Everything else renders automatically.
+  3. Diagram text does not wrap — keep each line <= ~32 characters.
+  4. Re-skin with --accent in :root.
+  ============================================================================
+-->
+<style>
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:320px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none; touch-action:none;
+    background:#ccfbf1; transition:background .2s ease; outline-offset:2px;}
+  .info-header:active { cursor:grabbing; }
+  .info-header:focus-visible{ outline:2px solid var(--accent); }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between; align-items: flex-start;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0; max-width:45%;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; flex:1; padding-left:8px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit;
+    display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz-head{display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .quiz-head h3{margin:0; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .reset-btn{background:#f8fafc; border:1px solid var(--line); color:var(--muted);
+    font:inherit; font-size:.78rem; font-weight:700; padding:6px 12px;
+    border-radius:8px; cursor:pointer;}
+  .reset-btn:hover{background:#e2e8f0; color:var(--ink);}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+  .opt.locked{cursor:default;}
+  .opt.locked:not(.correct):not(.wrong):hover{border-color:var(--line);}
+
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top" id="hdr"></header>
+
+  <div class="case-strip" id="caseStrip"></div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" id="diagramSvg" preserveAspectRatio="xMidYMid meet"
+         xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle" tabindex="0" role="button"
+           aria-expanded="true" aria-controls="infoBody"
+           title="Drag to move · Click to collapse">
+        <h4 id="infoTitle"></h4>
+        <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody"></div>
+    </div>
+  </section>
+
+  <div class="unified-panel">
+    <div class="inner-tabs" id="tabBar" role="tablist"></div>
+    <div id="tabPanels"></div>
+  </div>
+
+  <div id="alertMount"></div>
+
+  <section class="quiz">
+    <div class="quiz-head">
+      <h3 id="quizTitle"></h3>
+      <button class="reset-btn" id="resetQuiz" type="button">↺ Reset answers</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer" id="footer"></footer>
+
+</div>
+
+<script>
+/* ============================================================================
+   ██  CONFIG — EDIT EVERYTHING HERE  ██
+   ============================================================================ */
+const CONFIG = {
+
+  header: {
+    title:    'BP 132/88: Prehypertension Management',
+    subtitle: 'When Not to Reach for a Prescription',
+    badge:    'Educational Gift'
+  },
+
+  vignette: {
+    title: 'Clinical Vignette',
+    text:  '52-year-old man with BP 132/88 mm Hg on his yearly physical, confirmed on three subsequent visits. Nonsmoker, BMI 29 kg/m², LDL 110 mg/dL, HDL 35 mg/dL, fasting glucose 85 mg/dL. Which treatment is MOST appropriate?'
+  },
+  chips: [
+    { text: 'BP 132/88',    abn: true  },
+    { text: 'BMI 29',       abn: true  },
+    { text: 'HDL 35',       abn: true  },
+    { text: 'LDL 110',      abn: false },
+    { text: 'FG 85',        abn: false },
+    { text: 'Nonsmoker',    abn: false }
+  ],
+
+  /* ---- DIAGRAM (auto-laid-out SVG; lines do not wrap) ---------------- */
+  diagram: {
+    title:    'BP 132/88: Why Lifestyle Alone Is the Answer',
+    subtitle: 'Prehypertension without other major risk factors does not warrant pharmacotherapy',
+    columns: [
+      {
+        tone: 'good',
+        title: '1. The Answer: C',
+        boxes: [
+          { lines: ['Healthy Lifestyle Changes'] },
+          { lines: ['Plus Regular BP Follow-Up'] }
+        ],
+        notes: ['Ideal weight, exercise,', 'DASH diet, moderate alcohol.', 'He is also at increased risk', 'of developing hypertension.'],
+        highlight: 'Treat With Lifestyle First'
+      },
+      {
+        tone: 'bad',
+        title: '2. Why A & B Fail',
+        boxes: [
+          { lines: ['A: Low-Dose Diuretic'] },
+          { lines: ['B: Low-Dose ARB'] }
+        ],
+        notes: ['Trial data do NOT support', 'pharmacotherapy in patients', 'without other major risk', 'factors (DM, CKD, TOD).'],
+        highlight: null
+      },
+      {
+        tone: 'info',
+        title: '3. Why D Fails',
+        boxes: [ { lines: ['D: Ambulatory BP Monitoring'] } ],
+        notes: ['Its main indication is white', 'coat HTN — office ≥140/90,', 'normal elsewhere. He has no', 'office hypertension at all.'],
+        highlight: 'Wrong Indication'
+      }
+    ],
+    banner: {
+      title: 'Correct Answer: C — Healthy lifestyle changes',
+      sub:   '132/88 is prehypertension. No major risk factors → lifestyle modification plus regular BP follow-up, not drugs.'
+    }
+  },
+
+  panel: {
+    title: 'Answer at a Glance',
+    rows: [
+      { k: 'Best answer',   v: 'C — Lifestyle changes' },
+      { k: 'BP 132/88',     v: 'Prehypertension (JNC 7)' },
+      { k: 'Range',         v: '120–139 / 80–89 mm Hg' },
+      { k: 'A & B',         v: 'Not supported without risk factors' },
+      { k: 'D',             v: 'For white coat HTN — not here' },
+      { k: 'Follow-up',     v: 'Regular BP checks' }
+    ]
+  },
+
+  /* ---- TEACHING TABS (first tab is active) ---------------------------- */
+  tabs: [
+    { label: '📋 The Question', html: `
+      <p class="tagline">Which treatment is the MOST appropriate for this patient?</p>
+      <ul>
+        <li><strong>Patient:</strong> 52M. BP <strong>132/88</strong> on yearly physical, <strong>confirmed on three subsequent visits</strong>. Nonsmoker, BMI 29, LDL 110, HDL 35, fasting glucose 85.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Low-dose diuretic</li>
+            <li>B. Low-dose angiotensin receptor blocker</li>
+            <li>C. Healthy lifestyle changes</li>
+            <li>D. Ambulatory BP monitoring</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option C.</li>
+        <li><strong>First step — classify the BP:</strong> 132/88 falls in the <strong>120–139/80–89 mm Hg</strong> range, called <strong>prehypertension</strong> by JNC 7 and "high normal" by other guidelines.</li>
+        <li><strong>Second step — look for major risk factors:</strong> He has <strong>no diabetes, no kidney disease, and no evidence of target organ damage</strong>. That is the pivot on which the answer turns.</li>
+        <li><strong>The trap:</strong> The repeated confirmations ("three subsequent visits") make the BP look like a problem that demands a drug. Repeat measurement confirms the <em>number</em>; it does not change the <em>category</em>.</li>
+      </ul>` },
+
+    { label: '🗣️ Simple English', html: `
+      <p class="tagline">"Prehypertension Is a Warning, Not a Prescription"</p>
+      <ul>
+        <li><strong>Where he sits:</strong> Normal BP is below 120/80. Hypertension is 140/90 or above. His 132/88 sits in the gap between them — the <strong>120–139/80–89</strong> range. JNC 7 called this <strong>"prehypertension"</strong>; the British Hypertension Society and ISH/WHO call it <strong>"high normal."</strong></li>
+        <li><strong>Why the name matters:</strong> US guidelines chose "prehypertension" deliberately — to emphasize that the relationship between BP and cardiovascular harm is <strong>linear and starts as low as 115/75 mm Hg</strong>. There is no safe threshold below which pressure does nothing.</li>
+        <li><strong>Why drugs are still wrong here:</strong> Knowing the risk is continuous does not mean treating everyone with a pill. The <strong>clinical trial data do not support pharmacologic treatment</strong> in people at this level <em>without</em> other major risk factors — diabetes, kidney disease, or target organ damage. He has none.</li>
+        <li><strong>Why A and B fail:</strong> A low-dose diuretic and a low-dose ARB are both reasonable drugs — in the right patient. This is not that patient.</li>
+        <li><strong>Why D fails:</strong> Ambulatory BP monitoring exists mainly to diagnose <strong>white coat hypertension</strong> — high in the office (≥140/90) but normal everywhere else. This man is <em>not</em> hypertensive in the office at all. There is nothing for the monitor to unmask.</li>
+        <li><strong>What to do instead:</strong> Lifestyle modification — <strong>ideal body weight, exercise, the DASH diet, and moderate alcohol intake</strong> — plus <strong>regular BP follow-up</strong>, because he is at increased risk of progressing to frank hypertension.</li>
+      </ul>` },
+
+    { label: '⚖️ Differential', html: `
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>C. Healthy lifestyle changes</h5>
+        <p><strong>Correct.</strong> For prehypertension without other major risk factors, <strong>lifestyle modification is the recommended intervention</strong>: maintaining ideal body weight, exercise, the DASH diet, and moderate alcohol intake. <strong>Regular follow-up of BP</strong> is also recommended, since these patients carry an increased risk of developing hypertension.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Low-dose diuretic</h5>
+        <p><strong>Incorrect.</strong> The available clinical trial data <strong>do not support pharmacologic treatment</strong> in persons at this BP level who lack other major risk factors. A diuretic is the right drug for established hypertension — not for prehypertension in a low-risk patient.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Low-dose angiotensin receptor blocker</h5>
+        <p><strong>Incorrect.</strong> Same reasoning as A. An ARB has clear indications in diabetic and proteinuric kidney disease, but this patient has <strong>neither diabetes nor kidney disease</strong>. Starting it here would treat a number rather than a risk.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Ambulatory BP monitoring</h5>
+        <p><strong>Incorrect.</strong> The major indication is to diagnose <strong>white coat hypertension</strong> — office BP ≥140/90 with normal BP elsewhere. This patient <strong>does not have hypertension in the office</strong>, so there is no reason to suspect white coat hypertension and no role for monitoring.</p>
+      </div>` },
+
+    { label: '🧠 Memory Hook', html: `
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"120–139 over 80–89: prehypertension — lifestyle, not pills."</strong></li>
+        <li><strong>"No DM, no CKD, no TOD → no drug."</strong></li>
+        <li><strong>"Linear risk doesn't mean automatic prescription."</strong></li>
+        <li><strong>"Ambulatory monitoring answers 'white coat?' — he has no coat to take off."</strong></li>
+        <li><strong>"Prehypertension means follow up, not fill a script."</strong></li>
+      </ul>` },
+
+    { label: '🎯 Board Focus', html: `
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>The category:</strong> <strong>Prehypertension = BP 120–139/80–89 mm Hg</strong> per JNC 7. Other professional guidelines (British Hypertension Society, ISH/WHO) label the same range <strong>"high normal."</strong></li>
+        <li><strong>Why the US term was chosen:</strong> To emphasize that the relationship between BP and cardiovascular morbidity and mortality is <strong>linear</strong>, beginning at a BP of <strong>115/75 mm Hg</strong>.</li>
+        <li><strong>The treatment rule:</strong> Trial data <strong>do not support pharmacologic treatment</strong> in persons without other major risk factors — <strong>diabetes, kidney disease, or evidence of target organ damage</strong>.</li>
+        <li><strong>What is recommended instead:</strong> <strong>Lifestyle modification</strong> (ideal body weight, exercise, DASH diet, moderate alcohol) <strong>plus regular BP follow-up</strong>, because the risk of developing hypertension is increased.</li>
+        <li><strong>Ambulatory BP monitoring:</strong> Its major indication is diagnosing <strong>white coat hypertension</strong> — office BP ≥140/90 with normal BP elsewhere. Not indicated when office BP is not even hypertensive.</li>
+        <li><strong>Test-taking heuristic:</strong> When an option list contains three plausible drugs/tests and one lifestyle option, and the vignette deliberately supplies <em>no</em> major risk factors, the lifestyle answer is usually the intended one. Also note the distractor pattern: both A and B are "correct drug, wrong patient."</li>
+      </ul>` },
+
+    { label: '📖 Deep Dive', html: `
+      <p class="tagline">Guideline evolution & clinical nuance</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>📜 "Prehypertension" in Historical Context</h5>
+        <p>JNC 7 (Seventh Joint National Committee) introduced <strong>"prehypertension"</strong> for the 120–139/80–89 mm Hg band, merging what had previously been "normal" and "high normal." The intent was epidemiological: to flag that risk rises continuously from 115/75 mmHg upward, and that this band carries meaningfully higher cardiovascular risk than optimal BP. The label was never intended to trigger drug therapy in low-risk people — a distinction the exam is testing directly.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🔄 How Later Guidelines Reframed It</h5>
+        <p>The <strong>2017 ACC/AHA guideline</strong> retired the term "prehypertension" and split the same territory: <strong>120–129/&lt;80 = "elevated"</strong> and <strong>130–139/80–89 = stage 1 hypertension</strong>. Under that scheme, this patient's 132/88 <em>is</em> stage 1 hypertension — but the guideline still recommends <strong>lifestyle first</strong> for stage 1 patients without clinical CVD and with low calculated ASCVD risk, adding drugs only if risk is ≥10% or CVD is present. So the answer converges: <strong>lifestyle intervention remains correct</strong>, even though the label changed. Be ready for both vocabularies.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🔍 Reading the Rest of the Vignette</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>BMI 29</strong> — overweight, approaching obesity. This is precisely what lifestyle modification targets, and it strengthens the answer rather than undermining it.</li>
+          <li><strong>HDL 35</strong> — low. A cardiovascular risk marker, but not one of the "major risk factors" (diabetes, kidney disease, target organ damage) that would justify antihypertensive drug therapy in the prehypertensive range.</li>
+          <li><strong>LDL 110, FG 85, nonsmoker</strong> — unremarkable. No diabetes, no metabolic syndrome diagnosis on these numbers alone.</li>
+          <li><strong>Repeated confirmations</strong> — the vignette deliberately establishes that this is <em>not</em> a single spurious reading. The BP is genuinely 132/88; the management is still lifestyle.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 What Lifestyle Modification Actually Means</h5>
+        <p>Not a vague recommendation — the components have measurable BP effects. <strong>Weight loss</strong> lowers BP roughly 1 mmHg per kilogram lost. <strong>DASH dietary pattern</strong> lowers systolic BP by about 8–11 mmHg in hypertensive patients. <strong>Regular aerobic exercise</strong> contributes roughly 4–9 mmHg. <strong>Moderate alcohol intake</strong> and <strong>sodium reduction</strong> each add further benefit. Combined, these can move a patient out of the prehypertensive range entirely — which is why the guideline sequence puts them first.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9f9;">
+        <h5>⚠️ When the Answer Would Flip</h5>
+        <p>The same 132/88 would justify pharmacotherapy if this patient had <strong>diabetes</strong>, <strong>chronic kidney disease</strong>, or <strong>evidence of target organ damage</strong> (LVH, retinopathy, albuminuria). Likewise, if the office readings were ≥140/90 with normal home readings, <strong>ambulatory monitoring</strong> (option D) would become appropriate. The exam is testing whether you check those boxes before reaching for a drug.</p>
+      </div>` }
+  ],
+
+  alert: {
+    icon: '💡',
+    title: 'Key Teaching Point',
+    html: '<strong>132/88 = prehypertension</strong> (120–139/80–89), also called "high normal" by other guidelines. Without major risk factors — <strong>diabetes, kidney disease, or target organ damage</strong> — trial data do <strong>not</strong> support antihypertensive drugs. The answer is <strong>lifestyle modification plus regular BP follow-up</strong>. Ambulatory monitoring is for <strong>white coat hypertension</strong>, which requires office BP ≥140/90 — he does not have it.'
+  },
+
+  quizTitle: '✅ Quick Check (6 Questions)',
+
+  quiz: [
+    {
+      prompt: '1. What is the MOST appropriate treatment for this patient?',
+      opts: [
+        { text: 'Healthy lifestyle changes with regular BP follow-up', correct: true,  explain: 'Prehypertension without other major risk factors warrants lifestyle modification, not pharmacotherapy.' },
+        { text: 'Low-dose diuretic',                                   correct: false, explain: 'Trial data do not support pharmacotherapy in this low-risk prehypertensive patient.' },
+        { text: 'Ambulatory BP monitoring',                            correct: false, explain: 'Indicated for suspected white coat hypertension, which requires office BP ≥140/90.' }
+      ]
+    },
+    {
+      prompt: '2. What BP range defines prehypertension (JNC 7)?',
+      opts: [
+        { text: '120–139 / 80–89 mm Hg', correct: true,  explain: 'JNC 7 defined prehypertension as BP 120–139/80–89 mm Hg.' },
+        { text: '140–159 / 90–99 mm Hg', correct: false, explain: 'That is stage 1 hypertension, not prehypertension.' },
+        { text: '115–119 / 75–79 mm Hg', correct: false, explain: 'That is where the linear risk relationship begins — below the prehypertensive range.' }
+      ]
+    },
+    {
+      prompt: '3. What do clinical trial data show about pharmacologic treatment of prehypertension in patients without major risk factors?',
+      opts: [
+        { text: 'The data do not support pharmacologic treatment in this group', correct: true,  explain: 'Without diabetes, kidney disease, or target organ damage, drug therapy is not supported.' },
+        { text: 'The data strongly support starting a diuretic',                 correct: false, explain: 'No such support exists for low-risk prehypertensive patients.' },
+        { text: 'The data support starting an ARB in all such patients',         correct: false, explain: 'ARBs are indicated in diabetic/proteinuric kidney disease, not here.' }
+      ]
+    },
+    {
+      prompt: '4. What is the major indication for ambulatory BP monitoring?',
+      opts: [
+        { text: 'Diagnosing white coat hypertension',       correct: true,  explain: 'Office BP ≥140/90 with normal BP elsewhere — that is the classic indication.' },
+        { text: 'Confirming prehypertension',               correct: false, explain: 'Prehypertension is diagnosed by office measurement; monitoring is not needed.' },
+        { text: 'Screening for secondary hypertension',     correct: false, explain: 'Secondary hypertension workup involves other testing, not primarily ABPM.' }
+      ]
+    },
+    {
+      prompt: '5. Why is ambulatory BP monitoring NOT appropriate here?',
+      opts: [
+        { text: 'He does not have hypertension in the office, so white coat hypertension cannot be suspected', correct: true,  explain: 'White coat hypertension requires office BP ≥140/90; his is 132/88.' },
+        { text: 'Ambulatory monitoring is contraindicated at his age',                                          correct: false, explain: 'There is no age contraindication.' },
+        { text: 'His BP has already been confirmed on three visits',                                            correct: false, explain: 'Confirmation is not the reason — the absence of office hypertension is.' }
+      ]
+    },
+    {
+      prompt: '6. Which finding would most change the management of this patient?',
+      opts: [
+        { text: 'Development of diabetes or evidence of target organ damage', correct: true,  explain: 'Major risk factors such as diabetes, kidney disease, or target organ damage would justify pharmacotherapy.' },
+        { text: 'A low HDL level',                                            correct: false, explain: 'Low HDL is a risk marker but not one of the major risk factors that triggers antihypertensive drug therapy here.' },
+        { text: 'A BMI of 29',                                                correct: false, explain: 'Overweight supports lifestyle modification rather than changing the answer.' }
+      ]
+    }
+  ],
+
+  footer: '<strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice'
+};
+
+/* ============================================================================
+   RENDERERS — no need to edit below this line
+   ============================================================================ */
+const C = CONFIG;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+document.getElementById('hdr').innerHTML =
+  `<div><h1>${C.header.title}</h1><p>${C.header.subtitle}</p></div>
+   <div class="badge">${C.header.badge}</div>`;
+
+document.getElementById('caseStrip').innerHTML =
+  `<div><h2>${C.vignette.title}</h2><p>${C.vignette.text}</p></div>
+   <div class="labs">${C.chips.map(c =>
+     `<span class="lab-chip${c.abn ? ' abn' : ''}">${c.text}</span>`).join('')}</div>`;
+
+document.getElementById('infoTitle').textContent = C.panel.title;
+document.getElementById('infoBody').innerHTML = C.panel.rows.map(r =>
+  `<div class="row"><span class="k">${r.k}</span><span class="v">${r.v}</span></div>`).join('');
+
+(function renderTabs() {
+  const bar = document.getElementById('tabBar');
+  const panels = document.getElementById('tabPanels');
+
+  C.tabs.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'inner-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = t.label;
+    btn.id = 'tab-' + i;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(i === 0));
+    btn.setAttribute('aria-controls', 'panel-' + i);
+    btn.addEventListener('click', () => selectTab(i));
+    bar.appendChild(btn);
+
+    const panel = document.createElement('div');
+    panel.className = 'inner-content' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + i;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'tab-' + i);
+    panel.innerHTML = t.html;
+    panels.appendChild(panel);
+  });
+
+  function selectTab(idx) {
+    bar.querySelectorAll('.inner-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+      b.setAttribute('aria-selected', String(i === idx));
+    });
+    panels.querySelectorAll('.inner-content').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+    });
+  }
+  window.selectTab = selectTab;
+})();
+
+document.getElementById('alertMount').innerHTML =
+  `<div class="alert">
+     <div class="icon">${C.alert.icon}</div>
+     <div class="txt"><h3>${C.alert.title}</h3><p>${C.alert.html}</p></div>
+   </div>`;
+
+document.getElementById('quizTitle').innerHTML = C.quizTitle;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  C.quiz.forEach(q => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const prompt = document.createElement('p');
+    prompt.textContent = q.prompt;
+    qDiv.appendChild(prompt);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', () => answer(qDiv, q, idx));
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explain = document.createElement('div');
+    explain.className = 'explain';
+    qDiv.appendChild(explain);
+
+    container.appendChild(qDiv);
+  });
+}
+
+function answer(qEl, q, chosenIdx) {
+  if (qEl.dataset.answered) return;
+  qEl.dataset.answered = '1';
+
+  const btns = [...qEl.querySelectorAll('.opt')];
+  btns.forEach(b => b.classList.add('locked'));
+
+  const chosen = q.opts[chosenIdx];
+  const correctIdx = q.opts.findIndex(o => o.correct);
+
+  btns[chosenIdx].classList.add(chosen.correct ? 'correct' : 'wrong');
+  if (!chosen.correct) btns[correctIdx].classList.add('correct');
+
+  const ex = qEl.querySelector('.explain');
+  if (chosen.correct) {
+    ex.className = 'explain show correct-explain';
+    ex.innerHTML = `<strong class="correct">✔ Correct.</strong> ${chosen.explain}`;
+  } else {
+    ex.className = 'explain show wrong-explain';
+    ex.innerHTML =
+      `<strong class="wrong">✘ Incorrect.</strong> ${chosen.explain}<br>` +
+      `<strong class="correct">Correct answer:</strong> ${q.opts[correctIdx].text} — ${q.opts[correctIdx].explain}`;
+  }
+}
+
+document.getElementById('resetQuiz').addEventListener('click', renderQuiz);
+renderQuiz();
+
+document.getElementById('footer').innerHTML = C.footer;
+
+/* ---------- diagram (auto-layout SVG) ---------- */
+const TONES = {
+  good: { fill: '#dcfce7', stroke: '#16a34a', ink: '#166534' },
+  bad:  { fill: '#fef2f2', stroke: '#dc2626', ink: '#991b1b' },
+  info: { fill: '#e0f2fe', stroke: '#0284c7', ink: '#075985' }
+};
+const BODY_INK = '#475569';
+
+function svg(tag, attrs = {}, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+function renderDiagram(D) {
+  const root = document.getElementById('diagramSvg');
+  root.innerHTML = '';
+  if (!D || !D.columns || !D.columns.length) return;
+
+  const W = 1200, MARGIN = 100, GAP = 50, COL_Y = 150;
+  const n = D.columns.length;
+  const colW = (W - MARGIN * 2 - GAP * (n - 1)) / n;
+
+  const layouts = D.columns.map(col => {
+    const items = [];
+    let y = 70;
+
+    (col.boxes || []).forEach(b => {
+      const lines = b.lines || [];
+      const hgt = 40 + (lines.length - 1) * 22;
+      items.push({ kind: 'box', y, hgt, lines });
+      y += hgt + 15;
+    });
+
+    if (col.notes && col.notes.length) {
+      y += 10;
+      col.notes.forEach(t => { items.push({ kind: 'text', y, text: t }); y += 25; });
+    }
+
+    if (col.highlight) {
+      y += 18;
+      items.push({ kind: 'highlight', y, text: col.highlight });
+      y += 8;
+    }
+    return { items, bottom: y };
+  });
+
+  const colH = Math.max(400, ...layouts.map(l => l.bottom + 15));
+
+  root.appendChild(svg('text', { x: W / 2, y: 50, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 24, 'font-weight': 800, fill: '#0f172a' }, D.title));
+  root.appendChild(svg('text', { x: W / 2, y: 80, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 16, fill: '#64748b' }, D.subtitle));
+
+  D.columns.forEach((col, i) => {
+    const x = MARGIN + i * (colW + GAP);
+    const tone = TONES[col.tone] || TONES.info;
+    const g = svg('g', { transform: `translate(${x},${COL_Y})` });
+
+    g.appendChild(svg('rect', { x: 0, y: 0, width: colW, height: colH, rx: 16,
+      fill: tone.fill, stroke: tone.stroke, 'stroke-width': 3 }));
+    g.appendChild(svg('text', { x: colW / 2, y: 40, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: tone.ink }, col.title));
+
+    layouts[i].items.forEach(it => {
+      if (it.kind === 'box') {
+        g.appendChild(svg('rect', { x: 20, y: it.y, width: colW - 40, height: it.hgt,
+          rx: 6, fill: '#fff', stroke: tone.stroke, 'stroke-width': 2 }));
+        it.lines.forEach((ln, j) => {
+          const bold = j === 0;
+          g.appendChild(svg('text', {
+            x: colW / 2, y: it.y + 26 + j * 22, 'text-anchor': 'middle',
+            'font-family': 'Arial', 'font-size': bold ? 14 : 12,
+            'font-weight': bold ? 700 : 400,
+            fill: bold ? tone.ink : BODY_INK
+          }, ln));
+        });
+      } else if (it.kind === 'text') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, fill: BODY_INK }, it.text));
+      } else if (it.kind === 'highlight') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, 'font-weight': 800,
+          fill: col.highlightColor || '#16a34a' }, it.text));
+      }
+    });
+
+    root.appendChild(g);
+  });
+
+  let H = COL_Y + colH + 20;
+  if (D.banner) {
+    const bH = 80;
+    const bW = Math.min(800, W - 200);
+    const bY = COL_Y + colH + 50;
+    root.appendChild(svg('rect', { x: (W - bW) / 2, y: bY, width: bW, height: bH,
+      rx: 12, fill: '#ccfbf1', stroke: '#0d9488', 'stroke-width': 2 }));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 35, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: '#115e59' }, D.banner.title));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 60, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 16, fill: BODY_INK }, D.banner.sub));
+    H = bY + bH + 40;
+  }
+
+  root.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+renderDiagram(C.diagram);
+
+/* ============================================================================
+   DRAGGABLE PANEL — pointer events, no drift
+   ============================================================================ */
+(function initDrag() {
+  const panel  = document.getElementById('infoPanel');
+  const handle = document.getElementById('dragHandle');
+  const toggle = document.getElementById('toggleBtn');
+  const stage  = document.getElementById('diagramStage');
+
+  let dragging = false, moved = false;
+  let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+  function setToggleLabel() {
+    const collapsed = panel.classList.contains('collapsed');
+    toggle.textContent = collapsed ? '▼ Show' : '▲ Hide';
+    handle.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function togglePanel() {
+    panel.classList.toggle('collapsed');
+    setToggleLabel();
+  }
+
+  toggle.addEventListener('click', e => { e.stopPropagation(); togglePanel(); });
+
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('.toggle-btn')) return;
+
+    const sr = stage.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    startLeft = pr.left - (sr.left + stage.clientLeft);
+    startTop  = pr.top  - (sr.top  + stage.clientTop);
+
+    panel.style.right = 'auto';
+    panel.style.left  = startLeft + 'px';
+    panel.style.top   = startTop + 'px';
+
+    startX = e.clientX; startY = e.clientY;
+    dragging = true; moved = false;
+
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+    handle.focus({ preventScroll: true });
+  });
+
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!moved && Math.hypot(dx, dy) > 3) moved = true;
+    if (!moved) return;
+
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+
+    panel.style.left = Math.min(maxL, Math.max(0, startLeft + dx)) + 'px';
+    panel.style.top  = Math.min(maxT, Math.max(0, startTop  + dy)) + 'px';
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    if (!moved) togglePanel();
+  }
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', () => {
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  });
+
+  handle.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePanel();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (panel.style.left === '') return;
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+    panel.style.left = Math.min(parseFloat(panel.style.left), maxL) + 'px';
+    panel.style.top  = Math.min(parseFloat(panel.style.top),  maxT) + 'px';
+  });
+
+  setToggleLabel();
+})();
+</script>
+</body>
+</html>

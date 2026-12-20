@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board Review Masterclass — 6 Cases (Paginated)</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Master Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#7c3aed; --accent2:#2563eb; --accent3:#dc2626; --accent4:#ca8a04; --accent5:#059669; --accent6:#ea580c;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* TABS & PAGINATION */
+  .tabs-wrapper{display:flex; align-items:center; gap:8px; margin-bottom:14px; position:relative;}
+  .tabs{display:flex; gap:6px; flex-wrap:nowrap; overflow:hidden; flex-grow:1;}
+  
+  .tab{background:#fff; border:1.5px solid transparent; padding:10px 18px;
+    border-radius:10px; font-size:.85rem; font-weight:700; cursor:pointer;
+    transition:all .15s ease; color:var(--muted); font-family:inherit;
+    white-space:nowrap;}
+  .tab:hover{border-color:#cbd5e1;}
+  .tab.opt1.active{background:#f5f3ff; border-color:var(--accent); color:#5b21b6;}
+  .tab.opt2.active{background:#eff6ff; border-color:var(--accent2); color:#1e40af;}
+  .tab.opt3.active{background:#fef2f2; border-color:var(--accent3); color:#991b1b;}
+  .tab.opt4.active{background:#fef9c3; border-color:var(--accent4); color:#713f12;}
+  .tab.opt5.active{background:#ecfdf5; border-color:var(--accent5); color:#065f46;}
+  .tab.opt6.active{background:#fff7ed; border-color:var(--accent6); color:#9a3412;}
+
+  .tab.hidden { display: none; }
+
+  .nav-btn { background: #fff; border: 1px solid var(--line); border-radius: 10px; 
+    padding: 10px 14px; cursor: pointer; font-weight: 800; color: var(--ink); 
+    transition: all 0.2s; }
+  .nav-btn:hover:not(:disabled) { background: #f1f5f9; }
+  .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--line);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-float.highlight-opt1{border-color:var(--accent);}
+  .info-float.highlight-opt2{border-color:var(--accent2);}
+  .info-float.highlight-opt3{border-color:var(--accent3);}
+  .info-float.highlight-opt4{border-color:var(--accent4);}
+  .info-float.highlight-opt5{border-color:var(--accent5);}
+  .info-float.highlight-opt6{border-color:var(--accent6);}
+  
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#f5f3ff; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+
+  .info-float.highlight-opt2 .info-header{background:#eff6ff;}
+  .info-float.highlight-opt3 .info-header{background:#fee2e2;}
+  .info-float.highlight-opt4 .info-header{background:#fef9c3;}
+  .info-float.highlight-opt5 .info-header{background:#ecfdf5;}
+  .info-float.highlight-opt6 .info-header{background:#fff7ed;}
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .unified-panel.opt1 .inner-tab.active {background:var(--accent); color:#fff;}
+  .unified-panel.opt2 .inner-tab.active {background:var(--accent2); color:#fff;}
+  .unified-panel.opt3 .inner-tab.active {background:var(--accent3); color:#fff;}
+  .unified-panel.opt4 .inner-tab.active {background:var(--accent4); color:#fff;}
+  .unified-panel.opt5 .inner-tab.active {background:var(--accent5); color:#fff;}
+  .unified-panel.opt6 .inner-tab.active {background:var(--accent6); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#a855f7); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(124,58,237,.3); display:flex; gap:16px; align-items:center;
+    transition:background .3s ease;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+
+  /* ANIMATIONS */
+  @keyframes flowDash{0%{stroke-dashoffset:0;}100%{stroke-dashoffset:-30;}}
+  .flow-anim{stroke-dasharray:8 6; animation:flowDash 1.4s linear infinite;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Board Review Masterclass — 6 Cases</h1>
+      <p>Interactive case studies with Paginated Tabs & Quizzes</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2 id="caseTitle">Question 6: Bodybuilding & Stones</h2>
+      <p id="caseDetails">A 28-year-old bodybuilder presents with renal colic. 24h urine shows low citrate, high calcium, and high acid load.</p>
+    </div>
+    <div class="labs" id="caseLabs">
+      <span class="lab-chip abn">Citrate 82 mg/day</span>
+      <span class="lab-chip abn">Ca 300 mg/day</span>
+      <span class="lab-chip abn">NH4 72 mEq/day</span>
+      <span class="lab-chip">pH 5.6</span>
+    </div>
+  </div>
+
+  <!-- TABS WITH PAGINATION -->
+  <div class="tabs-wrapper">
+    <button class="nav-btn" id="prevBtn" onclick="changePage(-1)" disabled>◀</button>
+    <div class="tabs" id="tabsContainer">
+      <button class="tab opt1" id="tabOpt1" onclick="setMode('opt1')">Q1: Orlistat</button>
+      <button class="tab opt2" id="tabOpt2" onclick="setMode('opt2')">Q2: Lead Nephropathy</button>
+      <button class="tab opt3" id="tabOpt3" onclick="setMode('opt3')">Q3: Aristolochic Acid</button>
+      <button class="tab opt4" id="tabOpt4" onclick="setMode('opt4')">Q4: Licorice (AME)</button>
+      <button class="tab opt5" id="tabOpt5" onclick="setMode('opt5')">Q5: Toxin Review</button>
+      <button class="tab opt6 active hidden" id="tabOpt6" onclick="setMode('opt6')">Q6: Protein & Stones</button>
+    </div>
+    <button class="nav-btn" id="nextBtn" onclick="changePage(1)">▶</button>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="35" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0f172a">
+        High Protein Diet → Hypocitraturia → Stones
+      </text>
+      <text id="svg-subtitle" x="600" y="60" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">
+        The bodybuilder's stone risk
+      </text>
+
+      <!-- DIAGRAM 1 (Q1: Orlistat) -->
+      <g id="diagram-opt1" style="display:none">
+        <rect x="100" y="150" width="160" height="100" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="180" y="195" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#5b21b6">Orlistat</text>
+        <text x="180" y="215" text-anchor="middle" font-family="Arial" font-size="14" fill="#7c3aed">Lipase Inhibitor</text>
+        <line x1="260" y1="200" x2="360" y2="200" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="370" y="140" width="180" height="120" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="460" y="180" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">Fat Malabsorption</text>
+        <text x="460" y="205" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Calcium binds fat</text>
+        <text x="460" y="225" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">(Saponification)</text>
+        <line x1="550" y1="200" x2="650" y2="200" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="660" y="150" width="160" height="100" rx="12" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+        <text x="740" y="190" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#713f12">Free Oxalate</text>
+        <text x="740" y="215" text-anchor="middle" font-family="Arial" font-size="14" fill="#ca8a04">Absorbed in gut</text>
+        <line x1="820" y1="200" x2="920" y2="200" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="930" y="140" width="160" height="120" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="1010" y="180" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#5b21b6">Hyperoxaluria</text>
+        <text x="1010" y="205" text-anchor="middle" font-family="Arial" font-size="14" fill="#7c3aed">CaOx Crystals</text>
+        <text x="1010" y="225" text-anchor="middle" font-family="Arial" font-size="14" fill="#7c3aed">AKI</text>
+        <text x="600" y="350" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#0f172a">Trap: HCTZ & Gout history are distractors for Uric Acid.</text>
+      </g>
+
+      <!-- DIAGRAM 2 (Q2: Lead) -->
+      <g id="diagram-opt2" style="display:none">
+        <rect x="100" y="150" width="200" height="120" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="200" y="190" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#1e40af">Lead (Pb)</text>
+        <text x="200" y="215" text-anchor="middle" font-family="Arial" font-size="14" fill="#2563eb">Foundry Worker</text>
+        <line x1="300" y1="210" x2="400" y2="210" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="410" y="140" width="220" height="140" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="520" y="180" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">Proximal Tubule</text>
+        <text x="520" y="205" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">OCT Transporters</text>
+        <text x="520" y="225" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Uric Acid retention</text>
+        <text x="520" y="245" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Chronic Interstitial Nephritis</text>
+        <line x1="630" y1="210" x2="730" y2="210" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="740" y="140" width="280" height="140" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="880" y="180" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e40af">Classic Triad</text>
+        <text x="880" y="210" text-anchor="middle" font-family="Arial" font-size="16" fill="#2563eb">1. Gout</text>
+        <text x="880" y="235" text-anchor="middle" font-family="Arial" font-size="16" fill="#2563eb">2. Hypertension</text>
+        <text x="880" y="260" text-anchor="middle" font-family="Arial" font-size="16" fill="#2563eb">3. CKD</text>
+        <text x="600" y="350" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#0f172a">Trap: Minimal LVH suggests HTN is not the primary cause.</text>
+      </g>
+
+      <!-- DIAGRAM 3 (Q3: Aristolochic Acid) -->
+      <g id="diagram-opt3" style="display:none">
+        <rect x="100" y="150" width="220" height="120" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="210" y="190" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">Chinese Herbs</text>
+        <text x="210" y="215" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Aristolochic Acid</text>
+        <line x1="320" y1="210" x2="420" y2="210" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="430" y="140" width="240" height="140" rx="12" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+        <text x="550" y="180" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#713f12">Urothelium DNA Damage</text>
+        <text x="550" y="205" text-anchor="middle" font-family="Arial" font-size="14" fill="#ca8a04">Isomorphic RBCs</text>
+        <text x="550" y="225" text-anchor="middle" font-family="Arial" font-size="14" fill="#ca8a04">(Urologic bleeding)</text>
+        <line x1="670" y1="210" x2="770" y2="210" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="780" y="140" width="240" height="140" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="900" y="180" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Transitional Cell</text>
+        <text x="900" y="205" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Carcinoma (TCC)</text>
+        <text x="900" y="235" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">High risk post-transplant</text>
+        <text x="600" y="350" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#0f172a">Trap: Isomorphic RBCs = Urologic. Dysmorphic = Glomerular.</text>
+      </g>
+
+      <!-- DIAGRAM 4 (Q4: Licorice) -->
+      <g id="diagram-opt4" style="display:none">
+        <rect x="100" y="150" width="220" height="120" rx="12" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+        <text x="210" y="190" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#713f12">Licorice</text>
+        <text x="210" y="215" text-anchor="middle" font-family="Arial" font-size="14" fill="#ca8a04">Glycyrrhizic Acid</text>
+        <line x1="320" y1="210" x2="420" y2="210" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="430" y="140" width="260" height="140" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="560" y="180" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">Inhibits 11β-HSD2</text>
+        <text x="560" y="205" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Cortisol binds to</text>
+        <text x="560" y="225" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Mineralocorticoid Receptor</text>
+        <line x1="690" y1="210" x2="790" y2="210" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="800" y="140" width="260" height="140" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="930" y="180" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e40af">Apparent Mineralo-</text>
+        <text x="930" y="205" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e40af">corticoid Excess</text>
+        <text x="930" y="235" text-anchor="middle" font-family="Arial" font-size="14" fill="#2563eb">HTN + Low K + High Bicarb</text>
+        <text x="600" y="350" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#0f172a">Trap: Normal Cr and normal UA rule out intrinsic kidney disease.</text>
+      </g>
+
+      <!-- DIAGRAM 5 (Q5: Toxins) -->
+      <g id="diagram-opt5" style="display:none">
+        <text x="600" y="100" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">Toxin Targets</text>
+        
+        <rect x="150" y="150" width="200" height="80" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="250" y="185" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#5b21b6">NSAIDs</text>
+        <text x="250" y="210" text-anchor="middle" font-family="Arial" font-size="14" fill="#7c3aed">Minimal Change / AIN</text>
+
+        <rect x="400" y="150" width="200" height="80" rx="12" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+        <text x="500" y="185" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#713f12">Gold</text>
+        <text x="500" y="210" text-anchor="middle" font-family="Arial" font-size="14" fill="#ca8a04">Membranous</text>
+
+        <rect x="650" y="150" width="200" height="80" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="750" y="185" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Platinum</text>
+        <text x="750" y="210" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">ATN</text>
+
+        <rect x="150" y="280" width="200" height="80" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="250" y="315" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e40af">Lead</text>
+        <text x="250" y="340" text-anchor="middle" font-family="Arial" font-size="14" fill="#2563eb">Proximal (OCT)</text>
+
+        <rect x="400" y="280" width="200" height="80" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="500" y="315" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#065f46">Cadmium</text>
+        <text x="500" y="340" text-anchor="middle" font-family="Arial" font-size="14" fill="#059669">Proximal</text>
+
+        <rect x="650" y="280" width="200" height="80" rx="12" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/>
+        <text x="750" y="315" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#9d174d">Mercury</text>
+        <text x="750" y="340" text-anchor="middle" font-family="Arial" font-size="14" fill="#db2777">Membranous</text>
+      </g>
+
+      <!-- DIAGRAM 6 (Q6: High Protein Diet) -->
+      <g id="diagram-opt6">
+        <rect x="100" y="150" width="200" height="120" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="3"/>
+        <text x="200" y="185" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#9a3412">High Protein</text>
+        <text x="200" y="210" text-anchor="middle" font-family="Arial" font-size="14" fill="#ea580c">Bodybuilding Diet</text>
+        <text x="200" y="230" text-anchor="middle" font-family="Arial" font-size="14" fill="#ea580c">(High Sulfur AAs)</text>
+        <line x1="300" y1="210" x2="400" y2="210" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="410" y="150" width="220" height="120" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="520" y="185" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Acid Load</text>
+        <text x="520" y="210" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">High NH4 & SO4 excretion</text>
+        <text x="520" y="230" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Urine pH slightly acidic (5.6)</text>
+        <line x1="630" y1="210" x2="730" y2="210" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)" class="flow-anim"/>
+        <rect x="740" y="140" width="240" height="140" rx="12" fill="#fef9c3" stroke="#ca8a04" stroke-width="3"/>
+        <text x="860" y="175" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#713f12">Hypocitraturia</text>
+        <text x="860" y="200" text-anchor="middle" font-family="Arial" font-size="14" fill="#ca8a04">Kidneys reabsorb citrate</text>
+        <text x="860" y="220" text-anchor="middle" font-family="Arial" font-size="14" fill="#ca8a04">to buffer the acid</text>
+        <text x="860" y="250" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#991b1b">Citrate = 82 mg/day</text>
+        <rect x="200" y="350" width="800" height="100" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+        <text x="600" y="390" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#9a3412">Low Citrate + High Calcium = Stones</text>
+        <text x="600" y="420" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">High protein also increases filtered calcium (Hypercalciuria)</text>
+      </g>
+
+      <!-- DYNAMIC BANNER -->
+      <g transform="translate(600, 730)">
+        <rect id="banner-bg" x="-520" y="-30" width="1040" height="60" rx="14" fill="#ea580c" opacity="0.95"/>
+        <text id="banner-text-1" x="0" y="-4" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#fff">
+          Protein → Acid Load → Low Citrate
+        </text>
+        <text id="banner-text-2" x="0" y="18" text-anchor="middle" font-family="Arial" font-size="12" fill="#ffedd5">
+          Citrate normally inhibits stone formation
+        </text>
+      </g>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float highlight-opt6" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Stone Risk Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Trigger</span><span class="v" id="iVal1">High Protein Diet</span></div>
+        <div class="row"><span class="k">Key Mechanism</span><span class="v" id="iVal2">Acid Load → Low Citrate</span></div>
+        <div class="row"><span class="k">Citrate Level</span><span class="v" id="iVal3">82 mg/day (Low)</span></div>
+        <div class="row"><span class="k">Result</span><span class="v" id="iVal4">Calcium Stones</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel opt6" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">🧬 <span id="innerTabLabel1">Mechanism</span></button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🎯 <span id="innerTabLabel2">Board Focus</span></button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🧠 <span id="innerTabLabel3">Memory Hook</span></button>
+    </div>
+    
+    <div class="inner-content active" id="tab1">
+      <p class="tagline" id="panel1-tagline">How high protein causes stones</p>
+      <ul id="panel1-list"></ul>
+    </div>
+    
+    <div class="inner-content" id="tab2">
+      <p class="tagline" id="panel2-tagline">What the board is testing</p>
+      <ul id="panel2-list"></ul>
+    </div>
+    
+    <div class="inner-content" id="tab3">
+      <p class="tagline" id="panel3-tagline">How to remember this</p>
+      <ul id="panel3-list"></ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon" id="alertIcon">💡</div>
+    <div>
+      <h3 id="alertTitle">Key Teaching Point</h3>
+      <p id="alertText">High protein intake (bodybuilding) creates an <strong>acid load</strong>. The kidneys reabsorb citrate to buffer this acid, resulting in <strong>hypocitraturia</strong>. Low citrate removes the natural inhibitor of stone formation, leading to calcium stones.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   DATA INJECTION
+   ============================================================ */
+const modes = {
+  opt1: {
+    panelClass: 'highlight-opt1',
+    title: 'Crystal Summary',
+    val1: 'Orlistat', val2: 'Fat Malabsorption',
+    val3: 'Calcium Oxalate', val4: 'Positive Birefringence',
+    activeTab: 'tabOpt1',
+    diagramId: 'diagram-opt1',
+    svgTitle: 'Orlistat-Induced Enteric Hyperoxaluria',
+    svgSubtitle: 'Fat malabsorption → Free oxalate absorption → Calcium oxalate crystals',
+    bannerBg: '#7c3aed',
+    bannerText1: 'Orlistat = Calcium Oxalate', bannerText2: 'Fat binds calcium, oxalate gets absorbed',
+    caseTitle: 'Question 1: Orlistat & Oxalate Crystals',
+    caseDetails: 'A 38-year-old woman on Orlistat presents with AKI. Biopsy shows positive birefringent crystals.',
+    caseLabs: '<span class="lab-chip abn">Cr 3.7 mg/dL</span><span class="lab-chip abn">Orlistat</span><span class="lab-chip">Crystals</span>',
+    panel1Title: 'Mechanism', panel1Tagline: 'How it happens',
+    panel1List: [
+      'Orlistat inhibits pancreatic lipase, causing fat malabsorption.',
+      'Calcium binds to malabsorbed fat (saponification).',
+      'Free oxalate is absorbed in the gut.',
+      'Hyperoxaluria leads to calcium oxalate crystals in renal tubules.'
+    ],
+    panel2Title: 'Board Focus', panel2Tagline: 'What the board is testing',
+    panel2List: [
+      'Can you distinguish drug-induced oxalate from other causes?',
+      'Can you ignore the gout history and HCTZ use? (Distractors for Uric Acid).',
+      'Do you know the birefringence pattern? (Positive = bright glow).'
+    ],
+    panel3Title: 'Memory Hook', panel3Tagline: 'How to remember this',
+    panel3List: [
+      '<strong>“Fat binds calcium, so oxalate gets absorbed.”</strong>',
+      'Orlistat and Roux-en-Y bypass share this exact mechanism.',
+      'Gout + HCTZ + Sulfa drugs = Distractor triad in this question.',
+      'Positive birefringence under polarized light.'
+    ],
+    alertIcon: '💡', alertTitle: 'Key Teaching Point',
+    alertText: 'Orlistat causes fat malabsorption. Calcium binds fat instead of oxalate, leading to hyperoxaluria and <strong>Calcium Oxalate</strong> crystals (positive birefringence).',
+    quiz: [
+      {
+        prompt: '1. Which crystal is associated with Orlistat use?',
+        opts: [
+          { text: 'Uric acid', correct: false, explain: 'Uric acid crystals are associated with gout.' },
+          { text: 'Calcium oxalate', correct: true, explain: 'Orlistat causes fat malabsorption, leading to enteric hyperoxaluria and calcium oxalate crystals.' },
+          { text: 'Sulfonamide', correct: false, explain: 'Sulfonamide crystals are associated with TMP-SMX.' }
+        ]
+      },
+      {
+        prompt: '2. What is the mechanism of hyperoxaluria after Orlistat use?',
+        opts: [
+          { text: 'Increased oxalate intake', correct: false, explain: 'The issue is increased absorption, not intake.' },
+          { text: 'Fat malabsorption', correct: true, explain: 'Fat malabsorption causes calcium to bind fat, leaving free oxalate to be absorbed.' },
+          { text: 'Decreased renal excretion', correct: false, explain: 'The kidneys are excreting the oxalate, but the load is too high.' }
+        ]
+      },
+      {
+        prompt: '3. Under polarized light, how do calcium oxalate crystals appear?',
+        opts: [
+          { text: 'Positively birefringent', correct: true, explain: 'Calcium oxalate crystals glow brightly (positive birefringence) under polarized light.' },
+          { text: 'Negatively birefringent', correct: false, explain: 'Uric acid crystals are negatively birefringent.' },
+          { text: 'Non-birefringent', correct: false, explain: 'They are positively birefringent.' }
+        ]
+      },
+      {
+        prompt: '4. Which surgical procedure shares the same mechanism of hyperoxaluria as Orlistat?',
+        opts: [
+          { text: 'Roux-en-Y gastric bypass', correct: true, explain: 'Bariatric surgery causes fat malabsorption, leading to enteric hyperoxaluria.' },
+          { text: 'Cholecystectomy', correct: false, explain: 'Removal of the gallbladder does not cause hyperoxaluria.' },
+          { text: 'Appendectomy', correct: false, explain: 'No effect on oxalate absorption.' }
+        ]
+      },
+      {
+        prompt: '5. What is the role of calcium in the gut regarding oxalate?',
+        opts: [
+          { text: 'It promotes oxalate absorption.', correct: false, explain: 'Calcium binds oxalate, preventing its absorption.' },
+          { text: 'It binds oxalate to prevent absorption.', correct: true, explain: 'When calcium is bound to fat, it cannot bind oxalate, leading to oxalate absorption.' },
+          { text: 'It has no effect on oxalate.', correct: false, explain: 'It directly binds oxalate.' }
+        ]
+      },
+      {
+        prompt: '6. Which medication in this patient\'s history is a distractor for the diagnosis?',
+        opts: [
+          { text: 'Hydrochlorothiazide (HCTZ)', correct: true, explain: 'HCTZ can cause hyperuricemia and uric acid stones, but is not the cause here.' },
+          { text: 'Orlistat', correct: false, explain: 'Orlistat is the cause.' },
+          { text: 'Glyburide', correct: false, explain: 'Glyburide does not cause crystals.' }
+        ]
+      }
+    ]
+  },
+  opt2: {
+    panelClass: 'highlight-opt2',
+    title: 'Toxin Summary',
+    val1: 'Lead (Pb)', val2: 'Foundry / Batteries',
+    val3: 'Proximal Tubule (OCT)', val4: 'Gout + HTN + CKD',
+    activeTab: 'tabOpt2',
+    diagramId: 'diagram-opt2',
+    svgTitle: 'Lead Nephropathy',
+    svgSubtitle: 'Lead causes chronic interstitial nephritis and gout',
+    bannerBg: '#2563eb',
+    bannerText1: 'Lead = Gout + HTN + CKD', bannerText2: 'Remember the classic triad',
+    caseTitle: 'Question 2: Lead Nephropathy',
+    caseDetails: 'A 50-year-old foundry worker with HTN, gout, and CKD. EKG shows minimal LVH.',
+    caseLabs: '<span class="lab-chip abn">Cr 2.3 mg/dL</span><span class="lab-chip abn">Foundry</span><span class="lab-chip">Gout</span><span class="lab-chip">HTN</span>',
+    panel1Title: 'Mechanism', panel1Tagline: 'Why it happens',
+    panel1List: [
+      'Lead is a heavy metal cation absorbed via OCT.',
+      'It damages the proximal tubule (chronic interstitial nephritis).',
+      'It competes with uric acid for excretion, causing gout.',
+      'Hypertension is a common associated finding.'
+    ],
+    panel2Title: 'Board Focus', panel2Tagline: 'What the board is testing',
+    panel2List: [
+      'Can you spot the classic triad? (Gout + HTN + CKD).',
+      'Can you differentiate it from Cadmium? (Cadmium = bones, no gout).',
+      'Can you ignore the "HTN nephropathy" distractor?'
+    ],
+    panel3Title: 'Memory Hook', panel3Tagline: 'How to remember this',
+    panel3List: [
+      '<strong>“Lead = Gout + HTN + CKD.”</strong>',
+      'Foundry, Batteries, Pipes, Paint = Lead exposure.',
+      'Minimal LVH implies HTN is not the main cause of CKD.',
+      'Bland urine sediment (no active glomerular disease).'
+    ],
+    alertIcon: '💡', alertTitle: 'Key Teaching Point',
+    alertText: 'Chronic lead toxicity classically presents with the triad of <strong>gout, hypertension, and CKD</strong>. It is associated with occupational exposure (foundries, batteries).',
+    quiz: [
+      {
+        prompt: '1. Which of the following is the classic triad of chronic lead toxicity?',
+        opts: [
+          { text: 'Gout, HTN, CKD', correct: true, explain: 'Lead poisoning causes saturnine gout, hypertension, and chronic kidney disease.' },
+          { text: 'Bone pain, kidney stones, CKD', correct: false, explain: 'This is more consistent with cadmium toxicity.' },
+          { text: 'Nephrotic syndrome, HTN, CKD', correct: false, explain: 'This is seen with mercury or gold toxicity.' }
+        ]
+      },
+      {
+        prompt: '2. What is the mechanism of gout in lead nephropathy?',
+        opts: [
+          { text: 'Increased purine production', correct: false, explain: 'Lead does not increase purine production.' },
+          { text: 'Competition with uric acid for proximal tubular excretion', correct: true, explain: 'Lead competes with uric acid for excretion in the proximal tubule.' },
+          { text: 'Decreased glomerular filtration', correct: false, explain: 'While GFR drops, the primary cause of gout is tubular competition.' }
+        ]
+      },
+      {
+        prompt: '3. Which occupational history is most suggestive of lead exposure?',
+        opts: [
+          { text: 'Battery plant worker', correct: true, explain: 'Battery manufacturing is a classic source of lead exposure.' },
+          { text: 'Dental hygienist', correct: false, explain: 'More associated with mercury exposure.' },
+          { text: 'Coal miner', correct: false, explain: 'More associated with black lung (pneumoconiosis).' }
+        ]
+      },
+      {
+        prompt: '4. Which transporter is responsible for lead uptake in the proximal tubule?',
+        opts: [
+          { text: 'Organic Anion Transporter (OAT)', correct: false, explain: 'OAT transports anions, while lead is a cation.' },
+          { text: 'Organic Cation Transporter (OCT)', correct: true, explain: 'Lead is a cation and uses the OCT system.' },
+          { text: 'Sodium-glucose cotransporter (SGLT)', correct: false, explain: 'This transports glucose, not lead.' }
+        ]
+      },
+      {
+        prompt: '5. How does cadmium nephrotoxicity differ from lead nephrotoxicity?',
+        opts: [
+          { text: 'Cadmium causes bone disease (osteomalacia), but not gout.', correct: true, explain: 'Cadmium causes proximal tubule damage and bone disease, but does not cause gout like lead does.' },
+          { text: 'Cadmium causes gout, but not bone disease.', correct: false, explain: 'This is the reverse.' },
+          { text: 'Cadmium causes acute interstitial nephritis.', correct: false, explain: 'Both cause chronic interstitial nephritis.' }
+        ]
+      },
+      {
+        prompt: '6. A patient with lead nephropathy will most likely have which urinalysis finding?',
+        opts: [
+          { text: 'Bland sediment with mild proteinuria', correct: true, explain: 'Lead causes chronic tubulointerstitial nephritis, leading to a bland sediment.' },
+          { text: 'RBC casts', correct: false, explain: 'This indicates glomerulonephritis.' },
+          { text: 'White cell casts', correct: false, explain: 'This indicates pyelonephritis or AIN.' }
+        ]
+      }
+    ]
+  },
+  opt3: {
+    panelClass: 'highlight-opt3',
+    title: 'Oncology Summary',
+    val1: 'Aristolochic Acid', val2: 'Chinese Herbs',
+    val3: 'Urothelium DNA Damage', val4: 'Transitional Cell Carcinoma',
+    activeTab: 'tabOpt3',
+    diagramId: 'diagram-opt3',
+    svgTitle: 'Aristolochic Acid Nephropathy',
+    svgSubtitle: 'From Chinese herbs to urothelial cancer',
+    bannerBg: '#dc2626',
+    bannerText1: 'Aristolochic Acid = Urothelial Cancer', bannerText2: 'Isomorphic RBCs = Urologic bleeding',
+    caseTitle: 'Question 3: Aristolochic Acid',
+    caseDetails: 'A Chinese patient with a history of herbal use develops painless gross hematuria with isomorphic RBCs post-transplant.',
+    caseLabs: '<span class="lab-chip abn">Herbal Use</span><span class="lab-chip abn">Gross Hematuria</span><span class="lab-chip">Isomorphic RBCs</span>',
+    panel1Title: 'Mechanism', panel1Tagline: 'Why it happens',
+    panel1List: [
+      'Aristolochic acid is a nephrotoxin found in some Chinese herbs.',
+      'It causes chronic interstitial nephritis (Aristolochic Acid Nephropathy).',
+      'It is a potent carcinogen, causing DNA damage to the urothelium.',
+      'Post-transplant immunosuppression accelerates tumor growth.'
+    ],
+    panel2Title: 'Board Focus', panel2Tagline: 'What the board is testing',
+    panel2List: [
+      'Can you distinguish Isomorphic vs. Dysmorphic RBCs?',
+      'Can you connect the herbal history to the cancer risk?',
+      'Can you rule out other causes like BK virus or rejection?'
+    ],
+    panel3Title: 'Memory Hook', panel3Tagline: 'How to remember this',
+    panel3List: [
+      '<strong>“Herbal Weight Loss = Aristolochic Acid = Urothelial Cancer.”</strong>',
+      'Isomorphic RBCs = Urologic (Tumor/Stone). Dysmorphic = Glomerular.',
+      'Consider bilateral nephrectomy prior to transplant if exposed.',
+      'BK virus and rejection cause allograft dysfunction (normal Cr here).'
+    ],
+    alertIcon: '💡', alertTitle: 'Key Teaching Point',
+    alertText: 'Aristolochic acid (from Chinese herbs) causes chronic interstitial nephritis and massively increases the risk of <strong>Transitional Cell Carcinoma</strong> of the native urothelium, especially after transplant.',
+    quiz: [
+      {
+        prompt: '1. A post-transplant patient with a history of Chinese herbal use presents with gross hematuria and isomorphic RBCs. What is the most likely diagnosis?',
+        opts: [
+          { text: 'Recurrent IgA nephropathy', correct: false, explain: 'IgA causes dysmorphic RBCs, not isomorphic.' },
+          { text: 'Transitional cell carcinoma', correct: true, explain: 'Aristolochic acid causes TCC. Isomorphic RBCs indicate urologic bleeding.' },
+          { text: 'Acute rejection', correct: false, explain: 'Rejection causes allograft dysfunction and dysmorphic RBCs.' }
+        ]
+      },
+      {
+        prompt: '2. What do isomorphic RBCs on urinalysis indicate?',
+        opts: [
+          { text: 'Glomerular bleeding', correct: false, explain: 'Glomerular bleeding causes dysmorphic RBCs.' },
+          { text: 'Urologic bleeding (e.g., tumor, stone)', correct: true, explain: 'Isomorphic (uniform) RBCs suggest bleeding from the lower urinary tract, such as a tumor or stone.' },
+          { text: 'Acute interstitial nephritis', correct: false, explain: 'AIN typically shows WBCs and casts, not isomorphic RBCs.' }
+        ]
+      },
+      {
+        prompt: '3. What is the source of aristolochic acid?',
+        opts: [
+          { text: 'Chinese herbs (Aristolochia species)', correct: true, explain: 'Aristolochic acid is found in certain plants used in traditional Chinese medicine.' },
+          { text: 'Moldy peanuts', correct: false, explain: 'This is a source of aflatoxin, which causes hepatocellular carcinoma.' },
+          { text: 'Contaminated water', correct: false, explain: 'Contaminated water is linked to heavy metals or infectious diseases.' }
+        ]
+      },
+      {
+        prompt: '4. Which malignancy is most strongly associated with aristolochic acid nephropathy?',
+        opts: [
+          { text: 'Renal cell carcinoma', correct: false, explain: 'RCC is more associated with acquired cystic kidney disease or smoking.' },
+          { text: 'Transitional cell carcinoma', correct: true, explain: 'Aristolochic acid strongly targets the urothelium, leading to TCC.' },
+          { text: 'Hepatocellular carcinoma', correct: false, explain: 'This is associated with aflatoxin or hepatitis B/C.' }
+        ]
+      },
+      {
+        prompt: '5. Why is bilateral native nephrectomy recommended before transplant in patients with aristolochic acid nephropathy?',
+        opts: [
+          { text: 'To prevent recurrence of the nephritis', correct: false, explain: 'The nephritis is already chronic.' },
+          { text: 'To prevent the development of urothelial cancer', correct: true, explain: 'Because the risk of TCC is extremely high (>30%) post-transplant, removing the native kidneys/ureters is often recommended.' },
+          { text: 'To improve blood pressure control', correct: false, explain: 'While nephrectomy can help BP, the primary reason here is cancer prevention.' }
+        ]
+      },
+      {
+        prompt: '6. How do dysmorphic RBCs differ from isomorphic RBCs?',
+        opts: [
+          { text: 'Dysmorphic RBCs indicate glomerular bleeding.', correct: true, explain: 'Dysmorphic RBCs are misshapen due to passing through the glomerular basement membrane.' },
+          { text: 'Dysmorphic RBCs indicate a lower tract bleed.', correct: false, explain: 'Isomorphic RBCs indicate a lower tract bleed.' },
+          { text: 'Dysmorphic RBCs are a sign of a UTI.', correct: false, explain: 'UTIs typically present with WBCs, not specifically dysmorphic RBCs.' }
+        ]
+      }
+    ]
+  },
+  opt4: {
+    panelClass: 'highlight-opt4',
+    title: 'Endocrine Summary',
+    val1: 'Glycyrrhizic Acid', val2: 'Inhibits 11β-HSD2',
+    val3: 'Apparent Mineralo-corticoid Excess', val4: 'HTN + Low K + High Bicarb',
+    activeTab: 'tabOpt4',
+    diagramId: 'diagram-opt4',
+    svgTitle: 'Apparent Mineralocorticoid Excess',
+    svgSubtitle: 'Licorice mimics aldosterone',
+    bannerBg: '#ca8a04',
+    bannerText1: 'Licorice = Pseudo-Aldosteronism', bannerText2: 'HTN + Hypokalemia + Metabolic Alkalosis',
+    caseTitle: 'Question 4: Licorice (AME)',
+    caseDetails: 'A 45-year-old Asian woman using alternative medicine presents with HTN, hypokalemia, and metabolic alkalosis.',
+    caseLabs: '<span class="lab-chip abn">K 3.0 mEq/L</span><span class="lab-chip abn">HCO3 35 mEq/L</span><span class="lab-chip">BP 140/90</span><span class="lab-chip">Normal Cr</span>',
+    panel1Title: 'Mechanism', panel1Tagline: 'Why it happens',
+    panel1List: [
+      'Glycyrrhizic acid inhibits the enzyme 11β-HSD2.',
+      'Normally, 11β-HSD2 converts cortisol to inactive cortisone.',
+      'When inhibited, cortisol binds to the mineralocorticoid receptor.',
+      'This mimics aldosterone excess, causing salt retention and K+ wasting.'
+    ],
+    panel2Title: 'Board Focus', panel2Tagline: 'What the board is testing',
+    panel2List: [
+      'Can you recognize the triad of HTN + Low K + High Bicarb?',
+      'Can you differentiate it from primary hyperaldosteronism? (AME has low aldosterone).',
+      'Can you rule out other herbal supplements? (Noni = high K, Ephedra = stimulant).'
+    ],
+    panel3Title: 'Memory Hook', panel3Tagline: 'How to remember this',
+    panel3List: [
+      '<strong>“Licorice makes you Hypertensive and Hypokalemic.”</strong>',
+      'Apparent Mineralocorticoid Excess (AME).',
+      'Normal Cr and normal Urinalysis rule out intrinsic kidney disease.',
+      'Watch for the metabolic alkalosis (high bicarb).'
+    ],
+    alertIcon: '💡', alertTitle: 'Key Teaching Point',
+    alertText: 'Glycyrrhizic acid (found in licorice) inhibits 11β-HSD2, causing <strong>Apparent Mineralocorticoid Excess</strong>. This presents with hypertension, hypokalemia, and metabolic alkalosis.',
+    quiz: [
+      {
+        prompt: '1. A patient using herbal supplements presents with HTN, hypokalemia, and metabolic alkalosis. What is the most likely cause?',
+        opts: [
+          { text: 'Noni juice', correct: false, explain: 'Noni juice causes hyperkalemia.' },
+          { text: 'Licorice (glycyrrhizic acid)', correct: true, explain: 'Glycyrrhizic acid causes apparent mineralocorticoid excess.' },
+          { text: 'Ephedra', correct: false, explain: 'Ephedra causes hypertension but not hypokalemic alkalosis.' }
+        ]
+      },
+      {
+        prompt: '2. What is the mechanism of licorice-induced hypertension?',
+        opts: [
+          { text: 'Direct aldosterone receptor agonism', correct: false, explain: 'It inhibits the enzyme that breaks down cortisol, allowing cortisol to stimulate the receptor.' },
+          { text: 'Inhibition of 11β-HSD2', correct: true, explain: 'Inhibition of 11β-HSD2 allows cortisol to activate mineralocorticoid receptors, mimicking aldosterone.' },
+          { text: 'Renal artery stenosis', correct: false, explain: 'This is not the mechanism of licorice toxicity.' }
+        ]
+      },
+      {
+        prompt: '3. How do aldosterone levels differ between primary hyperaldosteronism and licorice-induced AME?',
+        opts: [
+          { text: 'Aldosterone is high in primary, low in AME.', correct: true, explain: 'In AME, the body senses volume expansion and suppresses aldosterone. In primary, aldosterone is autonomously high.' },
+          { text: 'Aldosterone is high in both.', correct: false, explain: 'AME suppresses aldosterone.' },
+          { text: 'Aldosterone is low in both.', correct: false, explain: 'Primary hyperaldosteronism has high aldosterone.' }
+        ]
+      },
+      {
+        prompt: '4. Which alternative medicine is known to cause HYPERkalemia?',
+        opts: [
+          { text: 'Noni juice', correct: true, explain: 'Noni juice has a high potassium content and can cause hyperkalemia.' },
+          { text: 'Licorice', correct: false, explain: 'Licorice causes hypokalemia.' },
+          { text: 'Ephedra', correct: false, explain: 'Ephedra does not typically cause hyperkalemia.' }
+        ]
+      },
+      {
+        prompt: '5. A patient with licorice toxicity will most likely have which acid-base abnormality?',
+        opts: [
+          { text: 'Metabolic acidosis', correct: false, explain: 'They have metabolic alkalosis due to mineralocorticoid excess.' },
+          { text: 'Metabolic alkalosis', correct: true, explain: 'Aldosterone-like effect causes hydrogen and potassium wasting, leading to metabolic alkalosis.' },
+          { text: 'Respiratory acidosis', correct: false, explain: 'This is a primary metabolic issue.' }
+        ]
+      },
+      {
+        prompt: '6. What is the name of the syndrome caused by excess cortisol stimulating the mineralocorticoid receptor?',
+        opts: [
+          { text: 'Cushing\'s syndrome', correct: false, explain: 'Cushing\'s involves excess cortisol, but the specific syndrome here is AME.' },
+          { text: 'Apparent mineralocorticoid excess (AME)', correct: true, explain: 'AME is the syndrome where cortisol mimics aldosterone due to 11β-HSD2 inhibition.' },
+          { text: 'Syndrome of inappropriate ADH (SIADH)', correct: false, explain: 'SIADH causes hyponatremia, not this picture.' }
+        ]
+      }
+    ]
+  },
+  opt5: {
+    panelClass: 'highlight-opt5',
+    title: 'Toxin Summary',
+    val1: 'NSAIDs = MCD / AIN', val2: 'Gold = Membranous',
+    val3: 'Platinum = ATN', val4: 'Lead = Proximal (OCT)',
+    activeTab: 'tabOpt5',
+    diagramId: 'diagram-opt5',
+    svgTitle: 'Drug & Toxin Nephrotoxicity',
+    svgSubtitle: 'Specific targets and pathologies',
+    bannerBg: '#059669',
+    bannerText1: 'Toxin Review', bannerText2: 'Know the exact site and pathology',
+    caseTitle: 'Question 5: Toxin & Drug Review',
+    caseDetails: 'Which statement about heavy metal or NSAID nephrotoxicity is TRUE?',
+    caseLabs: '<span class="lab-chip abn">NSAIDs</span><span class="lab-chip abn">Heavy Metals</span><span class="lab-chip">Platinum</span>',
+    panel1Title: 'Mechanisms', panel1Tagline: 'Specific drug targets',
+    panel1List: [
+      'NSAIDs cause Minimal Change Disease and AIN.',
+      'Gold and Mercury cause Membranous Nephropathy.',
+      'Platinum (Cisplatin) causes Acute Tubular Necrosis (ATN).',
+      'Lead uses OCT in the proximal tubule; Cadmium targets the proximal tubule.'
+    ],
+    panel2Title: 'Board Focus', panel2Tagline: 'What the board is testing',
+    panel2List: [
+      'Do you know the transporter for Lead? (OCT = Organic Cation Transporter).',
+      'Do you know the exact glomerular lesion for Gold? (Membranous).',
+      'Do you know that NSAIDs uniquely cause Minimal Change Disease?'
+    ],
+    panel3Title: 'Memory Hook', panel3Tagline: 'How to remember this',
+    panel3List: [
+      '<strong>“NSAIDs = Minimal Change (Nephrotic) or AIN.”</strong>',
+      '<strong>“Gold = Gold standard for Membranous.”</strong>',
+      '<strong>“Platinum = ATN (Tubular poison).”</strong>',
+      'Lead = Cation = OCT.'
+    ],
+    alertIcon: '💡', alertTitle: 'Key Teaching Point',
+    alertText: '<strong>NSAIDs</strong> can cause nephrotic syndrome due to <strong>Minimal Change Disease</strong> and AIN (often without the classic triad). Gold causes Membranous Nephropathy. Platinum causes ATN.',
+    quiz: [
+      {
+        prompt: '1. Which of the following is TRUE regarding NSAID nephrotoxicity?',
+        opts: [
+          { text: 'It causes membranous nephropathy.', correct: false, explain: 'Gold and mercury cause membranous nephropathy.' },
+          { text: 'It can cause minimal change disease and AIN.', correct: true, explain: 'NSAIDs are uniquely associated with minimal change disease and AIN.' },
+          { text: 'It causes acute tubular necrosis.', correct: false, explain: 'Platinum causes ATN.' }
+        ]
+      },
+      {
+        prompt: '2. Which heavy metal uses the organic cation transporter (OCT) in the proximal tubule?',
+        opts: [
+          { text: 'Lead', correct: true, explain: 'Lead is a cation and uses OCT.' },
+          { text: 'Cadmium', correct: false, explain: 'Cadmium affects the proximal tubule but not specifically via OCT in board questions.' },
+          { text: 'Mercury', correct: false, explain: 'Mercury targets the glomerulus.' }
+        ]
+      },
+      {
+        prompt: '3. Gold therapy is most likely to cause which glomerular pathology?',
+        opts: [
+          { text: 'Minimal change disease', correct: false, explain: 'This is associated with NSAIDs.' },
+          { text: 'Membranous nephropathy', correct: true, explain: 'Gold (and penicillamine) classically cause membranous nephropathy.' },
+          { text: 'Focal segmental glomerulosclerosis', correct: false, explain: 'Associated with HIV, heroin, or APOL1 mutations.' }
+        ]
+      },
+      {
+        prompt: '4. Platinum-containing chemotherapy (e.g., cisplatin) most commonly causes which type of kidney injury?',
+        opts: [
+          { text: 'Acute interstitial nephritis', correct: false, explain: 'Platinum causes ATN, not primarily AIN.' },
+          { text: 'Acute tubular necrosis (ATN)', correct: true, explain: 'Platinum is directly toxic to the proximal tubule, causing ATN.' },
+          { text: 'Membranous nephropathy', correct: false, explain: 'This is associated with gold and mercury.' }
+        ]
+      },
+      {
+        prompt: '5. Which of the following is a unique feature of NSAID-induced AIN compared to other causes of AIN?',
+        opts: [
+          { text: 'It always presents with a rash.', correct: false, explain: 'It often lacks the classic triad of fever, rash, and eosinophilia.' },
+          { text: 'It often lacks the classic triad (fever, rash, eosinophilia).', correct: true, explain: 'NSAID-induced AIN frequently presents without the classic allergic features.' },
+          { text: 'It resolves without stopping the medication.', correct: false, explain: 'Stopping the medication is essential.' }
+        ]
+      },
+      {
+        prompt: '6. Cadmium exposure is classically associated with which clinical presentation?',
+        opts: [
+          { text: 'Proximal tubular damage and osteomalacia', correct: true, explain: 'Cadmium (e.g., from battery manufacturing) causes proximal tubule dysfunction and bone disease.' },
+          { text: 'Gout and hypertension', correct: false, explain: 'This is the classic triad of lead toxicity.' },
+          { text: 'Nephrotic syndrome and hearing loss', correct: false, explain: 'This is associated with other toxins or medications.' }
+        ]
+      }
+    ]
+  },
+  opt6: {
+    panelClass: 'highlight-opt6',
+    title: 'Stone Risk Summary',
+    val1: 'High Protein Diet', val2: 'Acid Load → Low Citrate',
+    val3: 'Citrate 82 mg/day', val4: 'Calcium Stones',
+    activeTab: 'tabOpt6',
+    diagramId: 'diagram-opt6',
+    svgTitle: 'High Protein Diet → Hypocitraturia → Stones',
+    svgSubtitle: 'The bodybuilder\'s stone risk',
+    bannerBg: '#ea580c',
+    bannerText1: 'Protein → Acid Load → Low Citrate', bannerText2: 'Citrate normally inhibits stone formation',
+    caseTitle: 'Question 6: Bodybuilding & Stones',
+    caseDetails: 'A 28-year-old bodybuilder presents with renal colic. 24h urine shows low citrate, high calcium, and high acid load.',
+    caseLabs: '<span class="lab-chip abn">Citrate 82 mg/day</span><span class="lab-chip abn">Ca 300 mg/day</span><span class="lab-chip abn">NH4 72 mEq/day</span><span class="lab-chip">pH 5.6</span>',
+    panel1Title: 'Mechanism', panel1Tagline: 'How high protein causes stones',
+    panel1List: [
+      'High animal protein intake increases the acid load (high sulfur amino acids).',
+      'The kidneys excrete acid (high NH4 and SO4).',
+      'To buffer this acid, the kidneys reabsorb citrate.',
+      'Low urine citrate (hypocitraturia) removes the inhibitor of stone formation.'
+    ],
+    panel2Title: 'Board Focus', panel2Tagline: 'What the board is testing',
+    panel2List: [
+      'Can you recognize that hypocitraturia is a physiologic response to acid loading?',
+      'Can you identify hypercalciuria and hypocitraturia as the major risk factors here?',
+      'Can you identify the low urine volume (1.7L is <2L goal) as a contributing factor?'
+    ],
+    panel3Title: 'Memory Hook', panel3Tagline: 'How to remember this',
+    panel3List: [
+      '<strong>“Protein = Acid = Low Citrate = Stones.”</strong>',
+      'Bodybuilders get stones because high protein drives acid load and lowers citrate.',
+      'Citrate normally binds calcium in the urine. Without it, calcium precipitates.',
+      'High protein also increases filtered calcium (hypercalciuria).'
+    ],
+    alertIcon: '💡', alertTitle: 'Key Teaching Point',
+    alertText: 'High protein intake (bodybuilding) creates an <strong>acid load</strong>. The kidneys reabsorb citrate to buffer this acid, resulting in <strong>hypocitraturia</strong>. Low citrate removes the natural inhibitor of stone formation, leading to calcium stones.',
+    quiz: [
+      {
+        prompt: '1. Why is this patient\'s urine citrate level low?',
+        opts: [
+          { text: 'He has a genetic defect in citrate transport.', correct: false, explain: 'The history suggests an acquired, physiologic response.' },
+          { text: 'Physiologic response to acid loading from high protein intake.', correct: true, explain: 'The kidneys reabsorb citrate to use as a buffer for the high acid load from a high-protein diet.' },
+          { text: 'He has renal tubular acidosis.', correct: false, explain: 'RTA would typically present with systemic metabolic acidosis, which is not mentioned here.' }
+        ]
+      },
+      {
+        prompt: '2. What is the normal role of citrate in the urine?',
+        opts: [
+          { text: 'It promotes calcium precipitation.', correct: false, explain: 'It inhibits calcium precipitation.' },
+          { text: 'It inhibits stone formation by binding calcium.', correct: true, explain: 'Citrate binds to calcium in the urine, preventing it from forming stones.' },
+          { text: 'It acidifies the urine.', correct: false, explain: 'Citrate is a base.' }
+        ]
+      },
+      {
+        prompt: '3. Which finding on the 24-hour urine analysis indicates an acid load?',
+        opts: [
+          { text: 'High citrate', correct: false, explain: 'Citrate is low, not high.' },
+          { text: 'High NH4 (ammonium) and SO4 (sulfate)', correct: true, explain: 'High ammonium and sulfate indicate the kidneys are excreting a high acid load from protein metabolism.' },
+          { text: 'High oxalate', correct: false, explain: 'Oxalate is normal (25 mg/day).' }
+        ]
+      },
+      {
+        prompt: '4. Is this patient\'s urine volume a risk factor for stones?',
+        opts: [
+          { text: 'No, 1.7 L/day is adequate.', correct: false, explain: 'The desired volume to reduce stone risk is >2 L/day.' },
+          { text: 'Yes, 1.7 L/day is below the desired >2 L/day.', correct: true, explain: 'Low urine volume concentrates solutes, increasing stone risk.' },
+          { text: 'Volume only matters for uric acid stones.', correct: false, explain: 'Volume matters for all stone types.' }
+        ]
+      },
+      {
+        prompt: '5. Which two factors are the MAJOR contributors to this patient\'s stone risk?',
+        opts: [
+          { text: 'Hyperuricemia and hyperphosphaturia', correct: false, explain: 'These are mildly elevated but not the major drivers.' },
+          { text: 'Hypercalciuria and hypocitraturia', correct: true, explain: 'The high calcium (300 mg/day) and low citrate (82 mg/day) are the primary abnormalities.' },
+          { text: 'High sodium and low potassium', correct: false, explain: 'While abnormal, they are not the primary mechanisms of stone formation here.' }
+        ]
+      },
+      {
+        prompt: '6. What dietary change would most help this patient?',
+        opts: [
+          { text: 'Increase animal protein to build more muscle.', correct: false, explain: 'This would worsen the acid load and hypocitraturia.' },
+          { text: 'Reduce animal protein and increase fruits/vegetables.', correct: true, explain: 'Reducing protein decreases the acid load, while fruits and vegetables provide alkali (citrate) to raise urine citrate.' },
+          { text: 'Increase sodium intake.', correct: false, explain: 'High sodium increases calcium excretion, worsening stone risk.' }
+        ]
+      }
+    ]
+  }
+};
+
+/* ============================================================
+   PAGINATION LOGIC
+   ============================================================ */
+const tabsPerPage = 5;
+let currentPage = 0;
+const totalPages = Math.ceil(Object.keys(modes).length / tabsPerPage);
+
+function updatePaginator() {
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach((tab, index) => {
+    if (index >= currentPage * tabsPerPage && index < (currentPage + 1) * tabsPerPage) {
+      tab.classList.remove('hidden');
+    } else {
+      tab.classList.add('hidden');
+    }
+  });
+
+  document.getElementById('prevBtn').disabled = currentPage === 0;
+  document.getElementById('nextBtn').disabled = currentPage >= totalPages - 1;
+}
+
+function changePage(dir) {
+  currentPage += dir;
+  if (currentPage < 0) currentPage = 0;
+  if (currentPage >= totalPages) currentPage = totalPages - 1;
+  updatePaginator();
+}
+
+/* ============================================================
+   CORE LOGIC
+   ============================================================ */
+function setMode(mode) {
+  const d = modes[mode];
+  if(!d) return; 
+
+  // Auto-switch page if necessary
+  const modeIndex = Object.keys(modes).indexOf(mode);
+  const targetPage = Math.floor(modeIndex / tabsPerPage);
+  if (targetPage !== currentPage) {
+    currentPage = targetPage;
+    updatePaginator();
+  }
+
+  // 1. Main Tabs
+  ['tabOpt1','tabOpt2','tabOpt3','tabOpt4','tabOpt5','tabOpt6'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.classList.remove('active');
+  });
+  const activeTabEl = document.getElementById(d.activeTab);
+  if(activeTabEl) activeTabEl.classList.add('active');
+
+  // 2. Diagrams
+  ['diagram-opt1','diagram-opt2','diagram-opt3','diagram-opt4','diagram-opt5','diagram-opt6'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.style.display = 'none';
+  });
+  const activeDiagram = document.getElementById(d.diagramId);
+  if(activeDiagram) activeDiagram.style.display = 'block';
+
+  // 3. Case Strip
+  document.getElementById('caseTitle').textContent = d.caseTitle;
+  document.getElementById('caseDetails').textContent = d.caseDetails;
+  document.getElementById('caseLabs').innerHTML = d.caseLabs;
+
+  // 4. SVG Titles and Banner
+  document.getElementById('svg-title').textContent = d.svgTitle;
+  document.getElementById('svg-subtitle').textContent = d.svgSubtitle;
+  document.getElementById('banner-bg').setAttribute('fill', d.bannerBg);
+  document.getElementById('banner-text-1').textContent = d.bannerText1;
+  document.getElementById('banner-text-2').textContent = d.bannerText2;
+
+  // 5. Floating Info Panel
+  const panel = document.getElementById('infoPanel');
+  panel.className = 'info-float ' + d.panelClass + (panel.classList.contains('collapsed') ? ' collapsed' : '');
+  document.getElementById('infoTitle').textContent = d.title;
+  document.getElementById('iVal1').textContent = d.val1;
+  document.getElementById('iVal2').textContent = d.val2;
+  document.getElementById('iVal3').textContent = d.val3;
+  document.getElementById('iVal4').textContent = d.val4;
+
+  // 6. Unified Teaching Panel
+  const uPanel = document.getElementById('unifiedPanel');
+  uPanel.className = 'unified-panel ' + mode;
+  
+  document.getElementById('innerTabLabel1').textContent = d.panel1Title;
+  document.getElementById('innerTabLabel2').textContent = d.panel2Title;
+  document.getElementById('innerTabLabel3').textContent = d.panel3Title;
+
+  // Reset Inner Tabs
+  document.querySelectorAll('.inner-tab').forEach((t, i) => {
+    if(i === 0) t.classList.add('active');
+    else t.classList.remove('active');
+  });
+  document.querySelectorAll('.inner-content').forEach((c, i) => {
+    if(i === 0) c.classList.add('active');
+    else c.classList.remove('active');
+  });
+
+  // Fill Inner Tab Content
+  document.getElementById('panel1-tagline').textContent = d.panel1Tagline;
+  document.getElementById('panel1-list').innerHTML = d.panel1List.map(li => `<li>${li}</li>`).join('');
+
+  document.getElementById('panel2-tagline').textContent = d.panel2Tagline;
+  document.getElementById('panel2-list').innerHTML = d.panel2List.map(li => `<li>${li}</li>`).join('');
+
+  document.getElementById('panel3-tagline').textContent = d.panel3Tagline;
+  document.getElementById('panel3-list').innerHTML = d.panel3List.map(li => `<li>${li}</li>`).join('');
+
+  // 7. Alert Box
+  const alertBox = document.getElementById('alertBox');
+  let bgColor, bgHex;
+  if (mode === 'opt1') { bgColor = 'var(--accent)'; bgHex = '#a855f7'; }
+  else if (mode === 'opt2') { bgColor = 'var(--accent2)'; bgHex = '#3b82f6'; }
+  else if (mode === 'opt3') { bgColor = 'var(--accent3)'; bgHex = '#ef4444'; }
+  else if (mode === 'opt4') { bgColor = 'var(--accent4)'; bgHex = '#eab308'; }
+  else if (mode === 'opt5') { bgColor = 'var(--accent5)'; bgHex = '#10b981'; }
+  else { bgColor = 'var(--accent6)'; bgHex = '#f97316'; }
+
+  alertBox.style.background = `linear-gradient(135deg, ${bgColor}, ${bgHex})`;
+  document.getElementById('alertIcon').textContent = d.alertIcon;
+  document.getElementById('alertTitle').textContent = d.alertTitle;
+  document.getElementById('alertText').innerHTML = d.alertText;
+
+  // 8. Render Quiz
+  renderQuiz(d.quiz);
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Render Quiz Dynamically
+function renderQuiz(quizData) {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  if (!quizData || quizData.length === 0) {
+    container.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">No quiz added for this section yet.</p>';
+    return;
+  }
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+updatePaginator();
+setMode('opt6');
+</script>
+</body>
+</html>

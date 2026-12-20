@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transplant Induction Therapy — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0369a1; /* Sky Blue theme for Transplant */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#f0f9ff; border-color:#bae6fd; color:#0369a1;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#e0f2fe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#f0f9ff;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.blue { border-left-color: var(--accent); background: #f0f9ff; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);
+    border:1px solid #7dd3fc; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#0369a1;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#0369a1; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#075985); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(3,105,161,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#bae6fd;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#7dd3fc;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Transplant Induction Therapy</h1>
+      <p>Alemtuzumab vs. Basiliximab vs. Thymoglobulin</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>46-year-old man receiving <strong>alemtuzumab induction</strong> (30 mg single dose) followed by <strong>tacrolimus monotherapy</strong>. High-dose steroids tapered rapidly over 7 days. First transplant, haploidentical sister donor, never transfused, <strong>PRA negative</strong>. Which statement about induction agents is TRUE?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Alemtuzumab</span>
+      <span class="lab-chip abn">Tacrolimus</span>
+      <span class="lab-chip abn">Low Sensitized</span>
+      <span class="lab-chip abn">Rapid Steroid Withdrawal</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0369a1" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="cellGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#bae6fd"/>
+          <stop offset="100%" stop-color="#0369a1"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Induction Therapy: Mechanisms and Evidence
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Alemtuzumab (anti-CD52) vs. Basiliximab (anti-CD25) vs. Thymoglobulin (anti-thymocyte globulin)
+      </text>
+
+      <!-- ============ PANEL 1: INDUCTION AGENTS ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f0f9ff" stroke="#0369a1" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#0c4a6e">Induction Agents</text>
+
+        <!-- Alemtuzumab -->
+        <rect x="20" y="44" width="300" height="90" rx="9" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.2"/>
+        <text x="34" y="64" font-family="Arial" font-size="12.5" font-weight="800" fill="#0c4a6e">Alemtuzumab (Campath)</text>
+        <text x="34" y="82" font-family="Arial" font-size="10" fill="#0369a1">Anti-CD52 monoclonal antibody</text>
+        <text x="34" y="98" font-family="Arial" font-size="10" fill="#0369a1">Depletes T and B lymphocytes</text>
+        <text x="34" y="116" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">More first-dose reactions</text>
+
+        <!-- Basiliximab -->
+        <rect x="20" y="142" width="300" height="90" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+        <text x="34" y="162" font-family="Arial" font-size="12.5" font-weight="800" fill="#334155">Basiliximab (Simulect)</text>
+        <text x="34" y="180" font-family="Arial" font-size="10" fill="#475569">Anti-CD25 monoclonal antibody</text>
+        <text x="34" y="196" font-family="Arial" font-size="10" fill="#475569">Blocks IL-2 receptor on activated T cells</text>
+        <text x="34" y="214" font-family="Arial" font-size="10" font-weight="700" fill="#16a34a">Fewer first-dose reactions</text>
+
+        <!-- Thymoglobulin -->
+        <rect x="20" y="240" width="300" height="90" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+        <text x="34" y="260" font-family="Arial" font-size="12.5" font-weight="800" fill="#334155">Thymoglobulin (ATG)</text>
+        <text x="34" y="278" font-family="Arial" font-size="10" fill="#475569">Polyclonal anti-thymocyte globulin</text>
+        <text x="34" y="294" font-family="Arial" font-size="10" fill="#475569">Broad lymphocyte depletion</text>
+        <text x="34" y="312" font-family="Arial" font-size="10" font-weight="700" fill="#b45309">Used for high-risk patients</text>
+
+        <!-- Note -->
+        <rect x="20" y="342" width="300" height="56" rx="8" fill="#ffffff" stroke="#0369a1" stroke-width="1.5"/>
+        <text x="170" y="362" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#0c4a6e">The question compares alemtuzumab</text>
+        <text x="170" y="380" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#0369a1">with basiliximab and thymoglobulin</text>
+        <text x="170" y="394" text-anchor="middle" font-family="Arial" font-size="9" fill="#475569">Focus on rejection, first-dose reactions, and PTLD</text>
+      </g>
+
+      <!-- ============ PANEL 2: THE EVIDENCE ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">The Evidence</text>
+
+        <!-- vs Basiliximab -->
+        <rect x="20" y="44" width="300" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.4"/>
+        <text x="34" y="64" font-family="Arial" font-size="11.5" font-weight="800" fill="#166534">Alemtuzumab vs. Basiliximab</text>
+        <text x="34" y="82" font-family="Arial" font-size="10" fill="#15803d">In low-risk patients:</text>
+        <text x="34" y="98" font-family="Arial" font-size="10" font-weight="800" fill="#16a34a">Fewer early rejection episodes</text>
+        <text x="34" y="116" font-family="Arial" font-size="10" fill="#15803d">Excellent graft and patient survival</text>
+
+        <!-- vs Thymoglobulin -->
+        <rect x="20" y="138" width="300" height="86" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="158" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">Alemtuzumab vs. Thymoglobulin</text>
+        <text x="34" y="176" font-family="Arial" font-size="10" fill="#7f1d1d">In high-risk / highly sensitized patients:</text>
+        <text x="34" y="192" font-family="Arial" font-size="10" font-weight="800" fill="#b91c1c">NOT shown to be superior</text>
+        <text x="34" y="208" font-family="Arial" font-size="10" fill="#7f1d1d">Thymoglobulin remains preferred</text>
+
+        <!-- PTLD -->
+        <rect x="20" y="232" width="300" height="86" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+        <text x="34" y="252" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">PTLD Risk</text>
+        <text x="34" y="270" font-family="Arial" font-size="10" fill="#475569">Post-transplant lymphoproliferative disease</text>
+        <text x="34" y="286" font-family="Arial" font-size="10" font-weight="800" fill="#64748b">Similar frequency with alemtuzumab</text>
+        <text x="34" y="302" font-family="Arial" font-size="10" fill="#475569">and thymoglobulin</text>
+
+        <!-- First-dose -->
+        <rect x="20" y="326" width="300" height="66" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="34" y="346" font-family="Arial" font-size="11.5" font-weight="800" fill="#78350f">First-Dose Reactions</text>
+        <text x="34" y="364" font-family="Arial" font-size="10" fill="#92400e">Alemtuzumab causes MORE reactions</text>
+        <text x="34" y="380" font-family="Arial" font-size="10" font-weight="700" fill="#b45309">Basiliximab causes FEWER</text>
+
+        <!-- note -->
+        <rect x="20" y="398" width="300" height="18" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+      </g>
+
+      <!-- ============ PANEL 3: FIVE OPTIONS ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">The Five Options</text>
+
+        <!-- A -->
+        <rect x="18" y="42" width="304" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="32" y="64" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">A. Fewer early rejection episodes</text>
+        <text x="32" y="82" font-family="Arial" font-size="10" fill="#15803d">Compared with basiliximab</text>
+        <text x="32" y="98" font-family="Arial" font-size="10" fill="#15803d">In low-risk patients, alemtuzumab is superior</text>
+        <text x="32" y="120" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT</text>
+
+        <!-- B -->
+        <rect x="18" y="136" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="156" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">B. Superior to thymoglobulin</text>
+        <text x="32" y="174" font-family="Arial" font-size="9.5" fill="#7f1d1d">Not shown in low-risk patients</text>
+        <text x="32" y="188" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ False</text>
+
+        <!-- C -->
+        <rect x="18" y="204" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="224" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">C. Inferior to thymoglobulin</text>
+        <text x="32" y="242" font-family="Arial" font-size="9.5" fill="#7f1d1d">In highly sensitized patients</text>
+        <text x="32" y="256" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ False (not shown)</text>
+
+        <!-- D -->
+        <rect x="18" y="272" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="292" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">D. Basiliximab has more reactions</text>
+        <text x="32" y="310" font-family="Arial" font-size="9.5" fill="#7f1d1d">Opposite: alemtuzumab has more</text>
+        <text x="32" y="324" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ False</text>
+
+        <!-- E -->
+        <rect x="18" y="340" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="360" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">E. PTLD more common with alemtuzumab</text>
+        <text x="32" y="378" font-family="Arial" font-size="9.5" fill="#7f1d1d">Similar frequency with both agents</text>
+        <text x="32" y="392" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ False</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#f0f9ff" stroke="#0369a1" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0c4a6e">
+        Correct Answer: Alemtuzumab is Associated with Fewer Early Rejection Episodes vs. Basiliximab
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        In low-risk, non-sensitized patients, alemtuzumab is superior to basiliximab for preventing early rejection.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        It is NOT superior to thymoglobulin in high-risk patients. Basiliximab has FEWER first-dose reactions. PTLD rates are similar.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#0369a1" opacity="0.9">Board trap: assuming alemtuzumab is universally superior, or that it has fewer first-dose reactions.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Induction Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Alemtuzumab</span><span class="v">Anti-CD52</span></div>
+        <div class="row"><span class="k">vs Basiliximab</span><span class="v">Fewer early rejections</span></div>
+        <div class="row"><span class="k">vs Thymoglobulin</span><span class="v">Not superior (high-risk)</span></div>
+        <div class="row"><span class="k">First-dose reactions</span><span class="v">More with alemtuzumab</span></div>
+        <div class="row"><span class="k">PTLD</span><span class="v">Similar</span></div>
+        <div class="row"><span class="k">Steroid withdrawal</span><span class="v">Alemtuzumab allows rapid taper</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Agent Mechanisms</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">📊 Evidence</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">⚖️ Comparison Table</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which statement about induction agents is TRUE?</p>
+      <ul>
+        <li><strong>A. Compared with basiliximab, alemtuzumab is associated with fewer early rejection episodes</strong> — <strong>TRUE.</strong> In low-risk, non-sensitized patients, alemtuzumab reduces early rejection compared to basiliximab.</li>
+        <li><strong>B. Alemtuzumab is superior to thymoglobulin in lowly sensitized recipients</strong> — False. It has not been shown to be superior to thymoglobulin in this setting.</li>
+        <li><strong>C. Alemtuzumab is inferior to thymoglobulin in highly sensitized patients</strong> — False. It has not been shown to be inferior; the evidence is mixed.</li>
+        <li><strong>D. Basiliximab has more first-dose reaction side effects than alemtuzumab</strong> — False. Alemtuzumab causes <em>more</em> first-dose reactions.</li>
+        <li><strong>E. PTLD is more common with alemtuzumab than thymoglobulin</strong> — False. PTLD rates appear similar.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why A wins</h5>
+        <p>In <strong>low-risk, non-sensitized</strong> transplant recipients, alemtuzumab induction has been shown to be <strong>superior to basiliximab</strong> for preventing early rejection, with excellent graft and patient survival. This is especially true when combined with rapid steroid withdrawal. The other statements are either false or unproven.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: AGENT MECHANISMS -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">What each induction agent does</p>
+
+      <div class="diff-card blue">
+        <h5>1. Alemtuzumab (Campath)</h5>
+        <p>A humanized monoclonal antibody against <strong>CD52</strong>, a marker present on T and B lymphocytes. It causes <strong>profound and prolonged lymphocyte depletion</strong>. Because of its potency, it allows for <strong>rapid steroid withdrawal</strong> and even tacrolimus monotherapy. However, it causes <strong>more first-dose reactions</strong> (fever, chills, rigors) than basiliximab.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>2. Basiliximab (Simulect)</h5>
+        <p>A chimeric monoclonal antibody against <strong>CD25</strong> (the IL-2 receptor alpha chain) on activated T cells. It blocks IL-2–mediated T-cell proliferation. It is <strong>less potent</strong> than alemtuzumab or thymoglobulin, but has <strong>fewer first-dose reactions</strong> and a better safety profile. It is often used in low-risk patients.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>3. Thymoglobulin (ATG)</h5>
+        <p>A polyclonal anti-thymocyte globulin that depletes T cells broadly. It is <strong>more potent</strong> than basiliximab and is often preferred for <strong>high-risk or highly sensitized</strong> patients. It has more first-dose reactions than basiliximab and carries a risk of serum sickness and leukopenia.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>4. The clinical context</h5>
+        <p>This patient is <strong>low-risk</strong> (first transplant, PRA negative, no transfusions). In this setting, alemtuzumab is an excellent choice, providing <strong>fewer early rejection episodes</strong> than basiliximab and allowing rapid steroid withdrawal.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: EVIDENCE -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">What the trials show</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Comparison</th><th>Evidence</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Alemtuzumab vs. Basiliximab</td>
+            <td class="hl"><strong>Fewer early rejection episodes</strong> with alemtuzumab in low-risk patients; excellent survival</td>
+          </tr>
+          <tr>
+            <td>Alemtuzumab vs. Thymoglobulin</td>
+            <td><strong>Not shown to be superior</strong> in high-risk or sensitized patients; thymoglobulin remains preferred</td>
+          </tr>
+          <tr>
+            <td>PTLD risk</td>
+            <td><strong>Similar</strong> frequency with alemtuzumab and thymoglobulin</td>
+          </tr>
+          <tr>
+            <td>First-dose reactions</td>
+            <td><strong>More</strong> with alemtuzumab; <strong>fewer</strong> with basiliximab</td>
+          </tr>
+          <tr>
+            <td>Rapid steroid withdrawal</td>
+            <td class="hl">Alemtuzumab allows it; basiliximab typically requires maintenance steroids</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>The key takeaway</h5>
+        <p>Alemtuzumab is a <strong>potent inducer</strong> that reduces early rejection in low-risk patients, but it is not universally superior. It has more first-dose reactions and similar PTLD risk to thymoglobulin.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: COMPARISON TABLE -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Induction agents at a glance</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Feature</th><th>Alemtuzumab</th><th>Basiliximab</th><th>Thymoglobulin</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Target</td>
+            <td class="hl">CD52</td>
+            <td>CD25 (IL-2R)</td>
+            <td>Polyclonal T-cell</td>
+          </tr>
+          <tr>
+            <td>Potency</td>
+            <td class="hl">High</td>
+            <td>Low-moderate</td>
+            <td>High</td>
+          </tr>
+          <tr>
+            <td>Early rejection</td>
+            <td class="hl">Fewer than basiliximab (low-risk)</td>
+            <td>More than alemtuzumab</td>
+            <td>Comparable to alemtuzumab</td>
+          </tr>
+          <tr>
+            <td>First-dose reactions</td>
+            <td class="hl">More</td>
+            <td>Fewer</td>
+            <td>More</td>
+          </tr>
+          <tr>
+            <td>PTLD risk</td>
+            <td class="hl">Similar to thymoglobulin</td>
+            <td>Lower</td>
+            <td>Similar to alemtuzumab</td>
+          </tr>
+          <tr>
+            <td>Steroid withdrawal</td>
+            <td class="hl">Allows rapid taper</td>
+            <td>Typically requires maintenance</td>
+            <td>Allows rapid taper</td>
+          </tr>
+          <tr>
+            <td>Preferred setting</td>
+            <td class="hl">Low-risk, steroid-avoidance</td>
+            <td>Low-risk, standard</td>
+            <td>High-risk, sensitized</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card wrong" style="margin-top:14px;">
+        <h5>Common misconceptions</h5>
+        <p>Many assume that a more potent agent is always better. In transplant, the choice of induction agent depends on the patient's risk profile, the need for steroid avoidance, and the side-effect profile. Alemtuzumab is excellent for low-risk patients, but thymoglobulin is often preferred for high-risk patients.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · "MORE POTENT = BETTER"</span>
+        <h5>“Alemtuzumab is the most potent, so it must be superior to everything”</h5>
+        <p>Potency does not equal superiority in all settings. Alemtuzumab is superior to basiliximab in low-risk patients but has not been shown to be superior to thymoglobulin in high-risk patients. The question tests your ability to match the agent to the patient.</p>
+        <div class="reframe"><strong>Beat it:</strong> Know the specific comparisons—alemtuzumab vs. basiliximab (superior) vs. thymoglobulin (not superior).</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE FIRST-DOSE REACTION REVERSAL</span>
+        <h5>“Basiliximab causes more reactions because it's a chimeric antibody”</h5>
+        <p>This is the opposite of the truth. <strong>Alemtuzumab causes more first-dose reactions</strong> (fever, chills, rigors) than basiliximab. Basiliximab has the <em>fewer</em> first-dose reactions of the two.</p>
+        <div class="reframe"><strong>Beat it:</strong> Remember that alemtuzumab is the one with more first-dose reactions.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE PTLD MISATTRIBUTION</span>
+        <h5>“The more potent agent must cause more PTLD”</h5>
+        <p>While it is logical to assume that more profound immunosuppression leads to more PTLD, studies have shown that the frequency of PTLD is <strong>similar</strong> with alemtuzumab and thymoglobulin. The trap is over-relying on mechanism rather than evidence.</p>
+        <div class="reframe"><strong>Beat it:</strong> Know that PTLD rates are similar for alemtuzumab and thymoglobulin.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · CONFUSING LOW-RISK WITH HIGH-RISK</span>
+        <h5>“Alemtuzumab is superior in all patients”</h5>
+        <p>The superiority of alemtuzumab over basiliximab is demonstrated in <strong>low-risk</strong> patients. In high-risk or highly sensitized patients, thymoglobulin may be preferred. The question describes a low-risk patient, which is why alemtuzumab is the correct answer.</p>
+        <div class="reframe"><strong>Beat it:</strong> Always consider the patient's risk profile before declaring an agent superior.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE "NEWER IS BETTER" BIAS</span>
+        <h5>“The newest agent must be the best”</h5>
+        <p>Alemtuzumab and basiliximab are both well-established agents. The "newer is better" bias can lead to incorrect conclusions. Focus on the specific evidence and patient context.</p>
+        <div class="reframe"><strong>Beat it:</strong> Match the agent to the patient and the evidence.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · IGNORING THE STEROID WITHDRAWAL CONTEXT</span>
+        <h5>“Steroid withdrawal is irrelevant to induction choice”</h5>
+        <p>The patient is on <strong>rapid steroid withdrawal</strong>. Alemtuzumab is particularly useful in this setting because its potency allows for steroid avoidance. The context of the question is designed to point toward alemtuzumab.</p>
+        <div class="reframe"><strong>Beat it:</strong> Consider the entire clinical scenario, not just the drug's mechanism.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Know that alemtuzumab is superior to basiliximab</strong> for preventing early rejection in low-risk patients.</li>
+          <li><strong>Know that alemtuzumab is NOT superior to thymoglobulin</strong> in high-risk or sensitized patients.</li>
+          <li><strong>Know that alemtuzumab has MORE first-dose reactions</strong> than basiliximab.</li>
+          <li><strong>Know that PTLD risk is similar</strong> between alemtuzumab and thymoglobulin.</li>
+          <li><strong>Understand the role of alemtuzumab</strong> in rapid steroid withdrawal protocols.</li>
+          <li><strong>Match the induction agent to the patient's risk profile.</strong></li>
+          <li><strong>Avoid the "more potent = better" and "newer = better" biases.</strong></li>
+        </ol>
+      </div>
+
+      <div class="diff-card blue" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about induction therapy test whether you can <strong>match the agent to the clinical scenario</strong> using specific evidence, rather than relying on general assumptions about potency. The correct answer is the one that accurately describes the comparative evidence for the patient described.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Alemtuzumab beats basiliximab for early rejection.”</strong> But not thymoglobulin in high-risk patients.</li>
+        <li><strong>“Alemtuzumab = more first-dose reactions.”</strong> Basiliximab is gentler.</li>
+        <li><strong>“PTLD is a tie between alemtuzumab and thymoglobulin.”</strong></li>
+        <li><strong>“Alemtuzumab allows rapid steroid withdrawal.”</strong> It is potent enough to do so.</li>
+        <li><strong>“Low-risk → alemtuzumab or basiliximab; high-risk → thymoglobulin.”</strong></li>
+        <li><strong>“Don't assume more potent is always better.”</strong> Match the drug to the patient.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p>In <strong>low-risk, non-sensitized</strong> transplant recipients, <strong>alemtuzumab</strong> is associated with <strong>fewer early rejection episodes</strong> compared with <strong>basiliximab</strong>. It is <strong>not</strong> superior to thymoglobulin in high-risk patients. Alemtuzumab causes <strong>more first-dose reactions</strong> than basiliximab. <strong>PTLD risk is similar</strong> between alemtuzumab and thymoglobulin. Alemtuzumab is particularly useful in <strong>rapid steroid withdrawal</strong> protocols.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which statement about induction agents is TRUE?',
+    opts: [
+      { text: 'Alemtuzumab is associated with fewer early rejection episodes compared with basiliximab', correct: true, explain: 'In low-risk patients, alemtuzumab reduces early rejection compared with basiliximab.' },
+      { text: 'Alemtuzumab has fewer first-dose reactions than basiliximab', correct: false, explain: 'Alemtuzumab has MORE first-dose reactions.' },
+      { text: 'PTLD is more common with alemtuzumab than thymoglobulin', correct: false, explain: 'PTLD rates are similar between the two agents.' }
+    ]
+  },
+  {
+    prompt: '2. What is the target of alemtuzumab?',
+    opts: [
+      { text: 'CD52', correct: true, explain: 'Alemtuzumab is an anti-CD52 monoclonal antibody that depletes lymphocytes.' },
+      { text: 'CD25', correct: false, explain: 'CD25 is the target of basiliximab.' },
+      { text: 'CD3', correct: false, explain: 'CD3 is not the target of alemtuzumab.' }
+    ]
+  },
+  {
+    prompt: '3. Which induction agent is associated with the FEWEST first-dose reactions?',
+    opts: [
+      { text: 'Basiliximab', correct: true, explain: 'Basiliximab has fewer first-dose reactions than alemtuzumab or thymoglobulin.' },
+      { text: 'Alemtuzumab', correct: false, explain: 'Alemtuzumab causes more first-dose reactions.' },
+      { text: 'Thymoglobulin', correct: false, explain: 'Thymoglobulin also causes significant first-dose reactions.' }
+    ]
+  },
+  {
+    prompt: '4. In which patient population is alemtuzumab superior to basiliximab?',
+    opts: [
+      { text: 'Low-risk, non-sensitized patients', correct: true, explain: 'Alemtuzumab reduces early rejection compared with basiliximab in low-risk patients.' },
+      { text: 'High-risk, highly sensitized patients', correct: false, explain: 'In high-risk patients, thymoglobulin is often preferred.' },
+      { text: 'Patients with a history of rejection', correct: false, explain: 'The evidence for superiority is in low-risk patients.' }
+    ]
+  },
+  {
+    prompt: '5. Which statement about PTLD risk with alemtuzumab is correct?',
+    opts: [
+      { text: 'It is similar to thymoglobulin', correct: true, explain: 'Studies show similar PTLD frequencies with alemtuzumab and thymoglobulin.' },
+      { text: 'It is significantly higher than thymoglobulin', correct: false, explain: 'The risk is similar.' },
+      { text: 'It is significantly lower than thymoglobulin', correct: false, explain: 'The risk is similar.' }
+    ]
+  },
+  {
+    prompt: '6. Why is alemtuzumab useful in rapid steroid withdrawal protocols?',
+    opts: [
+      { text: 'Its potency allows adequate immunosuppression without steroids', correct: true, explain: 'Alemtuzumab is potent enough to permit rapid steroid tapering.' },
+      { text: 'It has fewer first-dose reactions', correct: false, explain: 'It actually has more first-dose reactions.' },
+      { text: 'It does not cause PTLD', correct: false, explain: 'PTLD risk is similar to other potent agents.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose basiliximab as having more first-dose reactions?',
+    opts: [
+      { text: 'Assuming that a chimeric antibody causes more reactions than a humanized one', correct: true, explain: 'The opposite is true: alemtuzumab has more first-dose reactions.' },
+      { text: 'Noticing the patient is low-risk', correct: false, explain: 'The risk profile affects rejection, not first-dose reactions.' },
+      { text: 'Checking the PRA', correct: false, explain: 'PRA does not determine first-dose reactions.' }
+    ]
+  },
+  {
+    prompt: '8. Which induction agent is preferred for high-risk, highly sensitized patients?',
+    opts: [
+      { text: 'Thymoglobulin', correct: true, explain: 'Thymoglobulin is often preferred for high-risk patients.' },
+      { text: 'Basiliximab', correct: false, explain: 'Basiliximab is less potent and used for low-risk patients.' },
+      { text: 'Alemtuzumab', correct: false, explain: 'Alemtuzumab has not been shown to be superior to thymoglobulin in this setting.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

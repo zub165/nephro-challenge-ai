@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calciphylaxis & Warfarin — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#881337; /* Rose theme for Dermatology / Nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fff1f2; border-color:#fecdd3; color:#9f1239;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ffe4e6; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#fff1f2;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.rose { border-left-color: var(--accent); background: #fff1f2; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#fff1f2,#ffe4e6);
+    border:1px solid #fda4af; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#881337;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#881337; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#4c0519); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(136,19,55,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fecdd3;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fda4af;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Calciphylaxis &amp; Warfarin</h1>
+      <p>Calcific uremic arteriolopathy · ESKD · Medication-induced risk</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>62-year-old man with ESKD, T2DM, CAD, and recent atrial fibrillation. Complains of <strong>painful nodules on his lower abdominal wall</strong> for 2 months. Meds: sevelamer, lisinopril, carvedilol, renal MVI, <strong>cinacalcet</strong>, <strong>warfarin</strong>, gabapentin, insulins, omeprazole. Labs: <strong>Ca 9.0, Phos 8.9, PTH 1897</strong>. Image shows violaceous retiform purpura with central necrosis. Which medication is most likely associated with this lesion?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Ca 9.0</span>
+      <span class="lab-chip abn">Phos 8.9</span>
+      <span class="lab-chip abn">PTH 1897</span>
+      <span class="lab-chip abn">Painful Nodules</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#881337" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <linearGradient id="plaqueGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fecdd3"/>
+          <stop offset="100%" stop-color="#9f1239"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Calciphylaxis: When the Arteries Turn to Bone
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        High Ca × P + high PTH + Warfarin (↓ MGP) → medial calcification → ischemia → skin necrosis
+      </text>
+
+      <!-- ============ PANEL 1: PATHOPHYSIOLOGY ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fff1f2" stroke="#881337" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#4c0519">The Vicious Cycle</text>
+
+        <!-- Step 1 -->
+        <rect x="22" y="42" width="296" height="46" rx="8" fill="#ffffff" stroke="#fda4af" stroke-width="1.8"/>
+        <text x="38" y="62" font-family="Arial" font-size="11.5" font-weight="800" fill="#881337">Severe secondary hyperparathyroidism</text>
+        <text x="38" y="78" font-family="Arial" font-size="10" fill="#9f1239">PTH 1897 · bone resorption</text>
+
+        <line x1="170" y1="88" x2="170" y2="104" stroke="#881337" stroke-width="2.5" marker-end="url(#arrowRose)"/>
+
+        <!-- Step 2 -->
+        <rect x="22" y="110" width="296" height="46" rx="8" fill="#fecaca" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="38" y="130" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">↑ Ca²⁺ × P product</text>
+        <text x="38" y="146" font-family="Arial" font-size="10" font-weight="700" fill="#7f1d1d">9.0 × 8.9 = 80.1 (normal &lt;55)</text>
+
+        <line x1="170" y1="156" x2="170" y2="172" stroke="#881337" stroke-width="2.5" marker-end="url(#arrowRose)"/>
+
+        <!-- Step 3 -->
+        <rect x="22" y="178" width="296" height="52" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="38" y="198" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">Warfarin effect</text>
+        <text x="38" y="216" font-family="Arial" font-size="10" fill="#7f1d1d">Inhibits vitamin K-dependent carboxylation</text>
+        <text x="38" y="228" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">→ ↓ MGP (natural calcification inhibitor)</text>
+
+        <line x1="170" y1="230" x2="170" y2="246" stroke="#881337" stroke-width="2.5" marker-end="url(#arrowRose)"/>
+
+        <!-- Step 4 -->
+        <rect x="22" y="252" width="296" height="56" rx="8" fill="#ffffff" stroke="#fda4af" stroke-width="1.8"/>
+        <text x="38" y="272" font-family="Arial" font-size="11.5" font-weight="800" fill="#881337">Medial calcification of arterioles</text>
+        <text x="38" y="290" font-family="Arial" font-size="10" fill="#9f1239">Calcium deposits in the vessel wall</text>
+        <text x="38" y="304" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">Lumen narrows → tissue ischemia</text>
+
+        <line x1="170" y1="308" x2="170" y2="324" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Step 5 -->
+        <rect x="22" y="330" width="296" height="70" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.4"/>
+        <text x="170" y="352" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">Skin necrosis</text>
+        <text x="170" y="370" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">Violaceous, retiform, extremely painful</text>
+        <text x="170" y="388" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">Abdomen, thighs, breasts</text>
+      </g>
+
+      <!-- ============ PANEL 2: THE SKIN LESION ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">The Skin Lesion</text>
+
+        <!-- Skin block -->
+        <rect x="30" y="46" width="280" height="150" rx="8" fill="#fecdd3" stroke="#f87171" stroke-width="1.5"/>
+        <!-- Purpura / necrosis pattern -->
+        <path d="M50 60 Q100 80 120 60 Q140 100 160 70 Q180 120 220 80 Q240 130 280 100" fill="none" stroke="#9f1239" stroke-width="4"/>
+        <path d="M60 120 Q100 100 130 140 Q160 110 200 150 Q230 120 270 140" fill="none" stroke="#9f1239" stroke-width="4"/>
+        
+        <!-- Necrotic center -->
+        <ellipse cx="170" cy="110" rx="25" ry="20" fill="#450a0a" opacity="0.8"/>
+        <text x="170" y="116" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#fecdd3">Necrosis</text>
+
+        <text x="170" y="212" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">Retiform purpura with central necrosis</text>
+        <text x="170" y="228" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Classic for calciphylaxis</text>
+
+        <!-- Features -->
+        <rect x="20" y="240" width="300" height="86" rx="9" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+        <text x="34" y="260" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">Clinical clues</text>
+        <text x="34" y="278" font-family="Arial" font-size="10" fill="#7f1d1d">• Severely painful (out of proportion)</text>
+        <text x="34" y="294" font-family="Arial" font-size="10" fill="#7f1d1d">• Violaceous, net-like (retiform)</text>
+        <text x="34" y="310" font-family="Arial" font-size="10" fill="#7f1d1d">• Central black eschar/ulceration</text>
+
+        <!-- Differential -->
+        <rect x="20" y="336" width="300" height="80" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="34" y="356" font-family="Arial" font-size="11.5" font-weight="800" fill="#475569">Mimics (but usually less painful)</text>
+        <text x="34" y="374" font-family="Arial" font-size="10" fill="#64748b">• Warfarin skin necrosis (usually breasts/thighs)</text>
+        <text x="34" y="390" font-family="Arial" font-size="10" fill="#64748b">• Cholesterol emboli (blue toes)</text>
+        <text x="34" y="406" font-family="Arial" font-size="10" fill="#64748b">• Pyoderma gangrenosum</text>
+      </g>
+
+      <!-- ============ PANEL 3: MEDICATION RISK ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">Medication Review</text>
+
+        <!-- Warfarin -->
+        <rect x="18" y="44" width="304" height="86" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.8"/>
+        <text x="32" y="64" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">Warfarin (the culprit)</text>
+        <text x="32" y="82" font-family="Arial" font-size="10" fill="#7f1d1d">Inhibits vitamin K-dependent carboxylation</text>
+        <text x="32" y="98" font-family="Arial" font-size="10" fill="#7f1d1d">of matrix Gla protein (MGP)</text>
+        <text x="32" y="114" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">→ Loss of natural calcification inhibitor</text>
+
+        <!-- Sevelamer -->
+        <rect x="18" y="138" width="304" height="56" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="32" y="158" font-family="Arial" font-size="12" font-weight="800" fill="#166534">Sevelamer</text>
+        <text x="32" y="176" font-family="Arial" font-size="10" fill="#15803d">Non-calcium binder · safe in calciphylaxis</text>
+
+        <!-- Cinacalcet -->
+        <rect x="18" y="202" width="304" height="56" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="32" y="222" font-family="Arial" font-size="12" font-weight="800" fill="#166534">Cinacalcet</text>
+        <text x="32" y="240" font-family="Arial" font-size="10" fill="#15803d">Lowers PTH and Ca · not a risk factor</text>
+
+        <!-- Others -->
+        <rect x="18" y="266" width="304" height="66" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="32" y="286" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">Other meds</text>
+        <text x="32" y="304" font-family="Arial" font-size="10" fill="#475569">Lisinopril, carvedilol, gabapentin, insulins, omeprazole</text>
+        <text x="32" y="320" font-family="Arial" font-size="10" font-weight="700" fill="#64748b">Not classically associated with calciphylaxis</text>
+
+        <!-- Management -->
+        <rect x="18" y="342" width="304" height="74" rx="9" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2"/>
+        <text x="32" y="362" font-family="Arial" font-size="11.5" font-weight="800" fill="#166534">Immediate step</text>
+        <text x="32" y="380" font-family="Arial" font-size="10" fill="#15803d">Stop warfarin · switch anticoagulant</text>
+        <text x="32" y="396" font-family="Arial" font-size="10" fill="#15803d">Intensify dialysis · optimize Ca/Phos</text>
+        <text x="32" y="410" font-family="Arial" font-size="9.5" font-weight="700" fill="#16a34a">Multidisciplinary wound care</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#fff1f2" stroke="#881337" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#4c0519">
+        Correct Answer: Warfarin
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Warfarin inhibits vitamin K-dependent carboxylation of matrix Gla protein (MGP), a natural inhibitor of vascular calcification.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Combined with severe secondary hyperparathyroidism (PTH 1897) and a high Ca × P product (80.1), this leads to calciphylaxis.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#9f1239" opacity="0.9">Board trap: blaming cinacalcet or omeprazole and missing the warfarin connection.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Calciphylaxis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v">Calciphylaxis</span></div>
+        <div class="row"><span class="k">Culprit drug</span><span class="v">Warfarin</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v">↓ MGP carboxylation</span></div>
+        <div class="row"><span class="k">Ca × P</span><span class="v">80.1 (high)</span></div>
+        <div class="row"><span class="k">PTH</span><span class="v">1897 (severe)</span></div>
+        <div class="row"><span class="k">Action</span><span class="v">Stop warfarin</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Pathophysiology</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Medication Review</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">💊 Management</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which medication is most likely associated with this skin lesion?</p>
+      <ul>
+        <li><strong>A. Cinacalcet</strong> — lowers PTH and calcium; it is used to <em>treat</em> the metabolic derangements that drive calciphylaxis, not cause it.</li>
+        <li><strong>B. Omeprazole</strong> — a PPI; no established association with calciphylaxis.</li>
+        <li><strong>C. Gabapentin</strong> — used for neuropathic pain; not associated with calciphylaxis.</li>
+        <li><strong>D. Sevelamer</strong> — a non-calcium phosphate binder; it is <em>preferred</em> in calciphylaxis, not a cause.</li>
+        <li><strong>E. Warfarin</strong> — <strong>correct.</strong></li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why E wins</h5>
+        <p><strong>Warfarin</strong> inhibits the vitamin K-dependent carboxylation of <strong>matrix Gla protein (MGP)</strong>, a natural inhibitor of vascular calcification. When MGP is not activated, arterioles become vulnerable to medial calcification. In a patient with ESKD, severe hyperparathyroidism (PTH 1897), and a high Ca × P product (80.1), this creates the perfect storm for <strong>calciphylaxis</strong>. Warfarin is the most important modifiable risk factor here.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: PATHOPHYSIOLOGY -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">How calciphylaxis develops</p>
+
+      <div class="diff-card rose">
+        <h5>1. The metabolic setting: ESKD + severe hyperparathyroidism</h5>
+        <p>This patient has a <strong>PTH of 1897 ng/L</strong>, driven by longstanding secondary hyperparathyroidism. High PTH increases bone resorption, releasing calcium and phosphate into the circulation. His <strong>Ca × P product is 80.1</strong>, well above the threshold of 55 associated with extraskeletal calcification.</p>
+      </div>
+
+      <div class="diff-card rose">
+        <h5>2. The vascular consequence: medial calcification</h5>
+        <p>When the Ca × P product is high, calcium phosphate precipitates in the <strong>medial layer of small arterioles</strong>. This narrows the vessel lumen, reduces blood flow, and causes <strong>tissue ischemia</strong>. In the skin, this manifests as <strong>retiform purpura</strong> that progresses to <strong>necrosis and ulceration</strong>.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>3. Warfarin's critical role: MGP inhibition</h5>
+        <p><strong>Matrix Gla protein (MGP)</strong> is a vitamin K-dependent protein that <strong>actively inhibits vascular calcification</strong>. Warfarin blocks the vitamin K cycle, preventing the carboxylation and activation of MGP. Without functional MGP, the arteries lose their natural defense against calcification, accelerating the process. This is why warfarin is a recognized and important risk factor for calciphylaxis.</p>
+      </div>
+
+      <div class="diff-card rose">
+        <h5>4. The clinical result</h5>
+        <p>The combination of a high Ca × P product, severe hyperparathyroidism, and warfarin-induced MGP deficiency produces <strong>calcific uremic arteriolopathy (CUA)</strong>. The skin lesions are typically <strong>extremely painful</strong>, violaceous, retiform, and located in areas of high adiposity (abdomen, thighs, breasts).</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Why the other medications don't fit</h5>
+        <p><strong>Cinacalcet</strong> lowers PTH and calcium, which should reduce calciphylaxis risk. <strong>Sevelamer</strong> is a non-calcium binder that is actually preferred in this setting. <strong>Omeprazole, gabapentin, lisinopril, and carvedilol</strong> do not have established associations with calciphylaxis.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: MEDICATION REVIEW -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Medications and calciphylaxis risk</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Medication</th><th>Risk for calciphylaxis</th><th>Mechanism / notes</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Warfarin</td>
+            <td class="hl"><strong>High</strong></td>
+            <td class="hl">Inhibits vitamin K-dependent MGP carboxylation → loss of calcification inhibitor</td>
+          </tr>
+          <tr>
+            <td>Calcium-based binders</td>
+            <td>High</td>
+            <td>Increase calcium load and Ca × P product</td>
+          </tr>
+          <tr>
+            <td>Active vitamin D analogs</td>
+            <td>High</td>
+            <td>Increase intestinal calcium and phosphate absorption</td>
+          </tr>
+          <tr>
+            <td>Systemic glucocorticoids</td>
+            <td>Moderate</td>
+            <td>Associated with calciphylaxis in observational studies</td>
+          </tr>
+          <tr>
+            <td>Sevelamer</td>
+            <td>Low (preferred)</td>
+            <td>Non-calcium binder; reduces phosphate without adding calcium</td>
+          </tr>
+          <tr>
+            <td>Cinacalcet</td>
+            <td>Low</td>
+            <td>Lowers PTH and calcium; may reduce risk</td>
+          </tr>
+          <tr>
+            <td>Omeprazole, gabapentin, lisinopril, carvedilol</td>
+            <td>None established</td>
+            <td>Not classically associated with calciphylaxis</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>The key takeaway</h5>
+        <p>In a patient with ESKD and calciphylaxis, review the medication list for <strong>warfarin, calcium-based binders, active vitamin D, and glucocorticoids</strong>. These are the agents most consistently associated with the disorder. Discontinuation or substitution can be a critical part of management.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: MANAGEMENT -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">What to do when calciphylaxis is suspected</p>
+
+      <div class="diff-card rose">
+        <h5>1. Stop the offending agent</h5>
+        <p><strong>Discontinue warfarin</strong> immediately and switch to an alternative anticoagulant. This is the most important medication-related step. If the patient is on calcium-based binders or active vitamin D, consider substituting non-calcium binders (e.g., sevelamer) and minimizing vitamin D where possible.</p>
+      </div>
+
+      <div class="diff-card rose">
+        <h5>2. Intensify dialysis</h5>
+        <p>More frequent or longer dialysis sessions can help control calcium and phosphate levels. The goal is to lower the Ca × P product and reduce the driving force for vascular calcification.</p>
+      </div>
+
+      <div class="diff-card rose">
+        <h5>3. Optimize mineral metabolism</h5>
+        <p>Use <strong>non-calcium phosphate binders</strong> (sevelamer, lanthanum) and <strong>calcimimetics</strong> (cinacalcet) to lower PTH. Avoid calcium-based binders and high-dose active vitamin D when possible. Correct any hyperphosphatemia aggressively.</p>
+      </div>
+
+      <div class="diff-card rose">
+        <h5>4. Wound care and pain control</h5>
+        <p>The lesions are extremely painful and prone to infection. Multidisciplinary wound care is essential. Pain management often requires opioids. Surgical debridement is controversial and should be approached cautiously.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Other therapies</h5>
+        <p><strong>Sodium thiosulfate</strong> has been used with some success, though evidence is limited to case series. <strong>Hyperbaric oxygen</strong> and <strong>bisphosphonates</strong> have also been reported in small studies. These are adjunctive therapies, not first-line.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · BLAMING CINACALCET</span>
+        <h5>“Cinacalcet lowers calcium — maybe it caused the skin lesion”</h5>
+        <p>Cinacalcet is a calcimimetic that lowers PTH and calcium. It is used to <em>treat</em> the metabolic abnormalities that drive calciphylaxis. It is not a recognized cause of the disorder. The trap is to assume that any drug affecting calcium metabolism must be the culprit.</p>
+        <div class="reframe"><strong>Beat it:</strong> Review the mechanism. Cinacalcet lowers the Ca × P product — it should reduce risk, not increase it.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE PPI DISTRACTOR</span>
+        <h5>“Omeprazole is on the list — could it be the cause?”</h5>
+        <p>Omeprazole is a proton pump inhibitor with no established association with calciphylaxis. It is included to make the medication list seem more complex and to tempt you into picking a random drug.</p>
+        <div class="reframe"><strong>Beat it:</strong> Stick to the medications with known associations: warfarin, calcium-based binders, active vitamin D, and glucocorticoids.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · SEVELAMER'S ROLE</span>
+        <h5>“Sevelamer is a phosphate binder — maybe it caused the lesion”</h5>
+        <p>Sevelamer is a <strong>non-calcium</strong> phosphate binder. It is actually the preferred binder in patients with calciphylaxis because it does not add to the calcium load. It is not a cause of the disorder.</p>
+        <div class="reframe"><strong>Beat it:</strong> Non-calcium binders are safe; calcium-based binders are the ones associated with increased risk.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · IGNORING THE SKIN FINDINGS</span>
+        <h5>“Painful nodules — could be something else”</h5>
+        <p>The lesion shown is classic for calciphylaxis: <strong>violaceous, retiform purpura with central necrosis</strong> in an ESKD patient with severe hyperparathyroidism. The pain out of proportion to the visual appearance is a hallmark. Dismissing it as a minor dermatologic issue would miss a life-threatening condition.</p>
+        <div class="reframe"><strong>Beat it:</strong> In an ESKD patient with painful, violaceous skin lesions, think calciphylaxis and review the medication list.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE “ATRIAL FIBRILLATION” ANCHOR</span>
+        <h5>“He has afib — warfarin is necessary, so it can’t be the answer”</h5>
+        <p>Warfarin is indeed indicated for atrial fibrillation, but that does not mean it is safe in every situation. In a patient who develops calciphylaxis, warfarin should be stopped and an alternative anticoagulant should be chosen. The board is testing whether you can recognize the harm despite the indication.</p>
+        <div class="reframe"><strong>Beat it:</strong> Indications and adverse effects are separate considerations. A drug can be indicated and still be the cause of a serious complication.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · MISSING THE MGP MECHANISM</span>
+        <h5>“Warfarin is an anticoagulant — how does it affect the skin?”</h5>
+        <p>Warfarin's effect on vitamin K-dependent carboxylation is not limited to clotting factors. It also affects <strong>matrix Gla protein (MGP)</strong>, a natural inhibitor of vascular calcification. This off-target effect is the mechanistic link to calciphylaxis.</p>
+        <div class="reframe"><strong>Beat it:</strong> Remember that warfarin affects all vitamin K-dependent proteins, including MGP.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Recognize calciphylaxis</strong> from the clinical picture: ESKD, severe hyperparathyroidism, high Ca × P product, and painful retiform purpura with necrosis.</li>
+          <li><strong>Identify warfarin as a key risk factor</strong> via its inhibition of vitamin K-dependent MGP carboxylation.</li>
+          <li><strong>Know the other medication risks</strong>: calcium-based binders, active vitamin D, and glucocorticoids.</li>
+          <li><strong>Distinguish safe medications</strong>: sevelamer and cinacalcet are not causes of calciphylaxis.</li>
+          <li><strong>Know the immediate action</strong>: stop warfarin and switch to an alternative anticoagulant.</li>
+          <li><strong>Understand the pathophysiology</strong>: medial calcification of arterioles leads to ischemia and skin necrosis.</li>
+          <li><strong>Avoid dismissing the skin findings</strong> as minor — calciphylaxis has high mortality.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card rose" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about adverse drug effects test whether you can <strong>connect a medication's mechanism to a specific clinical syndrome</strong>. Warfarin is an anticoagulant, but its effect on MGP links it to calciphylaxis. The winning move is to know the off-target effects of common drugs, not just their primary indications.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Warfarin steals the shield.”</strong> MGP protects arteries from calcifying; warfarin blocks it.</li>
+        <li><strong>“Calciphylaxis = painful, purple, and deadly.”</strong> The pain out of proportion is the clue.</li>
+        <li><strong>“ESKD + high PTH + high Ca × P = calciphylaxis.”</strong></li>
+        <li><strong>“Stop the warfarin.”</strong> That is the immediate medication-related step.</li>
+        <li><strong>“Sevelamer is safe; cinacalcet helps.”</strong> Neither causes calciphylaxis.</li>
+        <li><strong>“Calcium binders and active vitamin D add fuel to the fire.”</strong> Avoid them when possible.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Calciphylaxis (calcific uremic arteriolopathy)</strong> is a serious complication of ESKD characterized by medial calcification of arterioles, leading to ischemia and painful skin necrosis. <strong>Warfarin</strong> is a key risk factor because it inhibits the vitamin K-dependent carboxylation of <strong>matrix Gla protein (MGP)</strong>, a natural inhibitor of vascular calcification. Other risk factors include calcium-based binders, active vitamin D, and glucocorticoids. In this patient with severe hyperparathyroidism (PTH 1897) and a high Ca × P product (80.1), <strong>warfarin is the most likely culprit</strong>. The immediate step is to stop warfarin and switch to an alternative anticoagulant.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. An ESKD patient with severe hyperparathyroidism develops painful, violaceous abdominal nodules. Which medication is the most likely cause?',
+    opts: [
+      { text: 'Warfarin', correct: true, explain: 'Warfarin inhibits vitamin K-dependent MGP carboxylation, removing a natural inhibitor of vascular calcification.' },
+      { text: 'Cinacalcet', correct: false, explain: 'Cinacalcet lowers PTH and calcium and is not a cause of calciphylaxis.' },
+      { text: 'Sevelamer', correct: false, explain: 'Sevelamer is a non-calcium binder and is safe in calciphylaxis.' }
+    ]
+  },
+  {
+    prompt: '2. What is the mechanism by which warfarin promotes calciphylaxis?',
+    opts: [
+      { text: 'It inhibits vitamin K-dependent carboxylation of matrix Gla protein (MGP)', correct: true, explain: 'Without carboxylated MGP, arterioles lose their defense against medial calcification.' },
+      { text: 'It increases serum calcium', correct: false, explain: 'Warfarin does not directly increase serum calcium.' },
+      { text: 'It causes direct skin toxicity', correct: false, explain: 'Warfarin skin necrosis is a different, rare entity that is not calciphylaxis.' }
+    ]
+  },
+  {
+    prompt: '3. Which of the following is a recognized risk factor for calciphylaxis?',
+    opts: [
+      { text: 'Calcium-based phosphate binders', correct: true, explain: 'They increase the calcium load and the Ca × P product, promoting calcification.' },
+      { text: 'Sevelamer', correct: false, explain: 'Sevelamer is a non-calcium binder and does not increase risk.' },
+      { text: 'Cinacalcet', correct: false, explain: 'Cinacalcet lowers PTH and calcium and is not a risk factor.' }
+    ]
+  },
+  {
+    prompt: '4. What is the immediate medication-related step in a patient with calciphylaxis on warfarin?',
+    opts: [
+      { text: 'Stop warfarin and switch to an alternative anticoagulant', correct: true, explain: 'Warfarin is the culprit; alternative anticoagulation should be used.' },
+      { text: 'Increase the warfarin dose', correct: false, explain: 'This would worsen the condition.' },
+      { text: 'Add a calcium-based binder', correct: false, explain: 'This would worsen the calcification.' }
+    ]
+  },
+  {
+    prompt: '5. Which skin finding is most characteristic of calciphylaxis?',
+    opts: [
+      { text: 'Violaceous, retiform purpura with central necrosis', correct: true, explain: 'This is the classic appearance; lesions are typically extremely painful.' },
+      { text: 'Erythema nodosum', correct: false, explain: 'Tender nodules on the shins, not typically necrotic.' },
+      { text: 'Urticaria', correct: false, explain: 'Wheals, not purpura or necrosis.' }
+    ]
+  },
+  {
+    prompt: '6. Why is the Ca × P product important in calciphylaxis?',
+    opts: [
+      { text: 'A high product promotes precipitation of calcium phosphate in vessel walls', correct: true, explain: 'When Ca × P exceeds ~55, extraskeletal calcification becomes likely.' },
+      { text: 'It measures bone density', correct: false, explain: 'It does not measure bone density.' },
+      { text: 'It indicates vitamin D deficiency', correct: false, explain: 'It does not indicate vitamin D deficiency.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose cinacalcet?',
+    opts: [
+      { text: 'Assuming any drug that affects calcium metabolism must be the cause', correct: true, explain: 'Cinacalcet lowers calcium and is not a cause; the trap is guilt by association.' },
+      { text: 'Noticing the high PTH', correct: false, explain: 'The high PTH supports the diagnosis and points toward warfarin as a risk factor, not cinacalcet.' },
+      { text: 'Reading the medication list', correct: false, explain: 'Reading the list is necessary; the trap is misinterpreting it.' }
+    ]
+  },
+  {
+    prompt: '8. Which patient is at highest risk for calciphylaxis?',
+    opts: [
+      { text: 'An ESKD patient on warfarin with severe secondary hyperparathyroidism and a high Ca × P product', correct: true, explain: 'This combination hits all the major risk factors.' },
+      { text: 'A healthy patient with a normal Ca × P product', correct: false, explain: 'Risk is very low without the metabolic derangements of ESKD.' },
+      { text: 'A patient on cinacalcet and sevelamer with well-controlled PTH', correct: false, explain: 'These medications reduce risk rather than increase it.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

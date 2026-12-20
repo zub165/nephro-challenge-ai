@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMV Disease in Transplant — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#d97706; /* Amber/Orange theme for Transplant/Infectious Disease */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fef3c7; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#b45309); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(217,119,6,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fef3c7;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>CMV Disease in Transplant</h1>
+      <p>Tissue-Invasive Disease &amp; Treatment Strategy</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>48-year-old woman, 8 months post kidney transplant (D+/R- CMV). Presents with fever, diarrhea, leukopenia. High CMV PCR (185k). Colonoscopy shows ulcers with CMV inclusions. Stable for oral meds.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">CMV PCR 185k</span>
+      <span class="lab-chip abn">WBC 2.1k</span>
+      <span class="lab-chip abn">Colitis</span>
+      <span class="lab-chip">D+/R-</span>
+      <span class="lab-chip">Tacrolimus</span>
+      <span class="lab-chip">MMF</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        CMV Disease: High-Risk Transplant Patient
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        D+/R- serostatus and immunosuppression drive tissue-invasive disease
+      </text>
+
+      <!-- Left: Risk Factors -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#92400e">Risk Factors</text>
+        
+        <rect x="50" y="70" width="200" height="50" rx="6" fill="#fff" stroke="#d97706" stroke-width="2"/>
+        <text x="150" y="90" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#92400e">D+/R- Serostatus</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="12" fill="#dc2626">Highest risk for CMV</text>
+
+        <rect x="50" y="140" width="200" height="50" rx="6" fill="#fff" stroke="#d97706" stroke-width="2"/>
+        <text x="150" y="160" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#92400e">Immunosuppression</text>
+        <text x="150" y="180" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Tacrolimus + MMF</text>
+
+        <text x="150" y="230" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Prophylaxis stopped at</text>
+        <text x="150" y="255" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">6 months, leading to</text>
+        <text x="150" y="280" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">late-onset reactivation.</text>
+
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Tissue Invasion</text>
+      </g>
+
+      <!-- Middle: The Disease -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">CMV Disease</text>
+        
+        <rect x="40" y="70" width="220" height="60" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">High Viral Load</text>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">PCR 185,000 IU/mL</text>
+
+        <rect x="40" y="145" width="220" height="60" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="170" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Tissue Invasion</text>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Colitis with ulcers &amp; inclusions</text>
+
+        <rect x="40" y="220" width="220" height="60" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="245" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Leukopenia</text>
+        <text x="150" y="265" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">WBC 2.1k, ANC 900</text>
+
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#dc2626">End-Organ Damage</text>
+      </g>
+
+      <!-- Right: Treatment -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">Treatment</text>
+        
+        <rect x="40" y="70" width="220" height="60" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Valganciclovir</text>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Treatment dose (not prophylaxis)</text>
+
+        <rect x="40" y="145" width="220" height="60" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="170" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Reduce Immunosuppression</text>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Especially MMF</text>
+
+        <rect x="40" y="220" width="220" height="60" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="245" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Monitor</text>
+        <text x="150" y="265" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">CMV PCR and blood counts</text>
+
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#16a34a">Clear the Virus</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#92400e">Correct Answer: Treatment-dose Valganciclovir + Reduce Immunosuppression</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Tissue-invasive CMV requires systemic therapy and modulation of immunosuppression.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">CMV Colitis</span></div>
+        <div class="row"><span class="k">Risk</span><span class="v" id="iVal2">D+/R- Transplant</span></div>
+        <div class="row"><span class="k">Treatment</span><span class="v" id="iVal3">Valganciclovir (Tx Dose)</span></div>
+        <div class="row"><span class="k">Key Step</span><span class="v" id="iVal4">Reduce MMF</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the most appropriate initial treatment?</p>
+      <ul>
+        <li><strong>Patient:</strong> 48F, 8 months post kidney transplant (D+/R- CMV). Febrile, diarrhea, leukopenia. CMV PCR 185k. Biopsy confirms CMV colitis.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Restart valganciclovir at prophylactic dosing</li>
+            <li>B. Discontinue tacrolimus permanently</li>
+            <li>C. Initiate letermovir monotherapy</li>
+            <li>D. Initiate foscarnet as first-line</li>
+            <li>E. Initiate renal-adjusted treatment-dose valganciclovir, consider reducing mycophenolate, and monitor</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option E.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: SIMPLE ENGLISH -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why This is a Big Deal</p>
+      <ul>
+        <li><strong>The Setup:</strong> The patient received a kidney from a donor who had CMV (D+), but she had never had it before (R-). This is the highest-risk combination for CMV disease. She took preventative medication (prophylaxis) for 6 months, but once it stopped, the virus woke up.</li>
+        <li><strong>The Disease:</strong> The virus is not just in her blood; it has invaded her colon (colitis), causing ulcers and diarrhea. She is also sick with low white blood cells (leukopenia), making her vulnerable to other infections.</li>
+        <li><strong>The Treatment:</strong> You cannot just give a small preventative dose; she has an active, invasive infection. She needs <strong>treatment-dose valganciclovir</strong>. Also, her immune system is too suppressed, which is why the virus took off. You must <strong>reduce her immunosuppression</strong> (especially the mycophenolate/MMF, which suppresses white blood cells) to let her body fight the virus.</li>
+        <li><strong>Monitoring:</strong> Valganciclovir can cause bone marrow suppression (worsening her leukopenia), so you must monitor her blood counts closely. You also monitor the CMV PCR to ensure the virus is clearing.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>E. Initiate renal-adjusted treatment-dose valganciclovir, consider reducing mycophenolate, and monitor CMV viral load and blood counts</h5>
+        <p><strong>Correct.</strong> This is the standard of care for tissue-invasive CMV disease in a stable patient who can tolerate oral medications.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Restart valganciclovir at prophylactic dosing for 3 months without modifying immunosuppression</h5>
+        <p>Prophylactic dosing is for prevention, not treatment of active disease. It is too low and would not cure the colitis. Also, immunosuppression must be reduced.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Discontinue tacrolimus permanently and initiate high-dose corticosteroids</h5>
+        <p>Discontinuing tacrolimus permanently would likely lead to graft rejection. High-dose steroids further suppress the immune system, which is the opposite of what is needed. The goal is to reduce, not completely eliminate, immunosuppression, and preferably by lowering MMF first.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Initiate letermovir monotherapy because it is the preferred treatment for established tissue-invasive CMV disease</h5>
+        <p>Letermovir is primarily used for prophylaxis, not for established tissue-invasive disease. Valganciclovir is the first-line agent for CMV colitis.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Initiate foscarnet as first-line treatment in all kidney transplant recipients because it has no renal toxicity</h5>
+        <p>Foscarnet is reserved for resistant CMV or when valganciclovir/ganciclovir cannot be used (e.g., severe leukopenia). It also has significant renal toxicity, making it a poor first-line choice in a patient with a kidney transplant.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"D+/R- = Highest Risk for CMV."</strong></li>
+        <li><strong>"Tissue-invasive CMV = Treatment-dose Valganciclovir + Reduce Immunosuppression."</strong></li>
+        <li><strong>"Letermovir = Prophylaxis only."</strong></li>
+        <li><strong>"Foscarnet = Resistant cases or severe neutropenia (but watch the kidneys!)."</strong></li>
+        <li><strong>"MMF suppresses WBCs; lowering it helps fight the virus."</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>CMV Serostatus:</strong> D+/R- is the highest risk group for CMV disease. D-/R- is the lowest. </li>
+        <li><strong>Prophylaxis vs. Preemptive Therapy:</strong> Prophylaxis is given to high-risk patients (like D+/R-) for a period of time (typically 3-6 months). Preemptive therapy involves monitoring viral loads and treating only when the virus is detected but before symptoms. This patient was on prophylaxis and developed late-onset disease after it was stopped.</li>
+        <li><strong>Treatment of Tissue-Invasive Disease:</strong>
+          <ul>
+            <li><strong>First-line:</strong> IV Ganciclovir or oral Valganciclovir (if stable and tolerating PO).</li>
+            <li><strong>Duration:</strong> Typically 2-3 weeks or until symptoms resolve and viremia clears.</li>
+            <li><strong>Immunosuppression:</strong> Must be reduced to allow the immune system to help clear the virus, usually by decreasing the mycophenolate or calcineurin inhibitor.</li>
+          </ul>
+        </li>
+        <li><strong>Letermovir:</strong> Approved for CMV prophylaxis in allogeneic stem cell transplant recipients and recently in kidney transplant recipients. It is not used for treatment of established disease.</li>
+        <li><strong>Foscarnet:</strong> Used for ganciclovir-resistant CMV or patients with severe neutropenia. Nephrotoxicity is a major side effect.</li>
+      </ul>
+    </div>
+
+    <!-- TAB 6: DEEP DIVE -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Pathophysiology &amp; Management</p>
+      
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 CMV in Transplant Patients</h5>
+        <p>Cytomegalovirus (CMV) is a ubiquitous herpesvirus. After primary infection, it establishes latency. In transplant recipients, the virus can reactivate due to immunosuppression. The highest risk is the D+/R- population, where a latently infected donor organ transmits the virus to a seronegative recipient whose immune system has never seen it before, all while they are on heavy immunosuppression.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Clinical Manifestations</h5>
+        <p>CMV disease can range from asymptomatic viremia to severe tissue-invasive disease. Common manifestations include:</p>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Systemic:</strong> Fever, malaise, leukopenia, thrombocytopenia.</li>
+          <li><strong>GI Tract (most common tissue-invasive site):</strong> Colitis, esophagitis, gastritis, hepatitis.</li>
+          <li><strong>Lungs:</strong> Pneumonitis (more common in lung transplant).</li>
+          <li><strong>Retina:</strong> Retinitis (more common in advanced HIV).</li>
+          <li><strong>Allograft:</strong> Direct invasion of the transplanted organ, causing dysfunction.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Treatment Strategies</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Ganciclovir/Valganciclovir:</strong> Nucleoside analogs that inhibit viral DNA polymerase. First-line for treatment. Valganciclovir is the oral prodrug of ganciclovir. Main side effect is myelosuppression (leukopenia, thrombocytopenia).</li>
+          <li><strong>Foscarnet:</strong> Pyrophosphate analog that also inhibits viral DNA polymerase. Used for resistant CMV or when ganciclovir is contraindicated. Major side effect is nephrotoxicity.</li>
+          <li><strong>Cidofovir:</strong> Another DNA polymerase inhibitor. Also nephrotoxic. Used for resistant cases.</li>
+          <li><strong>Letermovir:</strong> Terminase inhibitor. Used for prophylaxis in high-risk patients. Not approved for treatment of established disease.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Tissue-invasive CMV disease</strong> requires <strong>treatment-dose valganciclovir</strong> (or IV ganciclovir if severe) and <strong>reduction of immunosuppression</strong>. Letermovir is for prophylaxis, and foscarnet is for resistant cases.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which serostatus combination carries the highest risk for CMV disease after transplant?',
+    opts: [
+      { text: 'Donor positive, recipient negative (D+/R-)', correct: true, explain: 'D+/R- is the highest risk because the recipient has no prior immunity and receives a latently infected organ.' },
+      { text: 'Donor negative, recipient positive (D-/R+)', correct: false, explain: 'Risk is lower due to prior immunity.' },
+      { text: 'Donor negative, recipient negative (D-/R-)', correct: false, explain: 'Lowest risk, though can still occur from blood transfusions.' }
+    ]
+  },
+  {
+    prompt: '2. What is the first-line treatment for tissue-invasive CMV disease in a stable transplant recipient?',
+    opts: [
+      { text: 'Valganciclovir (treatment dose)', correct: true, explain: 'Treatment-dose valganciclovir (or IV ganciclovir) is the first-line therapy.' },
+      { text: 'Letermovir', correct: false, explain: 'Letermovir is used for prophylaxis, not treatment of established disease.' },
+      { text: 'Foscarnet', correct: false, explain: 'Reserved for resistant cases or severe neutropenia.' }
+    ]
+  },
+  {
+    prompt: '3. Why is it important to reduce immunosuppression in a patient with CMV disease?',
+    opts: [
+      { text: 'To allow the patient\'s immune system to help clear the virus.', correct: true, explain: 'Reducing immunosuppression (especially MMF) helps the immune system fight the infection.' },
+      { text: 'To prevent graft rejection.', correct: false, explain: 'Reducing immunosuppression increases the risk of rejection, but is necessary to clear the infection.' },
+      { text: 'To improve renal function.', correct: false, explain: 'Not the primary reason.' }
+    ]
+  },
+  {
+    prompt: '4. Which medication is used for CMV prophylaxis in some transplant patients but is NOT effective for treating established disease?',
+    opts: [
+      { text: 'Letermovir', correct: true, explain: 'Letermovir is approved for prophylaxis but not for treatment of established CMV disease.' },
+      { text: 'Valganciclovir', correct: false, explain: 'Used for both prophylaxis and treatment.' },
+      { text: 'Ganciclovir', correct: false, explain: 'Used for treatment.' }
+    ]
+  },
+  {
+    prompt: '5. A patient with CMV disease develops severe neutropenia (ANC < 500). Which medication might be considered as an alternative to valganciclovir?',
+    opts: [
+      { text: 'Foscarnet', correct: true, explain: 'Foscarnet does not cause myelosuppression, so it can be used when ganciclovir/valganciclovir is contraindicated due to neutropenia.' },
+      { text: 'Acyclovir', correct: false, explain: 'Acyclovir is not effective for CMV.' },
+      { text: 'Letermovir', correct: false, explain: 'Not used for treatment.' }
+    ]
+  },
+  {
+    prompt: '6. What is a major toxicity of foscarnet that must be monitored?',
+    opts: [
+      { text: 'Nephrotoxicity', correct: true, explain: 'Foscarnet can cause significant renal toxicity and electrolyte abnormalities.' },
+      { text: 'Hepatotoxicity', correct: false, explain: 'Less common.' },
+      { text: 'Cardiotoxicity', correct: false, explain: 'Not the primary toxicity.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

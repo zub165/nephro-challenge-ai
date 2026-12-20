@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transplant Rejection & Drug Interactions — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#be123c; /* Rose/Red theme for Rejection Risk */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fff1f2; border-color:#fecdd3; color:#9f1239;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ffe4e6; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#fff1f2;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.rose { border-left-color: var(--accent); background: #fff1f2; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#fff1f2,#ffe4e6);
+    border:1px solid #fda4af; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#881337;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#881337; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#4c0519); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(190,18,60,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fecdd3;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fda4af;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Drug Interactions &amp; Transplant Rejection</h1>
+      <p>Cytochrome P450 · CYP3A4 Inducers vs. Inhibitors</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>Which drug class is <strong>MOST likely</strong> to result in transplant rejection if immunosuppressive drug doses are not adjusted?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Transplant Rejection</span>
+      <span class="lab-chip abn">Immunosuppression</span>
+      <span class="lab-chip abn">Drug Interactions</span>
+      <span class="lab-chip abn">CYP3A4</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#be123c" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="liverGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fecdd3"/>
+          <stop offset="100%" stop-color="#be123c"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        The CYP3A4 Balance: Induction vs. Inhibition
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Inducers → ↓ Drug Levels → Rejection · Inhibitors → ↑ Drug Levels → Toxicity
+      </text>
+
+      <!-- ============ PANEL 1: THE BALANCE ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fff1f2" stroke="#be123c" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#881337">The CYP3A4 Balance</text>
+
+        <!-- Liver -->
+        <rect x="40" y="44" width="260" height="50" rx="8" fill="url(#liverGrad)" stroke="#4c0519" stroke-width="2"/>
+        <text x="170" y="64" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#ffffff">Liver (CYP3A4)</text>
+        <text x="170" y="82" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#fecdd3">Metabolizes immunosuppressants</text>
+
+        <!-- Split arrows -->
+        <line x1="100" y1="94" x2="70" y2="114" stroke="#be123c" stroke-width="2.5" marker-end="url(#arrowRose)"/>
+        <line x1="240" y1="94" x2="270" y2="114" stroke="#be123c" stroke-width="2.5" marker-end="url(#arrowRose)"/>
+
+        <!-- Inducers -->
+        <rect x="20" y="120" width="140" height="76" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="90" y="140" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#166534">INDUCERS</text>
+        <text x="90" y="158" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#15803d">↑ Metabolism</text>
+        <text x="90" y="174" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#15803d">↓ Drug Levels</text>
+        <text x="90" y="188" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#16a34a">Anticonvulsants</text>
+
+        <!-- Inhibitors -->
+        <rect x="180" y="120" width="140" height="76" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="250" y="140" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#991b1b">INHIBITORS</text>
+        <text x="250" y="158" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">↓ Metabolism</text>
+        <text x="250" y="174" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">↑ Drug Levels</text>
+        <text x="250" y="188" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#b91c1c">Macrolides/Azoles/CCBs</text>
+
+        <!-- Arrow down Inducers -->
+        <line x1="90" y1="196" x2="90" y2="216" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Rejection -->
+        <rect x="20" y="222" width="140" height="66" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="90" y="244" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">REJECTION</text>
+        <text x="90" y="262" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Subtherapeutic</text>
+        <text x="90" y="278" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">immunosuppression</text>
+
+        <!-- Arrow down Inhibitors -->
+        <line x1="250" y1="196" x2="250" y2="216" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Toxicity -->
+        <rect x="180" y="222" width="140" height="66" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+        <text x="250" y="244" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#78350f">TOXICITY</text>
+        <text x="250" y="262" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#92400e">Supratherapeutic</text>
+        <text x="250" y="278" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#92400e">levels (nephrotoxicity)</text>
+
+        <!-- Bottom note -->
+        <rect x="20" y="304" width="300" height="100" rx="9" fill="#ffffff" stroke="#be123c" stroke-width="1.8"/>
+        <text x="170" y="324" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#881337">Clinical Pearl</text>
+        <text x="170" y="342" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#9f1239">If starting an anticonvulsant,</text>
+        <text x="170" y="358" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#9f1239">increase the calcineurin inhibitor dose</text>
+        <text x="170" y="374" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">and monitor drug levels closely.</text>
+        <text x="170" y="392" text-anchor="middle" font-family="Arial" font-size="9" fill="#475569">Otherwise, the patient is at risk for rejection.</text>
+      </g>
+
+      <!-- ============ PANEL 2: CONSEQUENCES ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">The Consequences</text>
+
+        <!-- Rejection pathway -->
+        <rect x="20" y="44" width="300" height="140" rx="10" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="170" y="66" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">Inducers → Rejection</text>
+        
+        <!-- Arrow flow -->
+        <text x="170" y="88" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">Anticonvulsants (phenytoin, carbamazepine)</text>
+        <text x="170" y="106" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">↓</text>
+        <text x="170" y="122" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">↑ CYP3A4 activity</text>
+        <text x="170" y="138" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">↓</text>
+        <text x="170" y="154" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">↓ Tacrolimus/cyclosporine levels</text>
+        <text x="170" y="174" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">→ Subtherapeutic → Rejection</text>
+
+        <!-- Toxicity pathway -->
+        <rect x="20" y="196" width="300" height="140" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+        <text x="170" y="218" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#78350f">Inhibitors → Toxicity</text>
+        
+        <text x="170" y="240" text-anchor="middle" font-family="Arial" font-size="10" fill="#92400e">Macrolides, azoles, diltiazem/verapamil</text>
+        <text x="170" y="258" text-anchor="middle" font-family="Arial" font-size="10" fill="#92400e">↓</text>
+        <text x="170" y="274" text-anchor="middle" font-family="Arial" font-size="10" fill="#92400e">↓ CYP3A4 activity</text>
+        <text x="170" y="290" text-anchor="middle" font-family="Arial" font-size="10" fill="#92400e">↓</text>
+        <text x="170" y="306" text-anchor="middle" font-family="Arial" font-size="10" fill="#92400e">↑ Tacrolimus/cyclosporine levels</text>
+        <text x="170" y="326" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#b45309">→ Supratherapeutic → Toxicity</text>
+
+        <!-- bottom note -->
+        <rect x="20" y="348" width="300" height="56" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+        <text x="170" y="368" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#334155">The question asks about REJECTION</text>
+        <text x="170" y="386" text-anchor="middle" font-family="Arial" font-size="10" fill="#475569">Therefore, look for the INDUCERS (anticonvulsants)</text>
+        <text x="170" y="400" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">Not the inhibitors</text>
+      </g>
+
+      <!-- ============ PANEL 3: FOUR OPTIONS ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">The Five Options</text>
+
+        <!-- A -->
+        <rect x="18" y="42" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="62" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">A. Macrolide antibiotics</text>
+        <text x="32" y="80" font-family="Arial" font-size="9.5" fill="#7f1d1d">CYP3A4 inhibitors → ↑ levels → Toxicity</text>
+        <text x="32" y="96" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ Not rejection</text>
+
+        <!-- B -->
+        <rect x="18" y="110" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="130" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">B. Non-dihydropyridine CCBs</text>
+        <text x="32" y="148" font-family="Arial" font-size="9.5" fill="#7f1d1d">CYP3A4 inhibitors → ↑ levels → Toxicity</text>
+        <text x="32" y="164" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ Not rejection</text>
+
+        <!-- C -->
+        <rect x="18" y="178" width="304" height="60" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="198" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">C. Antifungal drugs</text>
+        <text x="32" y="216" font-family="Arial" font-size="9.5" fill="#7f1d1d">CYP3A4 inhibitors → ↑ levels → Toxicity</text>
+        <text x="32" y="232" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ Not rejection</text>
+
+        <!-- D -->
+        <rect x="18" y="246" width="304" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="32" y="268" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">D. Anticonvulsants</text>
+        <text x="32" y="286" font-family="Arial" font-size="10" fill="#15803d">CYP3A4 inducers → ↓ levels</text>
+        <text x="32" y="302" font-family="Arial" font-size="10" fill="#15803d">→ Subtherapeutic → REJECTION</text>
+        <text x="32" y="324" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT</text>
+
+        <!-- E -->
+        <rect x="18" y="340" width="304" height="60" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="32" y="360" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">E. Trimethoprim-sulfamethoxazole</text>
+        <text x="32" y="378" font-family="Arial" font-size="9.5" fill="#475569">Little effect on CYP3A4</text>
+        <text x="32" y="394" font-family="Arial" font-size="9.5" font-weight="800" fill="#64748b">✕ Not the correct answer</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#fff1f2" stroke="#be123c" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#881337">
+        Correct Answer: Anticonvulsants
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Anticonvulsants (phenytoin, carbamazepine, phenobarbital) induce CYP3A4, lowering immunosuppressant levels and risking rejection.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Macrolides, azoles, and non-DHP CCBs are inhibitors—they raise levels and cause toxicity. TMP-SMX has little effect on CYP3A4.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#be123c" opacity="0.9">Board trap: confusing inhibitors (toxicity) with inducers (rejection). Always check if the CYP effect is ↑ or ↓.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">CYP3A4 Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Rejection risk</span><span class="v">CYP3A4 Inducers</span></div>
+        <div class="row"><span class="k">Examples</span><span class="v">Anticonvulsants, Rifampin</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v">↓ Drug levels</span></div>
+        <div class="row"><span class="k">Toxicity risk</span><span class="v">CYP3A4 Inhibitors</span></div>
+        <div class="row"><span class="k">Examples</span><span class="v">Macrolides, Azoles, CCBs</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v">↑ Drug levels</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Mechanism</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ The Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">📊 CYP3A4 Table</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which drug class is MOST likely to result in transplant rejection if doses are not adjusted?</p>
+      <ul>
+        <li><strong>A. Macrolide antibiotics</strong> — Inhibit CYP3A4, raising immunosuppressant levels and causing <em>toxicity</em>.</li>
+        <li><strong>B. Non-dihydropyridine calcium channel blockers</strong> — Inhibit CYP3A4, raising levels and causing <em>toxicity</em>.</li>
+        <li><strong>C. Antifungal drugs</strong> — Inhibit CYP3A4, raising levels and causing <em>toxicity</em>.</li>
+        <li><strong>D. Anticonvulsants</strong> — <strong>Correct.</strong> They induce CYP3A4, lowering levels and risking <em>rejection</em>.</li>
+        <li><strong>E. Trimethoprim-sulfamethoxazole</strong> — Has little to no effect on CYP3A4.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why D wins</h5>
+        <p>Anticonvulsants such as <strong>phenytoin, carbamazepine, and phenobarbital</strong> are potent <strong>CYP3A4 inducers</strong>. They increase the metabolism of calcineurin inhibitors (tacrolimus, cyclosporine) and mTOR inhibitors. This leads to <strong>subtherapeutic immunosuppressant levels</strong>, leaving the patient vulnerable to <strong>transplant rejection</strong> unless the immunosuppressant dose is increased.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: MECHANISM -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">How inducers cause rejection</p>
+
+      <div class="diff-card rose">
+        <h5>1. CYP3A4 is the key enzyme</h5>
+        <p>Calcineurin inhibitors (cyclosporine, tacrolimus) and mTOR inhibitors (sirolimus, everolimus) are metabolized by the cytochrome P450 enzyme <strong>CYP3A4</strong> in the liver and intestinal wall.</p>
+      </div>
+
+      <div class="diff-card rose">
+        <h5>2. Inducers increase enzyme activity</h5>
+        <p>Anticonvulsants (phenytoin, carbamazepine, phenobarbital) and rifampin <strong>induce</strong> CYP3A4, meaning they increase the amount of enzyme produced. This accelerates the breakdown of immunosuppressants.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>3. Subtherapeutic levels</h5>
+        <p>With more enzyme activity, drug levels fall. If the immunosuppressant dose is not increased, levels become <strong>subtherapeutic</strong>. The immune system is no longer adequately suppressed, leading to <strong>transplant rejection</strong>.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>4. Management</h5>
+        <p>When starting an anticonvulsant in a transplant patient, the immunosuppressant dose may need to be <strong>increased</strong>. Close monitoring of drug levels is essential. When the anticonvulsant is stopped, the dose may need to be reduced again to avoid toxicity.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>5. Inhibitors cause the opposite</h5>
+        <p>Macrolides, azoles, and non-DHP CCBs <strong>inhibit</strong> CYP3A4, reducing metabolism and raising drug levels. This causes <strong>toxicity</strong> (e.g., nephrotoxicity, neurotoxicity), not rejection.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: THE DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Inducers vs. inhibitors</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Drug Class</th><th>CYP3A4 Effect</th><th>Clinical Consequence</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Anticonvulsants (phenytoin, carbamazepine)</td>
+            <td class="hl"><strong>Inducers</strong></td>
+            <td class="hl"><strong>↓ Drug levels → Rejection</strong></td>
+          </tr>
+          <tr>
+            <td>Rifampin</td>
+            <td class="hl"><strong>Inducer</strong></td>
+            <td class="hl"><strong>↓ Drug levels → Rejection</strong></td>
+          </tr>
+          <tr>
+            <td>Macrolide antibiotics (erythromycin, clarithromycin)</td>
+            <td>Inhibitors</td>
+            <td>↑ Drug levels → Toxicity</td>
+          </tr>
+          <tr>
+            <td>Azole antifungals (ketoconazole, fluconazole)</td>
+            <td>Inhibitors</td>
+            <td>↑ Drug levels → Toxicity</td>
+          </tr>
+          <tr>
+            <td>Non-DHP CCBs (diltiazem, verapamil)</td>
+            <td>Inhibitors</td>
+            <td>↑ Drug levels → Toxicity</td>
+          </tr>
+          <tr>
+            <td>Trimethoprim-sulfamethoxazole</td>
+            <td>Little effect</td>
+            <td>No significant interaction</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>The rule of thumb</h5>
+        <p><strong>Inducers</strong> (anticonvulsants, rifampin) → <strong>lower levels → rejection</strong>.<br>
+        <strong>Inhibitors</strong> (macrolides, azoles, CCBs) → <strong>higher levels → toxicity</strong>.<br>
+        Always check the direction of the CYP3A4 effect before adjusting doses.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: CYP3A4 TABLE -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">A quick reference for transplant drug interactions</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Category</th><th>Drugs</th><th>Effect on Immunosuppressants</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Inducers</td>
+            <td class="hl">Phenytoin, carbamazepine, phenobarbital, rifampin</td>
+            <td class="hl"><strong>↓ Levels → Rejection risk</strong></td>
+          </tr>
+          <tr>
+            <td>Inhibitors</td>
+            <td>Macrolides (erythromycin, clarithromycin), azoles (ketoconazole, fluconazole), diltiazem, verapamil, grapefruit juice</td>
+            <td><strong>↑ Levels → Toxicity risk</strong></td>
+          </tr>
+          <tr>
+            <td>No significant effect</td>
+            <td>Trimethoprim-sulfamethoxazole, most beta-blockers, PPIs</td>
+            <td>No dose adjustment typically needed</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card wrong" style="margin-top:14px;">
+        <h5>Why this matters clinically</h5>
+        <p>Transplant patients are on narrow therapeutic index drugs. A small change in CYP3A4 activity can cause either <strong>rejection</strong> (if levels fall) or <strong>life-threatening toxicity</strong> (if levels rise). Always review new medications for CYP3A4 interactions.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE DIRECTION OF CYP3A4</span>
+        <h5>“Macrolides and azoles are dangerous—they cause rejection”</h5>
+        <p>This is the most common trap. Macrolides, azoles, and CCBs are <strong>inhibitors</strong>. They raise drug levels and cause <strong>toxicity</strong>, not rejection. The question asks about <strong>rejection</strong>, which is caused by <strong>inducers</strong>.</p>
+        <div class="reframe"><strong>Beat it:</strong> Link inducers → rejection. Inhibitors → toxicity.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · ANTICONVULSANT MISCLASSIFICATION</span>
+        <h5>“Anticonvulsants are just for seizures—they don't affect transplant drugs”</h5>
+        <p>Anticonvulsants are potent <strong>CYP3A4 inducers</strong>. They are a well-known cause of subtherapeutic immunosuppressant levels and rejection. The trap is forgetting that these drugs have systemic metabolic effects.</p>
+        <div class="reframe"><strong>Beat it:</strong> Remember phenytoin and carbamazepine as classic inducers.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE TMP-SMX RED HERRING</span>
+        <h5>“TMP-SMX is an antibiotic—it must interact with transplant drugs”</h5>
+        <p>TMP-SMX is commonly used in transplant patients for PCP prophylaxis, but it has <strong>little to no effect on CYP3A4</strong>. It is not a classic cause of rejection or toxicity via this mechanism.</p>
+        <div class="reframe"><strong>Beat it:</strong> Do not assume every antibiotic interacts with CYP3A4.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · CONFUSING TOXICITY WITH REJECTION</span>
+        <h5>“High drug levels mean the immune system is suppressed—that's good, right?”</h5>
+        <p>High levels cause <strong>toxicity</strong> (e.g., nephrotoxicity, tremor, neurotoxicity), which can be life-threatening. The goal is therapeutic levels—not high levels. The question asks about <strong>rejection</strong>, which is caused by low levels.</p>
+        <div class="reframe"><strong>Beat it:</strong> Match the clinical outcome to the CYP effect.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE RIFAMPIN OMISSION</span>
+        <h5>“Rifampin isn't on the list—so it's not relevant”</h5>
+        <p>Rifampin is a classic CYP3A4 inducer and a well-known cause of transplant rejection. Even though it is not one of the options, it is worth knowing as a parallel example of an inducer.</p>
+        <div class="reframe"><strong>Beat it:</strong> Keep rifampin in mind as a classic inducer, along with anticonvulsants.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE "ALL DRUGS INTERACT" ASSUMPTION</span>
+        <h5>“Every new drug affects transplant immunosuppression”</h5>
+        <p>Not all drugs interact with CYP3A4. TMP-SMX is a good example of a drug with minimal effect. The key is to know which drugs are inducers, inhibitors, or neither.</p>
+        <div class="reframe"><strong>Beat it:</strong> Use the CYP3A4 classification table to avoid overestimating interactions.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Know that anticonvulsants are CYP3A4 inducers</strong> and cause subtherapeutic immunosuppression.</li>
+          <li><strong>Link inducers to rejection</strong> and inhibitors to toxicity.</li>
+          <li><strong>Know the classic inducers</strong>: phenytoin, carbamazepine, phenobarbital, rifampin.</li>
+          <li><strong>Know the classic inhibitors</strong>: macrolides, azoles, non-DHP CCBs, grapefruit juice.</li>
+          <li><strong>Recognize that TMP-SMX has minimal CYP3A4 effect.</strong></li>
+          <li><strong>Adjust immunosuppressant doses</strong> when starting or stopping an inducer or inhibitor.</li>
+          <li><strong>Avoid confusing toxicity with rejection.</strong></li>
+        </ol>
+      </div>
+
+      <div class="diff-card rose" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about transplant drug interactions test whether you can <strong>trace the metabolic pathway</strong> from the co-administered drug to the immunosuppressant level. The direction of the CYP3A4 effect (induction vs. inhibition) determines whether the patient is at risk for <strong>rejection</strong> or <strong>toxicity</strong>. The inducers are the ones that cause rejection.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Inducers = Rejection.”</strong> Anticonvulsants and rifampin lower drug levels.</li>
+        <li><strong>“Inhibitors = Toxicity.”</strong> Macrolides, azoles, and CCBs raise drug levels.</li>
+        <li><strong>“Phenytoin, carbamazepine, phenobarbital”</strong> are the classic inducer anticonvulsants.</li>
+        <li><strong>“TMP-SMX is a bystander”</strong> for CYP3A4.</li>
+        <li><strong>“Check the direction.”</strong> Before adjusting doses, ask: is this drug an inducer or an inhibitor?</li>
+        <li><strong>“Inducer = ↑ metabolism = ↓ levels = rejection.”</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Anticonvulsants</strong> (phenytoin, carbamazepine, phenobarbital) are <strong>CYP3A4 inducers</strong>. They increase the metabolism of immunosuppressants, leading to <strong>subtherapeutic drug levels</strong> and an increased risk of <strong>transplant rejection</strong> unless doses are adjusted upward. In contrast, macrolides, azoles, and non-DHP CCBs are CYP3A4 <strong>inhibitors</strong>, which raise drug levels and cause <strong>toxicity</strong>. TMP-SMX has little to no effect on CYP3A4.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which drug class is most likely to cause transplant rejection if doses are not adjusted?',
+    opts: [
+      { text: 'Anticonvulsants', correct: true, explain: 'Anticonvulsants induce CYP3A4, lowering immunosuppressant levels and risking rejection.' },
+      { text: 'Macrolide antibiotics', correct: false, explain: 'Macrolides inhibit CYP3A4, raising levels and causing toxicity.' },
+      { text: 'Antifungal drugs', correct: false, explain: 'Azole antifungals inhibit CYP3A4, raising levels and causing toxicity.' }
+    ]
+  },
+  {
+    prompt: '2. What is the mechanism by which anticonvulsants cause rejection?',
+    opts: [
+      { text: 'CYP3A4 induction, leading to decreased immunosuppressant levels', correct: true, explain: 'Induction increases metabolism, lowering drug levels and reducing immunosuppression.' },
+      { text: 'CYP3A4 inhibition, leading to increased levels', correct: false, explain: 'This would cause toxicity, not rejection.' },
+      { text: 'Direct displacement from protein binding', correct: false, explain: 'The primary mechanism is metabolic induction.' }
+    ]
+  },
+  {
+    prompt: '3. Which of the following is a CYP3A4 inhibitor?',
+    opts: [
+      { text: 'Ketoconazole', correct: true, explain: 'Azole antifungals like ketoconazole are potent CYP3A4 inhibitors.' },
+      { text: 'Phenytoin', correct: false, explain: 'Phenytoin is a CYP3A4 inducer.' },
+      { text: 'Carbamazepine', correct: false, explain: 'Carbamazepine is a CYP3A4 inducer.' }
+    ]
+  },
+  {
+    prompt: '4. Which drug class is associated with CYP3A4 inhibition and drug toxicity?',
+    opts: [
+      { text: 'Macrolide antibiotics', correct: true, explain: 'Macrolides like erythromycin and clarithromycin inhibit CYP3A4, raising immunosuppressant levels and causing toxicity.' },
+      { text: 'Anticonvulsants', correct: false, explain: 'Anticonvulsants are inducers and cause rejection.' },
+      { text: 'Rifampin', correct: false, explain: 'Rifampin is an inducer.' }
+    ]
+  },
+  {
+    prompt: '5. What is the effect of trimethoprim-sulfamethoxazole on CYP3A4?',
+    opts: [
+      { text: 'Little to no effect', correct: true, explain: 'TMP-SMX does not significantly affect CYP3A4 metabolism.' },
+      { text: 'Potent inhibition', correct: false, explain: 'It is not a potent inhibitor.' },
+      { text: 'Potent induction', correct: false, explain: 'It is not an inducer.' }
+    ]
+  },
+  {
+    prompt: '6. Which of the following is a classic CYP3A4 inducer that can cause transplant rejection?',
+    opts: [
+      { text: 'Rifampin', correct: true, explain: 'Rifampin is a classic potent inducer of CYP3A4.' },
+      { text: 'Diltiazem', correct: false, explain: 'Diltiazem is an inhibitor.' },
+      { text: 'Fluconazole', correct: false, explain: 'Fluconazole is an inhibitor.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose a macrolide?',
+    opts: [
+      { text: 'Assuming that any dangerous drug interaction must cause rejection', correct: true, explain: 'Macrolides cause toxicity by raising drug levels, not rejection. The question asks specifically about rejection.' },
+      { text: 'Noticing the antibiotic class', correct: false, explain: 'The class alone is not enough—you need to know the direction of the interaction.' },
+      { text: 'Checking the medication list', correct: false, explain: 'Checking the medication list is appropriate but does not lead to the trap.' }
+    ]
+  },
+  {
+    prompt: '8. What happens when a patient on tacrolimus starts phenytoin?',
+    opts: [
+      { text: 'Tacrolimus levels fall, increasing the risk of rejection', correct: true, explain: 'Phenytoin induces CYP3A4, accelerating tacrolimus metabolism and lowering its levels.' },
+      { text: 'Tacrolimus levels rise, causing toxicity', correct: false, explain: 'This would happen with an inhibitor, not an inducer.' },
+      { text: 'There is no interaction', correct: false, explain: 'Phenytoin is a classic CYP3A4 inducer.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

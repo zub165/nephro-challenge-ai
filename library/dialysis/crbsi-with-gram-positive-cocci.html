@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRBSI with Gram-Positive Cocci — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0284c7; /* Sky Blue theme for Nephrology/Infectious Disease */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#e0f2fe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#0369a1); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(2,132,199,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#bae6fd;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Catheter-Related Bloodstream Infection</h1>
+      <p>Gram-Positive Cocci &amp; Biofilm Eradication</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>23-year-old man with ESKD (FSGS) on hemodialysis via a tunneled catheter. Presents with fever and chills. Exit site is clean. Blood cultures are growing gram-positive cocci.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Tunneled Catheter</span>
+      <span class="lab-chip abn">Fever / Chills</span>
+      <span class="lab-chip abn">Gram-Positive Cocci</span>
+      <span class="lab-chip">Clean Exit Site</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <text x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        CRBSI: The Biofilm Problem
+      </text>
+      <text x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Systemic antibiotics alone often fail because they cannot penetrate the biofilm
+      </text>
+
+      <!-- Left: The Biofilm -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">1. The Biofilm</text>
+
+        <rect x="100" y="70" width="100" height="150" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+        <text x="150" y="140" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#475569">Catheter</text>
+
+        <circle cx="120" cy="90" r="8" fill="#dc2626"/>
+        <circle cx="150" cy="100" r="8" fill="#dc2626"/>
+        <circle cx="180" cy="90" r="8" fill="#dc2626"/>
+        <circle cx="130" cy="120" r="8" fill="#dc2626"/>
+        <circle cx="170" cy="130" r="8" fill="#dc2626"/>
+
+        <text x="150" y="260" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Bacteria form a slimy</text>
+        <text x="150" y="285" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">fortress on the plastic.</text>
+
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#991b1b">Protected from Antibiotics</text>
+      </g>
+
+      <!-- Middle: The Solution -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">2. The Treatment</text>
+
+        <rect x="40" y="70" width="220" height="60" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Exchange or Remove</text>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Guidewire exchange if stable</text>
+
+        <rect x="40" y="145" width="220" height="60" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="170" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Systemic Antibiotics</text>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Vancomycin (gram-positives)</text>
+
+        <rect x="40" y="220" width="220" height="60" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="245" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Alternative: Antibiotic Lock</text>
+        <text x="150" y="265" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Used to salvage the catheter</text>
+
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Treatment must target</text>
+        <text x="150" y="355" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">the source (the catheter).</text>
+      </g>
+
+      <!-- Right: S. aureus vs other Gram-positives -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e293b">3. Organism Matters</text>
+
+        <rect x="40" y="70" width="220" height="60" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#991b1b">S. aureus</text>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Remove catheter, new site</text>
+
+        <rect x="40" y="145" width="220" height="60" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="170" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#166534">Other Gram-Positives</text>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">(e.g., S. epidermidis)</text>
+
+        <text x="150" y="225" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Guidewire exchange or lock</text>
+        <text x="150" y="245" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">is acceptable.</text>
+
+        <text x="150" y="290" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Because the organism is not</text>
+        <text x="150" y="315" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">yet identified, exchange is</text>
+        <text x="150" y="340" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">the safest initial step.</text>
+      </g>
+
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0369a1">Correct Answer: IV Vancomycin + Guidewire Exchange</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Address the biofilm by exchanging the catheter while on systemic therapy.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Treatment Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">CRBSI (Gram-Positive)</span></div>
+        <div class="row"><span class="k">Key Issue</span><span class="v" id="iVal2">Biofilm on Catheter</span></div>
+        <div class="row"><span class="k">Antibiotics</span><span class="v" id="iVal3">Vancomycin</span></div>
+        <div class="row"><span class="k">Access</span><span class="v" id="iVal4">Guidewire Exchange</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔍 Removal vs. Exchange</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab7', event)">📖 Deep Dive</button>
+    </div>
+
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which would be the MOST appropriate next step in the therapy of this patient?</p>
+      <ul>
+        <li><strong>Patient:</strong> 23M, ESKD on hemodialysis via tunneled catheter. Fever/chills, clean exit site. Blood cultures growing gram-positive cocci.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Intravenous vancomycin and gentamicin</li>
+            <li>B. Intravenous vancomycin, gentamicin, and guidewire exchange</li>
+            <li>C. Intravenous vancomycin</li>
+            <li>D. Intravenous vancomycin and guidewire exchange of the infected catheter</li>
+            <li>E. Intravenous nafcillin and instillation of an antibiotic lock</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option D.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The "Change the Pipe" Problem</p>
+      <ul>
+        <li><strong>The Setup:</strong> The patient has a plastic tube (catheter) in his vein for dialysis. Bacteria (gram-positive cocci) have gotten into the tube and his blood.</li>
+        <li><strong>The Biofilm:</strong> The bacteria form a slimy, protective layer on the inside of the catheter called a <strong>biofilm</strong>. Systemic antibiotics (IV vancomycin) cannot easily penetrate this biofilm.</li>
+        <li><strong>The Result:</strong> If you only give IV antibiotics, the infection will keep coming back (recurrence ~75%). You must deal with the source.</li>
+        <li><strong>The Solution:</strong> You need to <strong>exchange the catheter</strong> (using a guidewire) or remove it. This removes the biofilm.</li>
+        <li><strong>Why not gentamicin?</strong> Gentamicin is for gram-negative infections. This is gram-positive, so vancomycin alone is appropriate. Adding gentamicin increases toxicity without benefit.</li>
+        <li><strong>Why not nafcillin?</strong> Nafcillin covers MSSA, but we don't have sensitivities yet. Vancomycin covers both MSSA and MRSA, making it the best empiric choice.</li>
+      </ul>
+    </div>
+
+    <!-- NEW TAB EXPLAINING WHY NOT REMOVE -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why Exchange Instead of Immediate Removal?</p>
+      <ul>
+        <li><strong>1. The culture is preliminary:</strong> The lab only said "gram-positive cocci." It could be <em>S. epidermidis</em> (a relatively benign skin bug that can be treated with an exchange) or <em>S. aureus</em> (a highly aggressive bug that requires complete removal and a new site).</li>
+        <li><strong>2. Veins are precious:</strong> Dialysis patients have limited vascular access. A guidewire exchange removes the infected biofilm while saving the vein. You only sacrifice the vein if you absolutely have to.</li>
+        <li><strong>3. The patient is stable:</strong> He has fever and chills but is hemodynamically stable. He is not in septic shock. If he were crashing, you would pull the catheter immediately.</li>
+        <li><strong>4. The exit site is clean:</strong> The infection is confined to the inside of the catheter (the lumen). If the exit site or tunnel had pus/redness, the infection would be in the surrounding tissue, and a guidewire exchange would be contraindicated (the new catheter would immediately get infected).</li>
+        <li><strong>5. The Rule:</strong> 
+          <br>🟢 <em>Stable patient + gram-positive cocci + clean exit site = Guidewire exchange + IV vancomycin.</em>
+          <br>🔴 <em>If final culture comes back as S. aureus = Go back and completely remove the exchanged catheter, place a new one in a new site.</em>
+        </li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>D. Intravenous vancomycin and guidewire exchange of the infected catheter</h5>
+        <p><strong>Correct.</strong> This addresses both the systemic infection (vancomycin) and the source (catheter exchange).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Intravenous vancomycin and gentamicin</h5>
+        <p>Incorrect. Gentamicin is not indicated for gram-positive infections and adds nephro/ototoxicity risk.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Intravenous vancomycin, gentamicin, and guidewire exchange</h5>
+        <p>Incorrect. The exchange is correct, but gentamicin is unnecessary.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Intravenous vancomycin</h5>
+        <p>Incorrect. Antibiotics alone will likely fail because of the biofilm. The source must be exchanged.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Intravenous nafcillin and instillation of an antibiotic lock</h5>
+        <p>Incorrect. Nafcillin is only appropriate after sensitivities return (and only for MSSA). Also, if S. aureus is confirmed, the catheter should be removed and replaced at a new site, not just locked.</p>
+      </div>
+    </div>
+
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Biofilm = exchange the catheter."</strong></li>
+        <li><strong>"Gram-positive = vancomycin."</strong></li>
+        <li><strong>"No gentamicin for gram-positives."</strong></li>
+        <li><strong>"S. aureus = remove and new site, not exchange."</strong></li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab6">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>Catheter-Related Bloodstream Infection (CRBSI):</strong> The biofilm on the catheter lumen is the source. Systemic antibiotics alone often fail. Management depends on the organism and clinical stability.</li>
+        <li><strong>Gram-Positive Cocci:</strong> Empiric coverage with <strong>vancomycin</strong>. Do not add an aminoglycoside (gentamicin) unless gram-negative coverage is needed (e.g., mixed infection, hemodynamic instability).</li>
+        <li><strong>S. aureus vs. Coagulase-Negative Staph (CoNS):</strong>
+          <ul>
+            <li><strong>S. aureus:</strong> Requires catheter removal and replacement at a new site due to high virulence and risk of metastatic infection.</li>
+            <li><strong>CoNS (e.g., S. epidermidis):</strong> Can be treated with guidewire exchange or antibiotic lock in conjunction with systemic antibiotics.</li>
+          </ul>
+        </li>
+        <li><strong>Guidewire Exchange:</strong> Acceptable for stable patients with CRBSI when the organism is not S. aureus or Pseudomonas, and there is no tunnel/exit site infection.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab7">
+      <p class="tagline">Detailed Pathophysiology &amp; Management</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 The Biofilm</h5>
+        <p>Bacteria adhere to the catheter surface and secrete a polysaccharide matrix that protects them from antibiotics and host immune cells. This is why systemic antibiotics alone often fail to eradicate the infection and why the catheter must be exchanged or removed.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Management Algorithm</h5>
+        <p>When blood cultures grow gram-positive cocci in a patient with a tunneled catheter, start empiric vancomycin. For stable patients without severe sepsis, guidewire exchange is a reasonable next step to address the biofilm while awaiting speciation. If the culture finalizes as S. aureus, the catheter should be removed and a new one placed at a different site.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Antibiotic Lock Therapy</h5>
+        <p>Antibiotic lock therapy can be used as an adjunct to systemic antibiotics to salvage the catheter. It is most successful for gram-negative infections and less successful for S. aureus. It is not a substitute for catheter exchange in severe cases.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Catheter-related bacteremia</strong> requires addressing the biofilm. For gram-positive cocci, start <strong>IV vancomycin</strong> and <strong>exchange the catheter</strong> (if stable and non-S. aureus). Avoid gentamicin for gram-positive infections.</p>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Why is systemic antibiotic therapy alone often insufficient for catheter-related bacteremia?',
+    opts: [
+      { text: 'The biofilm protects the bacteria from antibiotics.', correct: true, explain: 'The biofilm matrix prevents antibiotics from reaching the bacteria.' },
+      { text: 'The bacteria are always resistant.', correct: false, explain: 'They may be susceptible, but the biofilm is the barrier.' },
+      { text: 'Antibiotics cannot reach the blood.', correct: false, explain: 'They reach the blood but not the biofilm.' }
+    ]
+  },
+  {
+    prompt: '2. What is the appropriate empiric antibiotic for suspected gram-positive catheter-related bacteremia?',
+    opts: [
+      { text: 'Vancomycin', correct: true, explain: 'Vancomycin covers both MSSA and MRSA and other gram-positives.' },
+      { text: 'Gentamicin', correct: false, explain: 'Gentamicin is for gram-negatives.' },
+      { text: 'Nafcillin', correct: false, explain: 'Nafcillin only covers MSSA and requires sensitivities.' }
+    ]
+  },
+  {
+    prompt: '3. Which organism typically requires catheter removal and replacement at a new site?',
+    opts: [
+      { text: 'Staphylococcus aureus', correct: true, explain: 'S. aureus is highly virulent and requires removal and new site placement.' },
+      { text: 'Staphylococcus epidermidis', correct: false, explain: 'May be treated with guidewire exchange or antibiotic lock.' },
+      { text: 'Escherichia coli', correct: false, explain: 'Often treated with exchange or lock therapy.' }
+    ]
+  },
+  {
+    prompt: '4. Why is gentamicin NOT added to vancomycin in this patient?',
+    opts: [
+      { text: 'It is not necessary for gram-positive coverage and adds toxicity.', correct: true, explain: 'Gentamicin is for gram-negatives and adds nephro/ototoxicity risk.' },
+      { text: 'It is contraindicated in dialysis patients.', correct: false, explain: 'It can be used in dialysis patients if indicated, but not for gram-positives.' },
+      { text: 'It interferes with vancomycin.', correct: false, explain: 'No significant interference.' }
+    ]
+  },
+  {
+    prompt: '5. A stable patient has coagulase-negative staphylococcal bacteremia. What is an acceptable management strategy?',
+    opts: [
+      { text: 'Guidewire exchange and systemic antibiotics', correct: true, explain: 'CoNS can be treated with exchange and antibiotics.' },
+      { text: 'Immediate removal and new site placement', correct: false, explain: 'Not required for CoNS unless complicated.' },
+      { text: 'No treatment', correct: false, explain: 'Bacteremia requires treatment.' }
+    ]
+  },
+  {
+    prompt: '6. What is the primary purpose of an antibiotic lock?',
+    opts: [
+      { text: 'To sterilize the catheter lumen and salvage the catheter.', correct: true, explain: 'The lock provides high local concentrations to penetrate the biofilm.' },
+      { text: 'To treat systemic bacteremia alone.', correct: false, explain: 'It is an adjunct to systemic antibiotics.' },
+      { text: 'To prevent thrombosis.', correct: false, explain: 'Not its primary purpose.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+let isDragging = false, hasDragged = false, startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+  isDragging = true; hasDragged = false;
+  startX = e.clientX; startY = e.clientY;
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  offsetX = e.clientX - rect.left; offsetY = e.clientY - rect.top;
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) hasDragged = true;
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+renderQuiz();
+</script>
+</body>
+</html>

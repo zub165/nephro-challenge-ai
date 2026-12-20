@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyperthyroidism-Induced Hypercalcemia — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b45309; /* Amber theme for Endocrine */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fef3c7; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#92400e); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(180,83,9,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Hyperthyroidism-Induced Hypercalcemia</h1>
+      <p>PTH-Independent Hypercalcemia &amp; the Thyroid Connection</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>39-year-old woman with asymptomatic hypercalcemia (Ca 12.0) and 13-lb weight loss. Exam: BP 143/60, HR 116, anxious, hand tremor, sweaty palms, apical systolic murmur. Labs: PTH 5 (suppressed), 25-OH D normal, 1,25-(OH)₂D low.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Ca 12.0</span>
+      <span class="lab-chip abn">PTH 5 (Low)</span>
+      <span class="lab-chip abn">HR 116</span>
+      <span class="lab-chip abn">Tremor</span>
+      <span class="lab-chip">Weight Loss</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Hyperthyroidism: The Other Cause of Hypercalcemia
+      </text>
+      <text x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Excess thyroid hormone drives bone resorption and suppresses PTH
+      </text>
+
+      <!-- Left: The Thyroid -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#92400e">1. Excess Thyroid Hormone</text>
+
+        <rect x="70" y="70" width="160" height="40" rx="8" fill="#fff" stroke="#b45309" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#92400e">High T4 / T3</text>
+
+        <line x1="150" y1="110" x2="150" y2="140" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <rect x="60" y="140" width="180" height="60" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="165" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Osteoclast Activation</text>
+        <text x="150" y="185" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">(↑ bone resorption)</text>
+
+        <text x="150" y="240" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Bone releases calcium</text>
+        <text x="150" y="265" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">into the bloodstream.</text>
+
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">↑ Serum Calcium</text>
+      </g>
+
+      <!-- Middle: The Consequence -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">2. Lab Signature</text>
+
+        <rect x="40" y="70" width="220" height="50" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Calcium HIGH (12.0)</text>
+
+        <rect x="40" y="130" width="220" height="50" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="155" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">PTH LOW (5)</text>
+
+        <rect x="40" y="190" width="220" height="50" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="215" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">25-OH D normal</text>
+
+        <rect x="40" y="250" width="220" height="50" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="275" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">1,25-(OH)₂D LOW</text>
+
+        <text x="150" y="340" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Hypercalcemia suppresses PTH,</text>
+        <text x="150" y="362" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">which lowers 1,25-(OH)₂D.</text>
+      </g>
+
+      <!-- Right: Diagnosis -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">3. Diagnosis &amp; Rx</text>
+
+        <rect x="40" y="70" width="220" height="60" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Check Free T4</text>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">(and TSH)</text>
+
+        <rect x="40" y="145" width="220" height="60" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="170" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Treat Hyperthyroidism</text>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Methimazole, β-blocker</text>
+
+        <rect x="40" y="220" width="220" height="60" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="245" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Avoid Calcium Loads</text>
+        <text x="150" y="265" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">No thiazides, no calcium</text>
+
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Calcium normalizes with</text>
+        <text x="150" y="355" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">treatment of thyrotoxicosis.</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#92400e">Correct Answer: Free Thyroxine (Free T4)</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Hyperthyroid signs + suppressed PTH → measure free T4.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Cause</span><span class="v" id="iVal1">Hyperthyroidism</span></div>
+        <div class="row"><span class="k">Ca</span><span class="v" id="iVal2">12.0 (High)</span></div>
+        <div class="row"><span class="k">PTH</span><span class="v" id="iVal3">5 (Suppressed)</span></div>
+        <div class="row"><span class="k">Best Test</span><span class="v" id="iVal4">Free T4</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which laboratory test could establish the diagnosis?</p>
+      <ul>
+        <li><strong>Patient:</strong> 39F with hypercalcemia (12.0), weight loss, tachycardia (116), tremor, sweaty palms, apical systolic murmur.</li>
+        <li><strong>Labs:</strong> PTH 5 ng/L (low), 25-OH D normal, 1,25-(OH)₂D 9 pg/mL (low).</li>
+        <li><strong>Options:</strong> A. Serum magnesium; B. 24-hour urine Ca/Cr; C. Free thyroxine; D. Alkaline phosphatase.</li>
+        <li><strong>Correct Answer:</strong> C. Free thyroxine.</li>
+      </ul>
+    </div>
+
+    <!-- TAB 2 -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The "Hyperthyroid Hypercalcemia" Connection</p>
+      <ul>
+        <li><strong>The Clue:</strong> Her calcium is high, but her PTH is completely turned off (5). This tells you the calcium is NOT coming from the parathyroid — it's coming from somewhere else.</li>
+        <li><strong>The Somewhere Else:</strong> The patient has classic signs of hyperthyroidism: weight loss, anxiety, racing heart, tremor, and sweaty palms.</li>
+        <li><strong>The Mechanism:</strong> Excess thyroid hormone speeds up bone turnover. Osteoclasts break down bone faster than osteoblasts rebuild it, releasing calcium into the blood.</li>
+        <li><strong>The Cascade:</strong> The rising calcium shuts off PTH. With PTH low, the kidney stops making active vitamin D (1,25-(OH)₂D), which explains why her 1,25-(OH)₂D is low while her 25-OH D is normal.</li>
+        <li><strong>The Diagnosis:</strong> Check the <strong>free thyroxine (free T4)</strong> and TSH. Elevated free T4 with suppressed TSH confirms thyrotoxicosis.</li>
+      </ul>
+    </div>
+
+    <!-- TAB 3 -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>C. Free thyroxine</h5>
+        <p><strong>Correct.</strong> Hyperthyroidism is one of the classic PTH-independent causes of hypercalcemia. Her clinical picture and low 1,25-(OH)₂D are highly suggestive. Free T4 establishes the diagnosis.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Serum magnesium</h5>
+        <p>Magnesium does not diagnose the cause of PTH-independent hypercalcemia. It would not explain her thyrotoxic symptoms.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. 24-hour urine calcium/creatinine</h5>
+        <p>Useful for distinguishing familial hypocalciuric hypercalcemia from primary hyperparathyroidism — but her PTH is already suppressed, so FHH is not in play.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Alkaline phosphatase</h5>
+        <p>Alkaline phosphatase may be elevated from increased bone turnover in hyperthyroidism but is nonspecific and does not establish the diagnosis.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4 -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"High Ca + Low PTH = think NON-parathyroid."</strong></li>
+        <li><strong>"Hyperthyroid → fast bones → calcium leak."</strong></li>
+        <li><strong>"Low 1,25-OH D with high Ca = PTH is appropriately suppressed."</strong></li>
+        <li><strong>"Anxious + tachycardic + weight loss = check the thyroid."</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5 -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>Differential of PTH-independent hypercalcemia:</strong> Malignancy (PTHrP, bone mets, 1,25-OH D from lymphoma), vitamin D toxicity, granulomatous disease (sarcoidosis), milk-alkali syndrome, immobilization, <strong>hyperthyroidism</strong>, and Paget disease (with immobilization).</li>
+        <li><strong>Hyperthyroidism &amp; calcium:</strong> Mild-to-moderate hypercalcemia occurs in up to 20% of thyrotoxic patients. It is caused by increased bone resorption. It resolves with treatment of the thyrotoxicosis.</li>
+        <li><strong>Laboratory pattern:</strong> High calcium, low PTH, normal 25-OH D, and <strong>low 1,25-(OH)₂D</strong> (because PTH is suppressed). This pattern excludes vitamin D–mediated causes and primary hyperparathyroidism.</li>
+        <li><strong>Confirming the diagnosis:</strong> Measure <strong>free T4</strong> (and TSH). Free T4 is the biologically active fraction and is not affected by albumin or binding protein changes.</li>
+        <li><strong>Management:</strong> Treat the underlying thyroid disease. Avoid calcium-containing or thiazide diuretics, which worsen hypercalcemia.</li>
+      </ul>
+    </div>
+
+    <!-- TAB 6 -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Pathophysiology &amp; Management</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 Pathophysiology</h5>
+        <p>Thyroid hormone stimulates osteoclasts and osteoblasts, accelerating bone remodeling. In thyrotoxicosis, bone resorption outpaces bone formation, releasing calcium and phosphate into the circulation. The resulting hypercalcemia suppresses PTH secretion, which in turn decreases renal 1-α-hydroxylase activity, lowering 1,25-dihydroxyvitamin D. Because PTH is suppressed, urinary calcium excretion remains relatively high.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Clinical Presentation</h5>
+        <p>Patients may have mild, asymptomatic hypercalcemia. Symptoms, when present, are usually those of thyrotoxicosis itself: weight loss, palpitations, heat intolerance, tremor, anxiety, and a hyperdynamic circulation (systolic murmur, tachycardia). Severe hypercalcemia is uncommon but can occur, especially with concomitant volume depletion, immobilization, or thiazide use.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Management</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Treat the hyperthyroidism:</strong> Antithyroid drugs (methimazole, PTU), radioactive iodine, or surgery as appropriate. Calcium typically normalizes within weeks.</li>
+          <li><strong>Supportive measures:</strong> Hydration and mobilization.</li>
+          <li><strong>Avoid:</strong> Thiazide diuretics (reduce renal calcium excretion) and calcium/vitamin D supplements.</li>
+          <li><strong>Severe hypercalcemia:</strong> IV fluids, calcitonin, bisphosphonates if needed (rare).</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Hyperthyroidism</strong> is a classic PTH-independent cause of hypercalcemia. The pattern is <strong>high calcium + suppressed PTH + normal 25-OH D + low 1,25-(OH)₂D</strong>. Check <strong>free T4</strong> when the clinical picture suggests thyrotoxicosis.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A patient with weight loss, tremor, and tachycardia has a calcium of 12.0 mg/dL and a PTH of 5 ng/L. Which test most directly establishes the cause?',
+    opts: [
+      { text: 'Free thyroxine (free T4)', correct: true, explain: 'Hyperthyroidism is a PTH-independent cause of hypercalcemia. Free T4 confirms the diagnosis.' },
+      { text: 'Serum magnesium', correct: false, explain: 'Not diagnostic here.' },
+      { text: '24-hour urine calcium/creatinine', correct: false, explain: 'Used to distinguish FHH from primary hyperparathyroidism, not hyperthyroidism.' }
+    ]
+  },
+  {
+    prompt: '2. What is the mechanism of hypercalcemia in hyperthyroidism?',
+    opts: [
+      { text: 'Increased bone resorption by osteoclasts', correct: true, explain: 'Thyroid hormone accelerates bone turnover, releasing calcium.' },
+      { text: 'Increased PTH secretion', correct: false, explain: 'PTH is suppressed.' },
+      { text: 'Increased intestinal calcium absorption due to high vitamin D', correct: false, explain: '1,25-(OH)₂D is actually low in this patient.' }
+    ]
+  },
+  {
+    prompt: '3. Which laboratory pattern best supports hyperthyroidism as the cause of hypercalcemia?',
+    opts: [
+      { text: 'High calcium, low PTH, normal 25-OH D, low 1,25-(OH)₂D', correct: true, explain: 'Suppressed PTH lowers 1-α-hydroxylase activity, decreasing 1,25-(OH)₂D.' },
+      { text: 'High calcium, high PTH, high 1,25-(OH)₂D', correct: false, explain: 'Suggestive of primary hyperparathyroidism or vitamin D excess.' },
+      { text: 'High calcium, low PTH, high 1,25-(OH)₂D', correct: false, explain: 'Suggestive of granulomatous disease or lymphoma.' }
+    ]
+  },
+  {
+    prompt: '4. A thyrotoxic patient has mild hypercalcemia. What is the most appropriate management of the calcium abnormality?',
+    opts: [
+      { text: 'Treat the hyperthyroidism; calcium typically normalizes', correct: true, explain: 'The hypercalcemia resolves with treatment of the thyrotoxicosis.' },
+      { text: 'Start a thiazide diuretic', correct: false, explain: 'Thiazides reduce renal calcium excretion and worsen hypercalcemia.' },
+      { text: 'Start high-dose vitamin D', correct: false, explain: 'Would worsen hypercalcemia.' }
+    ]
+  },
+  {
+    prompt: '5. Which of the following is NOT a cause of PTH-independent hypercalcemia?',
+    opts: [
+      { text: 'Primary hyperparathyroidism', correct: true, explain: 'This is a PTH-dependent cause with an elevated PTH.' },
+      { text: 'Hyperthyroidism', correct: false, explain: 'PTH-independent.' },
+      { text: 'Malignancy (PTHrP)', correct: false, explain: 'PTH-independent.' }
+    ]
+  },
+  {
+    prompt: '6. Why is 1,25-(OH)₂D low in this patient?',
+    opts: [
+      { text: 'Suppressed PTH reduces renal 1-α-hydroxylase activity', correct: true, explain: 'PTH is required for 1-α-hydroxylation of 25-OH D.' },
+      { text: 'She has vitamin D deficiency', correct: false, explain: 'Her 25-OH D is normal.' },
+      { text: 'She has kidney failure', correct: false, explain: 'Her creatinine is normal.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel();
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

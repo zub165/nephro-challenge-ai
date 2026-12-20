@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interpreting Borderline Blood Pressure: Lifetime Risk and Guideline Thresholds</title>
+<style>
+:root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+  --opt1:#dc2626; --opt2:#7c3aed; --opt3:#0891b2; --opt4:#ca8a04; }
+*{box-sizing:border-box;}
+body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+.wrap{max-width:1300px;margin:0 auto;padding:20px 18px 40px;}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:14px;}
+.top h1{margin:0;font-size:1.6rem;font-weight:800;}
+.top .sub{margin:4px 0 0;color:var(--muted);font-size:.95rem;}
+.badge{background:#0f172a;color:#fff;border-radius:999px;padding:6px 12px;font-size:.75rem;font-weight:700;white-space:nowrap;}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,23,42,.04),0 4px 14px rgba(15,23,42,.05);}
+.case-title{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px;}
+.card p{margin:0 0 8px;font-size:.92rem;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{background:#f8fafc;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:600;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(15,23,42,.04),0 4px 14px rgba(15,23,42,.05);}
+.stat .n{font-size:1.2rem;font-weight:800;}
+.stat .l{font-size:.78rem;color:var(--muted);}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.tab{font:inherit;font-weight:700;font-size:.85rem;text-align:left;cursor:pointer;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);transition:all .2s ease;}
+.tab small{display:block;font-weight:500;color:var(--muted);font-size:.74rem;margin-top:2px;}
+.tab.active[data-mode="opt1"]{border-color:var(--opt1);background:#fef2f2;}
+.tab.active[data-mode="opt2"]{border-color:var(--opt2);background:#f5f3ff;}
+.tab.active[data-mode="opt3"]{border-color:var(--opt3);background:#ecfeff;}
+.tab.active[data-mode="opt4"]{border-color:var(--opt4);background:#fefce8;}
+.stage{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,23,42,.04),0 4px 14px rgba(15,23,42,.05);overflow:hidden;}
+.stage-head h2{margin:0;font-size:1.1rem;font-weight:800;}
+.stage-head p{margin:2px 0 8px;color:var(--muted);font-size:.9rem;}
+.stage svg{width:100%;height:auto;display:block;}
+.diagram{display:none;}
+.diagram.show{display:inline;}
+text{font-family:"Inter","Segoe UI",system-ui,sans-serif;}
+
+/* DRAGGABLE INFO PANEL */
+.info-float{position:absolute;top:80px;right:20px;background:rgba(255,255,255,.98);border-radius:12px;border:2px solid var(--line);box-shadow:0 8px 24px rgba(15,23,42,.15);width:290px;max-width:calc(100% - 40px);overflow:hidden;z-index:100;transition:border-color .2s ease,box-shadow .2s ease;touch-action:none;}
+.info-float.highlight-opt1{border-color:var(--opt1);}
+.info-float.highlight-opt2{border-color:var(--opt2);}
+.info-float.highlight-opt3{border-color:var(--opt3);}
+.info-float.highlight-opt4{border-color:var(--opt4);}
+.info-float.dragging{box-shadow:0 12px 32px rgba(15,23,42,.25);transition:none;cursor:grabbing;}
+.info-header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;cursor:grab;user-select:none;background:#fef2f2;transition:background .2s ease;gap:8px;}
+.info-header:active{cursor:grabbing;}
+.info-float.highlight-opt2 .info-header{background:#f5f3ff;}
+.info-float.highlight-opt3 .info-header{background:#cffafe;}
+.info-float.highlight-opt4 .info-header{background:#fef9c3;}
+.grip{display:inline-flex;gap:2px;flex-shrink:0;margin-right:6px;opacity:.5;}
+.grip span{width:3px;height:3px;border-radius:50%;background:#475569;display:block;}
+.info-header h4{margin:0;font-size:.82rem;font-weight:800;color:#0f172a;flex:1;display:flex;align-items:center;pointer-events:none;}
+.toggle-btn{font:inherit;font-size:.72rem;color:var(--muted);background:rgba(0,0,0,.06);border:none;padding:3px 8px;border-radius:999px;font-weight:700;flex-shrink:0;cursor:pointer;}
+.info-body{padding:12px 14px 14px;max-height:500px;transition:max-height .3s ease,padding .3s ease;overflow:hidden;}
+.info-float.collapsed .info-body{max-height:0;padding:0 14px;}
+.info-float .row{display:flex;justify-content:space-between;padding:8px 0;font-size:.78rem;border-bottom:1px solid var(--line);gap:8px;}
+.info-float .row:last-child{border:none;}
+.info-float .k{color:var(--muted);font-weight:600;flex-shrink:0;}
+.info-float .v{font-weight:800;color:#0f172a;text-align:right;word-break:break-word;max-width:170px;}
+.reset-pos{position:absolute;top:20px;right:20px;background:#0f172a;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit;opacity:0;transition:opacity .2s;z-index:50;pointer-events:none;}
+.reset-pos.visible{opacity:.85;pointer-events:auto;}
+.reset-pos:hover{opacity:1;}
+
+/* ANIMATIONS */
+@keyframes pulseBlock{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.1);opacity:.8;}}
+.pulse-block{animation:pulseBlock 1.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box;}
+@keyframes flowDash{0%{stroke-dashoffset:0;}100%{stroke-dashoffset:-30;}}
+.flow-anim{stroke-dasharray:8 6;animation:flowDash 1.4s linear infinite;}
+@keyframes pulseNode{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.65;transform:scale(1.08);}}
+.pulse-node{animation:pulseNode 1.8s ease-in-out infinite;transform-origin:center;transform-box:fill-box;}
+@keyframes drift{0%{transform:translate(0,0);opacity:0;}15%{opacity:1;}85%{opacity:1;}100%{transform:translate(120px,0);opacity:0;}}
+.drift{animation:drift 3.6s linear infinite;}
+@media (prefers-reduced-motion:reduce){.pulse-block,.flow-anim,.pulse-node,.drift{animation:none;}}
+
+/* TABLE */
+.table-section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,23,42,.04),0 4px 14px rgba(15,23,42,.05);overflow-x:auto;}
+.table-section h2{margin:0 0 8px;font-size:1.05rem;font-weight:800;}
+.drug-table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:640px;}
+.drug-table th{text-align:left;padding:8px 10px;background:#f8fafc;border-bottom:2px solid var(--line);font-weight:800;}
+.drug-table td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+.drug-table tr.hero td{background:#f5f3ff;font-weight:600;}
+
+/* PANELS */
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(15,23,42,.04),0 4px 14px rgba(15,23,42,.05);}
+.panel h3{margin:0;font-size:1rem;font-weight:800;}
+.panel .tag{margin:2px 0 10px;color:var(--muted);font-size:.85rem;}
+.panel ul{margin:0;padding-left:18px;}
+.panel li{margin-bottom:6px;font-size:.92rem;}
+
+/* ALERT */
+.alert{border-radius:14px;padding:14px 16px;margin-bottom:14px;border:1px solid;display:flex;gap:12px;align-items:flex-start;}
+.alert .ico{font-size:1.3rem;}
+.alert .ttl{font-weight:800;margin-bottom:2px;}
+.alert .txt{font-size:.92rem;}
+.alert.opt1{background:#fef2f2;border-color:#fecaca;}
+.alert.opt2{background:#f5f3ff;border-color:#ddd6fe;}
+.alert.opt3{background:#ecfeff;border-color:#a5f3fc;}
+.alert.opt4{background:#fefce8;border-color:#fde68a;}
+
+/* QUIZ */
+.quiz{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,23,42,.04),0 4px 14px rgba(15,23,42,.05);}
+.quiz h2{margin:0 0 4px;font-size:1.05rem;font-weight:800;}
+.quiz .qsub{margin:0 0 12px;color:var(--muted);font-size:.85rem;}
+.qitem{border-top:1px solid var(--line);padding:12px 0;}
+.qitem:first-child{border-top:none;}
+.qtext{font-weight:700;margin-bottom:8px;}
+.qopts{display:flex;flex-direction:column;gap:6px;}
+.qopt{font:inherit;text-align:left;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;color:var(--ink);}
+.qopt:hover{border-color:#94a3b8;}
+.qopt.correct{background:#dcfce7;border-color:#22c55e;}
+.qopt.wrong{background:#fee2e2;border-color:#ef4444;}
+.qexp{display:none;margin-top:8px;font-size:.9rem;background:#f8fafc;border-radius:10px;padding:10px 12px;}
+.qexp.show{display:block;}
+
+.footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:18px;}
+
+@media (max-width:860px){
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .tabs{grid-template-columns:repeat(2,1fr);}
+  .panels{grid-template-columns:1fr;}
+  .info-float{position:relative;top:auto;right:auto;margin:0 0 12px;width:100%;max-width:100%;}
+  .reset-pos{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <h1>Interpreting Borderline Blood Pressure: Lifetime Risk and Guideline Thresholds</h1>
+    <p class="sub">Why normal-range home readings do not rule out future hypertension, and how the answer changes with the guideline used</p>
+  </div>
+  <span class="badge">Hypertension · Prevention · Primary Care</span>
+</header>
+
+<section class="card">
+  <div class="case-title">Clinical context</div>
+  <p>A 62-year-old man has office BP of 148/84 on two occasions. His morning home readings average 132/80 over the last month. His family physician has decided that drug therapy is not warranted now.</p>
+  <div class="chips">
+    <span class="chip">Office 148/84 (twice)</span>
+    <span class="chip">Home average 132/80</span>
+    <span class="chip">Age 62</span>
+    <span class="chip">No drug therapy now</span>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stat"><div class="n">About 90%</div><div class="l">Framingham lifetime risk of hypertension from age 55 or 65</div></div>
+  <div class="stat"><div class="n">150/90</div><div class="l">JNC 8 threshold for age 60 and older</div></div>
+  <div class="stat"><div class="n">130/80</div><div class="l">ACC/AHA 2017 hypertension threshold</div></div>
+  <div class="stat"><div class="n">2×</div><div class="l">Risk roughly doubles per 20/10 mm Hg rise</div></div>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-mode="opt1" role="tab" aria-selected="true">Lifetime risk<small>Why B is most accurate</small></button>
+  <button class="tab" data-mode="opt2" role="tab" aria-selected="false">Current readings<small>Why A is incomplete</small></button>
+  <button class="tab" data-mode="opt3" role="tab" aria-selected="false">Thresholds<small>JNC 8 versus ACC/AHA</small></button>
+  <button class="tab" data-mode="opt4" role="tab" aria-selected="false">Risk and follow-up<small>Monitoring plan</small></button>
+</nav>
+
+<section class="stage" id="stage">
+  <div class="stage-head">
+    <h2 id="svgTitle"></h2>
+    <p id="svgSubtitle"></p>
+  </div>
+
+  <svg viewBox="0 0 900 520" role="img" aria-labelledby="svgTitle">
+    <defs>
+      <linearGradient id="gBp" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#fde68a"/>
+      </linearGradient>
+      <linearGradient id="gRisk" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fee2e2"/><stop offset="1" stop-color="#fecaca"/>
+      </linearGradient>
+      <marker id="arrowGray" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+      </marker>
+      <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+      </marker>
+    </defs>
+
+    <!-- ===== DIAGRAM 1: Lifetime risk ===== -->
+    <g id="diagram-opt1" class="diagram">
+      <rect x="40" y="70" width="250" height="150" rx="14" fill="url(#gBp)" stroke="#ca8a04" stroke-width="2"/>
+      <text x="165" y="104" text-anchor="middle" font-size="14" font-weight="800" fill="#854d0e">Current BP</text>
+      <text x="165" y="134" text-anchor="middle" font-size="13" fill="#713f12">Office 148/84</text>
+      <text x="165" y="158" text-anchor="middle" font-size="13" fill="#713f12">Home 132/80</text>
+
+      <line x1="290" y1="145" x2="400" y2="145" stroke="#dc2626" stroke-width="4" class="flow-anim" marker-end="url(#arrowRed)"/>
+
+      <rect x="400" y="70" width="460" height="150" rx="14" fill="url(#gRisk)" stroke="#dc2626" stroke-width="2"/>
+      <text x="630" y="104" text-anchor="middle" font-size="14" font-weight="800" fill="#991b1b">Lifetime risk of hypertension</text>
+      <text x="630" y="134" text-anchor="middle" font-size="13" fill="#7f1d1d">Framingham: about 90% from age 55 or 65</text>
+      <text x="630" y="158" text-anchor="middle" font-size="13" fill="#7f1d1d">Among adults free of hypertension then</text>
+      <text x="630" y="190" text-anchor="middle" font-size="14" font-weight="800" fill="#991b1b">Likelihood above 80%</text>
+
+      <rect x="40" y="260" width="820" height="110" rx="12" fill="#fefce8" stroke="#ca8a04"/>
+      <text x="60" y="292" font-size="14" font-weight="800" fill="#854d0e">Why this answers the question</text>
+      <text x="60" y="318" font-size="13" fill="#713f12">BP rises with age, and his values sit in the elevated range.</text>
+      <text x="60" y="342" font-size="13" fill="#713f12">The 80% figure reflects long-term population risk, not a prediction for the next few years.</text>
+
+      <rect x="40" y="390" width="820" height="100" rx="12" fill="#f8fafc" stroke="#94a3b8"/>
+      <text x="60" y="422" font-size="14" font-weight="800" fill="#334155">Key point</text>
+      <text x="60" y="448" font-size="13" fill="#475569">Current normal-range home readings reduce short-term concern but do not rule out future hypertension.</text>
+    </g>
+
+    <!-- ===== DIAGRAM 2: Current readings ===== -->
+    <g id="diagram-opt2" class="diagram">
+      <rect x="40" y="70" width="400" height="150" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+      <text x="240" y="104" text-anchor="middle" font-size="14" font-weight="800" fill="#4c1d95">Home average 132/80</text>
+      <text x="240" y="134" text-anchor="middle" font-size="13" fill="#4c1d95">Supports not starting drugs now</text>
+      <text x="240" y="158" text-anchor="middle" font-size="13" fill="#4c1d95">Says little about the future</text>
+
+      <rect x="460" y="70" width="400" height="150" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+      <text x="660" y="104" text-anchor="middle" font-size="14" font-weight="800" fill="#4c1d95">Current readings are not predictive</text>
+      <text x="660" y="134" text-anchor="middle" font-size="13" fill="#4c1d95">Future BP reflects aging and</text>
+      <text x="660" y="158" text-anchor="middle" font-size="13" fill="#4c1d95">risk factor trajectory</text>
+
+      <rect x="40" y="260" width="820" height="110" rx="12" fill="#fef2f2" stroke="#dc2626"/>
+      <text x="60" y="292" font-size="14" font-weight="800" fill="#991b1b">Why option A is incomplete</text>
+      <text x="60" y="318" font-size="13" fill="#7f1d1d">Normal home readings now justify not starting therapy today.</text>
+      <text x="60" y="342" font-size="13" fill="#7f1d1d">They do not make developing hypertension unlikely, given the age-related trend.</text>
+
+      <rect x="40" y="390" width="820" height="100" rx="12" fill="#f8fafc" stroke="#94a3b8"/>
+      <text x="60" y="422" font-size="14" font-weight="800" fill="#334155">Key point</text>
+      <text x="60" y="448" font-size="13" fill="#475569">Decision now and future risk are separate questions.</text>
+    </g>
+
+    <!-- ===== DIAGRAM 3: Thresholds ===== -->
+    <g id="diagram-opt3" class="diagram">
+      <rect x="40" y="70" width="400" height="150" rx="14" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+      <text x="240" y="104" text-anchor="middle" font-size="14" font-weight="800" fill="#155e75">JNC 8 (as used in the key)</text>
+      <text x="240" y="134" text-anchor="middle" font-size="13" fill="#164e63">Age 60 or older: treat at 150/90</text>
+      <text x="240" y="158" text-anchor="middle" font-size="13" fill="#164e63">Office 148/84 does not meet it</text>
+      <text x="240" y="182" text-anchor="middle" font-size="13" fill="#164e63">Diagnosis not established</text>
+
+      <rect x="460" y="70" width="400" height="150" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+      <text x="660" y="104" text-anchor="middle" font-size="14" font-weight="800" fill="#991b1b">ACC/AHA 2017</text>
+      <text x="660" y="134" text-anchor="middle" font-size="13" fill="#7f1d1d">Hypertension at 130/80 or higher</text>
+      <text x="660" y="158" text-anchor="middle" font-size="13" fill="#7f1d1d">His home average 132/80 meets it</text>
+      <text x="660" y="182" text-anchor="middle" font-size="13" fill="#7f1d1d">Stage 1 hypertension</text>
+
+      <rect x="40" y="260" width="820" height="110" rx="12" fill="#fefce8" stroke="#ca8a04"/>
+      <text x="60" y="292" font-size="14" font-weight="800" fill="#854d0e">Why the framework matters</text>
+      <text x="60" y="318" font-size="13" fill="#713f12">The answer keyed to JNC 8 is that the diagnosis is not yet made.</text>
+      <text x="60" y="342" font-size="13" fill="#713f12">Under ACC/AHA 2017, he would already have stage 1 hypertension.</text>
+
+      <rect x="40" y="390" width="820" height="100" rx="12" fill="#f8fafc" stroke="#94a3b8"/>
+      <text x="60" y="422" font-size="14" font-weight="800" fill="#334155">Key point</text>
+      <text x="60" y="448" font-size="13" fill="#475569">The lifetime-risk reasoning holds under either framework, even though the label differs.</text>
+    </g>
+
+    <!-- ===== DIAGRAM 4: Risk and follow-up ===== -->
+    <g id="diagram-opt4" class="diagram">
+      <text x="450" y="60" text-anchor="middle" font-size="15" font-weight="800" fill="#854d0e">Risk and follow-up plan</text>
+      <line x1="110" y1="150" x2="790" y2="150" stroke="#ca8a04" stroke-width="4" class="flow-anim" marker-end="url(#arrowGray)"/>
+
+      <g font-size="14" font-weight="700">
+        <circle cx="110" cy="150" r="18" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+        <text x="110" y="195" text-anchor="middle" fill="#854d0e">Confirm readings</text>
+        <text x="110" y="215" text-anchor="middle" font-size="13" fill="#854d0e">validated home BP</text>
+
+        <circle cx="300" cy="150" r="18" fill="#dcfce7" stroke="#16a34a" stroke-width="2" class="pulse-block"/>
+        <text x="300" y="195" text-anchor="middle" fill="#166534">Lifestyle measures</text>
+        <text x="300" y="215" text-anchor="middle" font-size="13" fill="#166534">diet, salt, exercise</text>
+
+        <circle cx="490" cy="150" r="18" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+        <text x="490" y="195" text-anchor="middle" fill="#854d0e">Periodic recheck</text>
+        <text x="490" y="215" text-anchor="middle" font-size="13" fill="#854d0e">BP and cardiovascular risk</text>
+
+        <circle cx="680" cy="150" r="18" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+        <text x="680" y="195" text-anchor="middle" fill="#854d0e">Treat if thresholds met</text>
+        <text x="680" y="215" text-anchor="middle" font-size="13" fill="#854d0e">per guideline and risk</text>
+      </g>
+
+      <rect x="60" y="260" width="780" height="200" rx="14" fill="#fefce8" stroke="#ca8a04"/>
+      <text x="90" y="292" font-size="15" font-weight="800" fill="#854d0e">Key points</text>
+      <text x="90" y="320" font-size="14" fill="#713f12">Cardiovascular risk roughly doubles with each 20/10 mm Hg rise.</text>
+      <text x="90" y="344" font-size="14" fill="#713f12">Confirm the home average with validated devices and proper technique.</text>
+      <text x="90" y="368" font-size="14" fill="#713f12">Lifestyle changes are reasonable now, with periodic reassessment.</text>
+      <text x="90" y="392" font-size="14" fill="#713f12">Overall cardiovascular risk, not BP alone, guides when drug therapy starts.</text>
+      <text x="90" y="430" font-size="14" font-weight="700" fill="#854d0e">The physician's decision to defer drugs is reasonable, with close follow-up.</text>
+    </g>
+  </svg>
+
+  <div class="info-float" id="infoPanel">
+    <div class="info-header" id="infoHeader">
+      <h4><span class="grip"><span></span><span></span><span></span><span></span><span></span><span></span></span><span id="infoTitle"></span></h4>
+      <button class="toggle-btn" id="toggleBtn" type="button">▲ Hide</button>
+    </div>
+    <div class="info-body" id="infoBody"></div>
+  </div>
+  <button class="reset-pos" id="resetPos" type="button">Reset position</button>
+</section>
+
+<section class="table-section">
+  <h2>Blood pressure thresholds by guideline</h2>
+  <table class="drug-table">
+    <thead>
+      <tr><th>Guideline</th><th>Hypertension threshold</th><th>Age 60 or older</th><th>Application to this patient</th></tr>
+    </thead>
+    <tbody>
+      <tr class="hero"><td>JNC 8 (2014)</td><td>140/90 for most; 150/90 for age 60 and older</td><td>150/90</td><td>Not yet hypertensive; answer key basis</td></tr>
+      <tr><td>ACC/AHA 2017</td><td>130/80 or higher for all ages</td><td>130/80</td><td>Stage 1 hypertension</td></tr>
+      <tr><td>Framingham lifetime risk</td><td>About 90% from age 55 or 65 (population estimate)</td><td>Applies</td><td>Supports the above 80% statement</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="panels">
+  <article class="panel">
+    <h3 id="p1Title"></h3>
+    <p class="tag" id="p1Tag"></p>
+    <ul id="p1List"></ul>
+  </article>
+  <article class="panel">
+    <h3 id="p2Title"></h3>
+    <p class="tag" id="p2Tag"></p>
+    <ul id="p2List"></ul>
+  </article>
+</section>
+
+<section class="alert opt1" id="alertBox">
+  <div class="ico" id="alertIcon"></div>
+  <div>
+    <div class="ttl" id="alertTitle"></div>
+    <div class="txt" id="alertText"></div>
+  </div>
+</section>
+
+<section class="quiz">
+  <h2>Quiz</h2>
+  <p class="qsub">Select an answer to see the explanation.</p>
+  <div id="quizList"></div>
+</section>
+
+<div class="footer">Teaching template · The 90% lifetime risk comes from Framingham data (Vasan et al., 2002). Guideline thresholds differ between JNC 8 and ACC/AHA 2017. Confirm management with the treating physician.</div>
+
+</div>
+
+<script>
+var TABS = ["opt1", "opt2", "opt3", "opt4"];
+
+var MODES = {
+  opt1: {
+    infoTitle: "🔴 Lifetime risk", panelClass: "highlight-opt1",
+    svgTitle: "Long-term risk of developing hypertension is high",
+    svgSubtitle: "Framingham: about 90% lifetime risk from age 55 or 65",
+    infoRows: [
+      { k: "Framingham", v: "About 90% lifetime risk" },
+      { k: "Age", v: "Risk applies from 55 or 65" },
+      { k: "Office", v: "148/84" },
+      { k: "Home", v: "132/80" }
+    ],
+    p1Title: "What the evidence shows", p1Tag: "Long-term population risk",
+    p1List: [
+      "Among adults free of hypertension at 55 or 65, about 90% developed it later.",
+      "BP rises with age, and his readings are already in the elevated range.",
+      "The estimate is a population figure, so it is an approximation for any one person."
+    ],
+    p2Title: "Why option B is the best answer", p2Tag: "Most accurate statement",
+    p2List: [
+      "It captures the age-related trend in BP that the other options ignore.",
+      "It is the only option that reflects long-term risk rather than current readings.",
+      "It fits both the JNC 8 and ACC/AHA frameworks."
+    ],
+    alertIcon: "🔴", alertClass: "opt1", alertTitle: "Board Pearl",
+    alertText: "<strong>Lifetime risk of hypertension is high</strong>, about 90% in Framingham from age 55 or 65, so elevated readings deserve follow-up."
+  },
+  opt2: {
+    infoTitle: "🟣 Current readings", panelClass: "highlight-opt2",
+    svgTitle: "Current normal-range home readings do not rule out future hypertension",
+    svgSubtitle: "They support deferring drugs now, not avoiding future disease",
+    infoRows: [
+      { k: "Home average", v: "132/80" },
+      { k: "Supports", v: "No drug therapy today" },
+      { k: "Does not show", v: "Future BP trajectory" },
+      { k: "Option A", v: "Overstates the reassurance" }
+    ],
+    p1Title: "What current readings mean", p1Tag: "Short-term decision",
+    p1List: [
+      "Normal-range home readings support not starting drugs at this time.",
+      "They describe his current BP, not his future BP.",
+      "Age-related BP rise means current readings are not reassuring for long-term risk."
+    ],
+    p2Title: "Why option A is wrong", p2Tag: "Overstated reassurance",
+    p2List: [
+      "The claim that hypertension is unlikely does not follow from current readings.",
+      "The lifetime-risk data point the other way.",
+      "Current readings guide today's decision, not future probability."
+    ],
+    alertIcon: "🟣", alertClass: "opt2", alertTitle: "Board Pearl",
+    alertText: "<strong>Current readings guide today's decision</strong>, not future risk. Normal-range home BP does not make hypertension unlikely at this age."
+  },
+  opt3: {
+    infoTitle: "🔵 Thresholds", panelClass: "highlight-opt3",
+    svgTitle: "Diagnostic thresholds differ between JNC 8 and ACC/AHA 2017",
+    svgSubtitle: "The label changes with the guideline, but the lifetime-risk logic holds",
+    infoRows: [
+      { k: "JNC 8", v: "150/90 for age 60 and older" },
+      { k: "ACC/AHA 2017", v: "130/80 for all ages" },
+      { k: "This patient (JNC 8)", v: "Not hypertensive yet" },
+      { k: "This patient (ACC/AHA)", v: "Stage 1 hypertension" }
+    ],
+    p1Title: "JNC 8 framework", p1Tag: "Answer-key basis",
+    p1List: [
+      "JNC 8 uses 150/90 as the treatment threshold for adults aged 60 and older.",
+      "Office 148/84 does not meet that threshold.",
+      "Under this framework, the diagnosis is not established yet."
+    ],
+    p2Title: "ACC/AHA 2017 framework", p2Tag: "Current US guideline",
+    p2List: [
+      "ACC/AHA defines hypertension as 130/80 or higher.",
+      "His home average of 132/80 meets that threshold.",
+      "Under this framework he has stage 1 hypertension, though drug therapy may still be deferred."
+    ],
+    alertIcon: "🔵", alertClass: "opt3", alertTitle: "Board Pearl",
+    alertText: "<strong>The guideline used changes the label.</strong> Under ACC/AHA 2017, his readings already meet the hypertension definition."
+  },
+  opt4: {
+    infoTitle: "🟡 Risk and follow-up", panelClass: "highlight-opt4",
+    svgTitle: "Monitoring and lifestyle plan for borderline BP",
+    svgSubtitle: "Lifestyle, validated home monitoring, and periodic reassessment",
+    infoRows: [
+      { k: "Risk rise", v: "About 2× per 20/10 mm Hg" },
+      { k: "Now", v: "Lifestyle measures" },
+      { k: "Monitor", v: "Validated home BP" },
+      { k: "Treat", v: "Per guideline and overall risk" }
+    ],
+    p1Title: "Risk and follow-up", p1Tag: "Practical plan",
+    p1List: [
+      "Cardiovascular risk roughly doubles with each 20/10 mm Hg rise.",
+      "Validated home BP monitoring is the practical way to track readings over time.",
+      "Lifestyle changes are reasonable now, with periodic reassessment."
+    ],
+    p2Title: "Treatment decision", p2Tag: "Global risk",
+    p2List: [
+      "Whether to start drugs depends on the guideline threshold and overall cardiovascular risk.",
+      "Deferring drugs now with close follow-up is reasonable.",
+      "The physician's decision in this case is consistent with the readings."
+    ],
+    alertIcon: "🟡", alertClass: "opt4", alertTitle: "Board Pearl",
+    alertText: "<strong>Treatment depends on the guideline and overall risk</strong>, not BP alone. Close follow-up with validated home readings is the key."
+  }
+};
+
+var QUIZ = [
+  { q: "What is the most accurate interpretation of these BP readings?",
+    o: ["Likelihood of developing overt hypertension exceeds 80%", "Normal home readings make hypertension unlikely", "Office readings establish the diagnosis"], a: 0,
+    e: "BP rises with age, and the <strong>lifetime likelihood of hypertension exceeds 80%</strong> (about 90% in Framingham from age 55 or 65).",
+    w: { 1: "Normal-range home readings only support deferring drugs now. They do not rule out future hypertension.",
+         2: "Under JNC 8, office 148/84 does not meet the age 60 threshold of 150/90, so it does not establish the diagnosis." } },
+  { q: "What is the JNC 8 treatment threshold for adults aged 60 and older?",
+    o: ["150/90 mm Hg", "130/80 mm Hg", "140/90 mm Hg"], a: 0,
+    e: "JNC 8 uses <strong>150/90</strong> as the threshold for adults aged 60 and older.",
+    w: { 1: "130/80 is the ACC/AHA 2017 hypertension threshold, not the JNC 8 threshold for age 60 and older.",
+         2: "140/90 is the JNC 8 threshold for adults under 60, not for those 60 and older." } },
+  { q: "Under the ACC/AHA 2017 guideline, what is his BP category?",
+    o: ["Stage 1 hypertension", "Normal", "Elevated, not hypertensive"], a: 0,
+    e: "Under ACC/AHA 2017, a home average of <strong>132/80</strong> meets the 130/80 threshold, which is stage 1 hypertension.",
+    w: { 1: "Normal BP is below 120/80. His home average is above the 130/80 threshold.",
+         2: "Under ACC/AHA 2017, 130/80 or higher is hypertension, not just elevated." } },
+  { q: "What does a home average of 132/80 mean for today's decision?",
+    o: ["Supports deferring drugs now", "Requires immediate drug therapy", "Rules out hypertension"], a: 0,
+    e: "Normal-range home readings <strong>support deferring drugs now</strong>, while long-term risk is still high.",
+    w: { 1: "Under JNC 8 he does not meet the threshold for drug therapy at this age. Immediate therapy is not indicated.",
+         2: "Home readings do not rule out hypertension, given the age-related risk." } },
+  { q: "How much does cardiovascular risk roughly change per 20/10 mm Hg rise?",
+    o: ["Roughly doubles", "Decreases by half", "Does not change"], a: 0,
+    e: "Cardiovascular risk <strong>roughly doubles</strong> with each 20/10 mm Hg increase in BP.",
+    w: { 1: "Risk rises with BP, it does not fall by half with a rise.",
+         2: "Risk changes meaningfully with BP, so it is not unchanged." } },
+  { q: "Why does current home BP not make future hypertension unlikely?",
+    o: ["It reflects current readings, not the age-related trend", "Home BP always overestimates", "Office readings are always more accurate"], a: 0,
+    e: "Current readings describe present BP, while <strong>age-related BP rise</strong> drives the long-term risk.",
+    w: { 1: "Home readings are not systematically overestimated. The issue is that they describe the present.",
+         2: "Office readings are not always more accurate. The key point is the time frame." } },
+  { q: "What is a reasonable plan for this patient now?",
+    o: ["Lifestyle measures, validated home BP, and periodic reassessment", "Start multiple drugs immediately", "No follow-up needed"], a: 0,
+    e: "A reasonable plan is <strong>lifestyle measures, validated home monitoring, and periodic reassessment</strong>, with treatment based on guideline and overall risk.",
+    w: { 1: "Starting multiple drugs immediately is not supported by these readings under JNC 8.",
+         2: "No follow-up would miss the rising long-term risk. Monitoring is needed." } }
+];
+
+var currentMode = "opt1";
+var stage = document.getElementById("stage");
+var panel = document.getElementById("infoPanel");
+var header = document.getElementById("infoHeader");
+var resetBtn = document.getElementById("resetPos");
+var toggleBtn = document.getElementById("toggleBtn");
+var moved = false;
+
+function setMode(mode) {
+  currentMode = mode;
+  var m = MODES[mode];
+  TABS.forEach(function (t) {
+    var g = document.getElementById("diagram-" + t);
+    if (g) g.classList.toggle("show", t === mode);
+  });
+  document.querySelectorAll(".tab").forEach(function (b) {
+    var on = b.getAttribute("data-mode") === mode;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", String(on));
+  });
+  document.getElementById("svgTitle").textContent = m.svgTitle;
+  document.getElementById("svgSubtitle").textContent = m.svgSubtitle;
+  panel.classList.remove("highlight-opt1", "highlight-opt2", "highlight-opt3", "highlight-opt4");
+  panel.classList.add(m.panelClass);
+  document.getElementById("infoTitle").textContent = m.infoTitle;
+  document.getElementById("infoBody").innerHTML = m.infoRows.map(function (r) {
+    return '<div class="row"><span class="k">' + r.k + '</span><span class="v">' + r.v + "</span></div>";
+  }).join("");
+  document.getElementById("p1Title").textContent = m.p1Title;
+  document.getElementById("p1Tag").textContent = m.p1Tag;
+  document.getElementById("p1List").innerHTML = m.p1List.map(function (li) { return "<li>" + li + "</li>"; }).join("");
+  document.getElementById("p2Title").textContent = m.p2Title;
+  document.getElementById("p2Tag").textContent = m.p2Tag;
+  document.getElementById("p2List").innerHTML = m.p2List.map(function (li) { return "<li>" + li + "</li>"; }).join("");
+  document.getElementById("alertBox").className = "alert " + m.alertClass;
+  document.getElementById("alertIcon").textContent = m.alertIcon;
+  document.getElementById("alertTitle").textContent = m.alertTitle;
+  document.getElementById("alertText").innerHTML = m.alertText;
+}
+
+function togglePanel(e) {
+  e.stopPropagation();
+  var collapsed = panel.classList.toggle("collapsed");
+  toggleBtn.textContent = collapsed ? "▼ Show" : "▲ Hide";
+}
+
+function resetPosition() {
+  panel.style.left = "";
+  panel.style.bottom = "";
+  panel.style.top = "80px";
+  panel.style.right = "20px";
+  moved = false;
+  resetBtn.classList.remove("visible");
+}
+
+(function () {
+  var dragging = false, offX = 0, offY = 0;
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function start(x, y) {
+    var sRect = stage.getBoundingClientRect();
+    var pRect = panel.getBoundingClientRect();
+    if (!moved) {
+      panel.style.left = (pRect.left - sRect.left) + "px";
+      panel.style.top = (pRect.top - sRect.top) + "px";
+      panel.style.right = "auto";
+      moved = true;
+    }
+    offX = x - pRect.left;
+    offY = y - pRect.top;
+    dragging = true;
+    panel.classList.add("dragging");
+    resetBtn.classList.add("visible");
+  }
+  function move(x, y) {
+    if (!dragging) return;
+    var sRect = stage.getBoundingClientRect();
+    var nx = clamp(x - sRect.left - offX, 8, stage.clientWidth - panel.offsetWidth - 8);
+    var ny = clamp(y - sRect.top - offY, 8, stage.clientHeight - panel.offsetHeight - 8);
+    panel.style.left = nx + "px";
+    panel.style.top = ny + "px";
+  }
+  function end() { dragging = false; panel.classList.remove("dragging"); }
+
+  header.addEventListener("mousedown", function (e) {
+    if (e.target === toggleBtn) return;
+    e.preventDefault();
+    start(e.clientX, e.clientY);
+  });
+  document.addEventListener("mousemove", function (e) { move(e.clientX, e.clientY); });
+  document.addEventListener("mouseup", end);
+  header.addEventListener("touchstart", function (e) {
+    if (e.target === toggleBtn) return;
+    start(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (dragging) move(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  document.addEventListener("touchend", end);
+})();
+
+function buildQuiz() {
+  var list = document.getElementById("quizList");
+  list.innerHTML = QUIZ.map(function (item, qi) {
+    var opts = item.o.map(function (o, oi) {
+      return '<button class="qopt" type="button" data-q="' + qi + '" data-o="' + oi + '">' + o + "</button>";
+    }).join("");
+    return '<div class="qitem"><div class="qtext">' + (qi + 1) + ". " + item.q + '</div><div class="qopts">' + opts +
+      '</div><div class="qexp" id="qexp-' + qi + '"></div></div>';
+  }).join("");
+
+  list.addEventListener("click", function (e) {
+    var btn = e.target.closest(".qopt");
+    if (!btn) return;
+    var qi = +btn.getAttribute("data-q");
+    var oi = +btn.getAttribute("data-o");
+    var item = QUIZ[qi];
+    list.querySelectorAll('.qopt[data-q="' + qi + '"]').forEach(function (b) {
+      b.classList.remove("correct", "wrong");
+    });
+    if (oi === item.a) btn.classList.add("correct");
+    else btn.classList.add("wrong");
+    var box = document.getElementById("qexp-" + qi);
+    box.innerHTML = (oi === item.a) ? item.e : item.w[oi];
+    box.classList.add("show");
+  });
+}
+
+toggleBtn.addEventListener("click", togglePanel);
+resetBtn.addEventListener("click", resetPosition);
+document.querySelectorAll(".tab").forEach(function (b) {
+  b.addEventListener("click", function () { setMode(b.getAttribute("data-mode")); });
+});
+
+function init() { buildQuiz(); setMode("opt1"); }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+</script>
+</body>
+</html>

@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RRT in AKI: Dose vs Modality — Question 196 Board Review</title>
+<style>
+  /* ============================================================
+     BOARD REVIEW TEMPLATE — Amber theme
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b45309; --accent-soft:#fef3c7;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;
+    justify-content:space-between;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55; max-width:720px;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+  .lab-chip.ok{background:#f0fdf4; border-color:#bbf7d0; color:#166534;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:var(--accent-soft); transition:background .2s ease;
+    touch-action:none;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer; flex-shrink:0; border:0; font-family:inherit;}
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content[hidden]{display:none;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px;
+    margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.note  { border-left-color: var(--accent); background: #fffbeb; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .illustration-grid { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+  .ill-box { flex: 1; min-width: 280px; border-radius: 16px; padding: 20px; text-align: center;
+    display: flex; flex-direction: column; justify-content: space-between; }
+  .ill-box.red { border: 3px solid #dc2626; background: #fef2f2; }
+  .ill-box.green { border: 3px solid #16a34a; background: #f0fdf4; }
+  .ill-box h3 { margin: 0 0 8px 0; font-size: 1.1rem; }
+  .ill-box.red h3 { color: #991b1b; }
+  .ill-box.green h3 { color: #166534; }
+  .ill-box svg { width: 100%; height: auto; max-height: 250px; margin: 4px 0 8px; }
+  .ill-text { font-size: 0.88rem; line-height: 1.5; }
+  .ill-box.red .ill-text { color: #991b1b; }
+  .ill-box.green .ill-text { color: #166534; }
+  .ill-text strong { display: block; font-weight: 800; margin-bottom: 4px; }
+  .ill-formula { font-family:"JetBrains Mono",monospace; font-size:0.74rem;
+    background:rgba(255,255,255,.75); border:1px solid rgba(0,0,0,.08);
+    border-radius:6px; padding:5px 8px; margin:6px 0 8px; display:inline-block; }
+  .ill-box.red .ill-formula { color:#991b1b; }
+  .ill-box.green .ill-formula { color:#166534; }
+  .ill-note { font-size:0.75rem; color:#64748b; margin-top:16px; line-height:1.5; }
+
+  .data-table{width:100%; border-collapse:collapse; font-size:.78rem; margin-top:18px;}
+  .data-table th,.data-table td{border:1px solid var(--line); padding:8px 9px; text-align:center;}
+  .data-table th{background:#f8fafc; font-weight:800; color:#0f172a; font-size:.75rem;}
+  .data-table td:first-child,.data-table th:first-child{text-align:left; font-weight:700;}
+  .data-table td:nth-child(2),.data-table th:nth-child(2){text-align:left;}
+  .data-table tr.hl{background:#f0fdf4;}
+  .data-table tr.hl td{font-weight:800; color:#166534;}
+  .data-table caption{caption-side:top; text-align:left;
+    font-size:.78rem; color:var(--muted); font-weight:700; padding-bottom:8px;}
+  .yes{color:#166534; font-weight:800;}
+  .no{color:#991b1b; font-weight:800;}
+
+  .alert{background:linear-gradient(135deg,var(--accent),#78350f); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(180,83,9,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0; line-height:1;}
+  .alert > div:last-child{min-width:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover:not(:disabled){border-color:#94a3b8;}
+  .opt:disabled{cursor:default;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534; border-width:2px; font-weight:800;}
+  .opt.wrong{background:#fecaca; border:2px solid #b91c1c; color:#7f1d1d; font-weight:800;}
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  .why-right{color:#166534;font-weight:700;margin-top:7px;}
+  .why-wrong{color:#991b1b;font-weight:700;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fbbf24;}
+
+  :root{color-scheme:light;--focus:#2563eb}
+  body.dark{--ink:#e2e8f0;--muted:#a7b5c8;--line:#334155;--bg:#0b1220;color-scheme:dark}
+  body.dark .stage,body.dark .case-strip,body.dark .unified-panel,body.dark .quiz,
+  body.dark .q,body.dark .info-float{background:#172235;color:#e2e8f0}
+  body.dark .case-strip p,body.dark .q p,body.dark .inner-content ul,
+  body.dark .tagline,body.dark .diff-card p,body.dark .ill-note{color:#cbd5e1}
+  body.dark .inner-tab{background:#273449;color:#e2e8f0}
+  body.dark .inner-tab.active{background:var(--accent);color:white}
+  body.dark .opt{background:#233047;color:#e2e8f0}
+  body.dark .info-header{background:#65400d}
+  body.dark .info-header h4,body.dark .info-float .v{color:#fff}
+  body.dark .info-float .k{color:#cbd5e1}
+  body.dark .data-table th{background:#233047;color:#e2e8f0}
+  body.dark .data-table tr.hl{background:#14532d}
+  body.dark .data-table tr.hl td{color:#dcfce7}
+  body.dark .diff-card{background:#1e293b}
+  body.dark .diff-card.wrong{background:#2a1620}
+  body.dark .diff-card.right{background:#0f2a1a}
+  body.dark .diff-card.note{background:#2a2110}
+  body.dark .diff-card h5{color:#e2e8f0}
+  body.dark .ill-box.red{background:#2a1620}
+  body.dark .ill-box.green{background:#0f2a1a}
+  body.dark .ill-box.red .ill-text{color:#fecaca}
+  body.dark .ill-box.green .ill-text{color:#bbf7d0}
+  body.dark .ill-formula{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)}
+  body.dark .tool-btn{background:#233047;color:#e2e8f0;border-color:#334155}
+  body.dark svg.diagram rect.plane{fill:#0f172a}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tool-btn{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:600 .8rem inherit;cursor:pointer;color:#0f172a}
+  .quiz-status{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-weight:700;font-size:.88rem}
+  .quiz-status progress{flex:1;min-width:120px;accent-color:var(--accent);height:12px}
+  @media(max-width:600px){.wrap{padding:10px 9px 28px}.stage{padding:5px}
+    .info-float{position:relative;top:auto!important;left:auto!important;right:auto!important;
+      width:100%;max-width:100%;margin-top:8px}
+    .quiz{padding:16px}.unified-panel{padding:14px}.ill-box{min-width:0;width:100%}
+    .alert{padding:15px}.inner-tab{padding:8px 10px}
+    .data-table{font-size:.7rem}
+    .data-table th,.data-table td{padding:5px 4px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media print{.toolbar,.quiz,.info-float,.inner-tabs{display:none!important}body{background:#fff}
+    .inner-content{display:block!important;break-inside:avoid}.stage,.unified-panel{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>RRT in AKI: Dose Was Randomized, Modality Was Not</h1>
+      <p>Board Review · Question 196 · ATN, RENAL, STARRT-AKI &amp; the CRRT-vs-IHD Question</p>
+    </div>
+    <div class="toolbar">
+      <span class="badge">Question 196</span>
+      <button class="tool-btn" id="themeToggle" type="button" aria-pressed="false">Dark mode</button>
+      <button class="tool-btn" type="button" onclick="window.print()">Print / PDF</button>
+    </div>
+  </header>
+
+  <div class="case-strip">
+    <div>
+      <h2>Which statement regarding renal replacement therapy (RRT) in AKI is TRUE?</h2>
+      <p>Five sentences, each one word away from being correct — or entirely wrong. The question is testing whether you know <strong>what ATN actually randomized</strong>, what <strong>early-initiation trials</strong> actually showed, and <strong>which clinical situations</strong> make continuity of therapy the point.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip ok">ATN = dose study</span>
+      <span class="lab-chip abn">Modality ≠ randomized</span>
+      <span class="lab-chip ok">↑ICP / shock → CRRT</span>
+      <span class="lab-chip abn">Early ≠ better</span>
+    </div>
+  </div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img"
+         aria-label="Three-column summary: the correct answer is continuous renal replacement therapy for raised intracranial pressure or hemodynamic instability; four traps involving early initiation, ATN as a modality study, dose importance, and renal recovery; and the evidence from ATN, RENAL and STARRT-AKI">
+      <rect class="plane" width="1200" height="780" fill="#fdfdfd"/>
+
+      <text x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        RRT in AKI: Dose Was Randomized — Modality Was Not
+      </text>
+      <text x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        ATN and RENAL tested dose, not CRRT vs IHD. For raised ICP or shock, continuity is the intervention.
+      </text>
+
+      <!-- COLUMN 1: THE ANSWER -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">1. The Answer</text>
+
+        <rect x="30" y="62" width="240" height="76" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Raised ICP</text>
+        <text x="150" y="108" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">Rapid osmolar shift + hypotension</text>
+        <text x="150" y="126" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">→ ↓ cerebral perfusion pressure</text>
+
+        <rect x="30" y="150" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="176" text-anchor="middle" font-family="Arial" font-size="13.5" font-weight="700" fill="#166534">Shock on pressors</text>
+        <text x="150" y="198" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#475569">IHD swings MAP every session</text>
+
+        <rect x="30" y="228" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="150" y="254" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">CRRT: slow and continuous</text>
+        <text x="150" y="276" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Steady MAP · steady CPP</text>
+
+        <text x="150" y="326" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Continuity is the intervention —</text>
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">not a bigger dose of</text>
+        <text x="150" y="374" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">dialysis.</text>
+      </g>
+
+      <!-- COLUMN 2: THE TRAPS -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">2. The Traps</text>
+
+        <rect x="30" y="56" width="240" height="58" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="76" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">A · Early RRT improves outcomes</text>
+        <text x="150" y="94" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">STARRT-AKI, AKIKI, IDEAL-ICU:</text>
+        <text x="150" y="106" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">no mortality benefit</text>
+
+        <rect x="30" y="122" width="240" height="58" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="142" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">B · ATN was a modality study</text>
+        <text x="150" y="160" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">It was a DOSE study —</text>
+        <text x="150" y="172" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">modality was not randomized</text>
+
+        <rect x="30" y="188" width="240" height="58" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="208" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">C · Dose is unimportant</text>
+        <text x="150" y="226" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">Below 20 mL/kg/hr clearance</text>
+        <text x="150" y="238" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">is inadequate — the floor is real</text>
+
+        <rect x="30" y="254" width="240" height="58" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="274" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">E · CRRT improves renal recovery</text>
+        <text x="150" y="292" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">No RCT evidence; observational</text>
+        <text x="150" y="304" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#475569">data are conflicting</text>
+
+        <text x="150" y="342" text-anchor="middle" font-family="Arial" font-size="12.5" fill="#475569">Four plausible sentences,</text>
+        <text x="150" y="362" text-anchor="middle" font-family="Arial" font-size="12.5" fill="#475569">each with one word</text>
+        <text x="150" y="382" text-anchor="middle" font-family="Arial" font-size="12.5" fill="#475569">doing the damage.</text>
+      </g>
+
+      <!-- COLUMN 3: THE EVIDENCE -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#075985">3. The Evidence</text>
+
+        <rect x="30" y="62" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Arial" font-size="13.5" font-weight="700" fill="#075985">ATN — dose study</text>
+        <text x="150" y="108" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">CVVHDF 35 vs 20 mL/kg/hr</text>
+        <text x="150" y="120" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">No mortality difference</text>
+
+        <rect x="30" y="142" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="168" text-anchor="middle" font-family="Arial" font-size="13.5" font-weight="700" fill="#075985">RENAL — dose study</text>
+        <text x="150" y="188" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">CVVHDF 40 vs 25 mL/kg/hr</text>
+        <text x="150" y="200" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">Similar mortality</text>
+
+        <rect x="30" y="222" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="246" text-anchor="middle" font-family="Arial" font-size="13.5" font-weight="700" fill="#075985">STARRT-AKI — timing</text>
+        <text x="150" y="266" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">Early vs late initiation</text>
+        <text x="150" y="282" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">No benefit — possible harm</text>
+
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">The trials randomized the dose.</text>
+        <text x="150" y="344" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">The modality question is still</text>
+        <text x="150" y="368" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">answered by physiology.</text>
+      </g>
+
+      <!-- ANSWER BAR -->
+      <rect x="150" y="640" width="900" height="80" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <text x="600" y="670" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#78350f">Correct Answer: D. CRRT is preferred with raised ICP or hemodynamic instability</text>
+      <text x="600" y="696" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#475569">Gradual, continuous solute and volume removal preserves cerebral perfusion pressure and MAP.</text>
+    </svg>
+
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle" tabindex="0" role="button"
+           aria-label="Summary panel. Drag with the mouse, or use the arrow keys to move it.">
+        <h4 id="infoTitle">RRT in AKI — Summary</h4>
+        <button type="button" class="toggle-btn" id="toggleBtn" aria-expanded="true" onclick="togglePanel(event)">▲ Hide</button>
+      </div>
+      <div class="info-body">
+        <div class="row"><span class="k">Answer</span><span class="v">D · CRRT for ↑ICP / shock</span></div>
+        <div class="row"><span class="k">ATN</span><span class="v">Dose: 35 vs 20 mL/kg/hr</span></div>
+        <div class="row"><span class="k">RENAL</span><span class="v">Dose: 40 vs 25 mL/kg/hr</span></div>
+        <div class="row"><span class="k">Early RRT</span><span class="v">No survival benefit</span></div>
+        <div class="row"><span class="k">Renal recovery</span><span class="v">CRRT advantage unproven</span></div>
+        <div class="row"><span class="k">Modality RCT</span><span class="v">Never done at scale</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs" role="tablist" aria-label="Teaching topics">
+      <button class="inner-tab active" id="tab-btn-tab1" role="tab" aria-controls="tab1" aria-selected="true" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" id="tab-btn-tab-ill" role="tab" aria-controls="tab-ill" aria-selected="false" onclick="setInnerTab('tab-ill', event)">🖼️ Illustration</button>
+      <button class="inner-tab" id="tab-btn-tab2" role="tab" aria-controls="tab2" aria-selected="false" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" id="tab-btn-tab3" role="tab" aria-controls="tab3" aria-selected="false" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" id="tab-btn-tab4" role="tab" aria-controls="tab4" aria-selected="false" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" id="tab-btn-tab5" role="tab" aria-controls="tab5" aria-selected="false" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" id="tab-btn-tab6" role="tab" aria-controls="tab6" aria-selected="false" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+
+    <div class="inner-content active" id="tab1" role="tabpanel" aria-labelledby="tab-btn-tab1">
+      <p class="tagline">Which regarding renal replacement therapy (RRT) in AKI is TRUE?</p>
+      <ul>
+        <li><strong>A.</strong> Randomized controlled trials demonstrate that early initiation of RRT is associated with improved patient outcomes.</li>
+        <li><strong>B.</strong> The ATN trial (VA/NIH Acute Renal Failure Trial Network) was a "modality" study, which demonstrated that there is no difference in survival between CRRT and intermittent hemodialysis (IHD).</li>
+        <li><strong>C.</strong> The ATN and the RENAL trials have shown that "high" or "low," the dose of dialysis is unimportant and is not a determinant of patient survival.</li>
+        <li><strong>D.</strong> CRRT, rather than intermittent RRT, is better for AKI patients with increased intracranial pressure or hemodynamic instability.</li>
+        <li><strong>E.</strong> Randomized controlled trials have demonstrated higher rates of renal recovery among patients treated with CRRT compared with IHD.</li>
+        <li><strong>Correct Answer:</strong> Option D.</li>
+      </ul>
+    </div>
+
+    <!-- ILLUSTRATION -->
+    <div class="inner-content" id="tab-ill" role="tabpanel" aria-labelledby="tab-btn-tab-ill" hidden>
+      <p class="tagline">Why the dose has a floor and a ceiling — and why continuity beats speed</p>
+
+      <div class="illustration-grid">
+
+        <!-- LEFT: the dose axis -->
+        <div class="ill-box red">
+          <h3>Why "dose is unimportant" is wrong</h3>
+
+          <svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg" role="img"
+               aria-label="Dose axis from 0 to 40 millilitres per kilogram per hour with a shaded 20 to 25 target band. A bar at about 17 is marked with a cross as below the floor. A dashed bar at 35 to 40 is also marked with a cross because higher doses gave no survival benefit.">
+            <text x="150" y="12" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#991b1b">The dose has a floor AND a ceiling</text>
+
+            <line x1="26" y1="112" x2="276" y2="112" stroke="#94a3b8" stroke-width="1.3"/>
+
+            <!-- target band 20..25 over 30..270 scale 0..40 -->
+            <rect x="150" y="28" width="30" height="84" fill="#bbf7d0" stroke="#15803d" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="165" y="24" text-anchor="middle" font-family="Arial" font-size="6.8" font-weight="800" fill="#166534">20–25</text>
+
+            <!-- below-floor bar 17 -> width 240*17/40 = 102 -->
+            <rect x="34" y="54" width="102" height="58" rx="3" fill="#fca5a5" stroke="#b91c1c" stroke-width="1.4"/>
+            <text x="85" y="80" text-anchor="middle" font-family="Arial" font-size="8.5" font-weight="800" fill="#7f1d1d">≈17 mL/kg/hr</text>
+            <text x="85" y="94" text-anchor="middle" font-family="Arial" font-size="7" fill="#7f1d1d">under-dialysis</text>
+            <text x="85" y="106" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#b91c1c">✗</text>
+
+            <!-- above-band bar -->
+            <rect x="186" y="44" width="72" height="68" rx="3" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="222" y="70" text-anchor="middle" font-family="Arial" font-size="8" font-weight="700" fill="#64748b">35–40</text>
+            <text x="222" y="84" text-anchor="middle" font-family="Arial" font-size="7" fill="#64748b">no benefit</text>
+            <text x="222" y="100" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#b91c1c">✗</text>
+
+            <text x="30" y="124" font-family="Arial" font-size="6" fill="#94a3b8">0</text>
+            <text x="150" y="124" text-anchor="middle" font-family="Arial" font-size="6" fill="#94a3b8">20</text>
+            <text x="180" y="124" text-anchor="middle" font-family="Arial" font-size="6" fill="#94a3b8">25</text>
+            <text x="270" y="124" text-anchor="end" font-family="Arial" font-size="6" fill="#94a3b8">40 mL/kg/hr</text>
+
+            <rect x="18" y="136" width="264" height="46" rx="5" fill="#fff" stroke="#fecaca" stroke-width="1.2"/>
+            <text x="28" y="150" font-family="Arial" font-size="7" font-weight="700" fill="#991b1b">Below the floor</text>
+            <text x="28" y="162" font-family="Arial" font-size="6.5" fill="#475569">K⁺ and pH go uncorrected — dose DOES matter</text>
+            <text x="28" y="175" font-family="Arial" font-size="7" font-weight="700" fill="#991b1b">Above the ceiling</text>
+            <text x="140" y="175" font-family="Arial" font-size="6.5" fill="#475569">cost and filter burden, no survival gain</text>
+
+            <rect x="18" y="190" width="264" height="38" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+            <text x="150" y="205" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="800" fill="#991b1b">"Dose is unimportant" is wrong</text>
+            <text x="150" y="219" text-anchor="middle" font-family="Arial" font-size="6.8" fill="#475569">ATN and RENAL disproved the ceiling, not the floor</text>
+          </svg>
+
+          <div class="ill-formula">floor: &lt;20 mL/kg/hr ✗ · ceiling: &gt;25 mL/kg/hr adds nothing</div>
+
+          <div class="ill-text">
+            <strong>Option C overreaches</strong>
+            Both trials showed no benefit <em>above</em> the standard dose — not that the dose never matters.
+          </div>
+        </div>
+
+        <!-- RIGHT: the MAP trace -->
+        <div class="ill-box green">
+          <h3>Why D is true — continuity protects perfusion</h3>
+
+          <svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg" role="img"
+               aria-label="Two schematic mean arterial pressure traces. Intermittent hemodialysis shows repeated sharp drops below a dashed safety threshold. Continuous renal replacement therapy stays on a flat line above the threshold.">
+            <text x="150" y="12" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#166534">MAP over time — steady vs sawtooth</text>
+
+            <!-- axes -->
+            <line x1="40" y1="26" x2="40" y2="140" stroke="#94a3b8" stroke-width="1.2"/>
+            <line x1="40" y1="140" x2="282" y2="140" stroke="#94a3b8" stroke-width="1.2"/>
+            <text x="18" y="34" font-family="Arial" font-size="6" fill="#64748b">MAP</text>
+            <text x="282" y="150" text-anchor="end" font-family="Arial" font-size="6" fill="#64748b">time</text>
+
+            <!-- safety threshold -->
+            <line x1="40" y1="92" x2="282" y2="92" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="284" y="90" text-anchor="end" font-family="Arial" font-size="6" fill="#b91c1c">CPP / MAP threshold</text>
+
+            <!-- CRRT flat line -->
+            <path d="M44 62 L120 63 L200 62 L276 63" fill="none" stroke="#16a34a" stroke-width="2.6"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="286" y="60" text-anchor="end" font-family="Arial" font-size="6.5" font-weight="800" fill="#166534">CRRT</text>
+
+            <!-- IHD sawtooth -->
+            <path d="M44 76 L64 78 L70 116 L82 108 L88 76 L110 78 L116 116 L128 108 L134 76
+                     L156 78 L162 116 L174 108 L180 76 L202 78 L208 116 L220 108 L226 76 L248 78"
+                  fill="none" stroke="#dc2626" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="286" y="122" text-anchor="end" font-family="Arial" font-size="6.5" font-weight="800" fill="#991b1b">IHD</text>
+
+            <!-- dips markers -->
+            <circle cx="70" cy="116" r="2.4" fill="#b91c1c"/>
+            <circle cx="116" cy="116" r="2.4" fill="#b91c1c"/>
+            <circle cx="162" cy="116" r="2.4" fill="#b91c1c"/>
+            <circle cx="208" cy="116" r="2.4" fill="#b91c1c"/>
+
+            <rect x="18" y="158" width="264" height="70" rx="5" fill="#fff" stroke="#15803d" stroke-width="1.4"/>
+            <text x="150" y="172" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="800" fill="#166534">Two mechanisms, one consequence</text>
+            <text x="28" y="188" font-family="Arial" font-size="6.6" fill="#475569">① Intradialytic hypotension → ↓ MAP → ↓ cerebral perfusion</text>
+            <text x="28" y="200" font-family="Arial" font-size="6.6" fill="#475569">② Rapid osmolar shift → disequilibrium → cerebral edema</text>
+            <text x="28" y="216" font-family="Arial" font-size="6.8" font-weight="700" fill="#166534">CRRT avoids both: slow, continuous removal</text>
+            <text x="266" y="216" text-anchor="end" font-family="Arial" font-size="10" font-weight="800" fill="#16a34a">✓</text>
+          </svg>
+
+          <div class="ill-formula">IHD = fast, intermittent · CRRT = slow, continuous</div>
+
+          <div class="ill-text">
+            <strong>This is a physiological argument, not a trial result</strong>
+            No large RCT ever randomized CRRT against IHD — but the ICU literature is unambiguous about hemodynamic tolerance.
+          </div>
+        </div>
+
+      </div>
+
+      <table class="data-table">
+        <caption>Each option, and the single word that breaks it</caption>
+        <thead>
+          <tr>
+            <th scope="col">Option</th>
+            <th scope="col">The claim</th>
+            <th scope="col">Why it fails / holds</th>
+            <th scope="col">Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="hl">
+            <td>D · CRRT for ↑ICP or instability</td>
+            <td>Continuous therapy preserves CPP and MAP</td>
+            <td>Slow solute/volume removal avoids hypotension and disequilibrium syndrome</td>
+            <td class="yes">TRUE</td>
+          </tr>
+          <tr>
+            <td>A · Early initiation helps</td>
+            <td>Earlier RRT improves outcomes</td>
+            <td>STARRT-AKI, AKIKI, IDEAL-ICU: no mortality benefit; STARRT suggested more dialysis dependence</td>
+            <td class="no">FALSE</td>
+          </tr>
+          <tr>
+            <td>B · ATN was a modality study</td>
+            <td>ATN compared CRRT vs IHD</td>
+            <td>ATN randomized <em>dose</em> (35 vs 20 mL/kg/hr; 6×/wk vs 3×/wk IHD); modality followed stability</td>
+            <td class="no">FALSE</td>
+          </tr>
+          <tr>
+            <td>C · Dose is unimportant</td>
+            <td>Dose does not affect survival</td>
+            <td>True only <em>above</em> 20–25 mL/kg/hr — below that, clearance and metabolic control suffer</td>
+            <td class="no">FALSE</td>
+          </tr>
+          <tr>
+            <td>E · CRRT improves recovery</td>
+            <td>More renal recovery with CRRT</td>
+            <td>No RCT support; observational data conflicting and confounded</td>
+            <td class="no">FALSE</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="ill-note">
+        <strong>Notice the pattern.</strong> Options A, B, C and E each contain a defensible-sounding claim that collapses on one specific detail — the trial design, the direction of the finding, or the presence of a floor beneath the standard dose. Option D is the only one that rests on something we actually know with confidence: that rapid, intermittent solute and volume shifts are badly tolerated by a brain with raised ICP and by a circulation on vasopressors.
+      </p>
+    </div>
+
+    <div class="inner-content" id="tab2" role="tabpanel" aria-labelledby="tab-btn-tab2" hidden>
+      <p class="tagline">The "What Was Actually Randomized" Rule</p>
+      <ul>
+        <li><strong>The Question:</strong> Five statements about RRT in AKI. Only one is true. The distractors are designed to sound like landmark-trial conclusions.</li>
+        <li><strong>Why D is true:</strong> In a patient with acute brain injury, IHD may worsen neurologic status by compromising cerebral perfusion pressure. Both hypotension and disequilibrium can be avoided by the slow, progressive removal of fluid and solutes that occurs during CRRT. The same logic applies to anyone on vasopressors with volume overload — CRRT is the better-tolerated option.</li>
+        <li><strong>Why A is wrong:</strong> No randomized controlled trial has shown that earlier initiation of RRT improves survival — that signal came from observational studies. The large multicenter RCTs (AKIKI, IDEAL-ICU, STARRT-AKI) found no mortality benefit from early initiation.</li>
+        <li><strong>Why B is wrong:</strong> This is the single most common misconception about ATN. It was a <strong>dose</strong> study comparing standard-intensity with high-intensity RRT — not a comparison of one modality against another. Modality within each arm was chosen by hemodynamic stability, so ATN cannot tell you whether CRRT beats IHD.</li>
+        <li><strong>Why C is wrong:</strong> Both ATN and RENAL showed no benefit from increasing CRRT dose above effluent flows of 20–25 mL/kg/hr. That is a statement about the ceiling, not about the floor. Below 20–25 mL/kg/hr, clearance is inadequate — so dose absolutely is a determinant of adequate therapy.</li>
+        <li><strong>Why E is wrong:</strong> There is insufficient evidence that CRRT is superior to IHD with respect to kidney functional recovery. The studies are mainly observational and conflicting.</li>
+        <li><strong>The Bottom Line:</strong> Ask of every RRT statement: <em>was that randomized?</em> Dose was. Timing was. Modality — at scale — was not.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab3" role="tabpanel" aria-labelledby="tab-btn-tab3" hidden>
+      <p class="tagline">Why each option is right or wrong</p>
+
+      <div class="diff-card right">
+        <h5>D. CRRT, rather than intermittent RRT, is better for AKI patients with increased intracranial pressure or hemodynamic instability</h5>
+        <p><strong>Correct.</strong> In a patient with acute brain injury, IHD may worsen neurological status by compromising cerebral perfusion pressure. Both hypotension and disequilibrium can be avoided by the slow, progressive removal of fluids and solutes that occurs during CRRT. It is also the better-tolerated modality in patients requiring vasopressors, because it avoids the intermittent hypotensive swings of IHD.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Randomized controlled trials demonstrate that early initiation of RRT is associated with improved patient outcomes</h5>
+        <p>Incorrect. No randomized controlled trial has shown that earlier initiation of RRT improves survival — only observational studies suggested that. The large multicenter trials of early versus late initiation (AKIKI, IDEAL-ICU, STARRT-AKI) found no mortality benefit, and STARRT-AKI raised concern for increased dialysis dependence at 90 days in the early-strategy arm.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. The ATN trial was a "modality" study demonstrating no survival difference between CRRT and IHD</h5>
+        <p>Incorrect — this is the classic misreading. ATN was a <strong>dose/intensity</strong> study: intensive therapy (CVVHDF at 35 mL/kg/hr, or 6 days/week IHD) versus conventional therapy (CVVHDF at 20 mL/kg/hr, or 3 days/week IHD). Modality within each arm was assigned by hemodynamic stability, not randomized, so ATN cannot compare CRRT with IHD.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. ATN and RENAL showed that dose is unimportant and not a determinant of survival</h5>
+        <p>Incorrect because of the word <em>unimportant</em>. Both trials showed no benefit from increasing the dose <strong>above</strong> effluent flows of 20–25 mL/kg/hr. They did not show that dose is irrelevant — below that threshold, solute clearance and metabolic control are inadequate. The dose is a target with both a floor and a ceiling.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Randomized controlled trials demonstrate higher rates of renal recovery with CRRT than with IHD</h5>
+        <p>Incorrect. Insufficient evidence exists regarding the superiority of CRRT over IHD for kidney functional recovery. The available studies are mainly observational and conflicting, and are confounded by indication — sicker patients are preferentially placed on CRRT.</p>
+      </div>
+    </div>
+
+    <div class="inner-content" id="tab4" role="tabpanel" aria-labelledby="tab-btn-tab4" hidden>
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"ATN = Amount, Not Apparatus."</strong> Dose study, not modality study.</li>
+        <li><strong>"Early is just earlier, not better."</strong> AKIKI, IDEAL-ICU, STARRT-AKI.</li>
+        <li><strong>"No floor, no ceiling — there are both."</strong> Under 20 is harmful; above 25 adds nothing.</li>
+        <li><strong>"Brain and pressors buy continuity."</strong> Raised ICP or shock → CRRT.</li>
+        <li><strong>"Fast dialysis, falling pressure, foggy brain."</strong> Hypotension plus disequilibrium.</li>
+        <li><strong>"Recovery is unproven."</strong> No RCT shows CRRT improves renal recovery.</li>
+        <li><strong>"Ask: was it randomized?"</strong> Dose — yes. Timing — yes. Modality — no.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab5" role="tabpanel" aria-labelledby="tab-btn-tab5" hidden>
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>ATN trial design:</strong> A dose/intensity study — intensive (CVVHDF 35 mL/kg/hr or 6×/week IHD) vs conventional (CVVHDF 20 mL/kg/hr or 3×/week IHD). It was <strong>not</strong> a modality comparison. No mortality difference.</li>
+        <li><strong>RENAL trial:</strong> CVVHDF at 40 vs 25 mL/kg/hr — similar mortality. Also a dose study, not a modality study.</li>
+        <li><strong>Timing of initiation:</strong> The large multicenter RCTs (AKIKI, IDEAL-ICU, STARRT-AKI) show <strong>no mortality benefit</strong> from early initiation. Only observational data suggested benefit.</li>
+        <li><strong>Dose framing:</strong> 20–25 mL/kg/hr is the standard. Below it, clearance is inadequate; above it, there is no survival gain. Do not accept "dose is unimportant" as an absolute.</li>
+        <li><strong>Modality indications:</strong> CRRT is preferred with hemodynamic instability (vasopressors, shock) and with raised intracranial pressure or acute brain injury, because it avoids intradialytic hypotension and disequilibrium syndrome.</li>
+        <li><strong>Renal recovery:</strong> No RCT evidence that CRRT improves kidney functional recovery compared with IHD. Observational data conflict.</li>
+        <li><strong>Test-taking heuristic:</strong> Options that overstate a trial's conclusion ("unimportant," "demonstrated improved outcomes") are usually the distractors. The correct option here is the one grounded in physiology rather than a misquoted trial.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab6" role="tabpanel" aria-labelledby="tab-btn-tab6" hidden>
+      <p class="tagline">Detailed Physiology &amp; Evidence</p>
+
+      <div class="diff-card note">
+        <h5>🧬 Why Continuous Therapy Protects the Brain</h5>
+        <p>Intermittent hemodialysis removes solute and water over hours, producing two distinct insults. First, <strong>intradialytic hypotension</strong> — rapid ultrafiltration drops mean arterial pressure, and cerebral perfusion pressure falls with it in a patient whose intracranial compliance is already exhausted. Second, <strong>disequilibrium</strong>: urea is cleared from blood faster than from brain tissue, creating an osmotic gradient that draws water into the brain and can precipitate or worsen cerebral edema. CRRT removes solute and volume slowly and continuously, so both the osmotic gradient and the hemodynamic perturbation are minimized. This is a physiological argument — it does not depend on a mortality trial, which is exactly why option D survives while the trial-based options fail.</p>
+      </div>
+
+      <div class="diff-card note">
+        <h5>📊 What Each Trial Actually Randomized</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>ATN (VA/NIH):</strong> Randomized <em>intensity</em>. Intensive arm — 6 days/week IHD targeting Kt/Vurea 1.2–1.4 per treatment in stable patients, or CVVHDF at 35 mL/kg/hr in unstable patients. Conventional arm — 3 days/week IHD, or CVVHDF at 20 mL/kg/hr. Result: <strong>no mortality difference</strong>. Modality was determined by stability, not randomization.</li>
+          <li><strong>RENAL (ANZICS):</strong> Randomized <em>dose</em> — CVVHDF at 40 vs 25 mL/kg/hr. Result: <strong>similar mortality</strong>.</li>
+          <li><strong>STARRT-AKI:</strong> Randomized <em>timing</em> — accelerated vs standard initiation. Result: <strong>no mortality benefit</strong> from early initiation, with a signal toward greater dialysis dependence at 90 days.</li>
+          <li><strong>AKIKI and IDEAL-ICU:</strong> Also timing studies; also negative for early initiation.</li>
+          <li><strong>What was never done:</strong> A large multicenter RCT randomizing CRRT versus IHD. The modality question remains answered by physiology, observational data, and clinical judgement.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>⚠️ Interpretation Caveats</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>ELAIN is the outlier.</strong> A single-center trial that reported a 90-day survival benefit from early initiation. It was small and its findings were not reproduced by STARRT-AKI, AKIKI, or IDEAL-ICU. Prefer the multicenter evidence.</li>
+          <li><strong>Observational modality data are confounded by indication.</strong> Sicker patients go on CRRT, which biases naive comparisons — and explains why "CRRT improves renal recovery" keeps appearing in observational series without surviving randomization.</li>
+          <li><strong>Prescribed dose ≠ delivered dose.</strong> Circuit downtime from clotting or procedures drops delivered clearance below target. Even a "correct" prescription can under-treat.</li>
+          <li><strong>SLED is a middle path.</strong> Prolonged intermittent or hybrid therapy offers better hemodynamic tolerance than conventional IHD for some unstable patients, though CRRT remains the standard for the most unstable.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>CRRT is preferred when intracranial pressure is raised or the patient is hemodynamically unstable</strong> — slow, continuous removal avoids intradialytic hypotension and disequilibrium syndrome, protecting cerebral perfusion pressure. ATN was a <strong>dose</strong> study (35 vs 20 mL/kg/hr), not a modality study; the large RCTs of <strong>early initiation</strong> showed no mortality benefit; <strong>dose matters below 20–25 mL/kg/hr</strong> even though higher doses add nothing; and <strong>no RCT</strong> shows CRRT improves renal recovery.</p>
+    </div>
+  </div>
+
+  <p style="font-size:.82rem;color:var(--muted);margin:12px 4px">Educational use only. This is not medical advice. Modality selection in AKI depends on hemodynamic stability, intracranial pressure, anticoagulation status, vascular access, and local capability — and trial findings should be applied to populations resembling the enrolled cohorts.</p>
+
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-status">
+      <span id="quizScore" aria-live="polite">Score: 0 / 6</span>
+      <progress id="quizProgress" value="0" max="6" aria-label="Questions answered"></progress>
+      <button type="button" class="tool-btn" id="resetQuiz">Try again</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+const quizData = [
+  {
+    prompt: '1. Which statement about RRT in AKI is TRUE?',
+    opts: [
+      { text: 'CRRT is preferred in patients with raised ICP or hemodynamic instability', correct: true,  explain: 'Slow, continuous removal avoids intradialytic hypotension and disequilibrium syndrome, preserving cerebral perfusion pressure and MAP.' },
+      { text: 'The ATN trial proved CRRT and IHD produce equal survival',                 correct: false, explain: 'ATN was a dose study; modality was assigned by hemodynamic stability, not randomized.' },
+      { text: 'Early initiation of RRT improves survival in randomized trials',          correct: false, explain: 'STARRT-AKI, AKIKI and IDEAL-ICU all failed to show a mortality benefit from early initiation.' }
+    ]
+  },
+  {
+    prompt: '2. What did the ATN trial actually randomize?',
+    opts: [
+      { text: 'Dose/intensity of RRT — 35 vs 20 mL/kg/hr CVVHDF', correct: true,  explain: 'ATN compared intensive therapy (6×/wk IHD or CVVHDF 35 mL/kg/hr) with conventional therapy (3×/wk IHD or CVVHDF 20 mL/kg/hr).' },
+      { text: 'Modality — CRRT versus intermittent hemodialysis', correct: false, explain: 'Modality was selected by hemodynamic stability within each arm; it was never randomized.' },
+      { text: 'Timing — early versus late initiation',            correct: false, explain: 'That was the question addressed by AKIKI, IDEAL-ICU and STARRT-AKI.' }
+    ]
+  },
+  {
+    prompt: '3. Which best describes the randomized evidence on early initiation of RRT?',
+    opts: [
+      { text: 'No mortality benefit; observational data had suggested one', correct: true,  explain: 'The signal for early initiation came from observational studies; the multicenter RCTs were negative.' },
+      { text: 'A consistent 90-day survival benefit',                       correct: false, explain: 'Only the small single-center ELAIN trial reported this; it was not reproduced.' },
+      { text: 'Harm from late initiation was clearly demonstrated',          correct: false, explain: 'STARRT-AKI actually showed a signal toward more dialysis dependence in the early arm.' }
+    ]
+  },
+  {
+    prompt: '4. Why is CRRT preferred over IHD in a patient with acute brain injury and raised ICP?',
+    opts: [
+      { text: 'It avoids hypotension and rapid osmolar shifts that reduce cerebral perfusion', correct: true,  explain: 'Both intradialytic hypotension and disequilibrium syndrome can worsen neurologic status; CRRT minimizes both.' },
+      { text: 'It achieves a higher Kt/V per session',                                          correct: false, explain: 'CRRT delivers lower clearance per unit time — the advantage is tolerance, not dose.' },
+      { text: 'It eliminates the need for anticoagulation',                                     correct: false, explain: 'CRRT usually requires circuit anticoagulation; that is a drawback, not the reason to choose it.' }
+    ]
+  },
+  {
+    prompt: '5. What did ATN and RENAL establish about the dose of dialysis?',
+    opts: [
+      { text: 'No benefit above 20–25 mL/kg/hr, but dose still matters below that floor', correct: true,  explain: 'The trials disproved the ceiling, not the floor — under-dialysis impairs metabolic control.' },
+      { text: 'Dose is entirely unimportant to survival',                                  correct: false, explain: 'That overstates the finding; inadequate doses worsen clearance and metabolic control.' },
+      { text: 'Higher doses clearly reduce mortality',                                     correct: false, explain: 'Higher-intensity therapy showed no mortality benefit in either trial.' }
+    ]
+  },
+  {
+    prompt: '6. What is the evidence that CRRT improves renal recovery compared with IHD?',
+    opts: [
+      { text: 'Insufficient — mainly observational and conflicting', correct: true,  explain: 'No RCT supports a recovery advantage, and observational data are confounded by indication.' },
+      { text: 'Strong RCT evidence of benefit',                      correct: false, explain: 'No randomized trial has demonstrated this.' },
+      { text: 'Strong RCT evidence of harm',                         correct: false, explain: 'Neither benefit nor harm has been established by randomization.' }
+    ]
+  }
+];
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.replaceChildren();
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    optsDiv.setAttribute('role', 'radiogroup');
+    optsDiv.setAttribute('aria-label', q.prompt);
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.type = 'button';
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', 'false');
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, q, idx);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+
+  document.getElementById('quizProgress').max = quizData.length;
+  updateScore();
+}
+
+function answerWithFeedback(btn, q, idx) {
+  const box = btn.closest('.q');
+  if (box.classList.contains('answered')) return;   // lock after first answer
+  box.classList.add('answered');
+  box.dataset.correct = String(q.opts[idx].correct);
+
+  box.querySelectorAll('.opt').forEach((b, i) => {
+    b.classList.toggle('correct', q.opts[i].correct);
+    b.classList.toggle('wrong', i === idx && !q.opts[i].correct);
+    b.setAttribute('aria-checked', String(i === idx));
+    b.disabled = true;
+  });
+
+  const isCorrect = q.opts[idx].correct;
+  updateScore();
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  const correctOption = q.opts.find(o => o.correct);
+  explain.replaceChildren();
+
+  const heading = document.createElement('strong');
+  heading.textContent = isCorrect ? '✓ Correct answer' : '✗ Incorrect answer';
+  heading.className = isCorrect ? 'correct' : 'wrong';
+  explain.appendChild(heading);
+
+  const why = document.createElement('div');
+  why.className = isCorrect ? 'why-right' : 'why-wrong';
+  why.textContent = (isCorrect ? 'Why this is correct: ' : 'Why your answer is wrong: ') + q.opts[idx].explain;
+  explain.appendChild(why);
+
+  if (!isCorrect) {
+    const right = document.createElement('div');
+    right.className = 'why-right';
+    right.textContent = 'Correct answer: ' + correctOption.text + '. ' + correctOption.explain;
+    explain.appendChild(right);
+  }
+}
+
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => {
+    const on = t === event.currentTarget;
+    t.classList.toggle('active', on);
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+  });
+  document.querySelectorAll('.inner-content').forEach(c => {
+    const on = c.id === tabId;
+    c.classList.toggle('active', on);
+    c.hidden = !on;
+  });
+}
+
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  document.getElementById('infoPanel').classList.toggle('collapsed', panelCollapsed);
+  const b = document.getElementById('toggleBtn');
+  b.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+  b.setAttribute('aria-expanded', String(!panelCollapsed));
+}
+
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+let isDragging = false, hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+function clampPanel(left, top) {
+  const parentRect = diagramStage.getBoundingClientRect();
+  const maxLeft = Math.max(0, parentRect.width - infoPanel.offsetWidth);
+  const maxTop = Math.max(0, parentRect.height - infoPanel.offsetHeight);
+  return {
+    left: Math.max(0, Math.min(left, maxLeft)),
+    top: Math.max(0, Math.min(top, maxTop))
+  };
+}
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+  e.preventDefault();
+  isDragging = true; hasDragged = false;
+  startX = e.clientX; startY = e.clientY;
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  infoPanel.classList.add('dragging');
+  try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) hasDragged = true;
+  if (!hasDragged) return;
+  const parentRect = diagramStage.getBoundingClientRect();
+  const pos = clampPanel(
+    e.clientX - offsetX - parentRect.left,
+    e.clientY - offsetY - parentRect.top
+  );
+  infoPanel.style.left = pos.left + 'px';
+  infoPanel.style.top = pos.top + 'px';
+});
+
+function endDrag(e) {
+  if (!isDragging) return;
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+}
+dragHandle.addEventListener('pointerup', endDrag);
+dragHandle.addEventListener('pointercancel', endDrag);
+
+/* Keyboard repositioning for the summary panel */
+dragHandle.addEventListener('keydown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+  const step = e.shiftKey ? 40 : 10;
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  let left = rect.left - parentRect.left;
+  let top = rect.top - parentRect.top;
+  let handled = true;
+
+  switch (e.key) {
+    case 'ArrowLeft':  left -= step; break;
+    case 'ArrowRight': left += step; break;
+    case 'ArrowUp':    top  -= step; break;
+    case 'ArrowDown':  top  += step; break;
+    case 'Home':       left = 0; top = 0; break;
+    default: handled = false;
+  }
+  if (!handled) return;
+  e.preventDefault();
+  const pos = clampPanel(left, top);
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = pos.left + 'px';
+  infoPanel.style.top = pos.top + 'px';
+});
+
+function updateScore() {
+  const answered = [...document.querySelectorAll('.q.answered')];
+  const correct = answered.filter(q => q.dataset.correct === 'true').length;
+  document.getElementById('quizScore').textContent =
+    'Score: ' + correct + ' / ' + quizData.length + ' · Answered: ' + answered.length;
+  document.getElementById('quizProgress').value = answered.length;
+}
+document.getElementById('resetQuiz').addEventListener('click', () => { renderQuiz(); updateScore(); });
+
+document.getElementById('themeToggle').addEventListener('click', e => {
+  const dark = document.body.classList.toggle('dark');
+  e.currentTarget.textContent = dark ? 'Light mode' : 'Dark mode';
+  e.currentTarget.setAttribute('aria-pressed', String(dark));
+});
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth <= 600) {
+    infoPanel.style.left = ''; infoPanel.style.top = ''; infoPanel.style.right = '';
+  } else if (infoPanel.style.left) {
+    const pos = clampPanel(
+      parseFloat(infoPanel.style.left) || 0,
+      parseFloat(infoPanel.style.top) || 0
+    );
+    infoPanel.style.left = pos.left + 'px';
+    infoPanel.style.top = pos.top + 'px';
+  }
+});
+
+const tabs = [...document.querySelectorAll('.inner-tab')];
+tabs.forEach((tab, i) => {
+  tab.tabIndex = i === 0 ? 0 : -1;
+  tab.addEventListener('keydown', e => {
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const n = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 :
+      (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    tabs[n].click(); tabs[n].focus();
+  });
+});
+
+renderQuiz();
+</script>
+</body>
+</html>

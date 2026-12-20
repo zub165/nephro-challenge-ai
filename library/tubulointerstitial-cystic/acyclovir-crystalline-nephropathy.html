@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acyclovir Crystalline Nephropathy — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0284c7; /* Sky blue theme for Nephrology / Infectious Disease */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#e0f2fe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#f0f9ff;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.blue { border-left-color: var(--accent); background: #f0f9ff; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);
+    border:1px solid #7dd3fc; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#0369a1;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#0369a1; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#075985); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(2,132,199,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#bae6fd;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#7dd3fc;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Acyclovir Crystalline Nephropathy</h1>
+      <p>Drug-induced crystal deposition · Volume depletion · Needle-shaped crystals</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>43-year-old man with HIV (on abacavir, lamivudine, atazanavir) develops multidermatomal zoster and receives <strong>IV acyclovir</strong>. Four days later: nausea, vomiting, dizziness. <strong>Orthostatic hypotension</strong> (96/64 → 80/52), dry mucous membranes. <strong>BUN 67, Cr 4.3, uric acid 16.3</strong>. Urinalysis: SG 1.026, <strong>pH 5.0</strong>, 2+ blood. Microscopy shows <strong>needle-shaped crystals</strong>.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Cr 4.3</span>
+      <span class="lab-chip abn">Urine pH 5.0</span>
+      <span class="lab-chip abn">Orthostatic · Dry</span>
+      <span class="lab-chip abn">Needle Crystals</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0284c7" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <linearGradient id="crystalGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#bae6fd"/>
+          <stop offset="100%" stop-color="#0284c7"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Why Acyclovir Crystallizes in the Kidney
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Volume depletion + acidic urine + high drug concentration → intratubular needle crystals → AKI
+      </text>
+
+      <!-- ============ PANEL 1: RISK FACTORS ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f0f9ff" stroke="#0284c7" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#0c4a6e">The Perfect Storm</text>
+
+        <!-- Volume depletion -->
+        <rect x="22" y="50" width="296" height="54" rx="9" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+        <text x="38" y="70" font-family="Arial" font-size="12" font-weight="800" fill="#0369a1">Volume depletion</text>
+        <text x="38" y="86" font-family="Arial" font-size="10.5" fill="#0284c7">Orthostasis · dry mucus membranes</text>
+        <text x="38" y="100" font-family="Arial" font-size="10.5" font-weight="700" fill="#0369a1">→ concentrated urine</text>
+
+        <!-- Acidic urine -->
+        <rect x="22" y="114" width="296" height="54" rx="9" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+        <text x="38" y="134" font-family="Arial" font-size="12" font-weight="800" fill="#0369a1">Acidic urine (pH 5.0)</text>
+        <text x="38" y="150" font-family="Arial" font-size="10.5" fill="#0284c7">Acyclovir solubility falls at low pH</text>
+        <text x="38" y="164" font-family="Arial" font-size="10.5" font-weight="700" fill="#0369a1">→ precipitation favored</text>
+
+        <!-- High dose IV -->
+        <rect x="22" y="178" width="296" height="54" rx="9" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+        <text x="38" y="198" font-family="Arial" font-size="12" font-weight="800" fill="#0369a1">High-dose IV acyclovir</text>
+        <text x="38" y="214" font-family="Arial" font-size="10.5" fill="#0284c7">Large amount of drug in tubular fluid</text>
+        <text x="38" y="228" font-family="Arial" font-size="10.5" font-weight="700" fill="#0369a1">→ supersaturation</text>
+
+        <!-- arrow down -->
+        <line x1="170" y1="242" x2="170" y2="264" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+        <!-- outcome -->
+        <rect x="22" y="272" width="296" height="56" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="170" y="294" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#991b1b">Needle-shaped crystals form</text>
+        <text x="170" y="312" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#7f1d1d">Intratubular obstruction + injury</text>
+
+        <!-- arrow down -->
+        <line x1="170" y1="328" x2="170" y2="350" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- final -->
+        <rect x="22" y="358" width="296" height="58" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.5"/>
+        <text x="170" y="380" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#991b1b">AKI · Cr 4.3</text>
+        <text x="170" y="398" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#7f1d1d">2+ blood on dipstick</text>
+      </g>
+
+      <!-- ============ PANEL 2: TUBULAR OBSTRUCTION ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e293b">Inside the Tubule</text>
+
+        <!-- tubule walls -->
+        <path d="M30 76 L30 94 Q30 102 38 102 L302 102 Q310 102 310 94 L310 76"
+              fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+        <path d="M30 202 L30 184 Q30 176 38 176 L302 176 Q310 176 310 184 L310 202"
+              fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+
+        <!-- lumen fluid -->
+        <rect x="34" y="104" width="272" height="70" fill="#e0f2fe"/>
+
+        <!-- fine needle crystals (acyclovir) -->
+        <g stroke="url(#crystalGrad)" stroke-width="2.5" stroke-linecap="round">
+          <!-- long needles -->
+          <line x1="60" y1="112" x2="110" y2="160"/>
+          <line x1="90" y1="108" x2="140" y2="156"/>
+          <line x1="120" y1="114" x2="170" y2="162"/>
+          <line x1="150" y1="110" x2="200" y2="158"/>
+          <line x1="180" y1="112" x2="230" y2="160"/>
+          <line x1="210" y1="108" x2="260" y2="156"/>
+          <line x1="240" y1="114" x2="290" y2="162"/>
+          <!-- crossing needles -->
+          <line x1="70" y1="156" x2="120" y2="108"/>
+          <line x1="130" y1="160" x2="180" y2="112"/>
+          <line x1="190" y1="156" x2="240" y2="108"/>
+          <line x1="250" y1="160" x2="300" y2="112"/>
+        </g>
+
+        <text x="170" y="194" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#475569">Tubular lumen · concentrated, acidic urine</text>
+
+        <!-- flow blocked -->
+        <line x1="310" y1="138" x2="326" y2="138" stroke="#b91c1c" stroke-width="3" marker-end="url(#arrowRed)"/>
+        <text x="276" y="218" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">Flow obstructed</text>
+
+        <!-- sequence -->
+        <rect x="22" y="240" width="296" height="52" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+        <text x="170" y="262" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#0369a1">Supersaturation</text>
+        <text x="170" y="281" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#0284c7">Concentration exceeds solubility</text>
+
+        <line x1="170" y1="292" x2="170" y2="314" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <rect x="22" y="320" width="296" height="52" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+        <text x="170" y="342" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#0369a1">Crystal nucleation</text>
+        <text x="170" y="361" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#0284c7">Fine needles aggregate</text>
+
+        <line x1="170" y1="372" x2="170" y2="394" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <rect x="22" y="400" width="296" height="28" rx="7" fill="#fecaca" stroke="#b91c1c" stroke-width="1.8"/>
+        <text x="170" y="419" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">AKI</text>
+      </g>
+
+      <!-- ============ PANEL 3: CRYSTAL MORPHOLOGY ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#065f46">Crystal Shapes</text>
+
+        <!-- Acyclovir -->
+        <rect x="20" y="48" width="300" height="110" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+        <text x="170" y="68" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#0369a1">Acyclovir</text>
+        <!-- fine needles -->
+        <g stroke="#0284c7" stroke-width="1.8" stroke-linecap="round">
+          <line x1="60" y1="86" x2="110" y2="136"/>
+          <line x1="90" y1="82" x2="140" y2="132"/>
+          <line x1="120" y1="88" x2="170" y2="138"/>
+          <line x1="150" y1="84" x2="200" y2="134"/>
+          <line x1="180" y1="86" x2="230" y2="136"/>
+          <line x1="210" y1="82" x2="260" y2="132"/>
+          <line x1="240" y1="88" x2="290" y2="138"/>
+          <line x1="70" y1="132" x2="120" y2="82"/>
+          <line x1="130" y1="136" x2="180" y2="86"/>
+          <line x1="190" y1="132" x2="240" y2="82"/>
+          <line x1="250" y1="136" x2="300" y2="86"/>
+        </g>
+        <text x="170" y="152" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#0284c7">Fine, thin needles</text>
+
+        <!-- Atazanavir -->
+        <rect x="20" y="168" width="300" height="110" rx="9" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+        <text x="170" y="188" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#92400e">Atazanavir</text>
+        <!-- broader plates and rosettes -->
+        <g stroke="#d97706" stroke-width="2.5" stroke-linecap="round">
+          <!-- rosette 1 -->
+          <line x1="100" y1="230" x2="100" y2="206"/>
+          <line x1="100" y1="230" x2="122" y2="218"/>
+          <line x1="100" y1="230" x2="122" y2="242"/>
+          <line x1="100" y1="230" x2="100" y2="254"/>
+          <line x1="100" y1="230" x2="78" y2="242"/>
+          <line x1="100" y1="230" x2="78" y2="218"/>
+          <!-- rosette 2 -->
+          <line x1="200" y1="230" x2="200" y2="208"/>
+          <line x1="200" y1="230" x2="220" y2="220"/>
+          <line x1="200" y1="230" x2="220" y2="240"/>
+          <line x1="200" y1="230" x2="200" y2="252"/>
+          <line x1="200" y1="230" x2="180" y2="240"/>
+          <line x1="200" y1="230" x2="180" y2="220"/>
+          <!-- plates -->
+          <rect x="240" y="215" width="22" height="14" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+          <rect x="250" y="232" width="18" height="12" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+        </g>
+        <text x="170" y="272" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#d97706">Broader, plates / rosettes</text>
+
+        <!-- Uric Acid -->
+        <rect x="20" y="288" width="300" height="110" rx="9" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="170" y="308" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#5b21b6">Uric Acid</text>
+        <!-- rhomboid crystals -->
+        <g fill="#ddd6fe" stroke="#7c3aed" stroke-width="2">
+          <polygon points="80,350 100,336 120,350 100,364"/>
+          <polygon points="160,356 180,342 200,356 180,370"/>
+          <polygon points="240,348 260,334 280,348 260,362"/>
+          <polygon points="120,374 140,360 160,374 140,388"/>
+          <polygon points="200,378 220,364 240,378 220,392"/>
+        </g>
+        <text x="170" y="392" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#7c3aed">Rhomboid / hexagonal</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0c4a6e">
+        Correct Answer: Acyclovir
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        IV acyclovir + volume depletion + acidic urine → fine needle-shaped crystals → intratubular obstruction → AKI.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Atazanavir also causes crystals, but they are <tspan font-weight="800">broader</tspan> and form <tspan font-weight="800">plates/rosettes</tspan>. Uric acid forms <tspan font-weight="800">rhomboid</tspan> crystals.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#0284c7" opacity="0.9">Board trap: blaming atazanavir because it is on the medication list — but the crystal morphology and setting point to acyclovir.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Acyclovir Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Toxin</span><span class="v">Acyclovir</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v">Intratubular crystals</span></div>
+        <div class="row"><span class="k">Crystal shape</span><span class="v">Fine needles</span></div>
+        <div class="row"><span class="k">Risk factors</span><span class="v">Volume depletion · low pH</span></div>
+        <div class="row"><span class="k">Urine pH</span><span class="v">5.0 (acidic)</span></div>
+        <div class="row"><span class="k">Treatment</span><span class="v">Stop drug · IV fluids</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Mechanism</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🔬 Crystal Morphology</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the MOST likely cause of this patient's AKI?</p>
+      <ul>
+        <li><strong>A. Atazanavir</strong> — can cause crystals, but they are broader, plate-like, or rosette-shaped, not fine needles.</li>
+        <li><strong>B. Abacavir</strong> — not associated with crystalline nephropathy.</li>
+        <li><strong>C. Acyclovir</strong> — <strong>correct.</strong></li>
+        <li><strong>D. Hyperuricemia</strong> — uric acid crystals are rhomboid/hexagonal, not needle-shaped. The elevated uric acid here is likely secondary to AKI and cell turnover.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why C wins</h5>
+        <p>The patient received <strong>high-dose IV acyclovir</strong> and is <strong>volume-depleted</strong> (orthostatic hypotension, dry mucous membranes). His urine is <strong>acidic (pH 5.0)</strong> and concentrated (SG 1.026). This creates the perfect environment for <strong>acyclovir supersaturation and fine needle-shaped crystal precipitation</strong>. The morphology on microscopy is the classic fingerprint.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: MECHANISM -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">How acyclovir forms crystals</p>
+
+      <div class="diff-card blue">
+        <h5>1. Poor solubility at low pH</h5>
+        <p>Acyclovir is poorly soluble in urine, especially when the urine pH is <strong>low (acidic)</strong>. This patient's urine pH of 5.0 is a critical predisposing factor. The solubility falls sharply at acidic pH, favoring precipitation.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>2. High drug concentration</h5>
+        <p>High-dose <strong>IV acyclovir</strong> delivers a large amount of drug to the tubules. If the patient is volume-depleted (concentrated urine) or has underlying renal insufficiency, the tubular concentration can easily exceed solubility.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>3. Volume depletion</h5>
+        <p>This patient is clinically volume-depleted (orthostasis, dry mucous membranes, BUN/Cr ratio elevated). Volume depletion <strong>concentrates the urine</strong>, raising the drug concentration in the tubular fluid and promoting crystal formation. It also reduces tubular flow, allowing crystals to grow and obstruct.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. Intratubular obstruction and injury</h5>
+        <p>Once crystals form, they obstruct the tubular lumen and cause direct epithelial injury. This produces an <strong>acute kidney injury</strong>, often with hematuria (2+ blood on dipstick). The AKI can be severe and may require renal replacement therapy if not recognized early.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>Management</h5>
+        <p><strong>Stop the offending drug</strong> and give <strong>intravenous isotonic fluids</strong> to hydrate the patient and flush the tubules. Avoid nephrotoxins. Monitor renal function closely. In severe cases, dialysis may be required.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>C. Acyclovir — correct</h5>
+        <p>Classic presentation: high-dose IV acyclovir + volume depletion + acidic urine → fine needle-shaped crystals → AKI.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Atazanavir</h5>
+        <p>Atazanavir is a protease inhibitor that can also cause crystalline nephropathy, but its crystals are <strong>broader</strong> and more commonly form <strong>plates or rosettes</strong> rather than fine needles. The patient is on atazanavir, making it a plausible distractor, but the morphology and clinical context point away from it.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Abacavir</h5>
+        <p>Abacavir is a nucleoside reverse transcriptase inhibitor and is <strong>not associated with crystalline nephropathy</strong>. It is on the medication list purely as a distractor.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Hyperuricemia</h5>
+        <p>Uric acid nephropathy typically occurs in the setting of tumor lysis syndrome, with uric acid crystals that are <strong>rhomboid or hexagonal</strong>, not fine needles. The high uric acid here (16.3 mg/dL) is likely <strong>secondary to the AKI</strong> (reduced excretion) rather than the primary cause.</p>
+      </div>
+
+      <table class="cmp-table" style="margin-top:14px;">
+        <thead>
+          <tr><th>Feature</th><th>Acyclovir</th><th>Atazanavir</th><th>Uric Acid</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Crystal shape</td><td class="hl">Fine needles</td><td>Plates / rosettes</td><td>Rhomboid / hexagonal</td></tr>
+          <tr><td>pH preference</td><td class="hl">Acidic</td><td>Alkaline</td><td>Acidic</td></tr>
+          <tr><td>Setting</td><td class="hl">IV drug, volume depleted</td><td>Protease inhibitor</td><td>Tumor lysis</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB 4: CRYSTAL MORPHOLOGY -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to tell them apart under the microscope</p>
+
+      <div class="diff-card blue">
+        <h5>Acyclovir — fine, thin needles</h5>
+        <p>Classic appearance: <strong>fine, thin, needle-shaped crystals</strong> that may appear individually or in loose aggregates. They are typically colorless and can be seen on routine urine microscopy. This is the morphology shown in the figure.</p>
+      </div>
+
+      <div class="diff-card">
+        <h5>Atazanavir — broader plates and rosettes</h5>
+        <p>Atazanavir crystals are <strong>broader</strong> than acyclovir needles and more commonly form <strong>plates, rosettes, or starbursts</strong>. They can look somewhat similar to indinavir crystals. The broader morphology is the key distinguishing feature.</p>
+      </div>
+
+      <div class="diff-card">
+        <h5>Uric Acid — rhomboid or hexagonal</h5>
+        <p>Uric acid crystals are <strong>rhomboid, diamond, or hexagonal</strong> in shape, often yellow or brown. They are seen in tumor lysis syndrome and gout (though gout typically involves monosodium urate, which is needle-shaped, but in the joint, not the urine).</p>
+      </div>
+
+      <div class="diff-card">
+        <h5>Indinavir — rectangular plates</h5>
+        <p>Indinavir crystals are classically described as <strong>rectangular plates</strong> with a feathery internal appearance, or as fans/starbursts. They are radiolucent on imaging.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>Why morphology matters</h5>
+        <p>In a patient on multiple medications with potential for crystals, the <strong>crystal shape</strong> is often the fastest way to identify the culprit drug. Fine needles → acyclovir. Broad plates/rosettes → atazanavir/indinavir. Rhomboid → uric acid.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE ATAZANAVIR BAIT</span>
+        <h5>"He's on atazanavir, and atazanavir causes crystals"</h5>
+        <p>Atazanavir is a well-known cause of crystalline nephropathy and is explicitly listed in his medication list. A test-taker who stops at "atazanavir causes crystals" will pick A and miss the morphology.</p>
+        <div class="reframe"><strong>Beat it:</strong> Look at the crystal shape. Atazanavir crystals are broader and form plates/rosettes. The image shows fine needles — that is acyclovir.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE URIC ACID DISTRACTOR</span>
+        <h5>"Uric acid is 16.3 — this must be uric acid nephropathy"</h5>
+        <p>The markedly elevated uric acid is a tempting distractor. But uric acid crystals are rhomboid/hexagonal, not fine needles. Moreover, the uric acid is likely <strong>secondary to the AKI</strong> (reduced excretion), not the primary cause.</p>
+        <div class="reframe"><strong>Beat it:</strong> Match the crystal morphology to the diagnosis. Fine needles do not equal uric acid. The uric acid is a consequence, not the cause.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · MISSING THE VOLUME DEPLETION</span>
+        <h5>The orthostatic vitals and dry mucous membranes are clues</h5>
+        <p>The stem provides <strong>orthostatic hypotension</strong> (96/64 → 80/52, HR 104 → 134) and <strong>dry mucous membranes</strong>. These are classic signs of volume depletion, which is a major risk factor for crystal precipitation. Missing them may make the acyclovir connection less obvious.</p>
+        <div class="reframe"><strong>Beat it:</strong> Volume depletion concentrates the urine and promotes crystal formation. When a patient with a new drug develops AKI and is volume-depleted, think crystalline nephropathy.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · THE ACIDIC URINE CLUE</span>
+        <h5>Urine pH 5.0 is not incidental</h5>
+        <p>Acyclovir solubility is <strong>pH-dependent</strong> and falls at acidic pH. The urine pH of 5.0 is a deliberate clue that favors acyclovir precipitation over other causes.</p>
+        <div class="reframe"><strong>Beat it:</strong> Connect the acidic urine to the drug's solubility profile. Acidic urine + acyclovir = crystals.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE "IV DRUGS ARE SAFE" ASSUMPTION</span>
+        <h5>"Acyclovir is a common, well-tolerated drug"</h5>
+        <p>Acyclovir is widely used and generally safe, but <strong>high-dose IV acyclovir</strong> is a well-known cause of crystalline nephropathy, especially in volume-depleted patients or those with underlying renal disease. The board is testing whether you know this specific adverse effect.</p>
+        <div class="reframe"><strong>Beat it:</strong> Even common drugs have serious adverse effects. High-dose IV acyclovir + volume depletion = crystal risk.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE HEMATURIA MISREAD</span>
+        <h5>2+ blood on dipstick does not always mean glomerular disease</h5>
+        <p>The dipstick shows 2+ blood, but there are no RBC casts or dysmorphic RBCs mentioned. In crystalline nephropathy, hematuria can occur from direct tubular injury and crystal abrasion. It is not necessarily a sign of glomerulonephritis.</p>
+        <div class="reframe"><strong>Beat it:</strong> In the right context (crystals on microscopy), hematuria supports crystalline nephropathy rather than glomerular disease.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Identify acyclovir as a cause of crystalline nephropathy</strong>, especially with high-dose IV use.</li>
+          <li><strong>Recognize the risk factors</strong>: volume depletion, acidic urine, and high drug concentration.</li>
+          <li><strong>Know the crystal morphology</strong>: fine needles for acyclovir vs. plates/rosettes for atazanavir vs. rhomboid for uric acid.</li>
+          <li><strong>Distinguish acyclovir from atazanavir</strong> using crystal shape and clinical context.</li>
+          <li><strong>Recognize that elevated uric acid can be secondary to AKI</strong> rather than the primary cause.</li>
+          <li><strong>Use the orthostatic vitals and dry mucous membranes</strong> to identify volume depletion as a risk factor.</li>
+          <li><strong>Know the management</strong>: stop the drug and give IV fluids.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card blue" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about drug-induced crystals test your ability to <strong>match the crystal morphology to the drug</strong> and to integrate the clinical context (volume status, urine pH, new medications). The medication list is a minefield of plausible distractors — the crystal shape is the tiebreaker.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Acyclovir = fine needles."</strong> The finest needles in the crystal world.</li>
+        <li><strong>"Atazanavir = broad plates/rosettes."</strong> Broader and more organized.</li>
+        <li><strong>"Uric acid = rhomboid."</strong> Diamond-shaped, not needle-shaped.</li>
+        <li><strong>"Volume depletion + acidic urine = crystal risk."</strong> Concentrated, acidic urine promotes precipitation.</li>
+        <li><strong>"High-dose IV acyclovir is the danger."</strong> Oral is lower risk, but IV can crystallize.</li>
+        <li><strong>"Uric acid can be a bystander."</strong> High uric acid in AKI is often secondary, not causal.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Acyclovir crystalline nephropathy</strong> is caused by fine, needle-shaped crystals that precipitate in acidic, concentrated urine. Risk factors include <strong>high-dose IV acyclovir</strong>, <strong>volume depletion</strong>, and <strong>acidic urine (low pH)</strong>. The crystal morphology is the key to distinguishing it from <strong>atazanavir</strong> (broader plates/rosettes) and <strong>uric acid</strong> (rhomboid/hexagonal). Management is to <strong>stop the drug and give IV fluids</strong>.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A patient on IV acyclovir develops AKI. Urinalysis shows fine needle-shaped crystals. What is the most likely cause?',
+    opts: [
+      { text: 'Acyclovir', correct: true, explain: 'Acyclovir is associated with fine, needle-shaped crystals that precipitate in acidic, concentrated urine.' },
+      { text: 'Atazanavir', correct: false, explain: 'Atazanavir crystals are broader and form plates or rosettes, not fine needles.' },
+      { text: 'Uric acid', correct: false, explain: 'Uric acid crystals are rhomboid or hexagonal, not fine needles.' }
+    ]
+  },
+  {
+    prompt: '2. Which risk factor is most likely to precipitate acyclovir crystals in this patient?',
+    opts: [
+      { text: 'Volume depletion and acidic urine', correct: true, explain: 'Volume depletion concentrates the urine, and acidic pH reduces acyclovir solubility, both promoting crystal formation.' },
+      { text: 'Alkaline urine', correct: false, explain: 'Acyclovir solubility is worse at acidic pH, not alkaline.' },
+      { text: 'Hyperkalemia', correct: false, explain: 'Potassium does not affect acyclovir crystallization.' }
+    ]
+  },
+  {
+    prompt: '3. What is the characteristic crystal morphology of acyclovir?',
+    opts: [
+      { text: 'Fine needles', correct: true, explain: 'Acyclovir forms fine, thin needle-shaped crystals.' },
+      { text: 'Rhomboid crystals', correct: false, explain: 'Rhomboid crystals are characteristic of uric acid.' },
+      { text: 'Broad plates and rosettes', correct: false, explain: 'This is characteristic of atazanavir or indinavir.' }
+    ]
+  },
+  {
+    prompt: '4. Why is atazanavir a distractor in this case?',
+    opts: [
+      { text: 'It can also cause crystalline nephropathy, but its crystals are broader and form plates/rosettes', correct: true, explain: 'Atazanavir is on the medication list and can cause crystals, but the morphology does not match the fine needles seen here.' },
+      { text: 'It never causes kidney injury', correct: false, explain: 'Atazanavir can cause crystalline nephropathy.' },
+      { text: 'It causes uric acid crystals', correct: false, explain: 'Atazanavir causes its own drug crystals, not uric acid crystals.' }
+    ]
+  },
+  {
+    prompt: '5. What is the most appropriate management for acyclovir crystalline nephropathy?',
+    opts: [
+      { text: 'Stop the drug and give IV isotonic fluids', correct: true, explain: 'Discontinue acyclovir and hydrate to flush the tubules and dilute the urine.' },
+      { text: 'Increase the acyclovir dose', correct: false, explain: 'This would worsen crystal formation.' },
+      { text: 'Give acetazolamide to acidify the urine', correct: false, explain: 'Acidifying the urine would worsen acyclovir precipitation.' }
+    ]
+  },
+  {
+    prompt: '6. Which statement about the elevated uric acid (16.3 mg/dL) in this patient is most accurate?',
+    opts: [
+      { text: 'It is likely secondary to AKI rather than the primary cause', correct: true, explain: 'Uric acid rises when renal excretion falls. The crystal morphology (fine needles) does not match uric acid (rhomboid).' },
+      { text: 'It confirms uric acid nephropathy as the cause', correct: false, explain: 'Uric acid crystals are rhomboid, not fine needles.' },
+      { text: 'It is unrelated to his kidney function', correct: false, explain: 'Uric acid rises in AKI due to reduced excretion.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose atazanavir?',
+    opts: [
+      { text: 'Assuming any crystal in a patient on atazanavir is due to atazanavir', correct: true, explain: 'Atazanavir is on the medication list and causes crystals, but the morphology (fine needles) points to acyclovir.' },
+      { text: 'Noticing the volume depletion', correct: false, explain: 'Volume depletion supports acyclovir crystal formation.' },
+      { text: 'Reading the uric acid level', correct: false, explain: 'The uric acid is a distractor, not a clue to atazanavir.' }
+    ]
+  },
+  {
+    prompt: '8. Which finding in the urinalysis most strongly supports acyclovir crystalline nephropathy?',
+    opts: [
+      { text: 'Fine needle-shaped crystals on microscopy', correct: true, explain: 'The crystal morphology is the key diagnostic clue.' },
+      { text: 'Urine pH of 5.0', correct: false, explain: 'Acidic urine is a risk factor, but the crystal shape is diagnostic.' },
+      { text: '2+ blood on dipstick', correct: false, explain: 'Hematuria is supportive but non-specific.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C3 and C4 Made Simple — Animated</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --card: #151f33;
+    --text: #e8eefc;
+    --muted: #9fb0cc;
+    --accent: #5eead4;
+    --c3: #38bdf8;
+    --c4: #f472b6;
+    --low: #fb7185;
+    --normal: #34d399;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: radial-gradient(circle at top, #172554, #0b1220 55%);
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  h1, h2, h3 { line-height: 1.2; }
+
+  h1 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    margin-bottom: 8px;
+  }
+
+  h2 {
+    margin-top: 0;
+    font-size: 1.25rem;
+  }
+
+  .card {
+    background: rgba(21, 31, 51, 0.86);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  }
+
+  .grid, .two {
+    display: grid;
+    gap: 16px;
+  }
+
+  @media (min-width: 800px) {
+    .two { grid-template-columns: 1.1fr 0.9fr; }
+  }
+
+  .pathway {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  @media (max-width: 720px) {
+    .pathway { grid-template-columns: 1fr; }
+  }
+
+  .path {
+    position: relative;
+    border-radius: 16px;
+    padding: 14px;
+    background: #0f172a;
+    border: 1px solid #24324d;
+    overflow: hidden;
+    min-height: 220px;
+  }
+
+  .path h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+  }
+
+  .node {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    margin: 4px 2px;
+    font-size: 0.85rem;
+  }
+
+  .c4 {
+    background: rgba(244, 114, 182, 0.16);
+    color: #f9a8d4;
+    border: 1px solid rgba(244, 114, 182, 0.4);
+  }
+
+  .c3 {
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+  }
+
+  .alt {
+    background: rgba(52, 211, 153, 0.14);
+    color: #6ee7b7;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+  }
+
+  .arrow {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #64748b, transparent);
+    margin: 14px 0;
+    position: relative;
+  }
+
+  .arrow::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: -4px;
+    border-left: 8px solid #64748b;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+  }
+
+  .flow {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    filter: drop-shadow(0 0 8px var(--accent));
+    animation: flow 3s linear infinite;
+  }
+
+  @keyframes flow {
+    from { left: -10%; opacity: 0; }
+    15% { opacity: 1; }
+    to { left: 110%; opacity: 0; }
+  }
+
+  .pulse {
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  button {
+    cursor: pointer;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.9rem;
+    transition: 0.2s;
+  }
+
+  button:hover, button.active {
+    background: #334155;
+    border-color: var(--accent);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  .bars {
+    display: grid;
+    gap: 14px;
+    margin-top: 10px;
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 50px 1fr 70px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bar-track {
+    height: 22px;
+    background: #0f172a;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid #24324d;
+  }
+
+  .bar-fill {
+    height: 100%;
+    width: 80%;
+    border-radius: 999px;
+    transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.4s;
+    position: relative;
+  }
+
+  .bar-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+    animation: shine 2.4s linear infinite;
+  }
+
+  @keyframes shine {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+
+  .bar-label { font-weight: 700; }
+
+  .bar-val {
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .result {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    background: #0f172a;
+    border-left: 4px solid var(--accent);
+    min-height: 110px;
+  }
+
+  .result h3 {
+    margin: 0.1rem 0 0.4rem;
+  }
+
+  .small {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .chip {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    font-size: 0.8rem;
+    margin: 2px;
+    color: #cbd5e1;
+  }
+
+  .warn {
+    font-size: 0.85rem;
+    color: #fbbf24;
+    margin-top: 16px;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>C3 &amp; C4 Made Simple <span class="pulse">✨</span></h1>
+  <p class="small">
+    An animated, simplified explanation. <strong>C3 is the shared middle piece.</strong>
+    <strong>C4 is a starter piece for the classical and lectin pathways</strong> — not the alternative pathway.
+  </p>
+
+  <section class="card">
+    <h2>1. The pathways</h2>
+
+    <div class="pathway">
+      <div class="path">
+        <h3>Classical</h3>
+        <span class="node c4">C4</span>
+        <span class="node">C2</span>
+        <div class="arrow">
+          <span class="flow" style="animation-delay: 0s"></span>
+        </div>
+        <div><span class="node c3 pulse">C3</span></div>
+        <p class="small">Triggered by antibodies / immune complexes. Uses C4.</p>
+      </div>
+
+      <div class="path">
+        <h3>Lectin</h3>
+        <span class="node c4">C4</span>
+        <span class="node">C2</span>
+        <div class="arrow">
+          <span class="flow" style="animation-delay: 0.7s"></span>
+        </div>
+        <div><span class="node c3 pulse">C3</span></div>
+        <p class="small">Triggered by pathogen sugars. Also uses C4.</p>
+      </div>
+
+      <div class="path">
+        <h3>Alternative</h3>
+        <span class="node alt">Factor B</span>
+        <span class="node alt">Factor D</span>
+        <div class="arrow">
+          <span class="flow" style="animation-delay: 1.4s"></span>
+        </div>
+        <div><span class="node c3 pulse">C3</span></div>
+        <p class="small">Spontaneous / antibody-independent. <strong>Does not use C4.</strong></p>
+      </div>
+    </div>
+
+    <div class="result" style="border-left-color: var(--accent)">
+      <h3>Memory trick</h3>
+      <p><strong>C3 = common hub.</strong> All pathways end up using C3.</p>
+      <p><strong>C4 = classical/lectin starter.</strong> Not part of the alternative pathway.</p>
+    </div>
+  </section>
+
+  <section class="card two" style="margin-top: 16px">
+    <div>
+      <h2>2. Pattern lab: what low C3/C4 can mean</h2>
+      <p class="small">Click a pattern. The bars are illustrative, not exact lab values.</p>
+
+      <div class="buttons" id="buttons">
+        <button data-pattern="both">Both low</button>
+        <button data-pattern="c3">Low C3 only</button>
+        <button data-pattern="c4">Low C4 only</button>
+        <button data-pattern="liver">Both low from liver</button>
+        <button data-pattern="emboli">Post-procedure emboli</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="bars">
+        <div class="bar-row">
+          <span class="bar-label" style="color: #7dd3fc">C3</span>
+          <div class="bar-track">
+            <div id="c3bar" class="bar-fill"
+                 style="width: 80%; background: linear-gradient(90deg, #0284c7, #38bdf8);"></div>
+          </div>
+          <span id="c3val" class="bar-val">normal</span>
+        </div>
+
+        <div class="bar-row">
+          <span class="bar-label" style="color: #f9a8d4">C4</span>
+          <div class="bar-track">
+            <div id="c4bar" class="bar-fill"
+                 style="width: 80%; background: linear-gradient(90deg, #be185d, #f472b6);"></div>
+          </div>
+          <span id="c4val" class="bar-val">normal</span>
+        </div>
+      </div>
+
+      <div id="result" class="result"></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top: 16px">
+    <h2>3. Quick disease map</h2>
+
+    <div class="grid two">
+      <div>
+        <h3>Both low</h3>
+        <span class="chip">Active SLE / lupus nephritis</span>
+        <span class="chip">Cryoglobulinemia</span>
+        <span class="chip">Severe infection / sepsis</span>
+        <span class="chip">Cholesterol emboli</span>
+        <p class="small">Often means immune-complex activation or severe consumption.</p>
+      </div>
+
+      <div>
+        <h3>Low C3 only</h3>
+        <span class="chip">C3 glomerulopathy</span>
+        <span class="chip">Post-infectious GN</span>
+        <span class="chip">Gram-negative sepsis</span>
+        <p class="small">Often points to alternative pathway activation.</p>
+      </div>
+
+      <div>
+        <h3>Low C4 only</h3>
+        <span class="chip">Hereditary angioedema</span>
+        <span class="chip">Congenital C4 deficiency</span>
+        <span class="chip">Early/mild SLE</span>
+        <p class="small">Think classical pathway or decreased C4 production.</p>
+      </div>
+
+      <div>
+        <h3>Both low from poor production</h3>
+        <span class="chip">Severe liver disease / cirrhosis</span>
+        <p class="small">The liver makes C3 and C4. If it is failing, levels can fall without complement activation.</p>
+      </div>
+    </div>
+
+    <p class="warn">
+      Educational only — not medical advice. Low C3/C4 must be interpreted with symptoms,
+      other tests, and your doctor.
+    </p>
+  </section>
+</main>
+
+<script>
+  const data = {
+    both: {
+      c3: 30,
+      c4: 25,
+      c3text: "low",
+      c4text: "low",
+      title: "Both C3 and C4 low",
+      body: "Classic for <strong>immune-complex disease</strong> such as active SLE/lupus nephritis, cryoglobulinemia, severe infection, or cholesterol emboli. The classical pathway is being activated and consumed."
+    },
+    c3: {
+      c3: 30,
+      c4: 80,
+      c3text: "low",
+      c4text: "normal",
+      title: "Low C3, normal C4",
+      body: "Suggests <strong>alternative pathway</strong> activation. Examples: C3 glomerulopathy, post-infectious glomerulonephritis, gram-negative sepsis."
+    },
+    c4: {
+      c3: 80,
+      c4: 25,
+      c3text: "normal",
+      c4text: "low",
+      title: "Low C4, normal C3",
+      body: "Suggests <strong>classical pathway</strong> activation or reduced C4 production. Classic example: <strong>hereditary angioedema</strong>. Also congenital C4 deficiency or early/mild SLE."
+    },
+    liver: {
+      c3: 35,
+      c4: 35,
+      c3text: "low",
+      c4text: "low",
+      title: "Both low because of decreased production",
+      body: "In <strong>severe liver disease</strong>, the liver makes less C3 and C4. This is not necessarily complement activation; it is a production problem."
+    },
+    emboli: {
+      c3: 32,
+      c4: 28,
+      c3text: "low",
+      c4text: "low",
+      title: "Cholesterol crystal embolization",
+      body: "After a vascular procedure, cholesterol crystals can lodge in small arteries. This can activate complement, causing <strong>low C3 and C4</strong>, plus livedo reticularis, painful toes, eosinophilia, and AKI."
+    }
+  };
+
+  const result = document.getElementById("result");
+  const c3bar = document.getElementById("c3bar");
+  const c4bar = document.getElementById("c4bar");
+  const c3val = document.getElementById("c3val");
+  const c4val = document.getElementById("c4val");
+  const buttons = document.querySelectorAll("#buttons button");
+
+  function setPattern(key) {
+    const d = data[key];
+
+    c3bar.style.width = d.c3 + "%";
+    c4bar.style.width = d.c4 + "%";
+
+    c3bar.style.background = d.c3 < 50
+      ? "linear-gradient(90deg, #9f1239, #fb7185)"
+      : "linear-gradient(90deg, #0284c7, #38bdf8)";
+
+    c4bar.style.background = d.c4 < 50
+      ? "linear-gradient(90deg, #9f1239, #fb7185)"
+      : "linear-gradient(90deg, #be185d, #f472b6)";
+
+    c3val.textContent = d.c3text;
+    c4val.textContent = d.c4text;
+
+    result.innerHTML = "<h3>" + d.title + "</h3><p>" + d.body + "</p>";
+
+    buttons.forEach(function (b) {
+      b.classList.toggle("active", b.dataset.pattern === key);
+    });
+  }
+
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      setPattern(b.dataset.pattern);
+    });
+  });
+
+  setPattern("both");
+</script>
+</body>
+</html>

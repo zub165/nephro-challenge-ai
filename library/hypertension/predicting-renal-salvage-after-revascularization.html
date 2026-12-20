@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting Renal Salvage After Revascularization — Board Review</title>
+<style>
+  /* ============================================================
+     BOARD REVIEW TEMPLATE — Amber theme
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b45309; /* Amber-700 */
+    --accent-soft:#fef3c7;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;
+    justify-content:space-between;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55; max-width:720px;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:var(--accent-soft); transition:background .2s ease;
+    touch-action:none;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer; flex-shrink:0;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px;
+    margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.note  { border-left-color: var(--accent); background: #fffbeb; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ILLUSTRATION TAB */
+  .illustration-grid { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+  .ill-box { flex: 1; min-width: 280px; border-radius: 16px; padding: 24px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+  .ill-box.red { border: 3px solid #dc2626; background: #fef2f2; }
+  .ill-box.green { border: 3px solid #16a34a; background: #f0fdf4; }
+  .ill-box h3 { margin: 0 0 10px 0; font-size: 1.15rem; }
+  .ill-box.red h3 { color: #991b1b; }
+  .ill-box.green h3 { color: #166534; }
+  .ill-box svg { width: 100%; height: auto; max-height: 160px; margin: 10px 0; }
+  .ill-text { font-size: 0.9rem; line-height: 1.5; }
+  .ill-box.red .ill-text { color: #991b1b; }
+  .ill-box.green .ill-text { color: #166534; }
+  .ill-text strong { display: block; font-weight: 800; margin-bottom: 4px; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#78350f); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(180,83,9,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0; line-height:1;}
+  .alert > div:last-child{min-width:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fecaca; border:2px solid #b91c1c; color:#7f1d1d; font-weight:800;}
+  .opt.correct{border-width:2px;font-weight:800;}
+  .explain .why-wrong{color:#991b1b;font-weight:700;}
+  .explain .why-right{color:#166534;font-weight:700;margin-top:7px;}
+  .opt[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fbbf24;}
+
+  :root{color-scheme:light;--focus:#2563eb}
+  body.dark{--ink:#e2e8f0;--muted:#a7b5c8;--line:#334155;--bg:#0b1220;color-scheme:dark}
+  body.dark .stage,body.dark .case-strip,body.dark .unified-panel,body.dark .quiz,body.dark .q,body.dark .info-float{background:#172235;color:#e2e8f0}
+  body.dark .case-strip p,body.dark .q p,body.dark .inner-content ul,body.dark .tagline{color:#cbd5e1}
+  body.dark .inner-tab{background:#273449;color:#e2e8f0}
+  body.dark .inner-tab.active{background:var(--accent);color:white}
+  body.dark .opt{background:#233047;color:#e2e8f0}
+  body.dark .info-header{background:#65400d}
+  body.dark .info-header h4,body.dark .info-float .v{color:#fff}
+  body.dark .info-float .k{color:#cbd5e1}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tool-btn{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:600 .8rem inherit;cursor:pointer;color:#0f172a}
+  .quiz-status{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-weight:700;font-size:.88rem}
+  .quiz-status progress{flex:1;min-width:120px;accent-color:var(--accent);height:12px}
+  @media(max-width:600px){.wrap{padding:10px 9px 28px}.stage{padding:5px}.info-float{position:relative;top:auto!important;left:auto!important;right:auto!important;width:100%;max-width:100%;margin-top:8px}.quiz{padding:16px}.unified-panel{padding:14px}.ill-box{min-width:0;width:100%}.alert{padding:15px}.inner-tab{padding:8px 10px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media print{.toolbar,.quiz,.info-float{display:none!important}body{background:#fff}.inner-content{display:block!important;break-inside:avoid}.stage,.unified-panel{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Predicting Renal Salvage After Revascularization</h1>
+      <p>Board Review · Renal Artery Stenosis &amp; the Resistive Index</p>
+    </div>
+    <div class="toolbar">
+      <span class="badge">Question 182</span>
+      <button class="tool-btn" id="themeToggle" type="button" aria-pressed="false">Dark mode</button>
+      <button class="tool-btn" type="button" onclick="window.print()">Print / PDF</button>
+    </div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>A <strong>76-year-old man</strong> with hypertension for 20 years has had his regimen escalated over the last 2 years amid rising pressures and symptomatic angina requiring <strong>coronary stenting</strong>. Medications: aspirin, simvastatin, clopidogrel, metoprolol, lisinopril, amlodipine, isosorbide. Activities limited by <strong>claudication</strong>. Creatinine has risen from <strong>1.7 → 2.6 mg/dL</strong> over a year. CBC, electrolytes, and urinalysis unremarkable. BP <strong>175/80</strong>, pulse 65. <strong>Bruits in the neck, abdomen, and groin.</strong></p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">BP 175/80</span>
+      <span class="lab-chip abn">Cr 1.7 → 2.6</span>
+      <span class="lab-chip abn">Bruits ×3 sites</span>
+      <span class="lab-chip abn">Right kidney 9.2 cm</span>
+      <span class="lab-chip abn">PSV &gt;370 cm/s</span>
+      <span class="lab-chip abn">RI 0.71</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <text x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Which Number Predicts Renal Salvage?
+      </text>
+      <text x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        The resistive index in the target kidney carries the strongest data — creatinine level, statins, and ACE tolerance do not
+      </text>
+
+      <!-- LEFT: THE ANSWER -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">1. The Answer</text>
+
+        <rect x="30" y="62" width="240" height="76" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="90" text-anchor="middle" font-family="Arial" font-size="15" font-weight="700" fill="#166534">Resistive Index</text>
+        <text x="150" y="112" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">in the left kidney</text>
+        <text x="150" y="130" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">The target kidney</text>
+
+        <rect x="30" y="150" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="176" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Low RI → better outcome</text>
+        <text x="150" y="198" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Predicts functional recovery</text>
+
+        <rect x="30" y="228" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="150" y="254" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">High RI → poor salvage</text>
+        <text x="150" y="276" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Poor diastolic microvascular flow</text>
+
+        <text x="150" y="326" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Measure the RI in the</text>
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">kidney you hope</text>
+        <text x="150" y="374" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">to salvage.</text>
+      </g>
+
+      <!-- MIDDLE: THE TRAPS -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">2. The Traps</text>
+
+        <rect x="30" y="62" width="240" height="58" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="86" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Creatinine &lt; 3.0</text>
+        <text x="150" y="106" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Does not predict individual outcome</text>
+
+        <rect x="30" y="130" width="240" height="58" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="154" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Previous statin use</text>
+        <text x="150" y="174" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Not a salvage predictor</text>
+
+        <rect x="30" y="198" width="240" height="58" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="222" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Tolerance of ACE inhibitor</text>
+        <text x="150" y="242" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Not a salvage predictor</text>
+
+        <rect x="30" y="266" width="240" height="58" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="290" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Cortical thinning</text>
+        <text x="150" y="310" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Adverse sign, weaker data</text>
+
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Each is relevant to the case —</text>
+        <text x="150" y="372" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">none has the data strength</text>
+        <text x="150" y="394" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">of the resistive index.</text>
+      </g>
+
+      <!-- RIGHT: WHY -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#075985">3. What RI Measures</text>
+
+        <rect x="30" y="62" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">RI = (PSV − EDV) / PSV</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">A Doppler-derived ratio</text>
+
+        <rect x="30" y="142" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="168" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">High RI</text>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Poor diastolic microvascular flow</text>
+
+        <rect x="30" y="222" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="248" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">Low RI</text>
+        <text x="150" y="270" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Better functional outcomes</text>
+
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Reliability varies between</text>
+        <text x="150" y="344" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">laboratories — but it is</text>
+        <text x="150" y="368" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">the best available predictor.</text>
+      </g>
+
+      <!-- ANSWER BAR -->
+      <rect x="150" y="640" width="900" height="80" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#78350f">Correct Answer: E. Resistive index in the left kidney</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="15" fill="#475569">A low resistive index predicts better functional recovery; elevated values suggest poor diastolic microvascular flow.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Salvage Predictors</h4>
+        <button type="button" class="toggle-btn" id="toggleBtn" aria-expanded="true" onclick="togglePanel(event)">▲ Hide</button>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Best predictor</span><span class="v">Resistive index</span></div>
+        <div class="row"><span class="k">Low RI</span><span class="v">Better functional outcome</span></div>
+        <div class="row"><span class="k">High RI</span><span class="v">Poor microvascular flow</span></div>
+        <div class="row"><span class="k">Creatinine level</span><span class="v">Does not predict</span></div>
+        <div class="row"><span class="k">Cortical thinning</span><span class="v">Adverse, but weaker data</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs" role="tablist" aria-label="Teaching topics">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab-ill', event)">🖼️ Illustration</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Of what would the MOST useful data regarding the ability to salvage his kidney function with renal revascularization consist?</p>
+      <ul>
+        <li><strong>Patient:</strong> 76M, 20-year hypertension, escalating regimen, coronary stenting, claudication. Creatinine 1.7 → 2.6 over one year. BP 175/80. Bruits in neck, abdomen, groin. Renal US: right kidney 9.2 cm with cortical thinning and PSV &gt;370 cm/s; left kidney 11.6 cm with parvus tardus waveform in segmental branches; resistive index 0.71.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Serum creatinine less than 3.0 mg/dL</li>
+            <li>B. Previous treatment with statins</li>
+            <li>C. Tolerance to ACE inhibitor therapy</li>
+            <li>D. Cortical thinning by ultrasound</li>
+            <li>E. Resistive index in the left kidney</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option E — the resistive index in the left kidney.</li>
+      </ul>
+    </div>
+
+    <!-- ILLUSTRATION TAB -->
+    <div class="inner-content" id="tab-ill">
+      <p class="tagline">Structural damage vs. microvascular physiology</p>
+
+      <div class="illustration-grid">
+
+        <!-- Left Box: weak predictors -->
+        <div class="ill-box red">
+          <h3>Numbers that feel predictive but are not</h3>
+
+          <svg viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">
+            <text x="150" y="18" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Creatinine, statins, ACE tolerance, cortical thinning</text>
+
+            <rect x="30" y="32" width="240" height="62" rx="10" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/>
+            <text x="150" y="54" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">Creatinine level: not reliable per patient</text>
+            <text x="150" y="74" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#991b1b">Statins / ACE tolerance: not outcome data</text>
+
+            <line x1="60" y1="112" x2="240" y2="112" stroke="#b91c1c" stroke-width="3"/>
+            <polygon points="240,105 260,112 240,119" fill="#b91c1c"/>
+            <text x="150" y="134" text-anchor="middle" font-family="Arial" font-size="12" fill="#991b1b">Cortical thinning is adverse, but data are weaker</text>
+          </svg>
+
+          <div class="ill-text">
+            <strong>Do not mistake severity for prediction</strong>
+            A creatinine of 2.6 tells you how bad things are — not how much function revascularization can recover
+          </div>
+        </div>
+
+        <!-- Right Box: the answer -->
+        <div class="ill-box green">
+          <h3>Resistive index in the left kidney</h3>
+
+          <svg viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">
+            <rect x="30" y="25" width="240" height="70" rx="35" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+
+            <text x="90" y="58" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Low RI</text>
+            <text x="210" y="58" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">High RI</text>
+            <text x="90" y="82" text-anchor="middle" font-family="Arial" font-size="12" fill="#166534">Better salvage</text>
+            <text x="210" y="82" text-anchor="middle" font-family="Arial" font-size="12" fill="#166534">Poor salvage</text>
+
+            <line x1="50" y1="120" x2="220" y2="120" stroke="#15803d" stroke-width="4"/>
+            <polygon points="220,110 245,120 220,130" fill="#15803d"/>
+            <text x="150" y="112" text-anchor="middle" font-family="Arial" font-size="12" fill="#166534">Best available predictor of functional outcome</text>
+          </svg>
+
+          <div class="ill-text">
+            <strong>Physiology beats anatomy</strong>
+            RI reflects diastolic microvascular flow in the kidney you hope to salvage — the left kidney here
+          </div>
+        </div>
+
+      </div>
+      <p style="font-size:0.75rem; color:#64748b; margin-top:20px;">Schematic only, not to scale.</p>
+    </div>
+
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The “Measure the Microvasculature, Not the Creatinine” Rule</p>
+      <ul>
+        <li><strong>The Setup:</strong> A 76-year-old with diffuse atherosclerosis has a creatinine that has climbed from 1.7 to 2.6 in a year. Ultrasound shows a shrunken right kidney and an abnormal left kidney waveform. You are weighing revascularization and want to know whether his kidney function can actually be salvaged. What data are most useful?</li>
+        <li><strong>The Intuition Trap:</strong> Everything in the chart looks like it should be predictive. His creatinine is under 3.0 — surely that is favorable. He has been on a statin — surely that is protective. He tolerates lisinopril. His ultrasound shows cortical thinning. Each item feels like it should inform the decision.</li>
+        <li><strong>The Answer:</strong> <strong>The resistive index in the left kidney.</strong></li>
+        <li><strong>Why RI:</strong> Although reliability varies between laboratories, finding a <strong>low resistive index</strong> has been associated with <strong>improved functional outcomes</strong> more commonly than elevated levels — which suggest <strong>poor microvascular blood flow during diastole</strong>.</li>
+        <li><strong>Why not creatinine:</strong> The actual level of creatinine does not reliably predict the outcome for a specific patient.</li>
+        <li><strong>Why not statins or ACE tolerance:</strong> Neither previous treatment with statins nor ACE inhibitor therapy predicts salvage.</li>
+        <li><strong>Why not cortical thinning:</strong> Cortical thinning on one kidney is considered an <strong>adverse sign</strong>, but it does not have the data strength associated with resistive indices.</li>
+        <li><strong>Why the <em>left</em> kidney specifically:</strong> The right kidney is 9.2 cm with cortical thinning — already largely lost. The left kidney at 11.6 cm is the one with salvageable potential, so its resistive index is the relevant measurement. The parvus tardus waveform in its segmental branches confirms a hemodynamically significant upstream lesion.</li>
+        <li><strong>The Bottom Line:</strong> For predicting renal salvage, the <strong>resistive index in the target kidney</strong> is the most useful data — it reflects microvascular physiology rather than a single snapshot of function or a structural sign.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>E. Resistive index in the left kidney</h5>
+        <p><strong>Correct.</strong> A low resistive index has been associated with improved functional outcomes more commonly than elevated levels, which suggest poor microvascular blood flow during diastole. Reliability varies between laboratories, but the RI carries more predictive data than the alternatives. The left kidney is the one with salvage potential — the right is already 9.2 cm with cortical thinning.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Serum creatinine less than 3.0 mg/dL</h5>
+        <p>Incorrect. The actual level of creatinine does not reliably predict the outcome for a specific patient. It describes current function, not the capacity for recovery.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Previous treatment with statins</h5>
+        <p>Incorrect. Previous statin treatment does not predict renal salvage after revascularization, even though statins are appropriate for his atherosclerotic disease.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Tolerance to ACE inhibitor therapy</h5>
+        <p>Incorrect. ACE inhibitor tolerance does not predict the functional outcome of revascularization.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Cortical thinning by ultrasound</h5>
+        <p>Incorrect as the <em>most useful</em> data. Cortical thinning on one kidney is considered an adverse sign, but it does not have the data strength associated with resistive indices.</p>
+      </div>
+    </div>
+
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“RI predicts salvage — creatinine just reports the present.”</strong></li>
+        <li><strong>“Low RI, good buy; high RI, don't bother.”</strong></li>
+        <li><strong>“Look at the kidney you hope to save, not the one already gone.”</strong></li>
+        <li><strong>“Cortical thinning is bad news, but weak evidence.”</strong></li>
+        <li><strong>“Statins and ACE tolerance are treatment history, not outcome data.”</strong></li>
+        <li><strong>“Under 3.0 is a comfort, not a prediction.”</strong></li>
+        <li><strong>“RI = (PSV − EDV) / PSV — it is about diastolic flow.”</strong></li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>Best predictor of salvage:</strong> The resistive index — a low RI is associated with improved functional outcomes more commonly than elevated levels.</li>
+        <li><strong>Interpretation of a high RI:</strong> Suggests poor microvascular blood flow during diastole and a lower likelihood of functional recovery.</li>
+        <li><strong>Reliability caveat:</strong> Reliability of RI measurement varies between laboratories, but the data strength still exceeds the alternatives.</li>
+        <li><strong>Creatinine level:</strong> Does not reliably predict the outcome for a specific patient.</li>
+        <li><strong>Statin history and ACE inhibitor tolerance:</strong> Not predictive of renal salvage.</li>
+        <li><strong>Cortical thinning:</strong> An adverse sign, but lacking the data strength associated with resistive indices.</li>
+        <li><strong>Which kidney to assess:</strong> The kidney with salvage potential — here the 11.6-cm left kidney with a parvus tardus waveform, not the 9.2-cm right kidney with cortical thinning.</li>
+        <li><strong>Supporting ultrasound signs:</strong> PSV &gt;370 cm/s indicates significant stenosis; a parvus tardus waveform in segmental branches indicates downstream damping.</li>
+        <li><strong>Clinical framing:</strong> In atherosclerotic renovascular disease, decide about revascularization using microvascular physiology plus overall clinical context — not a single creatinine value.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Physiology &amp; Management</p>
+
+      <div class="diff-card note">
+        <h5>🧬 What the Resistive Index Actually Measures</h5>
+        <p>The resistive index is derived from the Doppler waveform: RI = (peak systolic velocity − end-diastolic velocity) / peak systolic velocity. It quantifies the proportion of systolic flow that persists through diastole. A high RI means little diastolic flow continues forward — reflecting increased resistance in the small vessels and interstitium of the renal parenchyma. That is why the RI tracks parenchymal microvascular health rather than large-vessel anatomy: it is measuring the part of the kidney that has to do the filtering, not just the pipe feeding it.</p>
+      </div>
+
+      <div class="diff-card note">
+        <h5>📊 Why Structural Signs Are Weaker Predictors</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>Cortical thinning:</strong> Reflects loss of parenchymal mass, and is clearly adverse — but it is a static structural observation with weaker predictive data than the RI.</li>
+          <li><strong>Kidney length:</strong> A small kidney signals irreversibility, but length alone does not quantify the viability of the remaining tissue.</li>
+          <li><strong>Serum creatinine:</strong> Depends on muscle mass, volume status, and the contralateral kidney — a single value cannot describe the recovery potential of the stenotic kidney.</li>
+          <li><strong>The RI advantage:</strong> It samples the functional microvasculature directly and has been linked to post-revascularization functional outcomes.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>💊 Applying This to the Patient</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>Right kidney:</strong> 9.2 cm with cortical thinning and PSV &gt;370 cm/s — a small, damaged kidney; limited salvage potential regardless of intervention.</li>
+          <li><strong>Left kidney:</strong> 11.6 cm with a parvus tardus waveform in segmental branches — a hemodynamically significant upstream lesion in a kidney that still has size; this is the target for salvage.</li>
+          <li><strong>RI 0.71:</strong> The reported value is elevated; measuring it in the left (target) kidney is what matters for the salvage question.</li>
+          <li><strong>Decision-making:</strong> Weigh the target kidney's RI together with BP control, rate of functional decline, and overall cardiovascular risk — and set expectations that stabilization is the most likely outcome.</li>
+          <li><strong>Optimize medical therapy regardless:</strong> Statin, antiplatelet, smoking cessation, BP control, and avoidance of nephrotoxins.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>⚠️ Interpretation Caveat</h5>
+        <p>The resistive index is not perfectly reproducible — values vary with heart rate, blood pressure, volume status, and operator technique, and reliability differs between laboratories. It should inform, not dictate, the decision. A low RI is encouraging but does not guarantee recovery, and a high RI does not absolutely preclude benefit. Use it alongside kidney size, the clinical trajectory, and the broader goals of care.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>The resistive index in the target kidney is the most useful data for predicting renal salvage after revascularization.</strong> A <strong>low RI</strong> is associated with improved functional outcomes; elevated values suggest <strong>poor microvascular blood flow during diastole</strong>. Creatinine level, prior statin use, and ACE inhibitor tolerance do <strong>not</strong> predict outcome, and cortical thinning — though adverse — has weaker data. Here, the relevant kidney is the <strong>left</strong> (11.6 cm, parvus tardus), not the already-atrophic right.</p>
+    </div>
+  </div>
+
+  <p style="font-size:.82rem;color:var(--muted);margin:12px 4px">Educational use only. This is not medical advice. Resistive index measurements vary between laboratories and with hemodynamic conditions; decisions about renal revascularization require individualized assessment incorporating kidney size, the rate of functional decline, blood pressure control, and patient goals, with input from nephrology, vascular surgery, and interventional radiology.</p>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-status">
+      <span id="quizScore" aria-live="polite">Score: 0 / 6</span>
+      <progress id="quizProgress" value="0" max="6" aria-label="Questions answered"></progress>
+      <button type="button" class="tool-btn" id="resetQuiz">Try again</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which measure is MOST useful for predicting salvage of kidney function after renal revascularization?',
+    opts: [
+      { text: 'Resistive index in the target kidney', correct: true,  explain: 'A low resistive index is associated with improved functional outcomes more commonly than elevated levels.' },
+      { text: 'Serum creatinine level',                correct: false, explain: 'The actual creatinine level does not reliably predict outcome for a specific patient.' },
+      { text: 'Cortical thinning on ultrasound',       correct: false, explain: 'An adverse sign, but weaker data than resistive indices.' }
+    ]
+  },
+  {
+    prompt: '2. What does an elevated resistive index suggest about the kidney?',
+    opts: [
+      { text: 'Poor microvascular blood flow during diastole', correct: true,  explain: 'Elevated RI reflects increased parenchymal resistance and poor diastolic microvascular flow, predicting poorer functional outcomes.' },
+      { text: 'Excellent potential for functional recovery',    correct: false, explain: 'It is the opposite — elevated RI predicts a poorer response.' },
+      { text: 'A normal variant with no clinical meaning',      correct: false, explain: 'It is prognostically meaningful in renovascular disease.' }
+    ]
+  },
+  {
+    prompt: '3. Why does the serum creatinine level NOT reliably predict salvage?',
+    opts: [
+      { text: 'It describes current function, not the recovery potential of a specific patient', correct: true,  explain: 'Creatinine depends on muscle mass, volume status, and the contralateral kidney, and does not predict individual outcome.' },
+      { text: 'It is always normal in renovascular disease',                                     correct: false, explain: 'It is often elevated — but still not predictive of salvage.' },
+      { text: 'It only reflects the right kidney',                                               correct: false, explain: 'Serum creatinine reflects overall GFR, not a single kidney.' }
+    ]
+  },
+  {
+    prompt: '4. Which of the following has the WEAKEST predictive data for renal salvage?',
+    opts: [
+      { text: 'Cortical thinning on ultrasound', correct: true,  explain: 'It is considered an adverse sign but does not have the data strength associated with resistive indices.' },
+      { text: 'Resistive index',                 correct: false, explain: 'The RI has the strongest data among these options.' },
+      { text: 'Neither — they are equivalent',   correct: false, explain: 'The RI carries stronger predictive data than cortical thinning.' }
+    ]
+  },
+  {
+    prompt: '5. In this patient, which kidney is the relevant target for salvage assessment?',
+    opts: [
+      { text: 'The left kidney (11.6 cm with parvus tardus waveform)', correct: true,  explain: 'The left kidney retains size and has a significant upstream lesion — it is the one with salvage potential, so its RI matters.' },
+      { text: 'The right kidney (9.2 cm with cortical thinning)',      correct: false, explain: 'It is already small and thinned, with limited salvage potential.' },
+      { text: 'Neither — salvage assessment is not kidney-specific',   correct: false, explain: 'The RI is measured in the specific kidney being considered for salvage.' }
+    ]
+  },
+  {
+    prompt: '6. Which of the following does NOT predict renal salvage after revascularization?',
+    opts: [
+      { text: 'Prior statin treatment and ACE inhibitor tolerance', correct: true,  explain: 'Neither previous statin use nor ACE inhibitor tolerance predicts the functional outcome of revascularization.' },
+      { text: 'Resistive index in the target kidney',               correct: false, explain: 'This is the best available predictor among the options.' },
+      { text: 'Microvascular diastolic flow characteristics',       correct: false, explain: 'This is precisely what the RI reflects, and it is predictive.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER QUIZ
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.replaceChildren();
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.innerHTML = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, q, idx);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+
+  document.getElementById('quizProgress').max = quizData.length;
+  updateScore();
+}
+
+function answerWithFeedback(btn, q, idx) {
+  const box = btn.closest('.q');
+  box.classList.add('answered');
+  box.dataset.correct = String(q.opts[idx].correct);
+
+  const buttons = box.querySelectorAll('.opt');
+
+  buttons.forEach((b, i) => {
+    b.classList.toggle('correct', q.opts[i].correct);
+    b.classList.toggle('wrong', i === idx && !q.opts[i].correct);
+    b.setAttribute('aria-pressed', String(i === idx));
+  });
+
+  const isCorrect = q.opts[idx].correct;
+  updateScore();
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  const correctOption = q.opts.find(option => option.correct);
+  explain.replaceChildren();
+  const heading = document.createElement('strong');
+  heading.textContent = isCorrect ? '✓ Correct answer' : '✗ Incorrect answer';
+  heading.className = isCorrect ? 'correct' : 'wrong';
+  explain.appendChild(heading);
+  const why = document.createElement('div');
+  why.className = isCorrect ? 'why-right' : 'why-wrong';
+  why.innerHTML = (isCorrect ? 'Why this is correct: ' : 'Why your answer is wrong: ') + q.opts[idx].explain;
+  explain.appendChild(why);
+  if (!isCorrect) {
+    const right = document.createElement('div');
+    right.className = 'why-right';
+    right.innerHTML = 'Correct answer: ' + correctOption.text + '. ' + correctOption.explain;
+    explain.appendChild(right);
+  }
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function setInnerTab(tabId, event) {
+  document.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.inner-tab').forEach(t=>{t.setAttribute('aria-selected',String(t===event.currentTarget));t.tabIndex=t===event.currentTarget?0:-1});
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+/* ============================================================
+   FLOATING PANEL
+   ============================================================ */
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  document.getElementById('infoPanel').classList.toggle('collapsed', panelCollapsed);
+  document.getElementById('toggleBtn').textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+  document.getElementById('toggleBtn').setAttribute('aria-expanded',String(!panelCollapsed));
+}
+
+const infoPanel   = document.getElementById('infoPanel');
+const dragHandle  = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false, hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+  e.preventDefault();
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top  = (rect.top  - parentRect.top)  + 'px';
+  infoPanel.classList.add('dragging');
+
+  try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  if (!hasDragged) return;
+
+  const parentRect = diagramStage.getBoundingClientRect();
+  let newLeft = e.clientX - offsetX - parentRect.left;
+  let newTop  = e.clientY - offsetY - parentRect.top;
+
+  newLeft = Math.max(0, Math.min(newLeft, parentRect.width  - infoPanel.offsetWidth));
+  newTop  = Math.max(0, Math.min(newTop,  parentRect.height - infoPanel.offsetHeight));
+
+  infoPanel.style.left = newLeft + 'px';
+  infoPanel.style.top  = newTop  + 'px';
+});
+
+function endDrag(e) {
+  if (!isDragging) return;
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+}
+dragHandle.addEventListener('pointerup', endDrag);
+dragHandle.addEventListener('pointercancel', endDrag);
+
+function updateScore(){
+  const answered=[...document.querySelectorAll('.q.answered')];
+  const correct=answered.filter(q=>q.dataset.correct==='true').length;
+  document.getElementById('quizScore').textContent=`Score: ${correct} / ${quizData.length} · Answered: ${answered.length}`;
+  document.getElementById('quizProgress').value=answered.length;
+}
+document.getElementById('resetQuiz').addEventListener('click',()=>{renderQuiz();updateScore()});
+document.getElementById('themeToggle').addEventListener('click',e=>{
+ const dark=document.body.classList.toggle('dark');
+ e.currentTarget.textContent=dark?'Light mode':'Dark mode';
+ e.currentTarget.setAttribute('aria-pressed',String(dark));
+});
+window.addEventListener('resize',()=>{
+ if(window.innerWidth<=600){infoPanel.style.left='';infoPanel.style.top='';infoPanel.style.right=''}
+ else if(infoPanel.style.left){
+  infoPanel.style.left=Math.max(0,Math.min(parseFloat(infoPanel.style.left)||0,diagramStage.clientWidth-infoPanel.offsetWidth))+'px';
+  infoPanel.style.top=Math.max(0,Math.min(parseFloat(infoPanel.style.top)||0,diagramStage.clientHeight-infoPanel.offsetHeight))+'px';
+ }
+});
+// Keyboard-accessible tab navigation
+const tabs=[...document.querySelectorAll('.inner-tab')];
+tabs.forEach((tab,i)=>{
+ tab.setAttribute('role','tab');tab.setAttribute('tabindex',i===0?'0':'-1');
+ tab.setAttribute('aria-selected',String(i===0));
+ tab.addEventListener('keydown',e=>{
+  if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+  tabs[n].click();tabs[n].focus();
+ });
+});
+renderQuiz();
+</script>
+</body>
+</html>

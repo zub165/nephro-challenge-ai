@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ectopic ACTH Syndrome — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#7c3aed; /* Violet theme for Endocrine/Oncology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ede9fe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#5b21b6); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(124,58,237,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#ddd6fe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Ectopic ACTH Syndrome</h1>
+      <p>Paraneoplastic Cushing's &amp; Severe Hypokalemia</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>63-year-old man with small cell lung carcinoma (SCLC) presents with refractory hypokalemia (2.8), metabolic alkalosis (HCO3 35), hypertension (182/95), edema, and proximal muscle weakness. Glucose is 165. No central obesity or striae.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">K 2.8</span>
+      <span class="lab-chip abn">HCO3 35</span>
+      <span class="lab-chip abn">Glucose 165</span>
+      <span class="lab-chip abn">BP 182/95</span>
+      <span class="lab-chip">SCLC</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Ectopic ACTH Syndrome (Paraneoplastic Cushing's)
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Cortisol overwhelms 11&beta;-HSD2 to activate the mineralocorticoid receptor
+      </text>
+
+      <!-- Left: Mechanism -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#ede9fe" stroke="#7c3aed" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#5b21b6">Pathophysiology</text>
+        
+        <!-- SCLC -->
+        <rect x="70" y="70" width="160" height="34" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="150" y="92" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#5b21b6">Small Cell Lung Cancer</text>
+        
+        <line x1="150" y1="104" x2="150" y2="126" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- Ectopic ACTH -->
+        <rect x="60" y="128" width="180" height="34" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="150" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Ectopic ACTH</text>
+        
+        <line x1="150" y1="162" x2="150" y2="184" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        
+        <!-- High Cortisol -->
+        <rect x="60" y="186" width="180" height="34" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="208" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Massive Cortisol Production</text>
+
+        <text x="150" y="260" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Overwhelms renal 11&beta;-HSD2</text>
+        <text x="150" y="285" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">(normally inactivates cortisol)</text>
+
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#5b21b6">MR Activation</text>
+      </g>
+
+      <!-- Middle: Clinical Consequences -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Clinical Consequences</text>
+        
+        <!-- HTN -->
+        <rect x="50" y="70" width="200" height="40" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Hypertension (182/95)</text>
+        
+        <!-- Hypokalemia -->
+        <rect x="50" y="125" width="200" height="40" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="150" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Refractory Hypokalemia</text>
+
+        <!-- Alkalosis -->
+        <rect x="50" y="180" width="200" height="40" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="205" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Metabolic Alkalosis</text>
+
+        <!-- Hyperglycemia -->
+        <rect x="50" y="235" width="200" height="40" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="260" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Hyperglycemia</text>
+
+        <text x="150" y="310" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Classic Cushing's stigmata</text>
+        <text x="150" y="335" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">may be absent (rapid onset)</text>
+      </g>
+
+      <!-- Right: Diagnosis -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e293b">Diagnosis</text>
+        
+        <rect x="50" y="80" width="200" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="105" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#166534">Plasma ACTH</text>
+        <text x="150" y="125" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Will be highly elevated</text>
+
+        <line x1="50" y1="160" x2="250" y2="160" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4"/>
+
+        <rect x="50" y="180" width="200" height="50" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+        <text x="150" y="205" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#0f172a">Plasma Aldosterone</text>
+        <text x="150" y="225" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Will be low (suppressed)</text>
+
+        <text x="150" y="280" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Distinguish ectopic ACTH</text>
+        <text x="150" y="305" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">from primary adrenal Cushing's</text>
+        <text x="150" y="330" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">(where ACTH is suppressed)</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#5b21b6">Correct Answer: Plasma ACTH</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Ectopic ACTH from SCLC causes massive cortisol production, overwhelming 11&beta;-HSD2.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">Ectopic ACTH</span></div>
+        <div class="row"><span class="k">Cause</span><span class="v" id="iVal2">SCLC</span></div>
+        <div class="row"><span class="k">Key Mechanism</span><span class="v" id="iVal3">Cortisol activates MR</span></div>
+        <div class="row"><span class="k">Best Test</span><span class="v" id="iVal4">Plasma ACTH</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Features</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">At this point, which laboratory test would provide the cause of his metabolic abnormalities?</p>
+      <ul>
+        <li><strong>Patient:</strong> 63M with SCLC, refractory hypokalemia, metabolic alkalosis, hypertension, edema, and weakness.</li>
+        <li><strong>Labs:</strong> K 2.8, Cl 85, HCO3 35, Glucose 165. (Classic Cushing's stigmata absent due to rapid onset).</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Plasma aldosterone</li>
+            <li>B. Plasma cortisol</li>
+            <li>C. Plasma adrenocorticotropic hormone (ACTH)</li>
+            <li>D. Plasma thyroid stimulating hormone</li>
+            <li>E. Plasma glucagon</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option C — Plasma ACTH.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: DIFFERENTIAL -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>C. Plasma adrenocorticotropic hormone (ACTH)</h5>
+        <p><strong>Correct.</strong> SCLC can secrete ectopic ACTH, driving massive cortisol production. The high cortisol overwhelms the 11&beta;-HSD2 enzyme, allowing it to activate the mineralocorticoid receptor. This causes severe hypokalemia, metabolic alkalosis, and hypertension. Measuring plasma ACTH confirms the paraneoplastic source.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Plasma aldosterone</h5>
+        <p>Aldosterone would be <strong>low</strong> in this patient due to volume expansion and hypertension (suppressed renin-angiotensin system). Testing it confirms the state is independent of aldosterone, but it does not identify the cause (which is ACTH).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Plasma cortisol</h5>
+        <p>Cortisol would be high, confirming Cushing's syndrome, but it does not differentiate between an adrenal adenoma, pituitary adenoma, or ectopic ACTH. Plasma ACTH is needed to pinpoint the source.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Plasma thyroid stimulating hormone</h5>
+        <p>Thyrotoxicosis can cause hypokalemia (due to intracellular shift) but does not cause metabolic alkalosis or hypertension with edema.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Plasma glucagon</h5>
+        <p>Glucagonoma causes hyperglycemia and a necrolytic migratory erythema, but not this classic mineralocorticoid excess picture.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 3: FEATURES -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Key features of Ectopic ACTH Syndrome</p>
+      <ul>
+        <li><strong>Pathophysiology:</strong> Ectopic ACTH production (most commonly from SCLC) stimulates the adrenal glands to produce massive amounts of cortisol. The cortisol level exceeds the capacity of renal 11&beta;-HSD2 to convert it to inactive cortisone. Cortisol then binds to and activates the mineralocorticoid receptor (MR), acting like aldosterone.</li>
+        <li><strong>Clinical:</strong> Severe hypertension, refractory hypokalemia, metabolic alkalosis, and hyperglycemia. Classic Cushing's stigmata (buffalo hump, striae, central obesity) may be absent because the onset is rapid, not allowing time for these features to develop.</li>
+        <li><strong>Diagnosis:</strong> High cortisol, <strong>high ACTH</strong>, and low aldosterone. Imaging (CT/MRI) may be used to locate the tumor.</li>
+        <li><strong>Treatment:</strong> Treat the underlying tumor. Steroidogenesis inhibitors (ketoconazole, metyrapone) and MR antagonists (spironolactone, eplerenone) can control the metabolic derangements.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Ectopic ACTH = SCLC + Refractory Hypokalemia + Alkalosis."</strong></li>
+        <li><strong>"Massive cortisol overwhelms 11&beta;-HSD2 to activate MR."</strong></li>
+        <li><strong>"High ACTH + High Cortisol + Low Aldosterone = Ectopic ACTH."</strong></li>
+        <li><strong>"Rapid onset means no classic Cushing's stigmata."</strong></li>
+      </ul>
+    </div>
+
+    <!-- TAB 5: BOARD FOCUS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>The "Apparent Mineralocorticoid Excess" Mechanism:</strong> The ABIM frequently tests the enzyme <strong>11&beta;-HSD2</strong>, which normally inactivates cortisol in the kidney. When cortisol levels are extremely high (as in ectopic ACTH) or when the enzyme is inhibited (as in licorice ingestion or genetic deficiency), cortisol activates the mineralocorticoid receptor. This causes hypertension, hypokalemia, and metabolic alkalosis.</li>
+        <li><strong>Hormone Profiles:</strong>
+          <ul>
+            <li><strong>Primary Hyperaldosteronism:</strong> High Aldo, Low Renin, Normal ACTH.</li>
+            <li><strong>Pituitary Cushing's:</strong> High ACTH, High Cortisol.</li>
+            <li><strong>Adrenal Cushing's:</strong> Low ACTH, High Cortisol.</li>
+            <li><strong>Ectopic ACTH (SCLC):</strong> Very High ACTH, Very High Cortisol, Low Aldosterone.</li>
+          </ul>
+        </li>
+        <li><strong>Why not just check cortisol?</strong> Cortisol will be high in all forms of Cushing's. To find the <em>cause</em>, you must check ACTH. A high ACTH points to either a pituitary or ectopic source, while a suppressed ACTH points to an adrenal source.</li>
+        <li><strong>Clinical Clue:</strong> The combination of a known malignancy (especially SCLC) with severe, sudden-onset hypokalemia and metabolic alkalosis should immediately raise suspicion for ectopic ACTH.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Ectopic ACTH</strong> from SCLC causes massive cortisol production. This overwhelms the renal <strong>11&beta;-HSD2</strong> enzyme, allowing cortisol to activate the mineralocorticoid receptor. The result is severe hypertension, hypokalemia, and metabolic alkalosis. The best test to identify this cause is <strong>Plasma ACTH</strong>.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which tumor is most classically associated with ectopic ACTH production?',
+    opts: [
+      { text: 'Small cell lung carcinoma (SCLC)', correct: true, explain: 'SCLC is the most common cause of paraneoplastic ectopic ACTH syndrome.' },
+      { text: 'Breast cancer', correct: false, explain: 'Associated with membranous nephropathy.' },
+      { text: 'Renal cell carcinoma', correct: false, explain: 'Not the classic cause of ectopic ACTH.' }
+    ]
+  },
+  {
+    prompt: '2. Which laboratory test best identifies the cause of this patient\'s Cushing\'s syndrome?',
+    opts: [
+      { text: 'Plasma ACTH', correct: true, explain: 'Measuring ACTH differentiates between ACTH-dependent (pituitary or ectopic) and ACTH-independent (adrenal) causes.' },
+      { text: 'Plasma cortisol', correct: false, explain: 'Cortisol is high in all forms of Cushing\'s, so it does not pinpoint the cause.' },
+      { text: 'Plasma aldosterone', correct: false, explain: 'Aldosterone is suppressed in this condition.' }
+    ]
+  },
+  {
+    prompt: '3. What is the mechanism of hypokalemia and metabolic alkalosis in ectopic ACTH syndrome?',
+    opts: [
+      { text: 'Massive cortisol overwhelms 11&beta;-HSD2 and activates the mineralocorticoid receptor.', correct: true, explain: 'Cortisol acts like aldosterone when the enzyme 11&beta;-HSD2 is saturated.' },
+      { text: 'Excess ACTH directly stimulates the distal tubule to waste potassium.', correct: false, explain: 'ACTH acts on the adrenal gland, not directly on the kidney tubules.' },
+      { text: 'High aldosterone levels cause potassium wasting.', correct: false, explain: 'Aldosterone is low due to volume expansion.' }
+    ]
+  },
+  {
+    prompt: '4. Why are classic Cushing\'s stigmata (central obesity, striae) often absent in this patient?',
+    opts: [
+      { text: 'The onset is rapid due to the aggressive tumor, not allowing time for these features to develop.', correct: true, explain: 'Ectopic ACTH often presents acutely with severe metabolic derangements rather than the classic chronic signs of Cushing\'s.' },
+      { text: 'Cortisol does not cause these features.', correct: false, explain: 'It does, but it takes time.' },
+      { text: 'The patient has a different disease.', correct: false, explain: 'He clearly has ectopic ACTH.' }
+    ]
+  },
+  {
+    prompt: '5. Which of the following is a treatment option for the metabolic derangements of ectopic ACTH?',
+    opts: [
+      { text: 'Spironolactone and ketoconazole', correct: true, explain: 'Spironolactone blocks the mineralocorticoid receptor, and ketoconazole inhibits steroid synthesis.' },
+      { text: 'Furosemide', correct: false, explain: 'Would worsen the hypokalemia and alkalosis.' },
+      { text: 'Normal saline', correct: false, explain: 'Does not address the underlying hormonal excess.' }
+    ]
+  },
+  {
+    prompt: '6. Which condition also causes apparent mineralocorticoid excess by inhibiting 11&beta;-HSD2?',
+    opts: [
+      { text: 'Licorice ingestion', correct: true, explain: 'Glycyrrhizin in licorice inhibits 11&beta;-HSD2, allowing cortisol to activate the MR.' },
+      { text: 'Primary hyperaldosteronism', correct: false, explain: 'Caused by excess aldosterone, not 11&beta;-HSD2 inhibition.' },
+      { text: 'Liddle\'s syndrome', correct: false, explain: 'Caused by ENaC gain-of-function.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central Venous Stenosis — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#4338ca; /* Indigo theme for this case */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#eef2ff; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#312e81); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(67,56,202,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#c7d2fe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Central Venous Stenosis</h1>
+      <p>Managing Vascular Access Complications</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>59-year-old woman on hemodialysis with a left brachiocephalic AVF presents with left arm/breast swelling and prominent collaterals. Previous left subclavian catheter. Venography shows 85% brachiocephalic vein stenosis.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Arm/Breast Swelling</span>
+      <span class="lab-chip abn">Prominent Collaterals</span>
+      <span class="lab-chip abn">High Venous Pressures</span>
+      <span class="lab-chip">85% Stenosis</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Central Venous Stenosis (CVS)
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        A common complication of prior central venous catheters
+      </text>
+
+      <!-- Left: Anatomy -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="400" height="400" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+        <text x="200" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#334155">Anatomy</text>
+        
+        <!-- Superior Vena Cava -->
+        <rect x="250" y="60" width="40" height="300" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+        <text x="270" y="380" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#0369a1">SVC</text>
+        
+        <!-- Brachiocephalic Vein (Stenosis) -->
+        <rect x="100" y="150" width="150" height="40" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <rect x="200" y="150" width="20" height="40" fill="#dc2626"/> <!-- Stenosis -->
+        <text x="175" y="135" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Brachiocephalic</text>
+        <text x="210" y="210" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#dc2626">85% Stenosis</text>
+
+        <!-- AV Fistula -->
+        <path d="M 50 300 Q 100 250 150 190" fill="none" stroke="#16a34a" stroke-width="6"/>
+        <text x="50" y="330" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">AV Fistula</text>
+
+        <!-- Collaterals -->
+        <path d="M 120 180 Q 100 120 200 100" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="5,5"/>
+        <path d="M 140 180 Q 80 140 150 80" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="5,5"/>
+        <text x="150" y="70" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#b45309">Collaterals</text>
+      </g>
+
+      <!-- Middle: Symptoms -->
+      <g transform="translate(550, 150)">
+        <rect x="0" y="0" width="250" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="125" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Symptoms</text>
+        
+        <circle cx="50" cy="100" r="8" fill="#dc2626"/>
+        <text x="70" y="105" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Arm Swelling</text>
+        
+        <circle cx="50" cy="160" r="8" fill="#dc2626"/>
+        <text x="70" y="165" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Breast Swelling</text>
+        
+        <circle cx="50" cy="220" r="8" fill="#dc2626"/>
+        <text x="70" y="225" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Prominent Veins</text>
+        
+        <circle cx="50" cy="280" r="8" fill="#dc2626"/>
+        <text x="70" y="285" font-family="Arial" font-size="16" font-weight="700" fill="#475569">High Venous Pressure</text>
+      </g>
+
+      <!-- Right: Treatment -->
+      <g transform="translate(850, 150)">
+        <rect x="0" y="0" width="250" height="400" rx="16" fill="#ecfdf5" stroke="#16a34a" stroke-width="3"/>
+        <text x="125" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#065f46">Treatment</text>
+        
+        <!-- Balloon Angioplasty -->
+        <circle cx="125" cy="130" r="40" fill="#d1fae5" stroke="#16a34a" stroke-width="3"/>
+        <text x="125" y="135" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#065f46">1st</text>
+        <text x="125" y="200" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#16a34a">Balloon</text>
+        <text x="125" y="220" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#16a34a">Angioplasty</text>
+        
+        <!-- Stent -->
+        <circle cx="125" cy="290" r="40" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+        <text x="125" y="295" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#475569">2nd</text>
+        <text x="125" y="360" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Stent (if recurrent)</text>
+      </g>
+
+      <!-- Arrows -->
+      <line x1="500" y1="350" x2="550" y2="350" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+      <line x1="800" y1="350" x2="850" y2="350" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="600" width="800" height="100" rx="12" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+      <text x="600" y="640" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#312e81">Correct Answer: Percutaneous Transluminal Balloon Angioplasty</text>
+      <text x="600" y="670" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Angioplasty is the first-line treatment for symptomatic central venous stenosis.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Intervention Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">First-line</span><span class="v" id="iVal1">Balloon Angioplasty</span></div>
+        <div class="row"><span class="k">If Recurrent</span><span class="v" id="iVal2">Covered Stent</span></div>
+        <div class="row"><span class="k">Pathophysiology</span><span class="v" id="iVal3">Fibrosis from prior catheter</span></div>
+        <div class="row"><span class="k">Symptoms</span><span class="v" id="iVal4">Arm/Breast Swelling</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">🧬 <span id="innerTabLabel1">Mechanism</span></button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🎯 <span id="innerTabLabel2">Board Focus</span></button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🧠 <span id="innerTabLabel3">Memory Hook</span></button>
+    </div>
+    
+    <div class="inner-content active" id="tab1">
+      <p class="tagline" id="panel1-tagline">Why does central venous stenosis happen?</p>
+      <ul id="panel1-list">
+        <li>Prior central venous catheters cause endothelial injury and fibrosis.</li>
+        <li>The high-flow state of an AV fistula exacerbates this, leading to progressive narrowing (stenosis).</li>
+        <li>The obstruction impedes venous outflow, causing blood to back up and find alternative routes (collaterals), leading to arm/breast swelling.</li>
+        <li>It also increases venous pressures during dialysis and can eventually cause access thrombosis.</li>
+      </ul>
+    </div>
+    
+    <div class="inner-content" id="tab2">
+      <p class="tagline" id="panel2-tagline">What the board is testing</p>
+      <ul id="panel2-list">
+        <li>Do you know the first-line treatment for symptomatic CVS? (<strong>Percutaneous transluminal balloon angioplasty</strong>).</li>
+        <li>Do you know when to use a stent? (Recurrent stenosis, elastic recoil, or failed angioplasty).</li>
+        <li>Do you know that observation and anticoagulation are NOT appropriate for fibrotic CVS?</li>
+      </ul>
+    </div>
+    
+    <div class="inner-content" id="tab3">
+      <p class="tagline" id="panel3-tagline">How to remember this</p>
+      <ul id="tab3-list">
+        <li><strong>“Balloon first, stent second.”</strong></li>
+        <li>Think of the stenosis as a pinched hose. You try to blow up a balloon inside to stretch it before putting in a rigid metal cage (stent).</li>
+        <li>Ligation is a last resort because you want to save the access if possible.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p>Symptomatic central venous stenosis (arm swelling, high venous pressures) should be treated with <strong>percutaneous transluminal balloon angioplasty</strong>. Stent placement is reserved for recurrent lesions or elastic recoil. Observation and anticoagulation are ineffective.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the most appropriate initial intervention for symptomatic central venous stenosis in a patient with an AV fistula?',
+    opts: [
+      { text: 'Percutaneous transluminal balloon angioplasty', correct: true, explain: 'Angioplasty is the first-line treatment. It is minimally invasive and preserves the access.' },
+      { text: 'Surgical ligation of the fistula', correct: false, explain: 'Ligation is a last resort if the access is unsalvageable and another access cannot be created.' },
+      { text: 'Systemic anticoagulation', correct: false, explain: 'Anticoagulation does not treat the underlying fibrotic stenosis.' }
+    ]
+  },
+  {
+    prompt: '2. What is the most common cause of central venous stenosis in a hemodialysis patient?',
+    opts: [
+      { text: 'Prior central venous catheter placement', correct: true, explain: 'Central venous catheters cause endothelial damage and fibrosis, leading to stenosis.' },
+      { text: 'High cholesterol', correct: false, explain: 'This causes atherosclerotic plaques, not the classic fibrotic central stenosis seen in ESRD.' },
+      { text: 'Recurrent bacteremia', correct: false, explain: 'While infections can damage veins, the physical trauma of the catheter is the primary driver.' }
+    ]
+  },
+  {
+    prompt: '3. A patient has recurrent central venous stenosis 3 months after a successful balloon angioplasty. What is the next best step?',
+    opts: [
+      { text: 'Placement of a covered stent', correct: true, explain: 'Stents (preferably covered stent grafts) are indicated for recurrent stenosis or elastic recoil that fails to respond to plain angioplasty.' },
+      { text: 'Repeat balloon angioplasty', correct: false, explain: 'For highly recurrent lesions, a stent provides better long-term patency.' },
+      { text: 'Ligate the fistula', correct: false, explain: 'Ligation is still a last resort.' }
+    ]
+  },
+  {
+    prompt: '4. Which symptom is classic for central venous stenosis in a patient with an ipsilateral AV fistula?',
+    opts: [
+      { text: 'Unilateral arm and breast swelling', correct: true, explain: 'Venous outflow obstruction causes blood to back up, leading to swelling of the arm and often the breast on the side of the access.' },
+      { text: 'Hand ischemia', correct: false, explain: 'This is steal syndrome (arterial insufficiency), not venous stenosis.' },
+      { text: 'Bilateral leg edema', correct: false, explain: 'This would be more consistent with heart failure or venous insufficiency in the legs.' }
+    ]
+  },
+  {
+    prompt: '5. Why is observation alone NOT appropriate for symptomatic central venous stenosis?',
+    opts: [
+      { text: 'It leads to worsening symptoms and eventual access failure.', correct: true, explain: 'Untreated stenosis can cause severe pain, disability, and thrombosis of the access.' },
+      { text: 'It will spontaneously resolve.', correct: false, explain: 'Fibrotic stenosis does not resolve on its own.' },
+      { text: 'It increases the risk of cancer.', correct: false, explain: 'There is no cancer risk associated with this.' }
+    ]
+  },
+  {
+    prompt: '6. A patient has a strong pulse in their fistula but a diminished thrill. What does this suggest?',
+    opts: [
+      { text: 'Outflow stenosis (central or peripheral)', correct: true, explain: 'A strong pulsatile component with a weak thrill suggests the blood is entering easily (inflow) but having trouble exiting (outflow stenosis).' },
+      { text: 'Inflow stenosis', correct: false, explain: 'Inflow stenosis would present with a weak pulse.' },
+      { text: 'Normal fistula function', correct: false, explain: 'A normal fistula should have a continuous, palpable thrill.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

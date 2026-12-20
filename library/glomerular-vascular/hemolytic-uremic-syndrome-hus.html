@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hemolytic Uremic Syndrome (HUS) — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#dc2626; /* Red theme for HUS/hematologic emergency */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fef2f2; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#991b1b); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(220,38,38,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fecaca;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Hemolytic Uremic Syndrome (HUS)</h1>
+      <p>Shiga Toxin-Mediated HUS and its Complications</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>18-year-old student with bloody diarrhea and fever after traveling to South America. Develops somnolence, seizure, oliguria, Cr 6.0, and platelets 20,000. Stool cultures grow <em>Shigella dysenteriae</em>.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Cr 6.0</span>
+      <span class="lab-chip abn">Plt 20k</span>
+      <span class="lab-chip abn">Seizure</span>
+      <span class="lab-chip abn">Shigella</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Shiga Toxin-Mediated HUS
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Endothelial damage leads to microthrombi and organ ischemia
+      </text>
+
+      <!-- Top: Shigella -->
+      <rect x="450" y="120" width="300" height="60" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+      <text x="600" y="150" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Shigella dysenteriae</text>
+      <text x="600" y="170" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">Releases Shiga Toxin</text>
+
+      <path d="M 600 180 L 600 220" fill="none" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+
+      <!-- Middle: Endothelial Damage -->
+      <rect x="400" y="220" width="400" height="80" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+      <text x="600" y="250" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#334155">Endothelial Damage</text>
+      <text x="600" y="275" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">(Glomerular capillaries)</text>
+
+      <path d="M 600 300 L 600 340" fill="none" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+
+      <!-- Bottom: Microthrombi -->
+      <rect x="400" y="340" width="400" height="60" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+      <text x="600" y="375" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Microthrombi Formation</text>
+
+      <!-- Branches -->
+      <path d="M 500 400 L 250 450" fill="none" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+      <path d="M 600 400 L 600 450" fill="none" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+      <path d="M 700 400 L 950 450" fill="none" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+
+      <!-- Consequences -->
+      <!-- 1. Low Platelets -->
+      <rect x="100" y="450" width="300" height="100" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="250" y="480" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#334155">Thrombocytopenia</text>
+      <text x="250" y="505" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">Platelets consumed in thrombi</text>
+      <text x="250" y="525" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">(Plt 20,000)</text>
+
+      <!-- 2. AKI -->
+      <rect x="450" y="450" width="300" height="100" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="600" y="480" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#334155">Acute Kidney Injury</text>
+      <text x="600" y="505" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">Renal ischemia from thrombi</text>
+      <text x="600" y="525" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">(Oliguria, Cr 6.0)</text>
+
+      <!-- 3. Neuro -->
+      <rect x="800" y="450" width="300" height="100" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="950" y="480" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#334155">Neurologic Symptoms</text>
+      <text x="950" y="505" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">Cerebral microthrombi/ischemia</text>
+      <text x="950" y="525" text-anchor="middle" font-family="Arial" font-size="14" fill="#dc2626">(Seizures, Somnolence)</text>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Severe Neuro Involvement: Consider Eculizumab</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Antiplatelet agents and liberal platelet transfusions are contraindicated.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Treatment Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Correct Treatment</span><span class="v" id="iVal1">Eculizumab</span></div>
+        <div class="row"><span class="k">Target</span><span class="v" id="iVal2">C5 Complement</span></div>
+        <div class="row"><span class="k">Indicated for</span><span class="v" id="iVal3">Severe Neuro HUS</span></div>
+        <div class="row"><span class="k">Contraindicated</span><span class="v" id="iVal4">Platelet Transfusion</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Features</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is an appropriate treatment for his condition?</p>
+      <ul>
+        <li><strong>Patient:</strong> 18-year-old male with bloody diarrhea, progressing to seizures, AKI (Cr 6), and severe thrombocytopenia (20k).</li>
+        <li><strong>Cause:</strong> Shigella dysenteriae (Shiga toxin).</li>
+        <li><strong>Diagnosis:</strong> Shiga toxin-mediated Hemolytic Uremic Syndrome (HUS) with severe neurological involvement.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Transfusion if Hb <10 g/dL</li>
+            <li>B. Antiplatelet therapy with clopidogrel</li>
+            <li>C. Peritoneal dialysis</li>
+            <li>D. Liberal platelet transfusion</li>
+            <li>E. Eculizumab</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option E.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: DIFFERENTIAL -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>E. Eculizumab</h5>
+        <p><strong>Correct.</strong> Eculizumab is a C5 inhibitor. While supportive care is the mainstay for typical HUS, it has been proposed for patients with severe neurological manifestations (seizures, coma) because it halts complement-mediated microthrombi.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Transfusion if Hb <10 g/dL</h5>
+        <p>Transfusions should be <strong>judicious</strong>. In HUS, blood should typically only be given if the patient is symptomatic or Hb drops critically low (e.g., <7 g/dL). A threshold of 10 g/dL is too liberal and may exacerbate thrombosis.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Antiplatelet therapy with clopidogrel</h5>
+        <p>Antiplatelet agents are <strong>contraindicated</strong> in HUS. They increase the risk of severe bleeding (especially with Plt 20k) and do not treat the underlying microthrombi. Furthermore, clopidogrel itself is independently associated with TMA.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Peritoneal dialysis</h5>
+        <p>Peritoneal dialysis is generally avoided in patients with severe thrombocytopenia (e.g., Plt 20k) due to the high risk of bleeding from catheter placement. Hemodialysis is the preferred modality for severe AKI in this setting.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Liberal platelet transfusion</h5>
+        <p><strong>Contraindicated.</strong> Platelets are being consumed in the microthrombi. Transfusing them liberally "adds fuel to the fire" and can worsen thrombosis, leading to more ischemia. Platelets are only given for active bleeding or before an invasive procedure.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 3: FEATURES -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Key features of Shiga Toxin-Mediated HUS</p>
+      <ul>
+        <li><strong>Definition:</strong> A thrombotic microangiopathy (TMA) characterized by the triad of microangiopathic hemolytic anemia, thrombocytopenia, and acute kidney injury.</li>
+        <li><strong>Triggers:</strong> Shiga toxin-producing <em>E. coli</em> (STEC, O157:H7) or <em>Shigella dysenteriae</em> type 1.</li>
+        <li><strong>Pathophysiology:</strong> Shiga toxin binds to endothelial cells in the kidney and brain, causing damage and triggering microthrombi. This consumes platelets (thrombocytopenia) and shears red blood cells (hemolysis).</li>
+        <li><strong>Treatment:</strong> Primarily supportive (fluids, dialysis, red cell transfusion). <strong>Avoid antibiotics</strong> (can increase toxin release) and <strong>avoid anti-motility agents</strong>. Eculizumab can be used in severe cases with neurological involvement.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Don't give platelets in HUS."</strong> (It makes the microthrombi worse).</li>
+        <li><strong>"Eculizumab for the Brain."</strong> Use Eculizumab when HUS has severe neurological complications.</li>
+        <li><strong>"Avoid antibiotics in STEC."</strong> Antibiotics can cause the bacteria to release more Shiga toxin, worsening HUS.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p>In <strong>Shiga toxin-mediated HUS</strong>, supportive care is the mainstay. However, for severe neurological manifestations (e.g., seizures, coma), the complement inhibitor <strong>Eculizumab</strong> is an appropriate treatment. <strong>Platelet transfusions</strong> and <strong>antiplatelet agents</strong> are contraindicated as they can worsen microthrombi formation.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the most appropriate treatment for a patient with Shiga toxin-mediated HUS and severe neurological symptoms (seizures, coma)?',
+    opts: [
+      { text: 'Eculizumab', correct: true, explain: 'Eculizumab, a C5 complement inhibitor, has been proposed for severe neurological involvement in HUS to halt microthrombi formation.' },
+      { text: 'Antiplatelet therapy', correct: false, explain: 'Antiplatelet therapy is contraindicated due to bleeding risk and potential worsening of TMA.' },
+      { text: 'Liberal platelet transfusion', correct: false, explain: 'Platelet transfusion can worsen microthrombi formation.' }
+    ]
+  },
+  {
+    prompt: '2. Why are antibiotics generally avoided in Shiga toxin-mediated HUS?',
+    opts: [
+      { text: 'They can increase the release of Shiga toxin from the bacteria.', correct: true, explain: 'Antibiotics can cause bacterial lysis, which releases more Shiga toxin and can worsen the HUS.' },
+      { text: 'They cause nephrotoxicity.', correct: false, explain: 'The primary issue is toxin release, not direct nephrotoxicity.' },
+      { text: 'They are ineffective against Shigella.', correct: false, explain: 'They are effective, but the mechanism of bacterial killing can worsen the disease.' }
+    ]
+  },
+  {
+    prompt: '3. A patient with HUS has a platelet count of 15,000/µL. What is the appropriate management for this thrombocytopenia?',
+    opts: [
+      { text: 'Observe unless there is active bleeding or an invasive procedure.', correct: true, explain: 'Platelets are consumed in microthrombi. Transfusing them liberally can worsen the disease. Only give if bleeding or pre-procedure.' },
+      { text: 'Transfuse platelets liberally to keep count >50,000.', correct: false, explain: 'This is contraindicated and can worsen microthrombi.' },
+      { text: 'Start clopidogrel.', correct: false, explain: 'Antiplatelet agents are contraindicated in HUS.' }
+    ]
+  },
+  {
+    prompt: '4. Which organism is a classic cause of Shiga toxin-mediated HUS?',
+    opts: [
+      { text: 'E. coli O157:H7', correct: true, explain: 'E. coli O157:H7 is the most common cause of Shiga toxin-mediated HUS in developed countries.' },
+      { text: 'Streptococcus pneumoniae', correct: false, explain: 'S. pneumoniae can cause HUS but is not Shiga toxin-mediated.' },
+      { text: 'Salmonella typhi', correct: false, explain: 'Not a classic cause of HUS.' }
+    ]
+  },
+  {
+    prompt: '5. What is the typical triad of Hemolytic Uremic Syndrome (HUS)?',
+    opts: [
+      { text: 'Microangiopathic hemolytic anemia, thrombocytopenia, acute kidney injury', correct: true, explain: 'This is the classic triad of HUS.' },
+      { text: 'Fever, rash, eosinophilia', correct: false, explain: 'This is the triad of DRESS syndrome.' },
+      { text: 'Hypertension, edema, proteinuria', correct: false, explain: 'This is nephrotic syndrome.' }
+    ]
+  },
+  {
+    prompt: '6. Which of the following is preferred for dialysis in a patient with HUS and severe thrombocytopenia?',
+    opts: [
+      { text: 'Hemodialysis', correct: true, explain: 'Hemodialysis is preferred because peritoneal dialysis carries a higher risk of bleeding complications in severe thrombocytopenia.' },
+      { text: 'Peritoneal dialysis', correct: false, explain: 'Peritoneal dialysis carries a bleeding risk with catheter placement in severe thrombocytopenia.' },
+      { text: 'Continuous renal replacement therapy (CRRT)', correct: false, explain: 'While possible, hemodialysis is the most common standard. CRRT is typically for hemodynamically unstable patients.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

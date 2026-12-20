@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IVIG Complication in ESKD — Board Review</title>
+<!--
+  ============================================================================
+  HOW TO REUSE THIS TEMPLATE
+  ============================================================================
+  1. Edit ONLY the CONFIG object at the bottom of this file.
+  2. Everything else renders automatically.
+  3. Diagram text does not wrap — keep each line <= ~32 characters.
+  4. Re-skin with --accent in :root.
+  ============================================================================
+-->
+<style>
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:320px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none; touch-action:none;
+    background:#ccfbf1; transition:background .2s ease; outline-offset:2px;}
+  .info-header:active { cursor:grabbing; }
+  .info-header:focus-visible{ outline:2px solid var(--accent); }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between; align-items: flex-start;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0; max-width:45%;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; flex:1; padding-left:8px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit;
+    display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz-head{display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .quiz-head h3{margin:0; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .reset-btn{background:#f8fafc; border:1px solid var(--line); color:var(--muted);
+    font:inherit; font-size:.78rem; font-weight:700; padding:6px 12px;
+    border-radius:8px; cursor:pointer;}
+  .reset-btn:hover{background:#e2e8f0; color:var(--ink);}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+  .opt.locked{cursor:default;}
+  .opt.locked:not(.correct):not(.wrong):hover{border-color:var(--line);}
+
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top" id="hdr"></header>
+
+  <div class="case-strip" id="caseStrip"></div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" id="diagramSvg" preserveAspectRatio="xMidYMid meet"
+         xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle" tabindex="0" role="button"
+           aria-expanded="true" aria-controls="infoBody"
+           title="Drag to move · Click to collapse">
+        <h4 id="infoTitle"></h4>
+        <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody"></div>
+    </div>
+  </section>
+
+  <div class="unified-panel">
+    <div class="inner-tabs" id="tabBar" role="tablist"></div>
+    <div id="tabPanels"></div>
+  </div>
+
+  <div id="alertMount"></div>
+
+  <section class="quiz">
+    <div class="quiz-head">
+      <h3 id="quizTitle"></h3>
+      <button class="reset-btn" id="resetQuiz" type="button">↺ Reset answers</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer" id="footer"></footer>
+
+</div>
+
+<script>
+/* ============================================================================
+   ██  CONFIG — EDIT EVERYTHING HERE  ██
+   ============================================================================ */
+const CONFIG = {
+
+  header: {
+    title:    'IVIG Complications in ESKD',
+    subtitle: 'High-Dose IVIG for Desensitization',
+    badge:    'Educational Gift'
+  },
+
+  vignette: {
+    title: 'Clinical Question',
+    text:  'In an ESKD patient treated with high-dose intravenous immunoglobulin (IVIG) for desensitization, which complication has been described?'
+  },
+  chips: [
+    { text: 'ESKD',             abn: false },
+    { text: 'High-dose IVIG',   abn: true  },
+    { text: 'Desensitization',  abn: false },
+    { text: 'Complication?',    abn: true  }
+  ],
+
+  /* ---- DIAGRAM (auto-laid-out SVG; lines do not wrap) ---------------- */
+  diagram: {
+    title:    'High-Dose IVIG in ESKD: What Complication Is Described?',
+    subtitle: 'Passively transferred A/B isohemagglutinins coat red cells',
+    columns: [
+      {
+        tone: 'good',
+        title: '1. The Answer: A',
+        boxes: [
+          { lines: ['Hemolytic Anemia'] }
+        ],
+        notes: ['Described with high-dose IVIG', 'in ESKD patients receiving it', 'for desensitization and for', 'antibody-mediated rejection.'],
+        highlight: 'Significant Hemolysis'
+      },
+      {
+        tone: 'info',
+        title: '2. The Mechanism',
+        boxes: [
+          { lines: ['Passive A/B', 'Isohemagglutinins'] },
+          { lines: ['RBCs Coated', '→ Erythrophagocytosis'] }
+        ],
+        notes: ['Antibodies are acquired', 'passively from the IVIG', 'product. Coated red cells', 'are then phagocytosed.'],
+        highlight: 'Passive Antibody Transfer'
+      },
+      {
+        tone: 'bad',
+        title: '3. Why B–E Are Not',
+        boxes: [
+          { lines: ['Thrombocytopenia'] },
+          { lines: ['Hyperviscosity'] },
+          { lines: ['TRALI'] },
+          { lines: ['Pure Red Cell Aplasia'] }
+        ],
+        notes: ['None of these is the', 'complication described in', 'this setting.'],
+        highlight: null
+      }
+    ],
+    banner: {
+      title: 'Correct Answer: A — Hemolytic anemia',
+      sub:   'IVIG carries passive A/B isohemagglutinins; coated RBCs undergo erythrophagocytosis.'
+    }
+  },
+
+  panel: {
+    title: 'Answer at a Glance',
+    rows: [
+      { k: 'Best answer',   v: 'A — Hemolytic anemia' },
+      { k: 'Setting',       v: 'Desensitization / AMR' },
+      { k: 'Source',        v: 'Passive A/B isohemagglutinins' },
+      { k: 'Fate of RBCs',  v: 'Erythrophagocytosis' },
+      { k: 'B–E',           v: 'Not the described complication' }
+    ]
+  },
+
+  /* ---- TEACHING TABS (first tab is active) ---------------------------- */
+  tabs: [
+    { label: '📋 The Question', html: `
+      <p class="tagline">In an ESKD patient treated with high-dose IVIG for desensitization, which complication has been described?</p>
+      <ul>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Hemolytic anemia</li>
+            <li>B. Thrombocytopenia</li>
+            <li>C. Hyperviscosity</li>
+            <li>D. Transfusion-related acute lung injury</li>
+            <li>E. Pure red cell aplasia</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option A.</li>
+        <li><strong>The answer:</strong> <strong>High-dose IVIG</strong> has been associated with <strong>significant hemolytic anemia</strong> in ESKD patients receiving this therapy for <strong>desensitization</strong> and for <strong>treatment of antibody-mediated rejection</strong>.</li>
+        <li><strong>Why ESKD patients specifically:</strong> The same patient population that needs desensitization for transplant is also the one receiving large cumulative doses of IVIG — and these are the patients in whom the hemolytic complication has been described.</li>
+      </ul>` },
+
+    { label: '🗣️ Simple English', html: `
+      <p class="tagline">"The IVIG Brings Antibodies — and Some of Them Attack Red Cells"</p>
+      <ul>
+        <li><strong>Why A is right:</strong> <strong>High-dose IVIG</strong> has been linked to <strong>significant hemolytic anemia</strong> in ESKD patients treated for desensitization or antibody-mediated rejection.</li>
+        <li><strong>How it happens:</strong> IVIG is pooled from many donors, so it contains <strong>passively acquired A/B isohemagglutinins</strong> — antibodies against ABO blood group antigens. Those antibodies coat the recipient's red blood cells, and the coated cells are then destroyed by <strong>erythrophagocytosis</strong>.</li>
+        <li><strong>The mental model:</strong> Think of IVIG as a bag of antibodies. Most of them do the job you want. But a fraction of them are antibodies against ABO antigens, and at high doses there are enough of them to coat and remove red cells.</li>
+        <li><strong>Why the others fail:</strong> <strong>Thrombocytopenia, hyperviscosity, TRALI, and pure red cell aplasia</strong> are not the complication described in this setting.</li>
+        <li><strong>The Bottom Line:</strong> If an ESKD patient on high-dose IVIG for desensitization drops their hemoglobin, think <strong>hemolysis from passively transferred isohemagglutinins</strong>, not just bleeding or anemia of kidney disease.</li>
+      </ul>` },
+
+    { label: '⚖️ Differential', html: `
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>A. Hemolytic anemia</h5>
+        <p><strong>Correct.</strong> High-dose IVIG has been associated with <strong>significant hemolytic anemia</strong> in ESKD patients receiving this therapy for desensitization and treatment of antibody-mediated rejection. Hemolysis occurs due to <strong>passive acquisition of A/B isohemagglutinins from the IVIG product</strong>. RBCs are coated with antibody and eventually undergo <strong>erythrophagocytosis</strong>.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Thrombocytopenia</h5>
+        <p><strong>Incorrect.</strong> Not the complication described for high-dose IVIG in this setting.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Hyperviscosity</h5>
+        <p><strong>Incorrect.</strong> Not the complication described for high-dose IVIG in this setting.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Transfusion-related acute lung injury (TRALI)</h5>
+        <p><strong>Incorrect.</strong> Not the complication described here.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Pure red cell aplasia</h5>
+        <p><strong>Incorrect.</strong> Not the complication described here.</p>
+      </div>` },
+
+    { label: '🧠 Memory Hook', html: `
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"IVIG: the bag carries A/B antibodies with it."</strong></li>
+        <li><strong>"Passive isohemagglutinins → coated RBCs → erythrophagocytosis."</strong></li>
+        <li><strong>"High dose means more antibody — and more red cells at risk."</strong></li>
+        <li><strong>"Desensitization is the setting; hemolysis is the complication."</strong></li>
+        <li><strong>"Dropping hemoglobin on IVIG? Think hemolysis, not just CKD anemia."</strong></li>
+      </ul>` },
+
+    { label: '🎯 Board Focus', html: `
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>The answer:</strong> <strong>Hemolytic anemia</strong> — described with high-dose IVIG in ESKD patients treated for desensitization and antibody-mediated rejection.</li>
+        <li><strong>The mechanism:</strong> <strong>Passive acquisition of A/B isohemagglutinins</strong> from the IVIG product.</li>
+        <li><strong>What happens to the red cells:</strong> They become <strong>coated with antibody</strong> and then undergo <strong>erythrophagocytosis</strong>.</li>
+        <li><strong>The clinical setting that matters:</strong> <strong>Desensitization</strong> and <strong>treatment of antibody-mediated rejection</strong> — both involve high-dose IVIG in ESKD patients.</li>
+        <li><strong>Why the distractors fail:</strong> Thrombocytopenia, hyperviscosity, TRALI, and pure red cell aplasia are not the complication described in this context.</li>
+        <li><strong>Test-taking heuristic:</strong> When the stem specifies "high-dose" and "desensitization," the exam is pointing at the pooled-antibody content of IVIG — that is where the hemolysis comes from.</li>
+      </ul>` },
+
+    { label: '📖 Deep Dive', html: `
+      <p class="tagline">Why IVIG can cause hemolysis</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 Where the Antibodies Come From</h5>
+        <p>IVIG is manufactured from <strong>pooled plasma from thousands of donors</strong>. That pooling is what makes it useful — it carries a broad repertoire of antibodies — but it also means the product contains <strong>isohemagglutinins</strong>, i.e., antibodies directed against ABO blood group antigens. A recipient whose red cells express A or B antigens can therefore have those cells opsonized by antibodies that arrived in the bag, not ones their own immune system made.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩸 From Coating to Clearance</h5>
+        <p>Once the passively acquired isohemagglutinins bind the red cell surface, the cells become antibody-coated. Coated red cells are recognized by <strong>phagocytes</strong> and removed — the process described in the source as <strong>erythrophagocytosis</strong>. This is an extravascular clearance mechanism, which is why the clinical picture is a falling hemoglobin rather than an overt intravascular hemolytic transfusion reaction.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Why ESKD and Desensitization Matter</h5>
+        <p>Desensitization protocols and treatment of antibody-mediated rejection use <strong>high cumulative doses</strong> of IVIG. The larger the total antibody load, the larger the isohemagglutinin load — and the greater the potential for red cell coating. ESKD patients are also frequently anemic at baseline, so a hemolytic insult on top of existing anemia is more clinically apparent. Recognizing the pattern prevents misattribution of the falling hemoglobin to dialysis-related losses or ESA underdosing.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>📋 Practical Monitoring</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Track hemoglobin</strong> before and after high-dose IVIG courses.</li>
+          <li><strong>Look for laboratory evidence of hemolysis</strong> — falling hemoglobin with a rising reticulocyte count, elevated LDH, elevated indirect bilirubin, and low haptoglobin.</li>
+          <li><strong>Consider the blood group</strong> — recipients expressing A or B antigens have cells available for the isohemagglutinins to bind.</li>
+          <li><strong>Review the product and dose</strong> if hemolysis develops during a desensitization protocol.</li>
+        </ul>
+        <p style="margin-top:8px; font-size:0.85rem;">Note: this card is clinical context; the source explanation addresses only the mechanism and the four distractors.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>⚠️ Keeping the Distractors Straight</h5>
+        <p>The other IVIG-associated concerns that circulate clinically — such as changes in viscosity, pulmonary reactions, and cytopenias — are <strong>not</strong> the complication this question is testing. The exam is asking specifically about the <strong>hemolytic anemia from passively acquired A/B isohemagglutinins</strong> documented in ESKD patients receiving high-dose therapy for desensitization and antibody-mediated rejection.</p>
+      </div>` }
+  ],
+
+  alert: {
+    icon: '💡',
+    title: 'Key Teaching Point',
+    html: '<strong>High-dose IVIG</strong> in ESKD patients treated for <strong>desensitization</strong> or <strong>antibody-mediated rejection</strong> has been associated with <strong>significant hemolytic anemia</strong>. The mechanism is <strong>passive acquisition of A/B isohemagglutinins</strong> from the IVIG product; RBCs become antibody-coated and then undergo <strong>erythrophagocytosis</strong>.'
+  },
+
+  quizTitle: '✅ Quick Check (6 Questions)',
+
+  quiz: [
+    {
+      prompt: '1. Which complication has been described with high-dose IVIG in ESKD patients treated for desensitization?',
+      opts: [
+        { text: 'Hemolytic anemia',  correct: true,  explain: 'High-dose IVIG has been associated with significant hemolytic anemia in this setting.' },
+        { text: 'Pure red cell aplasia', correct: false, explain: 'Not the complication described here.' },
+        { text: 'TRALI',             correct: false, explain: 'Not the complication described here.' }
+      ]
+    },
+    {
+      prompt: '2. What is the mechanism of IVIG-associated hemolysis?',
+      opts: [
+        { text: 'Passive acquisition of A/B isohemagglutinins from the IVIG product', correct: true,  explain: 'The pooled product carries antibodies against ABO antigens, which coat the recipient\'s red cells.' },
+        { text: 'Autoantibody production triggered by IVIG',                          correct: false, explain: 'The antibodies are passively acquired, not newly produced by the recipient.' },
+        { text: 'Direct mechanical destruction of red cells by IVIG',                 correct: false, explain: 'The mechanism is antibody coating followed by phagocytosis.' }
+      ]
+    },
+    {
+      prompt: '3. What happens to red blood cells after they are coated with antibody?',
+      opts: [
+        { text: 'They undergo erythrophagocytosis', correct: true,  explain: 'Antibody-coated RBCs are cleared by phagocytes — erythrophagocytosis.' },
+        { text: 'They become resistant to complement permanently', correct: false, explain: 'Not the mechanism described.' },
+        { text: 'They immediately lyse intravascularly',           correct: false, explain: 'The described process is antibody coating followed by phagocytosis.' }
+      ]
+    },
+    {
+      prompt: '4. In which clinical settings was this complication described in ESKD patients?',
+      opts: [
+        { text: 'Desensitization and treatment of antibody-mediated rejection', correct: true,  explain: 'Both settings involve high-dose IVIG in ESKD patients.' },
+        { text: 'Routine maintenance dialysis without IVIG',                    correct: false, explain: 'IVIG exposure is required.' },
+        { text: 'Treatment of iron-deficiency anemia',                          correct: false, explain: 'Not the setting described.' }
+      ]
+    },
+    {
+      prompt: '5. Why does the pooled nature of IVIG matter for this complication?',
+      opts: [
+        { text: 'Pooling from many donors brings a broad antibody repertoire, including A/B isohemagglutinins', correct: true,  explain: 'The product carries antibodies from many donors, including those directed against ABO antigens.' },
+        { text: 'Pooling removes all antibodies against blood group antigens',                                   correct: false, explain: 'It does not — the isohemagglutinins remain in the product.' },
+        { text: 'Pooling has no relationship to the hemolytic risk',                                             correct: false, explain: 'Pooling is the reason the isohemagglutinins are present.' }
+      ]
+    },
+    {
+      prompt: '6. Which statement best distinguishes this hemolysis from a typical transfusion reaction?',
+      opts: [
+        { text: 'The antibodies are passively acquired from IVIG rather than produced by the recipient', correct: true,  explain: 'This is passive transfer of antibodies in a plasma product, not the recipient\'s own immune response.' },
+        { text: 'It occurs only after ABO-incompatible red cell transfusion',                            correct: false, explain: 'No red cell transfusion is required — the antibodies come from the IVIG itself.' },
+        { text: 'It involves no antibodies at all',                                                     correct: false, explain: 'Antibodies are central to the mechanism.' }
+      ]
+    }
+  ],
+
+  footer: '<strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice'
+};
+
+/* ============================================================================
+   RENDERERS — no need to edit below this line
+   ============================================================================ */
+const C = CONFIG;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+document.getElementById('hdr').innerHTML =
+  `<div><h1>${C.header.title}</h1><p>${C.header.subtitle}</p></div>
+   <div class="badge">${C.header.badge}</div>`;
+
+document.getElementById('caseStrip').innerHTML =
+  `<div><h2>${C.vignette.title}</h2><p>${C.vignette.text}</p></div>
+   <div class="labs">${C.chips.map(c =>
+     `<span class="lab-chip${c.abn ? ' abn' : ''}">${c.text}</span>`).join('')}</div>`;
+
+document.getElementById('infoTitle').textContent = C.panel.title;
+document.getElementById('infoBody').innerHTML = C.panel.rows.map(r =>
+  `<div class="row"><span class="k">${r.k}</span><span class="v">${r.v}</span></div>`).join('');
+
+(function renderTabs() {
+  const bar = document.getElementById('tabBar');
+  const panels = document.getElementById('tabPanels');
+
+  C.tabs.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'inner-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = t.label;
+    btn.id = 'tab-' + i;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(i === 0));
+    btn.setAttribute('aria-controls', 'panel-' + i);
+    btn.addEventListener('click', () => selectTab(i));
+    bar.appendChild(btn);
+
+    const panel = document.createElement('div');
+    panel.className = 'inner-content' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + i;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'tab-' + i);
+    panel.innerHTML = t.html;
+    panels.appendChild(panel);
+  });
+
+  function selectTab(idx) {
+    bar.querySelectorAll('.inner-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+      b.setAttribute('aria-selected', String(i === idx));
+    });
+    panels.querySelectorAll('.inner-content').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+    });
+  }
+  window.selectTab = selectTab;
+})();
+
+document.getElementById('alertMount').innerHTML =
+  `<div class="alert">
+     <div class="icon">${C.alert.icon}</div>
+     <div class="txt"><h3>${C.alert.title}</h3><p>${C.alert.html}</p></div>
+   </div>`;
+
+document.getElementById('quizTitle').innerHTML = C.quizTitle;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  C.quiz.forEach(q => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const prompt = document.createElement('p');
+    prompt.textContent = q.prompt;
+    qDiv.appendChild(prompt);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', () => answer(qDiv, q, idx));
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explain = document.createElement('div');
+    explain.className = 'explain';
+    qDiv.appendChild(explain);
+
+    container.appendChild(qDiv);
+  });
+}
+
+function answer(qEl, q, chosenIdx) {
+  if (qEl.dataset.answered) return;
+  qEl.dataset.answered = '1';
+
+  const btns = [...qEl.querySelectorAll('.opt')];
+  btns.forEach(b => b.classList.add('locked'));
+
+  const chosen = q.opts[chosenIdx];
+  const correctIdx = q.opts.findIndex(o => o.correct);
+
+  btns[chosenIdx].classList.add(chosen.correct ? 'correct' : 'wrong');
+  if (!chosen.correct) btns[correctIdx].classList.add('correct');
+
+  const ex = qEl.querySelector('.explain');
+  if (chosen.correct) {
+    ex.className = 'explain show correct-explain';
+    ex.innerHTML = `<strong class="correct">✔ Correct.</strong> ${chosen.explain}`;
+  } else {
+    ex.className = 'explain show wrong-explain';
+    ex.innerHTML =
+      `<strong class="wrong">✘ Incorrect.</strong> ${chosen.explain}<br>` +
+      `<strong class="correct">Correct answer:</strong> ${q.opts[correctIdx].text} — ${q.opts[correctIdx].explain}`;
+  }
+}
+
+document.getElementById('resetQuiz').addEventListener('click', renderQuiz);
+renderQuiz();
+
+document.getElementById('footer').innerHTML = C.footer;
+
+/* ---------- diagram (auto-layout SVG) ---------- */
+const TONES = {
+  good: { fill: '#dcfce7', stroke: '#16a34a', ink: '#166534' },
+  bad:  { fill: '#fef2f2', stroke: '#dc2626', ink: '#991b1b' },
+  info: { fill: '#e0f2fe', stroke: '#0284c7', ink: '#075985' }
+};
+const BODY_INK = '#475569';
+
+function svg(tag, attrs = {}, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+function renderDiagram(D) {
+  const root = document.getElementById('diagramSvg');
+  root.innerHTML = '';
+  if (!D || !D.columns || !D.columns.length) return;
+
+  const W = 1200, MARGIN = 100, GAP = 50, COL_Y = 150;
+  const n = D.columns.length;
+  const colW = (W - MARGIN * 2 - GAP * (n - 1)) / n;
+
+  const layouts = D.columns.map(col => {
+    const items = [];
+    let y = 70;
+
+    (col.boxes || []).forEach(b => {
+      const lines = b.lines || [];
+      const hgt = 40 + (lines.length - 1) * 22;
+      items.push({ kind: 'box', y, hgt, lines });
+      y += hgt + 15;
+    });
+
+    if (col.notes && col.notes.length) {
+      y += 10;
+      col.notes.forEach(t => { items.push({ kind: 'text', y, text: t }); y += 25; });
+    }
+
+    if (col.highlight) {
+      y += 18;
+      items.push({ kind: 'highlight', y, text: col.highlight });
+      y += 8;
+    }
+    return { items, bottom: y };
+  });
+
+  const colH = Math.max(400, ...layouts.map(l => l.bottom + 15));
+
+  root.appendChild(svg('text', { x: W / 2, y: 50, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 24, 'font-weight': 800, fill: '#0f172a' }, D.title));
+  root.appendChild(svg('text', { x: W / 2, y: 80, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 16, fill: '#64748b' }, D.subtitle));
+
+  D.columns.forEach((col, i) => {
+    const x = MARGIN + i * (colW + GAP);
+    const tone = TONES[col.tone] || TONES.info;
+    const g = svg('g', { transform: `translate(${x},${COL_Y})` });
+
+    g.appendChild(svg('rect', { x: 0, y: 0, width: colW, height: colH, rx: 16,
+      fill: tone.fill, stroke: tone.stroke, 'stroke-width': 3 }));
+    g.appendChild(svg('text', { x: colW / 2, y: 40, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: tone.ink }, col.title));
+
+    layouts[i].items.forEach(it => {
+      if (it.kind === 'box') {
+        g.appendChild(svg('rect', { x: 20, y: it.y, width: colW - 40, height: it.hgt,
+          rx: 6, fill: '#fff', stroke: tone.stroke, 'stroke-width': 2 }));
+        it.lines.forEach((ln, j) => {
+          const bold = j === 0;
+          g.appendChild(svg('text', {
+            x: colW / 2, y: it.y + 26 + j * 22, 'text-anchor': 'middle',
+            'font-family': 'Arial', 'font-size': bold ? 14 : 12,
+            'font-weight': bold ? 700 : 400,
+            fill: bold ? tone.ink : BODY_INK
+          }, ln));
+        });
+      } else if (it.kind === 'text') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, fill: BODY_INK }, it.text));
+      } else if (it.kind === 'highlight') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, 'font-weight': 800,
+          fill: col.highlightColor || '#16a34a' }, it.text));
+      }
+    });
+
+    root.appendChild(g);
+  });
+
+  let H = COL_Y + colH + 20;
+  if (D.banner) {
+    const bH = 80;
+    const bW = Math.min(800, W - 200);
+    const bY = COL_Y + colH + 50;
+    root.appendChild(svg('rect', { x: (W - bW) / 2, y: bY, width: bW, height: bH,
+      rx: 12, fill: '#ccfbf1', stroke: '#0d9488', 'stroke-width': 2 }));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 35, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: '#115e59' }, D.banner.title));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 60, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 16, fill: BODY_INK }, D.banner.sub));
+    H = bY + bH + 40;
+  }
+
+  root.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+renderDiagram(C.diagram);
+
+/* ============================================================================
+   DRAGGABLE PANEL — pointer events, no drift
+   ============================================================================ */
+(function initDrag() {
+  const panel  = document.getElementById('infoPanel');
+  const handle = document.getElementById('dragHandle');
+  const toggle = document.getElementById('toggleBtn');
+  const stage  = document.getElementById('diagramStage');
+
+  let dragging = false, moved = false;
+  let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+  function setToggleLabel() {
+    const collapsed = panel.classList.contains('collapsed');
+    toggle.textContent = collapsed ? '▼ Show' : '▲ Hide';
+    handle.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function togglePanel() {
+    panel.classList.toggle('collapsed');
+    setToggleLabel();
+  }
+
+  toggle.addEventListener('click', e => { e.stopPropagation(); togglePanel(); });
+
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('.toggle-btn')) return;
+
+    const sr = stage.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    startLeft = pr.left - (sr.left + stage.clientLeft);
+    startTop  = pr.top  - (sr.top  + stage.clientTop);
+
+    panel.style.right = 'auto';
+    panel.style.left  = startLeft + 'px';
+    panel.style.top   = startTop + 'px';
+
+    startX = e.clientX; startY = e.clientY;
+    dragging = true; moved = false;
+
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+    handle.focus({ preventScroll: true });
+  });
+
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!moved && Math.hypot(dx, dy) > 3) moved = true;
+    if (!moved) return;
+
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+
+    panel.style.left = Math.min(maxL, Math.max(0, startLeft + dx)) + 'px';
+    panel.style.top  = Math.min(maxT, Math.max(0, startTop  + dy)) + 'px';
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    if (!moved) togglePanel();
+  }
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', () => {
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  });
+
+  handle.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePanel();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (panel.style.left === '') return;
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+    panel.style.left = Math.min(parseFloat(panel.style.left), maxL) + 'px';
+    panel.style.top  = Math.min(parseFloat(panel.style.top),  maxT) + 'px';
+  });
+
+  setToggleLabel();
+})();
+</script>
+</body>
+</html>

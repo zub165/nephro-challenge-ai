@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hepatorenal Syndrome — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0f766e; /* Teal theme for Hepatology / Nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ccfbf1; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#f0fdfa;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.teal { border-left-color: var(--accent); background: #f0fdfa; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#f0fdfa,#ccfbf1);
+    border:1px solid #5eead4; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#115e59;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#115e59; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(15,118,110,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#5eead4;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Hepatorenal Syndrome</h1>
+      <p>Cirrhosis · AKI by exclusion · Volume challenge first</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>45-year-old woman with decompensated hepatitis C cirrhosis. Baseline Cr 1.5; now <strong>2.5 → 3.0</strong> despite <strong>IV albumin 1 g/kg × 2 days</strong>. Afebrile, BP 100/62. JVP not elevated. Marked ascites with caput and fluid wave; <strong>3+ lower extremity edema</strong>. Labs: Na 128, K 4.9, BUN 48, Cr 2.5, Ca 8.0, bili 5. Urine Na <strong>&lt;10</strong>, trace protein, negative heme, <strong>2–5 pigmented granular casts</strong>. Ascites PMN <strong>20/mL</strong>.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Cr 2.5 → 3.0</span>
+      <span class="lab-chip abn">Urine Na &lt;10</span>
+      <span class="lab-chip abn">Albumin given</span>
+      <span class="lab-chip abn">Ascites PMN 20</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="kidneyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#99f6e4"/>
+          <stop offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Hepatorenal Syndrome: A Diagnosis of Exclusion
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Cirrhosis + ascites + progressive AKI + low urine Na + failure to respond to albumin = HRS
+      </text>
+
+      <!-- ============ PANEL 1: HRS CRITERIA ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f0fdfa" stroke="#0f766e" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#115e59">HRS Diagnostic Criteria</text>
+
+        <!-- Cirrhosis -->
+        <rect x="22" y="46" width="296" height="36" rx="7" fill="#ffffff" stroke="#14b8a6" stroke-width="1.6"/>
+        <text x="38" y="68" font-family="Arial" font-size="11.5" font-weight="800" fill="#115e59">Cirrhosis with ascites</text>
+        <text x="270" y="68" text-anchor="end" font-family="Arial" font-size="13" font-weight="800" fill="#16a34a">✓</text>
+
+        <!-- AKI -->
+        <rect x="22" y="88" width="296" height="36" rx="7" fill="#ffffff" stroke="#14b8a6" stroke-width="1.6"/>
+        <text x="38" y="110" font-family="Arial" font-size="11.5" font-weight="800" fill="#115e59">AKI (Cr 2.5 → 3.0)</text>
+        <text x="270" y="110" text-anchor="end" font-family="Arial" font-size="13" font-weight="800" fill="#16a34a">✓</text>
+
+        <!-- No shock -->
+        <rect x="22" y="130" width="296" height="36" rx="7" fill="#ffffff" stroke="#14b8a6" stroke-width="1.6"/>
+        <text x="38" y="152" font-family="Arial" font-size="11.5" font-weight="800" fill="#115e59">No shock</text>
+        <text x="270" y="152" text-anchor="end" font-family="Arial" font-size="13" font-weight="800" fill="#16a34a">✓</text>
+
+        <!-- No volume depletion -->
+        <rect x="22" y="172" width="296" height="36" rx="7" fill="#ffffff" stroke="#14b8a6" stroke-width="1.6"/>
+        <text x="38" y="194" font-family="Arial" font-size="11.5" font-weight="800" fill="#115e59">No response to albumin</text>
+        <text x="270" y="194" text-anchor="end" font-family="Arial" font-size="13" font-weight="800" fill="#16a34a">✓</text>
+
+        <!-- No nephrotoxins -->
+        <rect x="22" y="214" width="296" height="36" rx="7" fill="#ffffff" stroke="#14b8a6" stroke-width="1.6"/>
+        <text x="38" y="236" font-family="Arial" font-size="11.5" font-weight="800" fill="#115e59">No nephrotoxins / structural disease</text>
+        <text x="270" y="236" text-anchor="end" font-family="Arial" font-size="13" font-weight="800" fill="#16a34a">✓</text>
+
+        <!-- Low urine Na -->
+        <rect x="22" y="256" width="296" height="36" rx="7" fill="#ffffff" stroke="#14b8a6" stroke-width="1.6"/>
+        <text x="38" y="278" font-family="Arial" font-size="11.5" font-weight="800" fill="#115e59">Urine Na &lt; 10 mEq/L</text>
+        <text x="270" y="278" text-anchor="end" font-family="Arial" font-size="13" font-weight="800" fill="#16a34a">✓</text>
+
+        <!-- arrow -->
+        <line x1="170" y1="296" x2="170" y2="318" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+
+        <!-- outcome -->
+        <rect x="22" y="326" width="296" height="90" rx="9" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.4"/>
+        <text x="170" y="350" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#115e59">Hepatorenal syndrome</text>
+        <text x="170" y="370" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#0f766e">Functional renal vasoconstriction</text>
+        <text x="170" y="388" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#0f766e">Diagnosis of exclusion</text>
+        <text x="170" y="406" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">After failed volume challenge</text>
+      </g>
+
+      <!-- ============ PANEL 2: WHY NOT THE OTHERS ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e293b">Why Not the Others?</text>
+
+        <!-- Volume depletion -->
+        <rect x="20" y="48" width="300" height="76" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="68" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">A. Volume depletion</text>
+        <text x="34" y="86" font-family="Arial" font-size="10" fill="#7f1d1d">She received 1 g/kg albumin × 2 days</text>
+        <text x="34" y="102" font-family="Arial" font-size="10" fill="#7f1d1d">JVP not elevated; but no response to albumin</text>
+        <text x="34" y="118" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">✕ Already volume-repleted</text>
+
+        <!-- ATN -->
+        <rect x="20" y="132" width="300" height="76" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="152" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">B. Acute tubular necrosis</text>
+        <text x="34" y="170" font-family="Arial" font-size="10" fill="#7f1d1d">Few granular casts only; no shock</text>
+        <text x="34" y="186" font-family="Arial" font-size="10" fill="#7f1d1d">Urine Na &lt; 10 (ATN usually &gt; 20)</text>
+        <text x="34" y="202" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">✕ No ischemic/toxic trigger</text>
+
+        <!-- GN -->
+        <rect x="20" y="216" width="300" height="76" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="236" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">D. Acute glomerulonephritis</text>
+        <text x="34" y="254" font-family="Arial" font-size="10" fill="#7f1d1d">Bland sediment · trace protein</text>
+        <text x="34" y="270" font-family="Arial" font-size="10" fill="#7f1d1d">No RBC casts, no dysmorphic RBCs</text>
+        <text x="34" y="286" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">✕ No active urinary sediment</text>
+
+        <!-- correct -->
+        <rect x="20" y="300" width="300" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.6"/>
+        <text x="34" y="322" font-family="Arial" font-size="13" font-weight="800" fill="#166534">C. Hepatorenal syndrome</text>
+        <text x="34" y="340" font-family="Arial" font-size="10" fill="#15803d">Cirrhosis + ascites + AKI by exclusion</text>
+        <text x="34" y="356" font-family="Arial" font-size="10" fill="#15803d">Low urine Na + failed albumin trial</text>
+        <text x="34" y="374" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ Fits all criteria</text>
+
+        <!-- note -->
+        <rect x="20" y="394" width="300" height="26" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+        <text x="170" y="412" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#115e59">Ascites PMN 20 → no SBP (threshold 250)</text>
+      </g>
+
+      <!-- ============ PANEL 3: MANAGEMENT ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f0fdfa" stroke="#0f766e" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#115e59">HRS Management</text>
+
+        <!-- Step 1 -->
+        <rect x="20" y="48" width="300" height="72" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.6"/>
+        <text x="34" y="68" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">Step 1 · Confirm diagnosis</text>
+        <text x="34" y="86" font-family="Arial" font-size="10.5" fill="#15803d">Exclude volume depletion, ATN, GN</text>
+        <text x="34" y="102" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">Give albumin challenge</text>
+
+        <!-- arrow -->
+        <line x1="170" y1="120" x2="170" y2="142" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+
+        <!-- Step 2 -->
+        <rect x="20" y="148" width="300" height="72" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="34" y="168" font-family="Arial" font-size="12.5" font-weight="800" fill="#78350f">Step 2 · Vasoconstrictors</text>
+        <text x="34" y="186" font-family="Arial" font-size="10.5" fill="#92400e">Terlipressin (or octreotide + midodrine)</text>
+        <text x="34" y="202" font-family="Arial" font-size="10.5" font-weight="800" fill="#b45309">+ Albumin</text>
+
+        <!-- arrow -->
+        <line x1="170" y1="220" x2="170" y2="242" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+
+        <!-- Step 3 -->
+        <rect x="20" y="248" width="300" height="72" rx="9" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+        <text x="34" y="268" font-family="Arial" font-size="12.5" font-weight="800" fill="#3730a3">Step 3 · Definitive therapy</text>
+        <text x="34" y="286" font-family="Arial" font-size="10.5" fill="#4338ca">Liver transplant is definitive</text>
+        <text x="34" y="302" font-family="Arial" font-size="10.5" font-weight="800" fill="#4f46e5">TIPS in selected patients</text>
+
+        <!-- note -->
+        <rect x="20" y="330" width="300" height="86" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+        <text x="170" y="350" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#115e59">Do not use</text>
+        <text x="170" y="368" text-anchor="middle" font-family="Arial" font-size="10" fill="#0f766e">NSAIDs · ACEi/ARB · aminoglycosides</text>
+        <text x="170" y="384" text-anchor="middle" font-family="Arial" font-size="10" fill="#0f766e">Large-volume paracentesis without albumin</text>
+        <text x="170" y="402" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">Avoid further renal insult</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#115e59">
+        Correct Answer: Hepatorenal Syndrome
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        The patient remains oliguric and creatinine rises despite adequate albumin — volume depletion is excluded. Low urine Na and bland sediment support HRS.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        ATN lacks the ischemic trigger and has higher urine Na. GN has an active sediment. HRS is the diagnosis by exclusion.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#0f766e" opacity="0.9">Board trap: diagnosing volume depletion in a patient who has already received albumin — the key is the failure to respond.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">HRS Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v">Hepatorenal syndrome</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v">Renal vasoconstriction</span></div>
+        <div class="row"><span class="k">Urine Na</span><span class="v">&lt;10 mEq/L</span></div>
+        <div class="row"><span class="k">Albumin trial</span><span class="v">Failed</span></div>
+        <div class="row"><span class="k">Treatment</span><span class="v">Terlipressin + albumin</span></div>
+        <div class="row"><span class="k">Definitive</span><span class="v">Liver transplant</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Diagnosis</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">💊 Management</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">What is the MOST likely cause of AKI in this patient?</p>
+      <ul>
+        <li><strong>A. Volume depletion</strong> — she has already received 1 g/kg IV albumin for 2 days with no improvement, so volume depletion is effectively excluded.</li>
+        <li><strong>B. Acute tubular necrosis</strong> — no shock, no nephrotoxins, and urine Na &lt; 10 (ATN typically &gt; 20). The few granular casts are not enough to diagnose ATN.</li>
+        <li><strong>C. Hepatorenal syndrome</strong> — <strong>correct.</strong></li>
+        <li><strong>D. Acute glomerulonephritis</strong> — bland sediment, no RBC casts or dysmorphic RBCs; not consistent with GN.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why C wins</h5>
+        <p>This patient has decompensated cirrhosis with ascites, progressive AKI, low urine sodium (&lt;10 mEq/L), and <strong>no response to an adequate albumin challenge</strong>. This is the classic picture of <strong>hepatorenal syndrome</strong>. It is a diagnosis of exclusion, made only after volume depletion, ATN, and other causes have been ruled out.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: DIAGNOSIS -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">How HRS is diagnosed</p>
+
+      <div class="diff-card teal">
+        <h5>1. Cirrhosis with ascites</h5>
+        <p>HRS occurs in patients with advanced cirrhosis and ascites. This patient has decompensated hepatitis C cirrhosis with marked ascites (caput, fluid wave).</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>2. AKI, often progressive</h5>
+        <p>HRS typically presents as a progressive rise in creatinine over days to weeks. This patient's creatinine rose from a baseline of 1.5 to 2.5 and then to 3.0 despite treatment.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>3. Low urine sodium (&lt;10 mEq/L)</h5>
+        <p>HRS is characterized by intense renal sodium avidity, reflecting the kidney's attempt to conserve volume in the setting of splanchnic vasodilation and effective hypovolemia. A urine Na &lt; 10 is typical.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>4. Failure to respond to albumin</h5>
+        <p>Volume depletion must be excluded first. This patient received <strong>1 g/kg IV albumin for 2 days</strong> — an adequate challenge — and still progressed. This is a key diagnostic criterion for HRS.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>5. Absence of other causes</h5>
+        <p>No shock, no nephrotoxins, no structural kidney disease, bland sediment, and no SBP (ascites PMN 20, threshold 250). HRS is a diagnosis of exclusion.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>Pathophysiology in one sentence</h5>
+        <p>Splanchnic vasodilation (from portal hypertension) → effective arterial hypovolemia → activation of RAAS and sympathetic nervous system → intense <strong>renal vasoconstriction</strong> → AKI despite a structurally normal kidney.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>C. Hepatorenal syndrome — correct</h5>
+        <p>Cirrhosis + ascites + AKI + low urine Na + failure to respond to albumin. Diagnosis of exclusion.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Volume depletion</h5>
+        <p>Volume depletion can cause AKI in cirrhosis, but this patient has already received <strong>1 g/kg albumin for 2 days</strong> — an adequate volume challenge — without improvement. Volume depletion is excluded as the primary cause. The JVP is not elevated, but the failure to respond to albumin is the decisive point.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Acute tubular necrosis</h5>
+        <p>ATN typically follows <strong>ischemia</strong> (shock, hypotension) or <strong>nephrotoxins</strong>. This patient has no shock and no nephrotoxin exposure. Her urine Na is &lt; 10, whereas ATN usually has urine Na &gt; 20 (tubular injury impairs sodium reabsorption). The few granular casts are not enough to diagnose ATN in this context.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Acute glomerulonephritis</h5>
+        <p>GN typically presents with an active urinary sediment: dysmorphic RBCs, RBC casts, and significant proteinuria. This patient has trace protein, negative heme, and no RBC casts — a bland sediment, inconsistent with GN.</p>
+      </div>
+
+      <table class="cmp-table" style="margin-top:14px;">
+        <thead>
+          <tr><th>Feature</th><th>HRS</th><th>Volume depletion</th><th>ATN</th><th>GN</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Urine Na</td><td class="hl">&lt;10</td><td>&lt;10</td><td>&gt;20</td><td>Variable</td></tr>
+          <tr><td>Response to albumin</td><td class="hl">No</td><td>Yes</td><td>No</td><td>No</td></tr>
+          <tr><td>Urine sediment</td><td class="hl">Bland / few casts</td><td>Bland</td><td>Muddy brown casts</td><td>Active (RBC casts)</td></tr>
+          <tr><td>Trigger</td><td class="hl">Cirrhosis + ascites</td><td>Fluid loss</td><td>Ischemia / toxins</td><td>Immune</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB 4: MANAGEMENT -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">What to do once HRS is diagnosed</p>
+
+      <div class="diff-card teal">
+        <h5>1. Vasoconstrictors + albumin</h5>
+        <p><strong>Terlipressin</strong> (where available) is the preferred vasoconstrictor. Alternatives include <strong>octreotide + midodrine</strong>. These agents reverse splanchnic vasodilation and improve renal perfusion. They are always combined with <strong>albumin</strong>.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>2. Avoid nephrotoxins</h5>
+        <p>Stop <strong>NSAIDs, ACE inhibitors, ARBs, and aminoglycosides</strong>. Avoid large-volume paracentesis without albumin coverage, as it can precipitate HRS.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>3. Definitive therapy</h5>
+        <p><strong>Liver transplantation</strong> is the definitive treatment. <strong>TIPS</strong> may be considered in selected patients as a bridge or destination therapy.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. What not to do</h5>
+        <p>Do not give large-volume paracentesis without albumin. Do not use nephrotoxins. Do not delay specific therapy once the diagnosis is established — HRS has a poor prognosis if untreated.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>Prognosis</h5>
+        <p>Untreated HRS has a very high mortality. With treatment, outcomes improve, but the definitive solution remains liver transplantation. Early recognition and treatment are critical.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · DIAGNOSING VOLUME DEPLETION</span>
+        <h5>"Low JVP and low BP mean volume depletion"</h5>
+        <p>The patient has low JVP and BP 100/62, which might suggest volume depletion. But she has already received <strong>1 g/kg albumin for 2 days</strong> — an adequate volume challenge — and her creatinine still rose. The failure to respond is what excludes volume depletion.</p>
+        <div class="reframe"><strong>Beat it:</strong> The response to a volume challenge is the key. If she does not improve after adequate albumin, volume depletion is no longer the diagnosis.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE GRANULAR CASTS</span>
+        <h5>"She has granular casts — it must be ATN"</h5>
+        <p>Granular casts can be seen in many conditions, including prerenal states and HRS. In ATN, one would expect <strong>muddy brown casts</strong>, a urine Na typically &gt;20, and an ischemic or toxic trigger. This patient has none of those.</p>
+        <div class="reframe"><strong>Beat it:</strong> ATN requires a trigger (shock, nephrotoxin) and typically has a higher urine Na. A few granular casts alone do not make ATN.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE ASCITES PMN</span>
+        <h5>"Ascites PMN 20 — is that SBP?"</h5>
+        <p>The threshold for SBP is an ascites PMN count <strong>&gt; 250 cells/mm³</strong>. A count of 20 is well below this and does not indicate SBP. SBP can precipitate HRS, but it is not present here.</p>
+        <div class="reframe"><strong>Beat it:</strong> Know the SBP threshold: &gt;250 PMN/mm³. A count of 20 is not SBP.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · THE BLAND SEDIMENT</span>
+        <h5>"Trace protein and no heme means nothing is wrong"</h5>
+        <p>The bland sediment is actually a clue <em>for</em> HRS and <em>against</em> GN. In GN, you would expect an active sediment with RBC casts and significant proteinuria. The bland sediment helps exclude GN.</p>
+        <div class="reframe"><strong>Beat it:</strong> A bland sediment in a patient with severe AKI and cirrhosis supports HRS by excluding glomerular disease.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE HEPATITIS C DISTRACTOR</span>
+        <h5>"Hepatitis C can cause glomerulonephritis — maybe that's it"</h5>
+        <p>Hepatitis C is associated with <strong>membranoproliferative glomerulonephritis (MPGN)</strong> and cryoglobulinemia. However, this patient has a bland sediment, trace protein, and no RBC casts — not consistent with GN. The cirrhosis and ascites point to HRS.</p>
+        <div class="reframe"><strong>Beat it:</strong> Hepatitis C can cause GN, but the urinalysis must support it. A bland sediment points away from GN.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE TIMING OF DIAGNOSIS</span>
+        <h5>"Why not wait longer before calling it HRS?"</h5>
+        <p>HRS is a diagnosis of exclusion, but it should be recognized and treated promptly once other causes are excluded. Delaying treatment worsens prognosis. The 2-day albumin challenge is adequate to exclude volume depletion.</p>
+        <div class="reframe"><strong>Beat it:</strong> Once volume depletion is excluded and the criteria are met, treat HRS promptly. Do not delay.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Recognize HRS as a diagnosis of exclusion</strong> in a patient with cirrhosis and ascites.</li>
+          <li><strong>Know the role of the albumin challenge</strong> in excluding volume depletion.</li>
+          <li><strong>Interpret urine sodium</strong>: &lt;10 supports HRS; &gt;20 suggests ATN.</li>
+          <li><strong>Distinguish HRS from ATN</strong> using triggers, urine Na, and sediment.</li>
+          <li><strong>Distinguish HRS from GN</strong> using the urinary sediment.</li>
+          <li><strong>Know the SBP threshold</strong> (&gt;250 PMN/mm³) and why 20 is not SBP.</li>
+          <li><strong>Know the treatment</strong>: terlipressin (or octreotide + midodrine) + albumin; liver transplant is definitive.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card teal" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about AKI in cirrhosis test whether you can <strong>integrate volume status, urine chemistry, and sediment</strong> to distinguish HRS from prerenal azotemia, ATN, and GN. The failure to respond to an adequate albumin challenge is the pivotal clue that excludes volume depletion and points to HRS.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"HRS = cirrhosis + ascites + AKI + low urine Na + failed albumin trial."</strong></li>
+        <li><strong>"Albumin challenge first, HRS second."</strong> Always exclude volume depletion.</li>
+        <li><strong>"Urine Na &lt;10 = avid kidney; &gt;20 = ATN."</strong></li>
+        <li><strong>"Bland sediment supports HRS; active sediment suggests GN."</strong></li>
+        <li><strong>"SBP threshold = 250 PMN."</strong> 20 is not SBP.</li>
+        <li><strong>"Treat HRS with terlipressin + albumin; transplant is definitive."</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Hepatorenal syndrome</strong> should be suspected in a patient with cirrhosis and ascites who develops progressive AKI, has a <strong>low urine sodium (&lt;10)</strong>, and <strong>fails to respond to an adequate albumin challenge</strong>. It is a diagnosis of exclusion: volume depletion must be ruled out first. The bland urinary sediment helps exclude glomerulonephritis, and the low urine Na helps exclude ATN. Treatment is <strong>terlipressin (or octreotide + midodrine) + albumin</strong>; <strong>liver transplantation</strong> is definitive.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A patient with cirrhosis and ascites has progressive AKI, urine Na <10, and no improvement after 1 g/kg albumin for 2 days. What is the most likely cause?',
+    opts: [
+      { text: 'Hepatorenal syndrome', correct: true, explain: 'Cirrhosis + ascites + AKI + low urine Na + failed albumin challenge = HRS by exclusion.' },
+      { text: 'Volume depletion', correct: false, explain: 'Volume depletion is excluded by the failure to respond to an adequate albumin challenge.' },
+      { text: 'Acute tubular necrosis', correct: false, explain: 'ATN typically has urine Na >20 and an ischemic or toxic trigger, which are absent here.' }
+    ]
+  },
+  {
+    prompt: '2. What is the key step in diagnosing HRS?',
+    opts: [
+      { text: 'Excluding volume depletion with an albumin challenge', correct: true, explain: 'HRS is a diagnosis of exclusion; volume depletion must be ruled out first.' },
+      { text: 'Performing a kidney biopsy', correct: false, explain: 'Biopsy is not required and is often contraindicated in cirrhosis.' },
+      { text: 'Measuring serum ammonia', correct: false, explain: 'Ammonia is not a diagnostic test for HRS.' }
+    ]
+  },
+  {
+    prompt: '3. Why is ATN less likely in this patient?',
+    opts: [
+      { text: 'No shock or nephrotoxin exposure, and urine Na is <10', correct: true, explain: 'ATN typically follows ischemia or nephrotoxins and has urine Na >20.' },
+      { text: 'ATN never occurs in cirrhosis', correct: false, explain: 'ATN can occur in cirrhosis, but the clinical features here do not fit.' },
+      { text: 'ATN always has a positive urine dipstick for blood', correct: false, explain: 'This is not true.' }
+    ]
+  },
+  {
+    prompt: '4. What does an ascites PMN count of 20 cells/mm³ indicate?',
+    opts: [
+      { text: 'No spontaneous bacterial peritonitis', correct: true, explain: 'SBP is defined as >250 PMN/mm³. A count of 20 is below this threshold.' },
+      { text: 'Definite SBP', correct: false, explain: 'SBP requires >250 PMN/mm³.' },
+      { text: 'Hepatorenal syndrome', correct: false, explain: 'Ascites PMN count is not a criterion for HRS.' }
+    ]
+  },
+  {
+    prompt: '5. What is the first-line pharmacologic treatment for HRS?',
+    opts: [
+      { text: 'Terlipressin plus albumin', correct: true, explain: 'Terlipressin (or octreotide + midodrine) plus albumin is the standard treatment.' },
+      { text: 'Furosemide', correct: false, explain: 'Diuretics can worsen HRS and are not first-line.' },
+      { text: 'N-acetylcysteine', correct: false, explain: 'NAC is not a treatment for HRS.' }
+    ]
+  },
+  {
+    prompt: '6. Which finding would most strongly suggest an alternative diagnosis to HRS?',
+    opts: [
+      { text: 'Active urinary sediment with RBC casts', correct: true, explain: 'RBC casts suggest glomerulonephritis, not HRS.' },
+      { text: 'Urine Na <10', correct: false, explain: 'This supports HRS.' },
+      { text: 'Ascites with a fluid wave', correct: false, explain: 'This is common in cirrhosis and consistent with HRS.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose volume depletion?',
+    opts: [
+      { text: 'The low JVP and BP 100/62 suggest volume depletion', correct: true, explain: 'These signs can suggest volume depletion, but the failure to respond to albumin is decisive.' },
+      { text: 'The low urine Na', correct: false, explain: 'Low urine Na supports both volume depletion and HRS.' },
+      { text: 'The presence of ascites', correct: false, explain: 'Ascites is expected in cirrhosis and does not distinguish the two.' }
+    ]
+  },
+  {
+    prompt: '8. What is the definitive treatment for HRS?',
+    opts: [
+      { text: 'Liver transplantation', correct: true, explain: 'Liver transplant is the definitive therapy for HRS.' },
+      { text: 'Long-term dialysis', correct: false, explain: 'Dialysis is a bridge, not definitive therapy.' },
+      { text: 'TIPS alone', correct: false, explain: 'TIPS may be considered in selected patients but is not definitive for all.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

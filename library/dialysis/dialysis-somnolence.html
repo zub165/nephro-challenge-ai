@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialysis Somnolence — Board Review</title>
+<!--
+  ============================================================================
+  HOW TO REUSE THIS TEMPLATE
+  ============================================================================
+  1. Edit ONLY the CONFIG object at the bottom of this file.
+  2. Everything else renders automatically.
+  3. Diagram text does not wrap — keep each line <= ~32 characters.
+  4. Re-skin with --accent in :root.
+  ============================================================================
+-->
+<style>
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:320px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none; touch-action:none;
+    background:#ccfbf1; transition:background .2s ease; outline-offset:2px;}
+  .info-header:active { cursor:grabbing; }
+  .info-header:focus-visible{ outline:2px solid var(--accent); }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between; align-items: flex-start;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0; max-width:45%;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; flex:1; padding-left:8px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit;
+    display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz-head{display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .quiz-head h3{margin:0; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .reset-btn{background:#f8fafc; border:1px solid var(--line); color:var(--muted);
+    font:inherit; font-size:.78rem; font-weight:700; padding:6px 12px;
+    border-radius:8px; cursor:pointer;}
+  .reset-btn:hover{background:#e2e8f0; color:var(--ink);}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+  .opt.locked{cursor:default;}
+  .opt.locked:not(.correct):not(.wrong):hover{border-color:var(--line);}
+
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top" id="hdr"></header>
+
+  <div class="case-strip" id="caseStrip"></div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" id="diagramSvg" preserveAspectRatio="xMidYMid meet"
+         xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle" tabindex="0" role="button"
+           aria-expanded="true" aria-controls="infoBody"
+           title="Drag to move · Click to collapse">
+        <h4 id="infoTitle"></h4>
+        <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody"></div>
+    </div>
+  </section>
+
+  <div class="unified-panel">
+    <div class="inner-tabs" id="tabBar" role="tablist"></div>
+    <div id="tabPanels"></div>
+  </div>
+
+  <div id="alertMount"></div>
+
+  <section class="quiz">
+    <div class="quiz-head">
+      <h3 id="quizTitle"></h3>
+      <button class="reset-btn" id="resetQuiz" type="button">↺ Reset answers</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer" id="footer"></footer>
+
+</div>
+
+<script>
+/* ============================================================================
+   ██  CONFIG — EDIT EVERYTHING HERE  ██
+   ============================================================================ */
+const CONFIG = {
+
+  header: {
+    title:    'Somnolence in a Dialysis Patient',
+    subtitle: 'Volume Overload, Sleep Apnea & the Right Next Step',
+    badge:    'Educational Gift'
+  },
+
+  vignette: {
+    title: 'Clinical Vignette',
+    text:  '42-year-old man with ESKD from diabetes and hypertension on conventional hemodialysis. Moderate interdialytic weight gain (5–7 kg), weight 118 kg, obese. BP 148/83 predialysis. No JVD, clear lungs, no edema, AVF with intact thrill and bruit. Complains of somnolence and fatigue. Hemoglobin 10.4 g/dL, spKt/V 1.55, PTH 422. On carvedilol, lisinopril, amlodipine, and Epogen. What is the appropriate management at this time?'
+  },
+  chips: [
+    { text: 'IDWG 5–7 kg',  abn: true  },
+    { text: 'BP 148/83',    abn: true  },
+    { text: 'Hb 10.4',      abn: false },
+    { text: 'spKt/V 1.55',  abn: false },
+    { text: 'Somnolence',   abn: true  },
+    { text: 'Obese, 118 kg', abn: true }
+  ],
+
+  /* ---- DIAGRAM (auto-laid-out SVG; lines do not wrap) ---------------- */
+  diagram: {
+    title:    'Somnolence on Dialysis: What Is the Right Next Step?',
+    subtitle: 'Obesity + large IDWG + daytime sleepiness = evaluate for sleep apnea',
+    columns: [
+      {
+        tone: 'good',
+        title: '1. The Answer: A',
+        boxes: [
+          { lines: ['Order a Sleep Study'] }
+        ],
+        notes: ['Obese + large IDWG', '→ volume overload →', 'sleep apnea risk.', 'Somnolence is the clue.'],
+        highlight: 'Evaluate for OSA'
+      },
+      {
+        tone: 'bad',
+        title: '2. Why B & C Wait',
+        boxes: [
+          { lines: ['B: New Antihypertensive'] },
+          { lines: ['C: Increase Treatment Time'] }
+        ],
+        notes: ['Treating OSA may control BP', 'on its own — so wait.', 'Longer time may help volume,', 'but not warranted yet.'],
+        highlight: null
+      },
+      {
+        tone: 'info',
+        title: '3. Why D Fails',
+        boxes: [
+          { lines: ['D: Increase ESA Dose'] }
+        ],
+        notes: ['Hemoglobin 10.4 is within', 'target range. Anemia is not', 'the cause of his fatigue.'],
+        highlight: 'Hb Already at Goal'
+      }
+    ],
+    banner: {
+      title: 'Correct Answer: A — Order a sleep study',
+      sub:   'Obesity, large IDWG, and daytime somnolence point to obstructive sleep apnea.'
+    }
+  },
+
+  panel: {
+    title: 'Answer at a Glance',
+    rows: [
+      { k: 'Best answer',    v: 'A — Sleep study' },
+      { k: 'Why OSA?',       v: 'Obese + IDWG + somnolence' },
+      { k: 'B (New BP med)', v: 'Wait — treat OSA first' },
+      { k: 'C (Longer time)', v: 'Not yet warranted' },
+      { k: 'D (More ESA)',   v: 'Hb 10.4 is at goal' },
+      { k: 'spKt/V 1.55',    v: 'Above minimum' }
+    ]
+  },
+
+  /* ---- TEACHING TABS (first tab is active) ---------------------------- */
+  tabs: [
+    { label: '📋 The Question', html: `
+      <p class="tagline">What is the appropriate management of this patient at this time?</p>
+      <ul>
+        <li><strong>Patient:</strong> 42M with ESKD from DM/HTN on conventional hemodialysis. Obese (118 kg). Moderate interdialytic weight gain of <strong>5–7 kg</strong>. Reports weight gain, <strong>somnolence</strong>, and fatigue.</li>
+        <li><strong>Exam:</strong> BP 148/83 predialysis. <strong>No JVD, clear lungs, no edema.</strong> AVF with intact thrill and bruit. Hemoglobin <strong>10.4 g/dL</strong>, spKt/V <strong>1.55</strong>, PTH 422.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Order a sleep study</li>
+            <li>B. Start a new antihypertensive medication</li>
+            <li>C. Increase his treatment time</li>
+            <li>D. Increase his erythropoiesis-stimulating agent dose</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option A.</li>
+        <li><strong>The setup:</strong> Three risk factors stack together — <strong>obesity</strong>, <strong>conventional hemodialysis</strong>, and <strong>large interdialytic weight gain</strong>. All of these predispose to volume overload, which in turn predisposes to sleep apnea and elevated BP.</li>
+        <li><strong>The clue in the stem:</strong> He is <strong>somnolent</strong>. Daytime sleepiness in an obese dialysis patient with large fluid gains is the textbook presentation of <strong>obstructive sleep apnea</strong>.</li>
+      </ul>` },
+
+    { label: '🗣️ Simple English', html: `
+      <p class="tagline">"Find the Sleep Apnea Before You Add Another Pill"</p>
+      <ul>
+        <li><strong>The Setup:</strong> This patient is obese, gains 5–7 kg between treatments, and is falling asleep during the day. That combination should make you think of <strong>obstructive sleep apnea (OSA)</strong>.</li>
+        <li><strong>Why A wins:</strong> Volume overload from large interdialytic gains plus obesity raises the risk of sleep apnea. His <strong>somnolence</strong> is the symptom that makes the diagnosis worth pursuing. A <strong>sleep study</strong> will tell you whether OSA is present.</li>
+        <li><strong>Why B waits:</strong> It would be easy to add another antihypertensive. But if he has OSA, <strong>treating the OSA itself can lower his BP</strong>. Adding a drug now treats the number while ignoring the cause.</li>
+        <li><strong>Why C waits:</strong> Increasing treatment time would help control volume, which could in turn reduce sleep apnea symptoms. That is a reasonable idea — but it is <strong>not warranted yet</strong>. You do not yet know whether he has OSA.</li>
+        <li><strong>Why D fails:</strong> Fatigue could be from anemia, but his <strong>hemoglobin is 10.4 g/dL — within target range</strong>. Increasing the ESA is not indicated, and it would not address his somnolence.</li>
+        <li><strong>One exam pearl:</strong> He has <strong>no JVD, clear lungs, and no edema</strong>, yet gains 5–7 kg between sessions. Physical exam is insensitive for volume in dialysis patients — the weight gain is real even when the bedside signs are absent.</li>
+      </ul>` },
+
+    { label: '⚖️ Differential', html: `
+      <p class="tagline">Why the other options are wrong — for now</p>
+
+      <div class="diff-card right">
+        <h5>A. Order a sleep study</h5>
+        <p><strong>Correct.</strong> He is obese, on conventional hemodialysis, and has large interdialytic weight gain — all of which place him at risk for volume overload, which in turn increases his risk for <strong>sleep apnea</strong> and elevated BP. His <strong>somnolence</strong> may be the result of obstructive sleep apnea, and a sleep study is warranted to evaluate this.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Start a new antihypertensive medication</h5>
+        <p><strong>Incorrect — premature.</strong> His antihypertensive medications <strong>should not be adjusted yet</strong>, because treatment of sleep apnea, if present, can itself help control his BP. Adding a drug now would treat the symptom while missing the cause.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Increase his treatment time</h5>
+        <p><strong>Incorrect — for now.</strong> Increasing treatment time may help with control of volume, which in turn can help reduce symptoms of sleep apnea if it is diagnosed. However, <strong>this is not warranted yet</strong> — you have not established the diagnosis it would address.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Increase his erythropoiesis-stimulating agent dose</h5>
+        <p><strong>Incorrect.</strong> Anemia can cause fatigue, but this patient's <strong>hemoglobin of 10.4 g/dL is within target range</strong>. Increasing the ESA is not indicated, and would not explain or fix the somnolence.</p>
+      </div>` },
+
+    { label: '🧠 Memory Hook', html: `
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Obese + big fluid gains + sleepy = think OSA."</strong></li>
+        <li><strong>"Fix the breathing before you add the pill."</strong></li>
+        <li><strong>"Hb 10.4 is at goal — don't chase anemia you don't have."</strong></li>
+        <li><strong>"Longer dialysis might help — but diagnose first, then prescribe."</strong></li>
+        <li><strong>"No JVD and clear lungs don't rule out volume."</strong></li>
+      </ul>` },
+
+    { label: '🎯 Board Focus', html: `
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>Risk factors stacking:</strong> <strong>Conventional hemodialysis</strong> + <strong>obesity</strong> + <strong>large interdialytic weight gain</strong> → volume overload → <strong>sleep apnea</strong> and elevated BP.</li>
+        <li><strong>The presenting symptom:</strong> <strong>Somnolence</strong> in this setting should prompt evaluation for obstructive sleep apnea. A <strong>sleep study is warranted</strong>.</li>
+        <li><strong>Why to defer antihypertensive changes:</strong> Treating sleep apnea, if present, can <strong>itself improve BP control</strong>. Adding medication first obscures the diagnostic question and treats the number rather than the cause.</li>
+        <li><strong>Why to defer longer treatment time:</strong> Increasing time may help volume and, in turn, sleep apnea symptoms — but this is <strong>not warranted yet</strong>, before the diagnosis is established.</li>
+        <li><strong>Why ESA is wrong:</strong> His <strong>hemoglobin is within target range</strong>. Anemia is not the driver here, and raising the ESA dose is not indicated.</li>
+        <li><strong>Physical exam nuance:</strong> Absence of JVD, crackles, or edema does <strong>not</strong> exclude significant volume gain in dialysis patients. Weight change between sessions is a more sensitive indicator.</li>
+        <li><strong>Test-taking heuristic:</strong> When several options are plausible future steps, the correct answer is usually the one that <strong>establishes the diagnosis</strong>. Diagnosis precedes treatment.</li>
+      </ul>` },
+
+    { label: '📖 Deep Dive', html: `
+      <p class="tagline">Why sleep apnea is so common in dialysis patients</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>😴 The Volume–Apnea Connection</h5>
+        <p>Obstructive sleep apnea arises when the upper airway collapses during sleep. In dialysis patients, <strong>interdialytic fluid gain shifts volume into the neck and upper airway tissues</strong>, narrowing the pharyngeal lumen and raising collapsibility. Large weight gains, obesity, and fluid accumulation therefore act synergistically. This also explains why apnea severity can vary with the dialysis cycle — and why <strong>aggressive volume control or intensified dialysis can reduce apnea severity</strong> in some patients.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>❤️ Sleep Apnea and Blood Pressure</h5>
+        <p>OSA causes repeated nocturnal hypoxemia and arousals, which drive <strong>sympathetic activation</strong> and <strong>RAAS stimulation</strong> — both of which raise BP. This is why treating OSA can lower BP measurably, and why the source advice is to <strong>defer antihypertensive escalation</strong> until the apnea question is answered. It is a rare instance where the "softer" intervention may do more for the number than the "harder" one.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🔍 Other Causes of Somnolence Worth Considering</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Inadequate dialysis:</strong> His spKt/V is 1.55, which is above the traditional minimum of 1.4 but below the 1.7 target often used in modern practice. Uremic somnolence is a consideration.</li>
+          <li><strong>Anemia:</strong> Hemoglobin 10.4 g/dL is at target, so this is unlikely to be the dominant driver.</li>
+          <li><strong>Medication effect:</strong> Carvedilol is lipophilic and can cause fatigue and somnolence, particularly at 25 mg twice daily.</li>
+          <li><strong>Hypercalcemia or hyperparathyroidism:</strong> His PTH is 422 pg/mL with a calcium of 9.4 — worth following, though not the most likely cause of acute somnolence.</li>
+        </ul>
+        <p style="margin-top:8px; font-size:0.85rem;">Note: this card is clinical context; the source explanation addresses only the four options and focuses on sleep apnea.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🏥 Practical Approach in the Dialysis Unit</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Ask about snoring, witnessed apneas, and daytime sleepiness</strong> — a validated tool like the Epworth Sleepiness Scale can structure this.</li>
+          <li><strong>Review the fluid prescription.</strong> His 5–7 kg gain is substantial on a 118 kg frame; sodium restriction and dialysate sodium prescription deserve review.</li>
+          <li><strong>Consider intensifying dialysis</strong> — longer or more frequent sessions — once the diagnosis is established.</li>
+          <li><strong>Treat OSA if confirmed</strong> with CPAP or other modalities, then reassess BP.</li>
+          <li><strong>Reassess hemoglobin and iron studies</strong> periodically even though he is currently at goal.</li>
+        </ul>
+        <p style="margin-top:8px; font-size:0.85rem;">Note: this card is clinical context; the source explanation addresses only the four options.</p>
+      </div>` }
+  ],
+
+  alert: {
+    icon: '💡',
+    title: 'Key Teaching Point',
+    html: 'Obesity, <strong>conventional hemodialysis</strong>, and <strong>large interdialytic weight gain (5–7 kg)</strong> place this patient at risk for volume overload — and therefore <strong>sleep apnea</strong> and elevated BP. His <strong>somnolence</strong> warrants a <strong>sleep study</strong>. Do <strong>not</strong> add an antihypertensive yet (treating OSA may improve BP) and do <strong>not</strong> increase the ESA (Hb 10.4 is at goal). Longer treatment time may help later, but diagnosis comes first.'
+  },
+
+  quizTitle: '✅ Quick Check (6 Questions)',
+
+  quiz: [
+    {
+      prompt: '1. What is the appropriate management of this patient at this time?',
+      opts: [
+        { text: 'Order a sleep study',                correct: true,  explain: 'Obesity, large IDWG, and somnolence suggest obstructive sleep apnea, which warrants evaluation.' },
+        { text: 'Start a new antihypertensive',       correct: false, explain: 'Treating sleep apnea may itself improve BP, so antihypertensive escalation should wait.' },
+        { text: 'Increase his ESA dose',              correct: false, explain: 'Hb 10.4 g/dL is within target; anemia is not the driver.' }
+      ]
+    },
+    {
+      prompt: '2. Which findings place this patient at risk for sleep apnea?',
+      opts: [
+        { text: 'Obesity, conventional hemodialysis, and large interdialytic weight gain', correct: true,  explain: 'These three together predispose to volume overload, which raises sleep apnea risk.' },
+        { text: 'Low hemoglobin and low PTH',                                              correct: false, explain: 'Neither of these is the risk factor set described.' },
+        { text: 'AVF with intact thrill and bruit',                                        correct: false, explain: 'A functioning access is not a sleep apnea risk factor.' }
+      ]
+    },
+    {
+      prompt: '3. Why should new antihypertensive medication be deferred?',
+      opts: [
+        { text: 'Treating sleep apnea, if present, can help control BP', correct: true,  explain: 'OSA drives sympathetic activation and RAAS stimulation; treating it can lower BP.' },
+        { text: 'His BP is not actually elevated',                       correct: false, explain: 'At 148/83 predialysis it is elevated.' },
+        { text: 'He is already on maximal antihypertensive therapy',     correct: false, explain: 'There is room to add agents, but that is not the reason to defer.' }
+      ]
+    },
+    {
+      prompt: '4. Why is increasing treatment time not the right immediate step?',
+      opts: [
+        { text: 'It may help volume and sleep apnea, but is not warranted before the diagnosis is established', correct: true,  explain: 'It is a plausible future step, but diagnosis precedes treatment.' },
+        { text: 'Longer dialysis has no effect on volume',                                                      correct: false, explain: 'It does affect volume — the issue is timing.' },
+        { text: 'He already exceeds the maximum treatment time',                                                correct: false, explain: 'Four hours is conventional, not maximal.' }
+      ]
+    },
+    {
+      prompt: '5. Why is increasing his erythropoiesis-stimulating agent NOT indicated?',
+      opts: [
+        { text: 'His hemoglobin of 10.4 g/dL is within target range', correct: true,  explain: 'Anemia is already treated to goal; raising the ESA would not help and is not indicated.' },
+        { text: 'ESAs are contraindicated in dialysis patients',      correct: false, explain: 'ESAs are routinely used in dialysis patients.' },
+        { text: 'His fatigue is clearly not from anemia',             correct: false, explain: 'The reason is that his hemoglobin is at goal, not that anemia is irrelevant.' }
+      ]
+    },
+    {
+      prompt: '6. What does the absence of JVD, crackles, and edema tell you about his volume status?',
+      opts: [
+        { text: 'Physical exam is insensitive — the 5–7 kg weight gain is still real', correct: true,  explain: 'Bedside signs often miss significant volume gain in dialysis patients; interdialytic weight change is more sensitive.' },
+        { text: 'He is definitively euvolemic',                                        correct: false, explain: 'Absence of signs does not exclude volume overload.' },
+        { text: 'The weight gain must be fat, not fluid',                              correct: false, explain: 'Weight gain of 5–7 kg in this context is largely fluid.' }
+      ]
+    }
+  ],
+
+  footer: '<strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice'
+};
+
+/* ============================================================================
+   RENDERERS — no need to edit below this line
+   ============================================================================ */
+const C = CONFIG;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+document.getElementById('hdr').innerHTML =
+  `<div><h1>${C.header.title}</h1><p>${C.header.subtitle}</p></div>
+   <div class="badge">${C.header.badge}</div>`;
+
+document.getElementById('caseStrip').innerHTML =
+  `<div><h2>${C.vignette.title}</h2><p>${C.vignette.text}</p></div>
+   <div class="labs">${C.chips.map(c =>
+     `<span class="lab-chip${c.abn ? ' abn' : ''}">${c.text}</span>`).join('')}</div>`;
+
+document.getElementById('infoTitle').textContent = C.panel.title;
+document.getElementById('infoBody').innerHTML = C.panel.rows.map(r =>
+  `<div class="row"><span class="k">${r.k}</span><span class="v">${r.v}</span></div>`).join('');
+
+(function renderTabs() {
+  const bar = document.getElementById('tabBar');
+  const panels = document.getElementById('tabPanels');
+
+  C.tabs.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'inner-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = t.label;
+    btn.id = 'tab-' + i;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(i === 0));
+    btn.setAttribute('aria-controls', 'panel-' + i);
+    btn.addEventListener('click', () => selectTab(i));
+    bar.appendChild(btn);
+
+    const panel = document.createElement('div');
+    panel.className = 'inner-content' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + i;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'tab-' + i);
+    panel.innerHTML = t.html;
+    panels.appendChild(panel);
+  });
+
+  function selectTab(idx) {
+    bar.querySelectorAll('.inner-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+      b.setAttribute('aria-selected', String(i === idx));
+    });
+    panels.querySelectorAll('.inner-content').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+    });
+  }
+  window.selectTab = selectTab;
+})();
+
+document.getElementById('alertMount').innerHTML =
+  `<div class="alert">
+     <div class="icon">${C.alert.icon}</div>
+     <div class="txt"><h3>${C.alert.title}</h3><p>${C.alert.html}</p></div>
+   </div>`;
+
+document.getElementById('quizTitle').innerHTML = C.quizTitle;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  C.quiz.forEach(q => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const prompt = document.createElement('p');
+    prompt.textContent = q.prompt;
+    qDiv.appendChild(prompt);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', () => answer(qDiv, q, idx));
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explain = document.createElement('div');
+    explain.className = 'explain';
+    qDiv.appendChild(explain);
+
+    container.appendChild(qDiv);
+  });
+}
+
+function answer(qEl, q, chosenIdx) {
+  if (qEl.dataset.answered) return;
+  qEl.dataset.answered = '1';
+
+  const btns = [...qEl.querySelectorAll('.opt')];
+  btns.forEach(b => b.classList.add('locked'));
+
+  const chosen = q.opts[chosenIdx];
+  const correctIdx = q.opts.findIndex(o => o.correct);
+
+  btns[chosenIdx].classList.add(chosen.correct ? 'correct' : 'wrong');
+  if (!chosen.correct) btns[correctIdx].classList.add('correct');
+
+  const ex = qEl.querySelector('.explain');
+  if (chosen.correct) {
+    ex.className = 'explain show correct-explain';
+    ex.innerHTML = `<strong class="correct">✔ Correct.</strong> ${chosen.explain}`;
+  } else {
+    ex.className = 'explain show wrong-explain';
+    ex.innerHTML =
+      `<strong class="wrong">✘ Incorrect.</strong> ${chosen.explain}<br>` +
+      `<strong class="correct">Correct answer:</strong> ${q.opts[correctIdx].text} — ${q.opts[correctIdx].explain}`;
+  }
+}
+
+document.getElementById('resetQuiz').addEventListener('click', renderQuiz);
+renderQuiz();
+
+document.getElementById('footer').innerHTML = C.footer;
+
+/* ---------- diagram (auto-layout SVG) ---------- */
+const TONES = {
+  good: { fill: '#dcfce7', stroke: '#16a34a', ink: '#166534' },
+  bad:  { fill: '#fef2f2', stroke: '#dc2626', ink: '#991b1b' },
+  info: { fill: '#e0f2fe', stroke: '#0284c7', ink: '#075985' }
+};
+const BODY_INK = '#475569';
+
+function svg(tag, attrs = {}, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+function renderDiagram(D) {
+  const root = document.getElementById('diagramSvg');
+  root.innerHTML = '';
+  if (!D || !D.columns || !D.columns.length) return;
+
+  const W = 1200, MARGIN = 100, GAP = 50, COL_Y = 150;
+  const n = D.columns.length;
+  const colW = (W - MARGIN * 2 - GAP * (n - 1)) / n;
+
+  const layouts = D.columns.map(col => {
+    const items = [];
+    let y = 70;
+
+    (col.boxes || []).forEach(b => {
+      const lines = b.lines || [];
+      const hgt = 40 + (lines.length - 1) * 22;
+      items.push({ kind: 'box', y, hgt, lines });
+      y += hgt + 15;
+    });
+
+    if (col.notes && col.notes.length) {
+      y += 10;
+      col.notes.forEach(t => { items.push({ kind: 'text', y, text: t }); y += 25; });
+    }
+
+    if (col.highlight) {
+      y += 18;
+      items.push({ kind: 'highlight', y, text: col.highlight });
+      y += 8;
+    }
+    return { items, bottom: y };
+  });
+
+  const colH = Math.max(400, ...layouts.map(l => l.bottom + 15));
+
+  root.appendChild(svg('text', { x: W / 2, y: 50, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 24, 'font-weight': 800, fill: '#0f172a' }, D.title));
+  root.appendChild(svg('text', { x: W / 2, y: 80, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 16, fill: '#64748b' }, D.subtitle));
+
+  D.columns.forEach((col, i) => {
+    const x = MARGIN + i * (colW + GAP);
+    const tone = TONES[col.tone] || TONES.info;
+    const g = svg('g', { transform: `translate(${x},${COL_Y})` });
+
+    g.appendChild(svg('rect', { x: 0, y: 0, width: colW, height: colH, rx: 16,
+      fill: tone.fill, stroke: tone.stroke, 'stroke-width': 3 }));
+    g.appendChild(svg('text', { x: colW / 2, y: 40, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: tone.ink }, col.title));
+
+    layouts[i].items.forEach(it => {
+      if (it.kind === 'box') {
+        g.appendChild(svg('rect', { x: 20, y: it.y, width: colW - 40, height: it.hgt,
+          rx: 6, fill: '#fff', stroke: tone.stroke, 'stroke-width': 2 }));
+        it.lines.forEach((ln, j) => {
+          const bold = j === 0;
+          g.appendChild(svg('text', {
+            x: colW / 2, y: it.y + 26 + j * 22, 'text-anchor': 'middle',
+            'font-family': 'Arial', 'font-size': bold ? 14 : 12,
+            'font-weight': bold ? 700 : 400,
+            fill: bold ? tone.ink : BODY_INK
+          }, ln));
+        });
+      } else if (it.kind === 'text') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, fill: BODY_INK }, it.text));
+      } else if (it.kind === 'highlight') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, 'font-weight': 800,
+          fill: col.highlightColor || '#16a34a' }, it.text));
+      }
+    });
+
+    root.appendChild(g);
+  });
+
+  let H = COL_Y + colH + 20;
+  if (D.banner) {
+    const bH = 80;
+    const bW = Math.min(800, W - 200);
+    const bY = COL_Y + colH + 50;
+    root.appendChild(svg('rect', { x: (W - bW) / 2, y: bY, width: bW, height: bH,
+      rx: 12, fill: '#ccfbf1', stroke: '#0d9488', 'stroke-width': 2 }));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 35, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: '#115e59' }, D.banner.title));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 60, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 16, fill: BODY_INK }, D.banner.sub));
+    H = bY + bH + 40;
+  }
+
+  root.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+renderDiagram(C.diagram);
+
+/* ============================================================================
+   DRAGGABLE PANEL — pointer events, no drift
+   ============================================================================ */
+(function initDrag() {
+  const panel  = document.getElementById('infoPanel');
+  const handle = document.getElementById('dragHandle');
+  const toggle = document.getElementById('toggleBtn');
+  const stage  = document.getElementById('diagramStage');
+
+  let dragging = false, moved = false;
+  let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+  function setToggleLabel() {
+    const collapsed = panel.classList.contains('collapsed');
+    toggle.textContent = collapsed ? '▼ Show' : '▲ Hide';
+    handle.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function togglePanel() {
+    panel.classList.toggle('collapsed');
+    setToggleLabel();
+  }
+
+  toggle.addEventListener('click', e => { e.stopPropagation(); togglePanel(); });
+
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('.toggle-btn')) return;
+
+    const sr = stage.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    startLeft = pr.left - (sr.left + stage.clientLeft);
+    startTop  = pr.top  - (sr.top  + stage.clientTop);
+
+    panel.style.right = 'auto';
+    panel.style.left  = startLeft + 'px';
+    panel.style.top   = startTop + 'px';
+
+    startX = e.clientX; startY = e.clientY;
+    dragging = true; moved = false;
+
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+    handle.focus({ preventScroll: true });
+  });
+
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!moved && Math.hypot(dx, dy) > 3) moved = true;
+    if (!moved) return;
+
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+
+    panel.style.left = Math.min(maxL, Math.max(0, startLeft + dx)) + 'px';
+    panel.style.top  = Math.min(maxT, Math.max(0, startTop  + dy)) + 'px';
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    if (!moved) togglePanel();
+  }
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', () => {
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  });
+
+  handle.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePanel();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (panel.style.left === '') return;
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+    panel.style.left = Math.min(parseFloat(panel.style.left), maxL) + 'px';
+    panel.style.top  = Math.min(parseFloat(panel.style.top),  maxT) + 'px';
+  });
+
+  setToggleLabel();
+})();
+</script>
+</body>
+</html>

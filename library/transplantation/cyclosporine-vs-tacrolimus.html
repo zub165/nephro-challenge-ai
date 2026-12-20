@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyclosporine vs Tacrolimus — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0369a1; /* Sky blue for Transplant Pharmacology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#eff6ff; border-color:#bfdbfe; color:#1e40af;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#e0f2fe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#eff6ff;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.blue { border-left-color: var(--accent); background: #eff6ff; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#eff6ff,#dbeafe);
+    border:1px solid #93c5fd; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#1e3a8a;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#1e3a8a; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#1e3a8a); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(3,105,161,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#bfdbfe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#93c5fd;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Cyclosporine vs. Tacrolimus</h1>
+      <p>Calcineurin inhibitor side-effect profiles</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>Compared with <strong>tacrolimus</strong>, a <strong>decrease</strong> in which of the following is associated with <strong>cyclosporine</strong>?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Cyclosporine</span>
+      <span class="lab-chip abn">Tacrolimus</span>
+      <span class="lab-chip abn">Side Effects</span>
+      <span class="lab-chip abn">Decreased?</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0369a1" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="cycGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#bae6fd"/>
+          <stop offset="100%" stop-color="#0369a1"/>
+        </linearGradient>
+        <linearGradient id="tacGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fecaca"/>
+          <stop offset="100%" stop-color="#b91c1c"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Cyclosporine vs. Tacrolimus: Side Effects
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Cyclosporine → less diabetes, more hirsutism · Tacrolimus → more diabetes, alopecia
+      </text>
+
+      <!-- ============ PANEL 1: HEAD-TO-HEAD ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#eff6ff" stroke="#0369a1" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e3a8a">The Head-to-Head</text>
+
+        <!-- Cyclosporine -->
+        <rect x="20" y="44" width="145" height="42" rx="8" fill="url(#cycGrad)" stroke="#0c4a6e" stroke-width="2"/>
+        <text x="92" y="70" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#ffffff">Cyclosporine</text>
+
+        <!-- Tacrolimus -->
+        <rect x="175" y="44" width="145" height="42" rx="8" fill="url(#tacGrad)" stroke="#7f1d1d" stroke-width="2"/>
+        <text x="247" y="70" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#ffffff">Tacrolimus</text>
+
+        <!-- Diabetes -->
+        <rect x="20" y="100" width="300" height="66" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="170" y="120" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#166534">Diabetes Mellitus</text>
+        <text x="34" y="142" font-family="Arial" font-size="10" fill="#15803d">Cyclosporine: LESS common ↓</text>
+        <text x="34" y="158" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">Tacrolimus: MORE common ↑</text>
+
+        <!-- Hirsutism -->
+        <rect x="20" y="180" width="300" height="66" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="170" y="200" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#78350f">Hirsutism</text>
+        <text x="34" y="222" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">Cyclosporine: MORE common ↑</text>
+        <text x="34" y="238" font-family="Arial" font-size="10" fill="#92400e">Tacrolimus: less common</text>
+
+        <!-- Nephrotoxicity -->
+        <rect x="20" y="260" width="300" height="52" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="170" y="282" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">Nephrotoxicity</text>
+        <text x="170" y="300" text-anchor="middle" font-family="Arial" font-size="10" fill="#475569">Similar for both</text>
+
+        <!-- Hypertension -->
+        <rect x="20" y="326" width="300" height="52" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="170" y="348" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">Hypertension</text>
+        <text x="170" y="366" text-anchor="middle" font-family="Arial" font-size="10" fill="#475569">Common in both · possibly more with cyclosporine</text>
+
+        <!-- Note -->
+        <rect x="20" y="392" width="300" height="28" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+        <text x="170" y="411" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="800" fill="#166534">The decreased feature is diabetes mellitus</text>
+      </g>
+
+      <!-- ============ PANEL 2: UNIQUE SIDE EFFECTS ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">Unique Side Effects</text>
+
+        <!-- Cyclosporine-specific -->
+        <rect x="20" y="44" width="300" height="130" rx="10" fill="#dbeafe" stroke="#0369a1" stroke-width="2.4"/>
+        <text x="170" y="66" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#1e3a8a">Cyclosporine-specific</text>
+        <text x="34" y="90" font-family="Arial" font-size="10.5" font-weight="700" fill="#1e40af">• Hirsutism (excess hair growth)</text>
+        <text x="34" y="108" font-family="Arial" font-size="10.5" font-weight="700" fill="#1e40af">• Gingival hyperplasia</text>
+        <text x="34" y="126" font-family="Arial" font-size="10.5" font-weight="700" fill="#1e40af">• Hypertension</text>
+        <text x="34" y="150" font-family="Arial" font-size="9.5" fill="#1e3a8a">Less diabetes mellitus compared to tacrolimus</text>
+
+        <!-- Tacrolimus-specific -->
+        <rect x="20" y="190" width="300" height="130" rx="10" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.4"/>
+        <text x="170" y="212" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">Tacrolimus-specific</text>
+        <text x="34" y="236" font-family="Arial" font-size="10.5" font-weight="700" fill="#7f1d1d">• Diabetes mellitus (new-onset)</text>
+        <text x="34" y="254" font-family="Arial" font-size="10.5" font-weight="700" fill="#7f1d1d">• Alopecia (hair loss)</text>
+        <text x="34" y="272" font-family="Arial" font-size="10.5" font-weight="700" fill="#7f1d1d">• Neurotoxicity (tremor)</text>
+        <text x="34" y="296" font-family="Arial" font-size="9.5" fill="#7f1d1d">Less hypertension/hyperlipidemia vs. cyclosporine</text>
+
+        <!-- Note -->
+        <rect x="20" y="336" width="300" height="76" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+        <text x="170" y="356" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#334155">Why the difference?</text>
+        <text x="170" y="374" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#475569">Both inhibit calcineurin, but their effects on</text>
+        <text x="170" y="390" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#475569">islet cells and hair follicles differ</text>
+        <text x="170" y="406" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#475569">Tacrolimus is more diabetogenic</text>
+      </g>
+
+      <!-- ============ PANEL 3: FOUR OPTIONS ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">The Four Options</text>
+
+        <!-- A -->
+        <rect x="18" y="44" width="304" height="86" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.8"/>
+        <text x="32" y="66" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">A. Diabetes mellitus</text>
+        <text x="32" y="84" font-family="Arial" font-size="10" fill="#15803d">Cyclosporine is associated with LESS diabetes</text>
+        <text x="32" y="100" font-family="Arial" font-size="10" fill="#15803d">Tacrolimus is more diabetogenic</text>
+        <text x="32" y="122" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">✓ CORRECT</text>
+
+        <!-- B -->
+        <rect x="18" y="138" width="304" height="66" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="158" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">B. Hirsutism</text>
+        <text x="32" y="176" font-family="Arial" font-size="9.5" fill="#7f1d1d">Cyclosporine causes MORE hirsutism</text>
+        <text x="32" y="192" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ False</text>
+
+        <!-- C -->
+        <rect x="18" y="212" width="304" height="66" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="232" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">C. Nephrotoxicity</text>
+        <text x="32" y="250" font-family="Arial" font-size="9.5" fill="#7f1d1d">Similar between the two agents</text>
+        <text x="32" y="266" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ Not decreased</text>
+
+        <!-- D -->
+        <rect x="18" y="286" width="304" height="66" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="32" y="306" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">D. Hypertension</text>
+        <text x="32" y="324" font-family="Arial" font-size="9.5" fill="#7f1d1d">Common with both; possibly more with cyclosporine</text>
+        <text x="32" y="340" font-family="Arial" font-size="9.5" font-weight="800" fill="#b91c1c">✕ Not decreased</text>
+
+        <!-- Footer -->
+        <rect x="18" y="362" width="304" height="52" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="170" y="382" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#991b1b">Read the question carefully:</text>
+        <text x="170" y="398" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">"A DECREASE in which is associated with cyclosporine?"</text>
+        <text x="170" y="410" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#b91c1c">Only diabetes is decreased</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#eff6ff" stroke="#0369a1" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e3a8a">
+        Correct Answer: Diabetes Mellitus
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Compared with tacrolimus, cyclosporine is associated with a LOWER incidence of new-onset diabetes mellitus.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Cyclosporine causes MORE hirsutism. Nephrotoxicity is similar. Hypertension is common in both.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#0369a1" opacity="0.9">Board trap: reversing the side-effect profile. Tacrolimus = diabetes. Cyclosporine = hirsutism.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">CNI Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Cyclosporine ↓</span><span class="v">Diabetes</span></div>
+        <div class="row"><span class="k">Cyclosporine ↑</span><span class="v">Hirsutism</span></div>
+        <div class="row"><span class="k">Cyclosporine ↑</span><span class="v">Gingival hyperplasia</span></div>
+        <div class="row"><span class="k">Tacrolimus ↑</span><span class="v">Diabetes</span></div>
+        <div class="row"><span class="k">Tacrolimus ↑</span><span class="v">Alopecia</span></div>
+        <div class="row"><span class="k">Both</span><span class="v">Nephrotoxicity</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Side Effect Comparison</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Mechanisms</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">💊 Clinical Use</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Compared with tacrolimus, a decrease in which is associated with cyclosporine?</p>
+      <ul>
+        <li><strong>A. Diabetes mellitus</strong> — <strong>Correct.</strong> Cyclosporine is associated with a <strong>lower</strong> incidence of new-onset diabetes compared with tacrolimus.</li>
+        <li><strong>B. Hirsutism</strong> — Incorrect. Cyclosporine causes <strong>more</strong> hirsutism, not less.</li>
+        <li><strong>C. Nephrotoxicity</strong> — Incorrect. Both agents have similar nephrotoxicity.</li>
+        <li><strong>D. Hypertension</strong> — Incorrect. Both cause hypertension; cyclosporine may actually cause slightly <strong>more</strong>.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why A wins</h5>
+        <p>The question asks for the side effect that is <strong>decreased</strong> with cyclosporine compared with tacrolimus. That is <strong>diabetes mellitus</strong>. Tacrolimus is more diabetogenic (higher rate of new-onset diabetes after transplant), while cyclosporine is associated with a lower incidence.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: SIDE EFFECT COMPARISON -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The full side-effect profile</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Side Effect</th><th>Cyclosporine</th><th>Tacrolimus</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Diabetes mellitus</td>
+            <td class="hl"><strong>Less</strong> ↓</td>
+            <td class="hl"><strong>More</strong> ↑</td>
+          </tr>
+          <tr>
+            <td>Hirsutism</td>
+            <td><strong>More</strong> ↑</td>
+            <td>Less</td>
+          </tr>
+          <tr>
+            <td>Gingival hyperplasia</td>
+            <td><strong>More</strong> ↑</td>
+            <td>Less</td>
+          </tr>
+          <tr>
+            <td>Alopecia</td>
+            <td>Less</td>
+            <td><strong>More</strong> ↑</td>
+          </tr>
+          <tr>
+            <td>Nephrotoxicity</td>
+            <td>Similar</td>
+            <td>Similar</td>
+          </tr>
+          <tr>
+            <td>Hypertension</td>
+            <td><strong>More</strong> (possible)</td>
+            <td>Less</td>
+          </tr>
+          <tr>
+            <td>Neurotoxicity (tremor)</td>
+            <td>Less</td>
+            <td><strong>More</strong> ↑</td>
+          </tr>
+          <tr>
+            <td>Hyperlipidemia</td>
+            <td><strong>More</strong> ↑</td>
+            <td>Less</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>The key distinctions</h5>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li><strong>Cyclosporine:</strong> hirsutism, gingival hyperplasia, hyperlipidemia, hypertension</li>
+          <li><strong>Tacrolimus:</strong> diabetes mellitus, alopecia, neurotoxicity (tremor)</li>
+          <li><strong>Both:</strong> nephrotoxicity (similar)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TAB 3: MECHANISMS -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the side effects differ</p>
+
+      <div class="diff-card blue">
+        <h5>1. Shared mechanism: calcineurin inhibition</h5>
+        <p>Both cyclosporine and tacrolimus inhibit calcineurin, which blocks T-cell activation. This shared mechanism explains their shared side effects — most notably <strong>nephrotoxicity</strong> and <strong>neurotoxicity</strong>.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>2. Differences in diabetogenicity</h5>
+        <p>Tacrolimus has a greater effect on <strong>pancreatic islet cells</strong>, leading to impaired insulin secretion. This is why it has a higher incidence of new-onset diabetes after transplant compared with cyclosporine.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>3. Differences in dermatologic effects</h5>
+        <p>Cyclosporine is associated with <strong>hirsutism</strong> and <strong>gingival hyperplasia</strong> — effects that are much less common with tacrolimus. Conversely, tacrolimus is associated with <strong>alopecia</strong>.</p>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>4. Differences in vascular effects</h5>
+        <p>Cyclosporine is associated with more <strong>hypertension</strong> and <strong>hyperlipidemia</strong> compared with tacrolimus, likely due to its effects on vascular smooth muscle and lipid metabolism.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Clinical implications</h5>
+        <p>In patients with <strong>diabetes</strong> or at high risk for diabetes, cyclosporine may be preferred (less diabetogenic). In patients with <strong>hirsutism</strong> concerns or cosmetic sensitivity, tacrolimus may be preferred. The choice depends on the individual's risk profile.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: CLINICAL USE -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to choose between the two</p>
+
+      <div class="diff-card blue">
+        <h5>1. Cyclosporine — when to consider</h5>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li>Patients at <strong>high risk for diabetes</strong> (less diabetogenic)</li>
+          <li>Patients where tacrolimus neurotoxicity is a concern</li>
+          <li>Patients with a history of alopecia on tacrolimus</li>
+        </ul>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>2. Cyclosporine — side effects to monitor</h5>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li>Hirsutism</li>
+          <li>Gingival hyperplasia</li>
+          <li>Hypertension</li>
+          <li>Hyperlipidemia</li>
+        </ul>
+      </div>
+
+      <div class="diff-card blue">
+        <h5>3. Tacrolimus — when to consider</h5>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li>Patients with <strong>cosmetic concerns</strong> (less hirsutism, no gingival hyperplasia)</li>
+          <li>Patients where hyperlipidemia/hypertension is a concern</li>
+          <li>Many centers use tacrolimus as first-line</li>
+        </ul>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. Tacrolimus — side effects to monitor</h5>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li>Diabetes mellitus</li>
+          <li>Alopecia</li>
+          <li>Neurotoxicity (tremor)</li>
+        </ul>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Shared side effects (both)</h5>
+        <p><strong>Nephrotoxicity</strong> — both require monitoring of renal function and drug levels. This is the most important shared adverse effect.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · REVERSING THE SIDE-EFFECT PROFILE</span>
+        <h5>“Cyclosporine causes diabetes, right?”</h5>
+        <p>This is the most common trap. <strong>Tacrolimus</strong> is the more diabetogenic agent. Cyclosporine is associated with a <strong>lower</strong> incidence of new-onset diabetes.</p>
+        <div class="reframe"><strong>Beat it:</strong> Remember: Tacrolimus = diabetes. Cyclosporine = hirsutism.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE HIRSUTISM REVERSAL</span>
+        <h5>“Cyclosporine has less hirsutism”</h5>
+        <p>Cyclosporine causes <strong>more</strong> hirsutism, not less. The question asks what is <strong>decreased</strong> with cyclosporine — hirsutism is increased.</p>
+        <div class="reframe"><strong>Beat it:</strong> Hirsutism ↑ with cyclosporine.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · NEPHROTOXICITY</span>
+        <h5>“Cyclosporine has less nephrotoxicity”</h5>
+        <p>Nephrotoxicity is <strong>similar</strong> between the two agents. Both are calcineurin inhibitors and both require monitoring of renal function and drug levels.</p>
+        <div class="reframe"><strong>Beat it:</strong> Both are nephrotoxic; this is not a distinguishing feature.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · HYPERTENSION</span>
+        <h5>“Cyclosporine has less hypertension”</h5>
+        <p>Both agents cause hypertension. If anything, cyclosporine may cause <strong>slightly more</strong> hypertension and hyperlipidemia compared with tacrolimus. It is not a feature that is decreased with cyclosporine.</p>
+        <div class="reframe"><strong>Beat it:</strong> Hypertension is common in both; cyclosporine is not protective.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE "MORE POTENT = MORE SIDE EFFECTS" ASSUMPTION</span>
+        <h5>“Tacrolimus is newer/potent, so it must have fewer side effects”</h5>
+        <p>Side-effect profiles do not follow potency. Tacrolimus is more diabetogenic than cyclosporine. Each drug has its own unique side effects.</p>
+        <div class="reframe"><strong>Beat it:</strong> Know the specific side effects of each agent, not just their potency.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · READING THE QUESTION BACKWARDS</span>
+        <h5>“Which is INCREASED with cyclosporine?”</h5>
+        <p>The question asks which is <strong>decreased</strong> with cyclosporine compared with tacrolimus. If you misread it, you might pick hirsutism (which is increased). Always read the exact wording.</p>
+        <div class="reframe"><strong>Beat it:</strong> Read slowly. "Decrease" = less. Only diabetes is less with cyclosporine.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Know that tacrolimus causes MORE diabetes</strong> than cyclosporine.</li>
+          <li><strong>Know that cyclosporine causes MORE hirsutism</strong> than tacrolimus.</li>
+          <li><strong>Know that tacrolimus causes MORE alopecia</strong> than cyclosporine.</li>
+          <li><strong>Know that nephrotoxicity is similar</strong> between the two agents.</li>
+          <li><strong>Know that hypertension is common in both</strong> (possibly more with cyclosporine).</li>
+          <li><strong>Read the question carefully</strong> — "decrease" means less, not more.</li>
+          <li><strong>Avoid reversing the side-effect profiles.</strong></li>
+        </ol>
+      </div>
+
+      <div class="diff-card blue" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about calcineurin inhibitors test whether you can <strong>distinguish the specific side-effect profiles</strong> of two similar drugs. The key discriminator is: <strong>tacrolimus = diabetes; cyclosporine = hirsutism.</strong> Do not reverse them.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Tacrolimus = Tired pancreas.”</strong> Diabetes mellitus is more common.</li>
+        <li><strong>“Cyclosporine = Hairy.”</strong> Hirsutism is more common.</li>
+        <li><strong>“Tacrolimus = Hair loss.”</strong> Alopecia is more common.</li>
+        <li><strong>“Cyclosporine = Gums grow.”</strong> Gingival hyperplasia.</li>
+        <li><strong>“Both = Nephrotoxicity.”</strong> Similar for both.</li>
+        <li><strong>“Read the question twice.”</strong> Decreased vs. increased matters.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p>Compared with <strong>tacrolimus</strong>, <strong>cyclosporine</strong> is associated with a <strong>lower incidence of diabetes mellitus</strong>. Tacrolimus is more diabetogenic. Cyclosporine, on the other hand, causes <strong>more hirsutism</strong> and <strong>gingival hyperplasia</strong>. Both agents cause <strong>similar nephrotoxicity</strong> and <strong>hypertension</strong>. The correct answer to the question is <strong>diabetes mellitus</strong> — the side effect that is decreased with cyclosporine.</p>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Compared with tacrolimus, which side effect is DECREASED with cyclosporine?',
+    opts: [
+      { text: 'Diabetes mellitus', correct: true, explain: 'Cyclosporine has a lower incidence of new-onset diabetes compared with tacrolimus.' },
+      { text: 'Hirsutism', correct: false, explain: 'Hirsutism is INCREASED with cyclosporine.' },
+      { text: 'Hypertension', correct: false, explain: 'Hypertension is common in both, and possibly more with cyclosporine.' }
+    ]
+  },
+  {
+    prompt: '2. Which side effect is MORE common with cyclosporine than tacrolimus?',
+    opts: [
+      { text: 'Hirsutism', correct: true, explain: 'Cyclosporine is associated with more hirsutism than tacrolimus.' },
+      { text: 'Diabetes mellitus', correct: false, explain: 'Tacrolimus is more diabetogenic.' },
+      { text: 'Alopecia', correct: false, explain: 'Alopecia is more common with tacrolimus.' }
+    ]
+  },
+  {
+    prompt: '3. Which side effect is similar between cyclosporine and tacrolimus?',
+    opts: [
+      { text: 'Nephrotoxicity', correct: true, explain: 'Both agents have similar nephrotoxicity, as both are calcineurin inhibitors.' },
+      { text: 'Hirsutism', correct: false, explain: 'Hirsutism is more common with cyclosporine.' },
+      { text: 'Diabetes mellitus', correct: false, explain: 'Tacrolimus is more diabetogenic.' }
+    ]
+  },
+  {
+    prompt: '4. Which agent is associated with alopecia?',
+    opts: [
+      { text: 'Tacrolimus', correct: true, explain: 'Tacrolimus is associated with alopecia, while cyclosporine is associated with hirsutism.' },
+      { text: 'Cyclosporine', correct: false, explain: 'Cyclosporine causes hirsutism, not alopecia.' },
+      { text: 'Both equally', correct: false, explain: 'Alopecia is more common with tacrolimus.' }
+    ]
+  },
+  {
+    prompt: '5. Why does tacrolimus cause more diabetes than cyclosporine?',
+    opts: [
+      { text: 'Greater effect on pancreatic islet cells and insulin secretion', correct: true, explain: 'Tacrolimus has a more pronounced inhibitory effect on insulin secretion from beta cells.' },
+      { text: 'Tacrolimus causes more weight gain', correct: false, explain: 'Weight gain is not the primary mechanism.' },
+      { text: 'Tacrolimus has higher nephrotoxicity', correct: false, explain: 'Nephrotoxicity is similar between the two agents.' }
+    ]
+  },
+  {
+    prompt: '6. Which board trap is most likely to make a test-taker choose hirsutism?',
+    opts: [
+      { text: 'Misreading the question as "increased" rather than "decreased"', correct: true, explain: 'Hirsutism is increased with cyclosporine. The question asks what is decreased.' },
+      { text: 'Not knowing the side effect profile', correct: false, explain: 'Not knowing the profile would lead to guessing, not specifically hirsutism.' },
+      { text: 'Confusing cyclosporine with tacrolimus', correct: false, explain: 'Both confusion and misreading can lead to errors, but misreading is the specific trap here.' }
+    ]
+  },
+  {
+    prompt: '7. In a patient at high risk for diabetes, which calcineurin inhibitor might be preferred?',
+    opts: [
+      { text: 'Cyclosporine', correct: true, explain: 'Cyclosporine is less diabetogenic, making it a reasonable choice in patients at high diabetes risk.' },
+      { text: 'Tacrolimus', correct: false, explain: 'Tacrolimus is more diabetogenic, so it may not be the best choice in high-risk patients.' },
+      { text: 'Neither; avoid calcineurin inhibitors', correct: false, explain: 'Calcineurin inhibitors are standard of care; the choice depends on the risk profile.' }
+    ]
+  },
+  {
+    prompt: '8. Which side effect is MORE common with cyclosporine than tacrolimus besides hirsutism?',
+    opts: [
+      { text: 'Gingival hyperplasia', correct: true, explain: 'Cyclosporine is associated with gingival hyperplasia, which is much less common with tacrolimus.' },
+      { text: 'Diabetes mellitus', correct: false, explain: 'Tacrolimus is more diabetogenic.' },
+      { text: 'Alopecia', correct: false, explain: 'Alopecia is more common with tacrolimus.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

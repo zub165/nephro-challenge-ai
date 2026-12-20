@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethylene Glycol Intoxication — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#7c3aed; /* Purple theme for Toxicology / Nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ede9fe; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#f5f3ff;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.violet { border-left-color: var(--accent); background: #f5f3ff; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#f5f3ff,#ede9fe);
+    border:1px solid #c4b5fd; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#4c1d95;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#4c1d95; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#4c1d95); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(124,58,237,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#ddd6fe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#c4b5fd;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Ethylene Glycol Intoxication</h1>
+      <p>Toxic alcohol poisoning · Anion gap acidosis · Calcium oxalate nephropathy</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>47-year-old woman found in her basement, now in a coma. Diabetic; takes pills for knee pain and depression. BP 92/50, HR 118. Scattered trunk bruises, 1+ leg edema. Labs: <strong>osmolar gap 7, HCO₃ 6, AG 36</strong>, Cr 4.2, glucose 147, lactate 4.7, <strong>ketones negative</strong>, PT/INR and PTT normal. UA: granular casts, 1–5 RBCs, 1–5 WBCs.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">AG 36</span>
+      <span class="lab-chip abn">HCO₃ 6</span>
+      <span class="lab-chip abn">Cr 4.2</span>
+      <span class="lab-chip abn">Coma · Found in Basement</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c3aed" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="crystalGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#c4b5fd"/>
+          <stop offset="100%" stop-color="#6d28d9"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Ethylene Glycol: The Metabolism Is the Poison
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Parent alcohol → glycolic acid (acidosis) → oxalic acid (crystals, AKI) · Fomepizole blocks the first step
+      </text>
+
+      <!-- ============ PANEL 1: METABOLISM CASCADE ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#4c1d95">Metabolism Cascade</text>
+
+        <!-- Step 0: EG -->
+        <rect x="56" y="44" width="228" height="40" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+        <text x="170" y="60" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#4c1d95">Ethylene glycol (EG)</text>
+        <text x="170" y="76" text-anchor="middle" font-family="Arial" font-size="10" fill="#6d28d9">Parent alcohol — osmotically active</text>
+
+        <!-- Step 1 arrow -->
+        <line x1="170" y1="84" x2="170" y2="100" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrowPurple)"/>
+        <text x="196" y="98" font-family="Arial" font-size="9.5" font-weight="700" fill="#7c3aed">ADH</text>
+        <text x="196" y="110" font-family="Arial" font-size="8.5" fill="#9333ea">rate-limiting</text>
+
+        <!-- Step 2: Glycolaldehyde -->
+        <rect x="66" y="116" width="208" height="32" rx="7" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.8"/>
+        <text x="170" y="136" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="700" fill="#5b21b6">Glycolaldehyde</text>
+
+        <line x1="170" y1="148" x2="170" y2="164" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrowPurple)"/>
+        <text x="196" y="162" font-family="Arial" font-size="9.5" font-weight="700" fill="#7c3aed">ALDH</text>
+
+        <!-- Step 3: Glycolic acid -->
+        <rect x="46" y="180" width="248" height="46" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.5"/>
+        <text x="170" y="200" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#991b1b">Glycolic acid</text>
+        <text x="170" y="216" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">Major contributor to anion-gap acidosis</text>
+
+        <line x1="170" y1="226" x2="170" y2="242" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrowPurple)"/>
+
+        <!-- Step 4: Glyoxylic acid -->
+        <rect x="76" y="258" width="188" height="30" rx="7" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.8"/>
+        <text x="170" y="277" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="700" fill="#5b21b6">Glyoxylic acid</text>
+
+        <line x1="170" y1="288" x2="170" y2="304" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrowPurple)"/>
+
+        <!-- Step 5: Oxalic acid -->
+        <rect x="46" y="320" width="248" height="48" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.5"/>
+        <text x="170" y="340" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#991b1b">Oxalic acid</text>
+        <text x="170" y="356" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">Binds Ca²⁺ → calcium oxalate crystals</text>
+
+        <!-- Fomepizole blockade -->
+        <rect x="46" y="386" width="248" height="34" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="170" y="400" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#166534">FOMEPIZOLE blocks ADH</text>
+        <text x="170" y="414" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#15803d">Stops toxic metabolite production</text>
+      </g>
+
+      <!-- ============ PANEL 2: THE TWO GAPS ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e293b">Osmolar Gap → Anion Gap</text>
+
+        <!-- Graph frame -->
+        <rect x="34" y="56" width="272" height="208" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+
+        <!-- axes -->
+        <line x1="60" y1="246" x2="288" y2="246" stroke="#475569" stroke-width="1.8"/>
+        <line x1="60" y1="246" x2="60" y2="72" stroke="#475569" stroke-width="1.8"/>
+        <text x="174" y="262" text-anchor="middle" font-family="Arial" font-size="10" fill="#64748b">time after ingestion →</text>
+        <text x="50" y="160" text-anchor="middle" font-family="Arial" font-size="10" fill="#64748b" transform="rotate(-90 50 160)">gap</text>
+
+        <!-- Osmolar gap curve (falls) -->
+        <path d="M70 96 Q110 108 150 150 Q190 192 240 218 L282 232"
+              fill="none" stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round"/>
+        <text x="96" y="90" font-family="Arial" font-size="10.5" font-weight="800" fill="#6d28d9">Osmolar gap</text>
+
+        <!-- Anion gap curve (rises) -->
+        <path d="M70 238 Q110 234 150 210 Q190 176 230 130 L282 98"
+              fill="none" stroke="#b91c1c" stroke-width="3.5" stroke-linecap="round"/>
+        <text x="212" y="90" font-family="Arial" font-size="10.5" font-weight="800" fill="#991b1b">Anion gap</text>
+
+        <!-- crossover marker -->
+        <line x1="196" y1="72" x2="196" y2="246" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 4"/>
+        <text x="196" y="66" text-anchor="middle" font-family="Arial" font-size="9" fill="#64748b">crossover</text>
+
+        <!-- THIS PATIENT marker -->
+        <circle cx="236" cy="176" r="8" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
+        <text x="236" y="200" text-anchor="middle" font-family="Arial" font-size="9" font-weight="800" fill="#b45309">This patient</text>
+        <text x="236" y="212" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#92400e">AG 36 · osm gap 7</text>
+
+        <!-- explanation -->
+        <rect x="34" y="276" width="272" height="66" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+        <text x="170" y="294" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#78350f">Why the osmolar gap is only 7</text>
+        <text x="170" y="311" text-anchor="middle" font-family="Arial" font-size="10" fill="#92400e">Most parent alcohol already metabolized</text>
+        <text x="170" y="326" text-anchor="middle" font-family="Arial" font-size="10" fill="#92400e">Toxic acids dominate → high anion gap</text>
+        <text x="170" y="339" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#b91c1c">Osmolar gap is a late/early trap</text>
+
+        <!-- takeaway -->
+        <rect x="34" y="352" width="272" height="66" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.8"/>
+        <text x="170" y="371" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#3730a3">Pearl</text>
+        <text x="170" y="388" text-anchor="middle" font-family="Arial" font-size="10" fill="#4338ca">Early = high osmolar gap, normal AG</text>
+        <text x="170" y="403" text-anchor="middle" font-family="Arial" font-size="10" fill="#4338ca">Late = normal osmolar gap, high AG</text>
+        <text x="170" y="416" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#3730a3">Treat even if osmolar gap is normal</text>
+      </g>
+
+      <!-- ============ PANEL 3: KIDNEY INJURY ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Kidney &amp; Clinical Clues</text>
+
+        <!-- tubule with oxalate crystals -->
+        <path d="M30 64 L30 82 Q30 90 38 90 L302 90 Q310 90 310 82 L310 64"
+              fill="none" stroke="#7f1d1d" stroke-width="4" stroke-linecap="round"/>
+        <path d="M30 178 L30 160 Q30 152 38 152 L302 152 Q310 152 310 160 L310 178"
+              fill="none" stroke="#7f1d1d" stroke-width="4" stroke-linecap="round"/>
+        <rect x="34" y="92" width="272" height="58" fill="#fee2e2"/>
+
+        <!-- calcium oxalate envelope/dumbbell crystals -->
+        <g stroke="url(#crystalGrad)" stroke-width="2.2" fill="none" stroke-linecap="round">
+          <!-- envelope crystals -->
+          <path d="M62 112 L82 104 L102 112 L82 120 Z" fill="#ddd6fe"/>
+          <path d="M62 112 L82 120 M82 104 L102 112" stroke="#6d28d9" stroke-width="1.6"/>
+          <path d="M120 118 L140 110 L160 118 L140 126 Z" fill="#ddd6fe"/>
+          <path d="M120 118 L140 126 M140 110 L160 118" stroke="#6d28d9" stroke-width="1.6"/>
+          <path d="M180 106 L200 98 L220 106 L200 114 Z" fill="#ddd6fe"/>
+          <path d="M180 106 L200 114 M200 98 L220 106" stroke="#6d28d9" stroke-width="1.6"/>
+          <path d="M236 118 L256 110 L276 118 L256 126 Z" fill="#ddd6fe"/>
+          <path d="M236 118 L256 126 M256 110 L276 118" stroke="#6d28d9" stroke-width="1.6"/>
+        </g>
+
+        <text x="170" y="166" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="700" fill="#7f1d1d">Calcium oxalate crystals in tubules</text>
+
+        <!-- arrow to AKI -->
+        <line x1="170" y1="182" x2="170" y2="202" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <rect x="24" y="208" width="292" height="48" rx="8" fill="#fecaca" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="170" y="230" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#991b1b">AKI + granular casts</text>
+        <text x="170" y="246" text-anchor="middle" font-family="Arial" font-size="10" fill="#7f1d1d">Direct toxicity + tubular obstruction</text>
+
+        <!-- clinical clues -->
+        <rect x="24" y="266" width="292" height="146" rx="9" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+        <text x="170" y="286" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">Clues in the stem</text>
+
+        <text x="38" y="308" font-family="Arial" font-size="10.5" fill="#7f1d1d">• "Found in basement"</text>
+        <text x="38" y="324" font-family="Arial" font-size="9.5" fill="#9a3412">  → antifreeze storage, suicide attempt</text>
+
+        <text x="38" y="344" font-family="Arial" font-size="10.5" fill="#7f1d1d">• Depression + knee pills</text>
+        <text x="38" y="360" font-family="Arial" font-size="9.5" fill="#9a3412">  → intentional ingestion, NSAIDs as distractor</text>
+
+        <text x="38" y="380" font-family="Arial" font-size="10.5" fill="#7f1d1d">• Ketones negative</text>
+        <text x="38" y="396" font-family="Arial" font-size="9.5" fill="#9a3412">  → argues against DKA / starvation ketosis</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#4c1d95">
+        Correct Answer: Ethylene Glycol Intoxication
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        EG has been metabolized to glycolic acid (causing AG 36, HCO₃ 6) and oxalic acid (causing calcium oxalate crystals and AKI).
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Lactate 4.7 is too low to explain AG 36 · ketones negative · osmolar gap only 7 because most parent alcohol is gone.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#6d28d9" opacity="0.9">Board trap: waiting for a high osmolar gap to diagnose EG — by the time the patient is this sick, the osmolar gap may be normal.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">EG Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Toxin</span><span class="v">Ethylene glycol</span></div>
+        <div class="row"><span class="k">Acidosis from</span><span class="v">Glycolic acid</span></div>
+        <div class="row"><span class="k">Crystals from</span><span class="v">Oxalic acid</span></div>
+        <div class="row"><span class="k">Osmolar gap</span><span class="v">May be normal late</span></div>
+        <div class="row"><span class="k">Antidote</span><span class="v">Fomepizole</span></div>
+        <div class="row"><span class="k">Severe cases</span><span class="v">Hemodialysis</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Metabolism</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">📊 The Two Gaps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">What is the MOST likely cause of this clinical scenario?</p>
+      <ul>
+        <li><strong>A. Isopropyl alcohol intoxication</strong> — causes an osmolar gap, but rarely an anion gap; ketones (acetone) are usually positive.</li>
+        <li><strong>B. Salicylate intoxication</strong> — causes an anion gap, but typically with respiratory alkalosis and positive ketones; no coma in early presentation.</li>
+        <li><strong>C. Ethylene glycol intoxication</strong> — <strong>correct.</strong></li>
+        <li><strong>D. Metformin overdose</strong> — causes lactic acidosis, but the lactate (4.7) is far too low to explain AG 36.</li>
+        <li><strong>E. Propylene glycol intoxication</strong> — usually hospital-acquired as a drug vehicle (lorazepam, phenobarbital); not consistent with an out-of-hospital ingestion.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why C wins</h5>
+        <p>The combination of <strong>severe anion gap metabolic acidosis (AG 36, HCO₃ 6)</strong>, <strong>AKI (Cr 4.2)</strong>, <strong>coma</strong>, and <strong>granular casts</strong> with a history of being <strong>found in a basement</strong> (where antifreeze is stored) in a patient with depression is the classic ethylene glycol picture. The osmolar gap of 7 is low because most of the parent alcohol has already been metabolized — the toxic acids are doing the damage now.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: METABOLISM -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">EG itself is relatively nontoxic — its metabolites are the poison</p>
+
+      <div class="diff-card violet">
+        <h5>1. Alcohol dehydrogenase (ADH) — the rate-limiting step</h5>
+        <p>EG is oxidized by <strong>ADH</strong> to glycolaldehyde. This is the step <strong>fomepizole</strong> blocks. Because ADH has a much higher affinity for ethanol than for EG or methanol, <strong>ethanol</strong> can also be used as a competitive antidote (historically, before fomepizole).</p>
+      </div>
+
+      <div class="diff-card violet">
+        <h5>2. Glycolic acid — the acidosis driver</h5>
+        <p>Glycolaldehyde is rapidly converted to <strong>glycolic acid</strong>, which accumulates and is the <strong>major contributor to the anion gap metabolic acidosis</strong>. This is why the AG can be severe even when the osmolar gap has normalized.</p>
+      </div>
+
+      <div class="diff-card violet">
+        <h5>3. Oxalic acid — the crystal former</h5>
+        <p>Glycolic acid is further metabolized to glyoxylic acid and then <strong>oxalic acid</strong>. Oxalic acid binds calcium, forming <strong>calcium oxalate crystals</strong> that deposit in the renal tubules (causing AKI) and in other tissues. This also causes <strong>hypocalcemia</strong>, which can contribute to arrhythmias and neuromuscular irritability.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. Clinical stages (classic teaching)</h5>
+        <p><strong>Stage 1 (30 min–12 h):</strong> CNS symptoms — intoxication, ataxia, coma, seizures. <br>
+        <strong>Stage 2 (12–24 h):</strong> Cardiopulmonary — tachycardia, hypertension, ARDS, heart failure. <br>
+        <strong>Stage 3 (24–72 h):</strong> Renal — AKI, flank pain, calcium oxalate crystals. This patient is in the overlap of stages 1 and 3.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>Management</h5>
+        <p><strong>Fomepizole</strong> (first-line) blocks ADH and prevents further toxic metabolite formation. <strong>Hemodialysis</strong> is indicated for severe acidosis, AKI, or high EG levels. Supportive care includes correcting acidosis and electrolytes, and monitoring for hypocalcemia. Ethanol is an alternative antidote if fomepizole is unavailable.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other toxic alcohols don't fit</p>
+
+      <div class="diff-card right">
+        <h5>C. Ethylene glycol — correct</h5>
+        <p>Severe AG acidosis + AKI + coma + basement + depression + granular casts + low lactate relative to AG. The osmolar gap being modest (7) is consistent with late presentation, after most parent alcohol has been metabolized.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Isopropyl alcohol</h5>
+        <p>Isopropanol is metabolized to <strong>acetone</strong>, which produces an <strong>osmolar gap</strong> but <strong>rarely an anion gap</strong> unless there is profound cardiovascular collapse and lactic acidosis. Importantly, <strong>ketones are positive</strong> in isopropanol ingestion (acetone is detected by the nitroprusside test). Here, ketones are negative and AG is 36 — this is not isopropanol.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Salicylate intoxication</h5>
+        <p>Salicylates cause a <strong>mixed acid-base disorder</strong>: respiratory alkalosis (early, from direct respiratory center stimulation) plus anion gap metabolic acidosis (later). They also cause <strong>ketosis</strong> (positive serum/urine ketones), tinnitus, and hyperthermia. This patient has negative ketones, no respiratory alkalosis mentioned, and a severe AKI with granular casts — not the salicylate picture.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Metformin overdose</h5>
+        <p>Metformin causes <strong>lactic acidosis</strong> (type B), so the anion gap should be largely explained by the lactate level. Here, <strong>lactate is 4.7 but AG is 36</strong> — the gap far exceeds what lactate can account for. Metformin does not cause an osmolar gap, coma of this depth, or calcium oxalate crystals. The lactate is likely a secondary contributor from hypoperfusion, not the primary cause.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Propylene glycol</h5>
+        <p>PG toxicity looks biochemically similar to EG (AG acidosis, osmolar gap, AKI), but it is almost always <strong>hospital-acquired</strong> — from high-dose IV infusions of drugs that use PG as a vehicle (lorazepam, phenobarbital, diazepam, nitroglycerin). This patient was found at home in a coma, making a hospital-acquired vehicle exposure extremely unlikely.</p>
+      </div>
+
+      <table class="cmp-table" style="margin-top:14px;">
+        <thead>
+          <tr><th>Feature</th><th>EG</th><th>Isopropanol</th><th>Salicylate</th><th>Metformin</th><th>Propylene glycol</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Osmolar gap</td><td class="hl">Early ↑</td><td>↑</td><td>No</td><td>No</td><td>↑</td></tr>
+          <tr><td>Anion gap</td><td class="hl">↑↑</td><td>Rarely</td><td>↑</td><td>↑ (matches lactate)</td><td>↑</td></tr>
+          <tr><td>Ketones</td><td class="hl">Negative</td><td>Positive</td><td>Positive</td><td>Variable</td><td>Negative</td></tr>
+          <tr><td>Crystals</td><td class="hl">Ca oxalate</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+          <tr><td>Setting</td><td class="hl">Out-of-hospital</td><td>Out-of-hospital</td><td>Out-of-hospital</td><td>Out-of-hospital</td><td>Hospital IV</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB 4: THE TWO GAPS -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Why the osmolar gap can be low in severe EG poisoning</p>
+
+      <div class="diff-card violet">
+        <h5>Early after ingestion: high osmolar gap, normal anion gap</h5>
+        <p>The <strong>parent alcohol (EG)</strong> is osmotically active and contributes to the measured osmolality but not to the calculated osmolality. This creates an <strong>osmolar gap</strong>. At this stage, little metabolism has occurred, so the <strong>anion gap is normal</strong>. Patients may appear intoxicated but are not yet acidotic.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>Later after ingestion: normal osmolar gap, high anion gap</h5>
+        <p>As ADH and ALDH metabolize the parent alcohol, the osmotically active EG is consumed. The <strong>osmolar gap falls</strong>. Meanwhile, <strong>glycolic acid</strong> accumulates, producing a rising <strong>anion gap</strong>. By the time the patient is acidotic and in AKI, the osmolar gap may be <strong>normal or only mildly elevated</strong>.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>This patient: AG 36, osmolar gap 7</h5>
+        <p>The low osmolar gap (7) does <strong>not</strong> exclude EG poisoning. It indicates that most of the EG has been metabolized and the toxic acids are now the dominant problem. <strong>Do not wait for a high osmolar gap to diagnose or treat.</strong> Treatment with fomepizole should be started based on clinical suspicion and the anion gap acidosis.</p>
+      </div>
+
+      <div class="diff-card violet">
+        <h5>The high-yield concept</h5>
+        <p>The two gaps <strong>move in opposite directions over time</strong>. Board questions love to present a patient with a <em>late</em> EG poisoning — severe AG acidosis, AKI, coma — and a <em>modest</em> osmolar gap. The trap is to think "osmolar gap is low, so it can't be a toxic alcohol." The correct move is to recognize that the parent alcohol has already been metabolized.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · THE LOW OSMOLAR GAP</span>
+        <h5>"Osmolar gap is only 7 — it can't be a toxic alcohol"</h5>
+        <p>The osmolar gap is a <strong>time-dependent</strong> marker. It is highest early, when the parent alcohol is present, and falls as metabolism proceeds. This patient is late in the course — the parent alcohol is mostly gone, and the toxic acids dominate.</p>
+        <div class="reframe"><strong>Beat it:</strong> A normal osmolar gap does <em>not</em> exclude ethylene glycol. Diagnosis rests on the <strong>anion gap acidosis + AKI + crystals + clinical context</strong>. Treat empirically while awaiting levels.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE LACTATE DISTRACTOR</span>
+        <h5>"Lactate is 4.7 — this must be lactic acidosis from metformin or sepsis"</h5>
+        <p>Lactate is elevated, so metformin (or sepsis-related lactic acidosis) feels plausible. But <strong>AG 36 is far too large to be explained by a lactate of 4.7</strong>. The board is testing whether you can see that the gap exceeds the lactate — pointing to unmeasured anions (glycolate, oxalate).</p>
+        <div class="reframe"><strong>Beat it:</strong> Compare the AG to the lactate. If AG ≫ lactate, look for another anion. In toxic alcohol poisoning, glycolate is the hidden anion.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE "FOUND IN BASEMENT" CLUE</span>
+        <h5>The setting is diagnostic</h5>
+        <p>Antifreeze (ethylene glycol) is stored in garages and basements. A comatose patient found in a basement, with a history of depression, should immediately raise suspicion for intentional antifreeze ingestion. The board is testing whether you notice the setting, not just the labs.</p>
+        <div class="reframe"><strong>Beat it:</strong> Location matters. Basement/garage + coma + metabolic acidosis = think antifreeze. The "pills for knee pain" (NSAIDs) and "depression" are also clues to intentional overdose.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · THE PROPYLENE GLYCOL CONFUSION</span>
+        <h5>"PG looks biochemically identical — why not PG?"</h5>
+        <p>PG toxicity produces a nearly identical biochemical picture: anion gap acidosis, osmolar gap, AKI. The distinguishing feature is <strong>setting</strong>: PG toxicity is almost always hospital-acquired from IV drug vehicles. This patient was found at home.</p>
+        <div class="reframe"><strong>Beat it:</strong> Ask "where did this happen?" Out-of-hospital ingestion → EG. Hospital IV infusion → PG.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE KETONE CHECK</span>
+        <h5>Negative ketones rule out isopropanol and salicylate</h5>
+        <p>Isopropanol produces acetone (positive ketones). Salicylate intoxication causes ketosis. This patient's <strong>negative serum and urine ketones</strong> are a deliberate clue that steers you away from those diagnoses.</p>
+        <div class="reframe"><strong>Beat it:</strong> Use the ketone result as a filter. Negative ketones + high AG + high osmolar gap → EG, not isopropanol or salicylate.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE KIDNEY FINDING</span>
+        <h5>Granular casts + AKI support the diagnosis</h5>
+        <p>Calcium oxalate crystals deposit in the tubules, causing AKI with granular casts. The urinalysis in this patient shows granular casts and mild RBC/WBC — not the classic envelope crystals (which are often missed on routine microscopy). The AKI is part of the syndrome, not an incidental finding.</p>
+        <div class="reframe"><strong>Beat it:</strong> Treat the kidney injury as a diagnostic clue. In the right clinical setting, AKI with granular casts supports toxic nephropathy from oxalate crystals.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Recognize the classic EG triad</strong>: osmolar gap → anion gap acidosis → AKI with calcium oxalate crystals.</li>
+          <li><strong>Know that the osmolar gap can be normal late</strong> in poisoning, because the parent alcohol has been metabolized.</li>
+          <li><strong>Compare the anion gap to the lactate</strong>: AG ≫ lactate implies an unmeasured anion (glycolate).</li>
+          <li><strong>Use the setting</strong>: out-of-hospital ingestion in a basement strongly suggests antifreeze.</li>
+          <li><strong>Rule out isopropanol and salicylate</strong> using negative ketones and the clinical picture.</li>
+          <li><strong>Distinguish EG from propylene glycol</strong> by the setting (home vs hospital IV).</li>
+          <li><strong>Know the antidote</strong>: fomepizole blocks ADH; hemodialysis for severe cases.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card violet" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about toxic alcohols test your ability to <strong>integrate time, setting, and multiple lab values</strong>. The osmolar gap is not a yes/no test — it is a <em>moving target</em>. The winning move is to recognize that a normal osmolar gap in a very sick patient with a high anion gap is actually <em>more</em> consistent with late toxic alcohol poisoning, not less.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"EG = Acidosis + Crystals + AKI."</strong> Glycolic acid drives the gap; oxalic acid forms the crystals.</li>
+        <li><strong>"The osmolar gap lies late."</strong> It is highest early and can be normal in severe poisoning.</li>
+        <li><strong>"Basement + coma + gap = antifreeze."</strong> The setting is the clue.</li>
+        <li><strong>"AG ≫ lactate"</strong> → look for a hidden anion (glycolate, oxalate).</li>
+        <li><strong>"No ketones"</strong> → argues against isopropanol (acetone) and salicylate (ketosis).</li>
+        <li><strong>"Out of hospital = EG; hospital IV = PG."</strong> Setting separates the two glycols.</li>
+        <li><strong>"Fomepizole first, dialysis for the sick."</strong> Block ADH; remove the toxin when severe.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Ethylene glycol</strong> poisoning should be suspected in a patient with <strong>severe anion gap metabolic acidosis, AKI, coma, and an out-of-hospital ingestion setting</strong> (basement, garage, antifreeze). The <strong>osmolar gap can be normal late</strong> because the parent alcohol has already been metabolized. <strong>Glycolic acid</strong> drives the acidosis; <strong>oxalic acid</strong> forms calcium oxalate crystals and causes AKI. <strong>Fomepizole</strong> blocks alcohol dehydrogenase; <strong>hemodialysis</strong> is used for severe cases.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A patient is found comatose with AG 36, HCO₃ 6, Cr 4.2, osmolar gap 7, and negative ketones. What is the most likely cause?',
+    opts: [
+      { text: 'Ethylene glycol intoxication', correct: true, explain: 'Severe AG acidosis + AKI + coma + a low osmolar gap late in the course is classic for ethylene glycol.' },
+      { text: 'Isopropyl alcohol intoxication', correct: false, explain: 'Isopropanol produces an osmolar gap but rarely an anion gap; ketones are usually positive.' },
+      { text: 'Metformin overdose', correct: false, explain: 'The lactate (4.7) is far too low to explain the AG of 36.' }
+    ]
+  },
+  {
+    prompt: '2. Which metabolite of ethylene glycol is the major driver of the anion gap metabolic acidosis?',
+    opts: [
+      { text: 'Glycolic acid', correct: true, explain: 'Glycolic acid accumulates and is the principal contributor to the acidosis.' },
+      { text: 'Oxalic acid', correct: false, explain: 'Oxalic acid is responsible for calcium oxalate crystals and hypocalcemia, not primarily the acidosis.' },
+      { text: 'Ethylene glycol itself', correct: false, explain: 'The parent alcohol is osmotically active but not a major acid.' }
+    ]
+  },
+  {
+    prompt: '3. Why is the osmolar gap only 7 in this patient despite severe ethylene glycol poisoning?',
+    opts: [
+      { text: 'Most of the parent alcohol has already been metabolized', correct: true, explain: 'The osmolar gap falls as EG is converted to acidic metabolites, which raise the anion gap instead.' },
+      { text: 'Ethylene glycol does not produce an osmolar gap', correct: false, explain: 'EG does produce an osmolar gap early after ingestion.' },
+      { text: 'The osmolar gap is always normal in toxic alcohol poisoning', correct: false, explain: 'It is typically elevated early and falls later.' }
+    ]
+  },
+  {
+    prompt: '4. Which urine crystal is classically associated with ethylene glycol poisoning?',
+    opts: [
+      { text: 'Calcium oxalate (envelope-shaped)', correct: true, explain: 'Oxalic acid binds calcium to form calcium oxalate crystals, which deposit in the tubules and cause AKI.' },
+      { text: 'Uric acid (rhomboid)', correct: false, explain: 'Uric acid crystals are associated with gout and tumor lysis, not EG.' },
+      { text: 'Triple phosphate (coffin lid)', correct: false, explain: 'These are associated with urease-producing infections.' }
+    ]
+  },
+  {
+    prompt: '5. What is the first-line antidote for ethylene glycol poisoning?',
+    opts: [
+      { text: 'Fomepizole', correct: true, explain: 'Fomepizole inhibits alcohol dehydrogenase, preventing formation of toxic metabolites.' },
+      { text: 'N-acetylcysteine', correct: false, explain: 'NAC is the antidote for acetaminophen, not EG.' },
+      { text: 'Sodium bicarbonate alone', correct: false, explain: 'Bicarbonate is supportive but does not block toxin metabolism.' }
+    ]
+  },
+  {
+    prompt: '6. Which finding argues most strongly against isopropyl alcohol and salicylate intoxication in this patient?',
+    opts: [
+      { text: 'Negative serum and urine ketones', correct: true, explain: 'Isopropanol produces acetone (positive ketones), and salicylate causes ketosis. Negative ketones steer you away from both.' },
+      { text: 'The elevated lactate', correct: false, explain: 'Lactate can be elevated in many shock states and does not distinguish among the toxic alcohols.' },
+      { text: 'The low osmolar gap', correct: false, explain: 'A low osmolar gap does not by itself rule out isopropanol or salicylate.' }
+    ]
+  },
+  {
+    prompt: '7. A patient develops anion gap acidosis, AKI, and an osmolar gap while receiving a high-dose IV lorazepam infusion in the ICU. Which toxic alcohol is most likely?',
+    opts: [
+      { text: 'Propylene glycol', correct: true, explain: 'PG is a vehicle for IV lorazepam and phenobarbital; hospital-acquired PG toxicity mimics EG.' },
+      { text: 'Ethylene glycol', correct: false, explain: 'EG is an out-of-hospital ingestion; the hospital IV setting points to PG.' },
+      { text: 'Isopropyl alcohol', correct: false, explain: 'Isopropanol is not a common IV drug vehicle and produces ketones.' }
+    ]
+  },
+  {
+    prompt: '8. Which board trap is most likely to make you miss ethylene glycol poisoning in this case?',
+    opts: [
+      { text: 'Assuming the osmolar gap must be high to diagnose a toxic alcohol', correct: true, explain: 'The osmolar gap falls as the parent alcohol is metabolized. Waiting for a high osmolar gap can lead to missed or delayed diagnosis.' },
+      { text: 'Checking the serum lactate', correct: false, explain: 'Checking lactate is appropriate; the trap is failing to notice AG ≫ lactate.' },
+      { text: 'Noticing the basement setting', correct: false, explain: 'Noticing the setting helps, not hurts.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

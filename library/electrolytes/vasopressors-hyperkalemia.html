@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vasopressors &amp; Hyperkalemia — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#be123c; /* Rose theme for Electrolytes / Critical Care */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ffe4e6; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#fff1f2;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.rose { border-left-color: var(--accent); background: #fff1f2; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#fff1f2,#ffe4e6);
+    border:1px solid #fda4af; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#881337;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#881337; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#881337); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(190,18,60,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fecdd3;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fda4af;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Vasopressors &amp; Hyperkalemia</h1>
+      <p>Receptor pharmacology · Potassium shifts · Septic shock in AKI</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>65-year-old man in the ICU with septic shock. He has received <strong>6 L of lactated Ringer's</strong> but remains hypotensive. He has <strong>AKI</strong> and <strong>serum K⁺ 5.7 mEq/L</strong>. A vasopressor must be chosen — which one will <strong>raise</strong> potassium and potentially worsen hyperkalemia?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">K⁺ 5.7</span>
+      <span class="lab-chip abn">AKI</span>
+      <span class="lab-chip abn">Refractory Shock</span>
+      <span class="lab-chip">Vasopressor Choice</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#be123c" />
+        </marker>
+        <linearGradient id="kGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fda4af"/>
+          <stop offset="100%" stop-color="#9f1239"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Why Phenylephrine Raises Potassium
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        β₂ stimulation moves K⁺ into cells · α₁ stimulation blocks that uptake · only pure α-agonists raise serum K⁺
+      </text>
+
+      <!-- ============ PANEL 1: RECEPTOR EFFECTS ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fff1f2" stroke="#be123c" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#881337">Receptors &amp; K⁺</text>
+
+        <!-- β2 -->
+        <rect x="26" y="52" width="288" height="110" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+        <text x="170" y="76" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#166534">β₂ receptor</text>
+        <text x="170" y="98" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#15803d">Stimulates Na⁺/K⁺-ATPase</text>
+        <text x="170" y="116" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#15803d">K⁺ moves INTO cells</text>
+        <text x="170" y="140" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#16a34a">↓ SERUM K⁺ (hypokalemia)</text>
+
+        <!-- divider -->
+        <line x1="50" y1="182" x2="290" y2="182" stroke="#fda4af" stroke-width="1.5" stroke-dasharray="5 4"/>
+
+        <!-- α1 -->
+        <rect x="26" y="194" width="288" height="110" rx="10" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.5"/>
+        <text x="170" y="218" text-anchor="middle" font-family="Arial" font-size="15" font-weight="800" fill="#991b1b">α₁ receptor</text>
+        <text x="170" y="240" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#b91c1c">Inhibits Na⁺/K⁺-ATPase</text>
+        <text x="170" y="258" text-anchor="middle" font-family="Arial" font-size="11.5" fill="#b91c1c">K⁺ stays in the ECF</text>
+        <text x="170" y="282" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="800" fill="#b91c1c">↑ SERUM K⁺ (hyperkalemia)</text>
+
+        <!-- bottom note -->
+        <rect x="26" y="322" width="288" height="86" rx="9" fill="#ffffff" stroke="#be123c" stroke-width="1.8"/>
+        <text x="170" y="344" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#881337">Balance matters</text>
+        <text x="170" y="363" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#9f1239">Mixed α/β drugs (NE, epi):</text>
+        <text x="170" y="379" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#9f1239">β₂ effect tends to dominate</text>
+        <text x="170" y="395" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="700" fill="#16a34a">→ net hypokalemia, not hyperkalemia</text>
+      </g>
+
+      <!-- ============ PANEL 2: THE PUMP ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e293b">The Na⁺/K⁺-ATPase Switch</text>
+
+        <!-- extracellular label -->
+        <rect x="30" y="48" width="280" height="20" rx="4" fill="#fff1f2"/>
+        <text x="170" y="62" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="700" fill="#9f1239">EXTRACELLULAR FLUID (ECF)</text>
+
+        <!-- cell membrane -->
+        <rect x="30" y="128" width="280" height="18" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+        <text x="170" y="142" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#334155">Cell membrane</text>
+
+        <!-- intracellular label -->
+        <rect x="30" y="226" width="280" height="20" rx="4" fill="#e0e7ff"/>
+        <text x="170" y="240" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="700" fill="#3730a3">INTRACELLULAR FLUID (ICF)</text>
+
+        <!-- pump -->
+        <rect x="130" y="114" width="80" height="46" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="2.5"/>
+        <text x="170" y="134" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#78350f">Na⁺/K⁺</text>
+        <text x="170" y="148" text-anchor="middle" font-family="Arial" font-size="10" font-weight="800" fill="#78350f">ATPase</text>
+
+        <!-- K+ extracellular (rose) -->
+        <circle cx="80" cy="92" r="10" fill="url(#kGrad)"/>
+        <text x="80" y="97" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="800" fill="#fff">K⁺</text>
+        <circle cx="112" cy="104" r="10" fill="url(#kGrad)"/>
+        <text x="112" y="109" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="800" fill="#fff">K⁺</text>
+        <circle cx="240" cy="96" r="10" fill="url(#kGrad)"/>
+        <text x="240" y="101" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="800" fill="#fff">K⁺</text>
+
+        <!-- K+ intracellular (few = hypokalemia) -->
+        <circle cx="120" cy="190" r="9" fill="#c7d2fe" stroke="#6366f1" stroke-width="1.2"/>
+        <circle cx="160" cy="204" r="9" fill="#c7d2fe" stroke="#6366f1" stroke-width="1.2"/>
+        <circle cx="212" cy="192" r="9" fill="#c7d2fe" stroke="#6366f1" stroke-width="1.2"/>
+
+        <!-- β2 arrow: K into cell -->
+        <line x1="170" y1="164" x2="170" y2="180" stroke="#16a34a" stroke-width="3.5" marker-end="url(#arrowGreen)"/>
+        <text x="248" y="176" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">β₂: pump ON</text>
+        <text x="248" y="190" font-family="Arial" font-size="9.5" fill="#15803d">K⁺ into cell</text>
+
+        <!-- α1 arrow: K stays out -->
+        <line x1="100" y1="126" x2="100" y2="106" stroke="#b91c1c" stroke-width="3.5" marker-end="url(#arrowRed)"/>
+        <text x="70" y="126" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">α₁: pump OFF</text>
+        <text x="70" y="140" font-family="Arial" font-size="9.5" fill="#991b1b">K⁺ stays out</text>
+
+        <!-- outcome box -->
+        <rect x="30" y="276" width="280" height="56" rx="9" fill="#ffffff" stroke="#be123c" stroke-width="2"/>
+        <text x="170" y="298" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#881337">Insulin and β₂-agonists</text>
+        <text x="170" y="316" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#9f1239">therapeutically shift K⁺ into cells</text>
+
+        <rect x="30" y="342" width="280" height="66" rx="9" fill="#fff1f2" stroke="#be123c" stroke-width="2"/>
+        <text x="170" y="364" text-anchor="middle" font-family="Arial" font-size="11.5" font-weight="800" fill="#881337">Phenylephrine (pure α₁)</text>
+        <text x="170" y="382" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#9f1239">blocks the pump → K⁺ accumulates</text>
+        <text x="170" y="399" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="700" fill="#b91c1c">in the ECF → hyperkalemia</text>
+      </g>
+
+      <!-- ============ PANEL 3: VASOPRESSOR PROFILE ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#991b1b">Vasopressor K⁺ Profile</text>
+
+        <!-- Phenylephrine -->
+        <rect x="20" y="48" width="300" height="64" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.5"/>
+        <text x="34" y="68" font-family="Arial" font-size="12.5" font-weight="800" fill="#7f1d1d">Phenylephrine</text>
+        <text x="34" y="85" font-family="Arial" font-size="10" fill="#991b1b">Pure α₁ · no β activity</text>
+        <text x="34" y="102" font-family="Arial" font-size="11.5" font-weight="800" fill="#b91c1c">↑↑ K⁺ (hyperkalemia)</text>
+
+        <!-- Norepinephrine -->
+        <rect x="20" y="120" width="300" height="64" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="34" y="140" font-family="Arial" font-size="12.5" font-weight="800" fill="#78350f">Norepinephrine</text>
+        <text x="34" y="157" font-family="Arial" font-size="10" fill="#92400e">α₁ &gt; β₁ &gt; β₂</text>
+        <text x="34" y="174" font-family="Arial" font-size="11.5" font-weight="800" fill="#d97706">Net ↓ K⁺ tendency</text>
+
+        <!-- Epinephrine -->
+        <rect x="20" y="192" width="300" height="64" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="34" y="212" font-family="Arial" font-size="12.5" font-weight="800" fill="#78350f">Epinephrine</text>
+        <text x="34" y="229" font-family="Arial" font-size="10" fill="#92400e">α₁ + β₁ + β₂ (strong β₂)</text>
+        <text x="34" y="246" font-family="Arial" font-size="11.5" font-weight="800" fill="#d97706">Net ↓ K⁺ tendency</text>
+
+        <!-- Dopamine -->
+        <rect x="20" y="264" width="300" height="64" rx="9" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+        <text x="34" y="284" font-family="Arial" font-size="12.5" font-weight="800" fill="#3730a3">Dopamine</text>
+        <text x="34" y="301" font-family="Arial" font-size="10" fill="#4338ca">Dose-dependent DA / β / α</text>
+        <text x="34" y="318" font-family="Arial" font-size="11.5" font-weight="800" fill="#4f46e5">Variable · not a pure α drug</text>
+
+        <!-- Vasopressin -->
+        <rect x="20" y="336" width="300" height="64" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="34" y="356" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">Vasopressin</text>
+        <text x="34" y="373" font-family="Arial" font-size="10" fill="#15803d">V₁ receptor (not adrenergic)</text>
+        <text x="34" y="390" font-family="Arial" font-size="11.5" font-weight="800" fill="#16a34a">No direct K⁺ effect</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#fff1f2" stroke="#be123c" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#881337">
+        Correct Answer: Phenylephrine
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Phenylephrine is a pure α₁-agonist. α₁ stimulation blocks cellular K⁺ uptake, so serum K⁺ rises — dangerous in a patient already at 5.7.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Norepinephrine and epinephrine have β₂ activity that shifts K⁺ <tspan font-weight="800">into</tspan> cells → net hypokalemia tendency, not hyperkalemia.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#9f1239" opacity="0.9">Board trap: assuming every vasopressor affects potassium the same way — only the pure α-agonist raises it.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Vasopressor K⁺ Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Raises K⁺</span><span class="v">Phenylephrine</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v">Pure α₁ agonism</span></div>
+        <div class="row"><span class="k">K⁺ uptake</span><span class="v">β₂-mediated</span></div>
+        <div class="row"><span class="k">NE / Epi</span><span class="v">Net ↓ K⁺</span></div>
+        <div class="row"><span class="k">Vasopressin</span><span class="v">No K⁺ effect</span></div>
+        <div class="row"><span class="k">Dopamine</span><span class="v">Dose-dependent</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Pharmacology</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">📊 Comparison Table</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which vasopressor will raise serum potassium and potentially worsen hyperkalemia?</p>
+      <ul>
+        <li><strong>A. Dopamine</strong> — dose-dependent effects on DA, β, and α receptors; not a pure α-agonist; variable effect on K⁺.</li>
+        <li><strong>B. Epinephrine</strong> — strong β₂ activity shifts K⁺ into cells; tends to <em>lower</em> serum K⁺.</li>
+        <li><strong>C. Norepinephrine</strong> — mixed α₁/β₁ with some β₂; net tendency is hypokalemia, not hyperkalemia.</li>
+        <li><strong>D. Vasopressin</strong> — acts on V₁ receptors, not adrenergic receptors; no direct effect on serum K⁺.</li>
+        <li><strong>E. Phenylephrine</strong> — <strong>correct.</strong></li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why E wins</h5>
+        <p>Phenylephrine is a <strong>nonselective α₁-agonist</strong> with <strong>no β activity</strong>. α₁ stimulation <strong>inhibits cellular potassium uptake</strong> by reducing Na⁺/K⁺-ATPase activity. Because there is no counterbalancing β₂ effect to drive K⁺ into cells, serum potassium rises. In a patient already at <strong>K⁺ 5.7</strong> with AKI, this is the pressor to avoid.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: PHARMACOLOGY -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The receptor–potassium connection</p>
+
+      <div class="diff-card rose">
+        <h5>1. β₂ stimulation → K⁺ enters cells</h5>
+        <p>β₂-adrenergic receptors activate <strong>Na⁺/K⁺-ATPase</strong> on the cell membrane. The pump moves <strong>K⁺ into cells</strong> and Na⁺ out. This is the same mechanism exploited therapeutically: <strong>β₂-agonists (albuterol) and insulin</strong> are used to treat hyperkalemia by shifting K⁺ intracellularly.</p>
+      </div>
+
+      <div class="diff-card rose">
+        <h5>2. α₁ stimulation → K⁺ stays outside</h5>
+        <p>α₁-adrenergic stimulation has the <strong>opposite effect</strong>: it <strong>inhibits Na⁺/K⁺-ATPase</strong> and reduces cellular K⁺ uptake. Potassium remains in the extracellular fluid, so serum K⁺ rises. This is the mechanism behind <strong>phenylephrine-induced hyperkalemia</strong>.</p>
+      </div>
+
+      <div class="diff-card rose">
+        <h5>3. Mixed α/β drugs — which wins?</h5>
+        <p>Norepinephrine and epinephrine have <strong>both α and β activity</strong>. In practice, the <strong>β₂-mediated cellular uptake tends to dominate</strong>, so these drugs are more often associated with <strong>hypokalemia</strong>, not hyperkalemia. This is why they are not the answer to a "raises potassium" question.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. The clinical stakes in this patient</h5>
+        <p>This patient is already at <strong>K⁺ 5.7</strong> with <strong>AKI</strong> (reduced renal K⁺ excretion). Choosing a pressor that further raises K⁺ could precipitate <strong>arrhythmias, muscle weakness, and cardiac arrest</strong>. Phenylephrine is the pressor to avoid in this specific scenario.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. What to choose instead</h5>
+        <p><strong>Norepinephrine</strong> is the first-line vasopressor in septic shock per the Surviving Sepsis Campaign. It has a favorable potassium profile compared with phenylephrine. <strong>Vasopressin</strong> can be added as a second agent and has no direct K⁺ effect. If phenylephrine is needed, monitor K⁺ closely.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why each option does or does not raise potassium</p>
+
+      <div class="diff-card wrong">
+        <h5>A. Dopamine</h5>
+        <p>Dopamine has <strong>dose-dependent</strong> effects: at low doses it acts on dopamine receptors; at moderate doses it stimulates β receptors; at high doses it stimulates α receptors. Because it is not a pure α-agonist, its effect on potassium is <strong>variable</strong> and not reliably hyperkalemic. It is not the best answer.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Epinephrine</h5>
+        <p>Epinephrine has <strong>strong β₂ activity</strong> in addition to α₁ and β₁ effects. β₂ stimulation drives K⁺ into cells via Na⁺/K⁺-ATPase, so epinephrine tends to cause <strong>hypokalemia</strong>, not hyperkalemia. In fact, epinephrine can be used in emergencies for hyperkalemia (though albuterol and insulin are preferred).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Norepinephrine</h5>
+        <p>Norepinephrine has α₁ and β₁ activity with some β₂ effect. Its <strong>β₂-mediated K⁺ uptake tends to outweigh the α₁ effect</strong>, so it is more often associated with <strong>hypokalemia</strong>. It is the first-line pressor in septic shock and is <em>not</em> the pressor to avoid for hyperkalemia.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Vasopressin</h5>
+        <p>Vasopressin acts on <strong>V₁ receptors</strong> in vascular smooth muscle to cause vasoconstriction. It does <strong>not</strong> act on adrenergic receptors and has <strong>no direct effect on serum potassium</strong>. It is a safe second-line agent in septic shock from a potassium standpoint.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>E. Phenylephrine — correct</h5>
+        <p>Phenylephrine is a <strong>pure α₁-agonist</strong> with no β activity. α₁ stimulation blocks cellular K⁺ uptake, and there is no β₂ effect to counterbalance it. The result is <strong>hyperkalemia</strong> — the exact concern in this patient with K⁺ 5.7.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: COMPARISON TABLE -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Vasopressors and their potassium profiles</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Vasopressor</th><th>Receptor activity</th><th>K⁺ effect</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Phenylephrine</td>
+            <td class="hl">Pure α₁</td>
+            <td class="hl"><strong>↑↑ Hyperkalemia</strong></td>
+          </tr>
+          <tr>
+            <td>Norepinephrine</td>
+            <td>α₁ &gt; β₁ &gt; β₂</td>
+            <td>↓ Hypokalemia tendency</td>
+          </tr>
+          <tr>
+            <td>Epinephrine</td>
+            <td>α₁ + β₁ + β₂ (strong β₂)</td>
+            <td>↓ Hypokalemia tendency</td>
+          </tr>
+          <tr>
+            <td>Dopamine</td>
+            <td>Dose-dependent DA / β / α</td>
+            <td>Variable</td>
+          </tr>
+          <tr>
+            <td>Vasopressin</td>
+            <td>V₁ (not adrenergic)</td>
+            <td>No direct effect</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card rose" style="margin-top:14px;">
+        <h5>Clinical pearl: matching pressor to potassium</h5>
+        <p>In a patient with <strong>hyperkalemia</strong>, avoid <strong>phenylephrine</strong> if possible. Norepinephrine (first-line in septic shock) and vasopressin are preferable from a potassium standpoint. If phenylephrine is required, monitor K⁺ closely and treat hyperkalemia aggressively (calcium, insulin/glucose, albuterol, and — in refractory cases — dialysis).</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>Therapeutic use of β₂ agonism</h5>
+        <p>The same physiology explains why <strong>albuterol</strong> (a β₂-agonist) is used to treat hyperkalemia: it drives K⁺ into cells via Na⁺/K⁺-ATPase. <strong>Insulin</strong> works through a different receptor but achieves the same intracellular shift. This reinforces the β₂ → K⁺ uptake link.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · "ALL VASOPRESSORS LOWER K⁺"</span>
+        <h5>The overgeneralization trap</h5>
+        <p>Many students learn that "β₂-agonists lower potassium" and then assume all sympathomimetics do the same. But <strong>pure α-agonists have the opposite effect</strong>. The board is testing whether you know that receptor selectivity determines the potassium effect.</p>
+        <div class="reframe"><strong>Beat it:</strong> Ask "what receptors does this drug hit?" Pure α₁ → hyperkalemia. β₂-containing → hypokalemia. No adrenergic activity (vasopressin) → no effect.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE NE/EPI DECOY</span>
+        <h5>Norepinephrine and epinephrine feel like "the pressors"</h5>
+        <p>Norepinephrine is the first-line pressor in septic shock, so it is the reflexive answer. Epinephrine is the "code" drug. Both are strongly associated with shock management, so a test-taker may pick one without thinking about potassium. But both have β₂ activity and tend to <em>lower</em> K⁺.</p>
+        <div class="reframe"><strong>Beat it:</strong> The question asks specifically which <em>raises</em> K⁺. Read the lead-in as a filter, not a formality.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · THE VASOPRESSIN DISTRACTOR</span>
+        <h5>"Vasopressin is a vasopressor, so it must affect potassium"</h5>
+        <p>Vasopressin works through <strong>V₁ receptors</strong>, not adrenergic receptors. It has <strong>no direct effect on potassium</strong>. The board may include it to test whether you know that "vasopressor" is a functional category, not a receptor category.</p>
+        <div class="reframe"><strong>Beat it:</strong> Separate <em>function</em> (raises blood pressure) from <em>mechanism</em> (which receptor). Vasopressin is functionally a pressor but mechanistically not adrenergic.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · THE DOPAMINE FUZZINESS</span>
+        <h5>Dopamine's dose-dependent receptors make it a wildcard</h5>
+        <p>Dopamine hits DA, β, and α receptors depending on dose. Its potassium effect is <strong>variable</strong> and not reliably hyperkalemic. Students who half-remember "dopamine has α activity" may pick it, but it is not a pure α-agonist.</p>
+        <div class="reframe"><strong>Beat it:</strong> The correct answer is the drug with the <em>purest</em> α₁ activity and no β₂ counterbalance. That is phenylephrine.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · IGNORING THE CLINICAL CONTEXT</span>
+        <h5>K⁺ 5.7 + AKI is not background noise</h5>
+        <p>The stem gives you <strong>AKI</strong> and <strong>K⁺ 5.7</strong> for a reason. A patient with reduced renal K⁺ excretion is especially vulnerable to any additional K⁺ rise. The board is testing whether you connect the pharmacology to the patient's specific risk.</p>
+        <div class="reframe"><strong>Beat it:</strong> When the stem gives you a dangerous lab value, assume the correct answer is the option that <em>worsens</em> it — that is why the question was written.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE β₂/α₁ CONFUSION</span>
+        <h5>Mixing up which receptor moves potassium</h5>
+        <p>Students often remember "β₂ moves potassium" but forget <em>which direction</em> or what α₁ does. The correct mapping is: <strong>β₂ → K⁺ into cells (↓ serum K⁺); α₁ → K⁺ stays out (↑ serum K⁺)</strong>.</p>
+        <div class="reframe"><strong>Beat it:</strong> Anchor to albuterol: β₂-agonists <em>treat</em> hyperkalemia by shifting K⁺ into cells. Then α₁ must do the opposite.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Know that β₂ stimulation drives K⁺ into cells</strong> via Na⁺/K⁺-ATPase (the basis of albuterol/insulin therapy for hyperkalemia).</li>
+          <li><strong>Know that α₁ stimulation blocks cellular K⁺ uptake</strong>, raising serum K⁺.</li>
+          <li><strong>Identify phenylephrine as a pure α₁-agonist</strong> — no β₂ counterbalance — and therefore the pressor that raises K⁺.</li>
+          <li><strong>Recognize that norepinephrine and epinephrine have β₂ activity</strong> and tend to lower K⁺.</li>
+          <li><strong>Know that vasopressin acts on V₁ receptors</strong> and has no direct K⁺ effect.</li>
+          <li><strong>Connect the pharmacology to the patient's risk</strong>: K⁺ 5.7 with AKI means avoid pressors that raise K⁺.</li>
+          <li><strong>Know that norepinephrine is first-line in septic shock</strong> and has a favorable potassium profile compared with phenylephrine.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card rose" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about vasopressors increasingly test <strong>receptor-level thinking</strong> rather than rote "first-line drug" recall. The winning move is to map each drug to its receptors, then map each receptor to the physiologic effect — here, the potassium shift. The drug that is "just a pressor" (phenylephrine) is precisely the one that lacks the β₂ protection against hyperkalemia.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"β₂ = K⁺ IN; α₁ = K⁺ OUT."</strong> The two receptors push potassium in opposite directions.</li>
+        <li><strong>"Albuterol treats hyperkalemia."</strong> β₂-agonists shift K⁺ into cells — so pure α-agonists must do the opposite.</li>
+        <li><strong>"Phenylephrine = Pure Alpha = Potassium Problems."</strong> The alliteration does the work.</li>
+        <li><strong>"NE and Epi have β₂, so they lower K⁺."</strong> Mixed drugs favor hypokalemia.</li>
+        <li><strong>"Vasopressin = V₁, not adrenergic."</strong> No direct potassium effect.</li>
+        <li><strong>"Dopamine is dose-dependent."</strong> Not a pure α drug; variable K⁺ effect.</li>
+        <li><strong>"In hyperkalemia, avoid pure α."</strong> Choose NE or vasopressin instead.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Phenylephrine</strong> is a pure α₁-agonist that <strong>inhibits cellular potassium uptake</strong>, raising serum K⁺ — dangerous in a patient with K⁺ 5.7 and AKI. <strong>β₂ stimulation</strong> drives K⁺ <em>into</em> cells via Na⁺/K⁺-ATPase, which is why <strong>norepinephrine and epinephrine</strong> (which have β₂ activity) tend to lower K⁺. <strong>Vasopressin</strong> acts on V₁ receptors and has no direct K⁺ effect. In hyperkalemia, avoid phenylephrine; norepinephrine is first-line in septic shock with a more favorable potassium profile.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A patient in septic shock with AKI has K⁺ 5.7. Which vasopressor is most likely to raise serum potassium further?',
+    opts: [
+      { text: 'Phenylephrine', correct: true, explain: 'Phenylephrine is a pure α₁-agonist with no β₂ activity, so it blocks cellular K⁺ uptake and raises serum K⁺.' },
+      { text: 'Norepinephrine', correct: false, explain: 'Norepinephrine has β₂ activity and tends to lower K⁺.' },
+      { text: 'Vasopressin', correct: false, explain: 'Vasopressin acts on V₁ receptors and has no direct K⁺ effect.' }
+    ]
+  },
+  {
+    prompt: '2. Which receptor mediates cellular potassium uptake?',
+    opts: [
+      { text: 'β₂', correct: true, explain: 'β₂ stimulation activates Na⁺/K⁺-ATPase, driving K⁺ into cells and lowering serum K⁺.' },
+      { text: 'α₁', correct: false, explain: 'α₁ stimulation inhibits cellular K⁺ uptake, raising serum K⁺.' },
+      { text: 'V₁', correct: false, explain: 'V₁ is the vasopressin receptor and has no direct effect on K⁺.' }
+    ]
+  },
+  {
+    prompt: '3. What is the mechanism by which phenylephrine causes hyperkalemia?',
+    opts: [
+      { text: 'α₁-mediated inhibition of Na⁺/K⁺-ATPase, blocking cellular K⁺ uptake', correct: true, explain: 'Without β₂ counterbalance, α₁ stimulation leaves K⁺ in the extracellular fluid.' },
+      { text: 'Direct renal potassium wasting', correct: false, explain: 'Phenylephrine does not cause renal K⁺ wasting; it shifts K⁺ out of cells.' },
+      { text: 'Increased aldosterone secretion', correct: false, explain: 'Aldosterone would lower K⁺, not raise it.' }
+    ]
+  },
+  {
+    prompt: '4. Why do norepinephrine and epinephrine more often cause hypokalemia than hyperkalemia?',
+    opts: [
+      { text: 'Their β₂ activity drives K⁺ into cells, outweighing the α₁ effect', correct: true, explain: 'The β₂-mediated cellular uptake tends to dominate in mixed α/β drugs.' },
+      { text: 'They have no α activity at all', correct: false, explain: 'They do have α₁ activity, but the β₂ effect dominates for potassium.' },
+      { text: 'They cause renal potassium wasting', correct: false, explain: 'The main mechanism is intracellular shift, not renal wasting.' }
+    ]
+  },
+  {
+    prompt: '5. Which vasopressor has no direct effect on serum potassium?',
+    opts: [
+      { text: 'Vasopressin', correct: true, explain: 'Vasopressin acts on V₁ receptors, not adrenergic receptors, so it does not directly shift K⁺.' },
+      { text: 'Phenylephrine', correct: false, explain: 'Phenylephrine raises K⁺ via α₁ stimulation.' },
+      { text: 'Epinephrine', correct: false, explain: 'Epinephrine lowers K⁺ via β₂ stimulation.' }
+    ]
+  },
+  {
+    prompt: '6. Which therapeutic agent treats hyperkalemia by the same mechanism as β₂-agonists?',
+    opts: [
+      { text: 'Albuterol', correct: true, explain: 'Albuterol is a β₂-agonist that shifts K⁺ into cells via Na⁺/K⁺-ATPase.' },
+      { text: 'Phenylephrine', correct: false, explain: 'Phenylephrine does the opposite — it raises K⁺.' },
+      { text: 'Vasopressin', correct: false, explain: 'Vasopressin has no direct K⁺ effect.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker pick norepinephrine instead of phenylephrine?',
+    opts: [
+      { text: 'Assuming all vasopressors lower potassium because β₂-agonists do', correct: true, explain: 'Overgeneralizing "sympathomimetics lower K⁺" ignores the pure α-agonist exception.' },
+      { text: 'The K⁺ 5.7 value', correct: false, explain: 'The high K⁺ points toward phenylephrine as the harmful choice, not away from it.' },
+      { text: 'The history of AKI', correct: false, explain: 'AKI increases hyperkalemia risk and supports avoiding phenylephrine.' }
+    ]
+  },
+  {
+    prompt: '8. In a patient with septic shock and hyperkalemia, which pressor strategy is most appropriate?',
+    opts: [
+      { text: 'Norepinephrine first-line; avoid phenylephrine if possible', correct: true, explain: 'Norepinephrine is first-line in septic shock and has a favorable K⁺ profile compared with phenylephrine.' },
+      { text: 'Phenylephrine first-line because it is a pure α-agonist', correct: false, explain: 'Phenylephrine raises K⁺ and should be avoided in hyperkalemia when alternatives exist.' },
+      { text: 'Vasopressin alone as first-line therapy', correct: false, explain: 'Vasopressin is typically a second-line add-on, not first-line monotherapy.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

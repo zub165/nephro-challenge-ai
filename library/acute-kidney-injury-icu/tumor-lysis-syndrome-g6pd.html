@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tumor Lysis Syndrome & G6PD — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488; /* Teal theme for Oncology/Hematology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ccfbf1; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Tumor Lysis Syndrome &amp; G6PD Deficiency</h1>
+      <p>Selecting the Right Uric Acid-Lowering Therapy</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>33-year-old woman with Burkitt's lymphoma. History of acute anemia after sulfonamide antibiotics (suspect G6PD deficiency). Labs show high uric acid (13.6) and hyperphosphatemia (7.5). Needs hyperuricemia therapy prior to starting chemotherapy.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Uric Acid 13.6</span>
+      <span class="lab-chip abn">Phosphate 7.5</span>
+      <span class="lab-chip abn">Sulfa-Induced Anemia</span>
+      <span class="lab-chip">Burkitt Lymphoma</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <text x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Tumor Lysis Syndrome: The Purine Pathway
+      </text>
+      <text x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        Allopurinol blocks production; Rasburicase degrades existing uric acid
+      </text>
+
+      <!-- Left: The Pathway -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#075985">1. Purine Metabolism</text>
+        
+        <rect x="60" y="70" width="180" height="40" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">DNA/RNA Breakdown</text>
+
+        <line x1="150" y1="110" x2="150" y2="140" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <rect x="60" y="140" width="180" height="40" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="165" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">Hypoxanthine</text>
+
+        <line x1="150" y1="180" x2="150" y2="210" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="170" y="195" text-anchor="start" font-family="Arial" font-size="12" font-weight="700" fill="#dc2626">Xanthine Oxidase</text>
+
+        <rect x="60" y="210" width="180" height="40" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="235" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">Xanthine</text>
+
+        <line x1="150" y1="250" x2="150" y2="280" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="170" y="265" text-anchor="start" font-family="Arial" font-size="12" font-weight="700" fill="#dc2626">Xanthine Oxidase</text>
+
+        <rect x="60" y="280" width="180" height="40" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="305" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Uric Acid</text>
+
+        <text x="150" y="360" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#991b1b">Causes Kidney Injury</text>
+      </g>
+
+      <!-- Middle: The Drugs -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">2. The Medications</text>
+
+        <!-- Allopurinol -->
+        <rect x="40" y="70" width="220" height="60" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#166534">Allopurinol</text>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Blocks Xanthine Oxidase</text>
+
+        <text x="150" y="160" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Prevents NEW uric acid</text>
+        <text x="150" y="180" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">formation. Does NOT lower</text>
+        <text x="150" y="200" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">existing uric acid.</text>
+
+        <!-- Rasburicase -->
+        <rect x="40" y="230" width="220" height="60" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="255" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#166534">Rasburicase</text>
+        <text x="150" y="275" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Recombinant Urate Oxidase</text>
+
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Converts existing uric acid</text>
+        <text x="150" y="340" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">into highly soluble allantoin.</text>
+
+        <text x="150" y="380" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#16a34a">Rapid but Contraindicated</text>
+      </g>
+
+      <!-- Right: The Contraindication -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">3. The G6PD Trap</text>
+
+        <rect x="40" y="70" width="220" height="60" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="95" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#991b1b">G6PD Deficiency</text>
+        <text x="150" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">(History of sulfa-induced anemia)</text>
+
+        <text x="150" y="160" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Rasburicase creates hydrogen</text>
+        <text x="150" y="180" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">peroxide (H2O2) as a byproduct.</text>
+
+        <text x="150" y="220" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">Without G6PD, RBCs cannot</text>
+        <text x="150" y="240" text-anchor="middle" font-family="Arial" font-size="14" fill="#475569">neutralize the H2O2.</text>
+
+        <text x="150" y="280" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Massive Hemolysis</text>
+        <text x="150" y="300" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">and Methemoglobinemia</text>
+
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#dc2626">Absolute Contraindication</text>
+      </g>
+
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0369a1">Correct Answer: Allopurinol</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Rasburicase is contraindicated due to suspected G6PD deficiency.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Condition</span><span class="v" id="iVal1">Tumor Lysis Syndrome</span></div>
+        <div class="row"><span class="k">Target</span><span class="v" id="iVal2">Hyperuricemia</span></div>
+        <div class="row"><span class="k">Contraindication</span><span class="v" id="iVal3">G6PD Deficiency</span></div>
+        <div class="row"><span class="k">Drug of Choice</span><span class="v" id="iVal4">Allopurinol</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the MOST appropriate therapy for hyperuricemia prior to initiating tumor-specific chemotherapy?</p>
+      <ul>
+        <li><strong>Patient:</strong> 33F with Burkitt's lymphoma. History of acute anemia after sulfonamide antibiotics. Labs: Uric acid 13.6, PO4 7.5.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Rasburicase</li>
+            <li>B. Alkalinization of the urine</li>
+            <li>C. Allopurinol</li>
+            <li>D. Oral phosphate binder</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option C — Allopurinol.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The "Two Ways to Lower Uric Acid" Problem</p>
+      <ul>
+        <li><strong>The Setup:</strong> The patient has Burkitt's lymphoma, which grows very fast. When chemotherapy starts, the cancer cells will burst open (tumor lysis syndrome) and release massive amounts of uric acid, which can destroy the kidneys.</li>
+        <li><strong>The Best Drug (Rasburicase):</strong> This drug is an enzyme that quickly destroys existing uric acid. It is the most effective drug for this situation.</li>
+        <li><strong>The Trap:</strong> The patient had severe anemia after taking sulfa antibiotics in the past. This is a classic sign of <strong>G6PD deficiency</strong>. Rasburicase creates hydrogen peroxide, which patients with G6PD deficiency cannot clear. This leads to massive destruction of red blood cells (hemolysis) and methemoglobinemia. Thus, rasburicase is <strong>contraindicated</strong>.</li>
+        <li><strong>The Alternative:</strong> We must use <strong>allopurinol</strong>. It blocks the enzyme (xanthine oxidase) that makes new uric acid. It doesn't lower the uric acid that is already there, but it prevents it from getting worse.</li>
+        <li><strong>Why not alkalinize the urine?</strong> Her phosphate is already very high (7.5). Alkalinizing the urine makes calcium phosphate less soluble, risking severe kidney damage. Alkalinization is also not the primary therapy for hyperuricemia.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>C. Allopurinol</h5>
+        <p><strong>Correct.</strong> Allopurinol inhibits xanthine oxidase, preventing the formation of new uric acid. It is the safest choice when rasburicase is contraindicated.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Rasburicase</h5>
+        <p>Incorrect. It is contraindicated in G6PD deficiency (suggested by her prior sulfa-induced anemia), as it can cause severe hemolysis and methemoglobinemia.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Alkalinization of the urine</h5>
+        <p>Incorrect. While it can increase uric acid solubility, it can worsen calcium phosphate precipitation in the kidneys, especially with her high phosphate level (7.5).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Oral phosphate binder</h5>
+        <p>Incorrect. Oral binders are not effective for acute, severe hyperphosphatemia in tumor lysis syndrome.</p>
+      </div>
+    </div>
+
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Allopurinol stops the factory; Rasburicase cleans up the mess."</strong></li>
+        <li><strong>"Sulfa allergy + anemia = G6PD deficiency."</strong></li>
+        <li><strong>"G6PD deficiency = NO Rasburicase."</strong></li>
+        <li><strong>"High Phosphate = NO Urine Alkalinization."</strong></li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For (ABIM High-Yield Pearls)</p>
+      <ul>
+        <li><strong>Tumor Lysis Syndrome:</strong> A life-threatening oncologic emergency caused by massive cell death (usually after starting chemo for high-grade lymphomas like Burkitt's). It is characterized by hyperuricemia, hyperkalemia, hyperphosphatemia, and hypocalcemia.</li>
+        <li><strong>Allopurinol:</strong> A xanthine oxidase inhibitor. It prevents the formation of new uric acid but does not clear existing uric acid. Safe in G6PD deficiency.</li>
+        <li><strong>Rasburicase:</strong> A recombinant urate oxidase that converts existing uric acid to allantoin (highly soluble). It is highly effective but <strong>contraindicated in G6PD deficiency</strong> because it generates hydrogen peroxide, causing severe hemolysis and methemoglobinemia.</li>
+        <li><strong>Urine Alkalinization:</strong> Historically used to increase uric acid solubility, but now falling out of favor. It can worsen calcium phosphate precipitation (due to high phosphate in TLS) and cause systemic alkalosis.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Pathophysiology &amp; Management</p>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 Pathophysiology of Tumor Lysis Syndrome</h5>
+        <p>Rapid destruction of malignant cells releases intracellular contents into the bloodstream. Potassium, phosphate, and nucleic acids (which break down into uric acid) flood the circulation. Uric acid and calcium phosphate can precipitate in the renal tubules, causing acute kidney injury.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 G6PD Deficiency and Rasburicase</h5>
+        <p>Rasburicase catalyzes the oxidation of uric acid to allantoin, producing hydrogen peroxide as a byproduct. In normal red blood cells, glutathione (maintained by G6PD) neutralizes hydrogen peroxide. In G6PD deficiency, the peroxide accumulates, causing hemoglobin denaturation (Heinz bodies), hemolysis, and methemoglobinemia. Sulfa drugs are a classic trigger for hemolysis in G6PD deficiency, which is the clue in this vignette.</p>
+      </div>
+
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Management</h5>
+        <ul style="margin-top: 5px; font-size: 0.85rem;">
+          <li><strong>Vigorous IV hydration:</strong> The cornerstone of prevention and treatment.</li>
+          <li><strong>Allopurinol:</strong> For prophylaxis or when rasburicase is contraindicated.</li>
+          <li><strong>Rasburicase:</strong> For high-risk patients or active hyperuricemia, unless G6PD deficient.</li>
+          <li><strong>Monitor electrolytes:</strong> Treat hyperkalemia and hyperphosphatemia aggressively.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Rasburicase</strong> is an excellent drug for hyperuricemia in tumor lysis syndrome but is <strong>contraindicated in G6PD deficiency</strong> due to the risk of fatal hemolysis. Use <strong>Allopurinol</strong> instead when G6PD deficiency is suspected (e.g., history of sulfa-induced anemia).</p>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Why is rasburicase contraindicated in this patient?',
+    opts: [
+      { text: 'She likely has G6PD deficiency, which can cause severe hemolysis with rasburicase.', correct: true, explain: 'The history of sulfa-induced anemia suggests G6PD deficiency. Rasburicase generates hydrogen peroxide, which causes hemolysis in these patients.' },
+      { text: 'She has hyperphosphatemia.', correct: false, explain: 'Hyperphosphatemia is common in TLS but does not contraindicate rasburicase.' },
+      { text: 'She has a history of anemia.', correct: false, explain: 'It is the *type* of anemia (sulfa-induced, suggesting G6PD) that matters.' }
+    ]
+  },
+  {
+    prompt: '2. What is the mechanism of action of allopurinol?',
+    opts: [
+      { text: 'It inhibits xanthine oxidase, preventing the formation of new uric acid.', correct: true, explain: 'Allopurinol blocks the enzyme that converts hypoxanthine/xanthine to uric acid.' },
+      { text: 'It converts uric acid to allantoin.', correct: false, explain: 'This is the mechanism of rasburicase.' },
+      { text: 'It increases renal uric acid excretion.', correct: false, explain: 'Not its primary mechanism.' }
+    ]
+  },
+  {
+    prompt: '3. Why is urine alkalinization not recommended in this patient?',
+    opts: [
+      { text: 'It can worsen calcium phosphate precipitation in the kidneys.', correct: true, explain: 'Alkaline urine decreases the solubility of calcium phosphate, which is already high due to TLS.' },
+      { text: 'It increases uric acid precipitation.', correct: false, explain: 'It increases uric acid solubility, but the risk of calcium phosphate is worse here.' },
+      { text: 'It causes metabolic acidosis.', correct: false, explain: 'It causes metabolic alkalosis.' }
+    ]
+  },
+  {
+    prompt: '4. A patient with Burkitt lymphoma is starting chemo. Which medication is best for preventing hyperuricemia if G6PD status is unknown?',
+    opts: [
+      { text: 'Allopurinol', correct: true, explain: 'Allopurinol is safe and effective for prophylaxis when rasburicase is contraindicated.' },
+      { text: 'Rasburicase', correct: false, explain: 'Rasburicase is contraindicated if G6PD status is unknown or positive.' },
+      { text: 'Urine alkalinization', correct: false, explain: 'Not the first-line therapy.' }
+    ]
+  },
+  {
+    prompt: '5. What is a classic trigger for hemolysis in G6PD deficiency?',
+    opts: [
+      { text: 'Sulfonamide antibiotics', correct: true, explain: 'Sulfa drugs are a classic trigger for oxidative stress in G6PD deficiency.' },
+      { text: 'Penicillin', correct: false, explain: 'Not typically associated with G6PD hemolysis.' },
+      { text: 'Acetaminophen', correct: false, explain: 'Not a classic trigger.' }
+    ]
+  },
+  {
+    prompt: '6. Which of the following is NOT a feature of tumor lysis syndrome?',
+    opts: [
+      { text: 'Hypokalemia', correct: true, explain: 'TLS causes hyperkalemia due to cell lysis.' },
+      { text: 'Hyperphosphatemia', correct: false, explain: 'Common in TLS.' },
+      { text: 'Hyperuricemia', correct: false, explain: 'Common in TLS.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+let isDragging = false, hasDragged = false, startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+  isDragging = true; hasDragged = false;
+  startX = e.clientX; startY = e.clientY;
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  offsetX = e.clientX - rect.left; offsetY = e.clientY - rect.top;
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) hasDragged = true;
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+renderQuiz();
+</script>
+</body>
+</html>

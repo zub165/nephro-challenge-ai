@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AKI in Cirrhosis: Volume First — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0f766e; /* Teal theme for Hepatology / Nephrology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#ccfbf1; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#f0fdfa;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.teal { border-left-color: var(--accent); background: #f0fdfa; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#f0fdfa,#ccfbf1);
+    border:1px solid #5eead4; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#115e59;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#115e59; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(15,118,110,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#5eead4;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>AKI in Cirrhosis: Volume First</h1>
+      <p>Prerenal azotemia · Hepatorenal syndrome · Initial management</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>53-year-old woman with NASH cirrhosis awaiting liver transplant, admitted with confusion. She stopped lactulose (due to diarrhea) but continued propranolol, furosemide, spironolactone. BP 90/60, HR 84. Oriented only to person, asterixis. Icteric, obese neck, neck veins not visualized, lungs clear, abdomen distended, no peripheral edema. Labs: <strong>BUN 41 (baseline 18), Cr 3.1 (baseline 1.2), Na 128, K 6.1</strong>, Hgb 11.8, WBC 11,300, Plt 78k, INR 1.9. Urine SG 1.012, many bile-stained granular casts. US: moderate ascites. What is the most appropriate initial management for her AKI?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Cr 3.1</span>
+      <span class="lab-chip abn">BUN 41</span>
+      <span class="lab-chip abn">K 6.1</span>
+      <span class="lab-chip abn">Diarrhea · Diuretics</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a" />
+        </marker>
+        <linearGradient id="fluidGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#99f6e4"/>
+          <stop offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Cirrhosis + AKI: Why Volume Resuscitation Comes First
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Diarrhea + diuretics → volume depletion → prerenal azotemia. Give isotonic crystalloid before diagnosing HRS.
+      </text>
+
+      <!-- ============ PANEL 1: VOLUME DEPLETION ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f0fdfa" stroke="#0f766e" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#115e59">Why She Is Dry</text>
+
+        <!-- Lactulose diarrhea -->
+        <rect x="22" y="48" width="296" height="48" rx="8" fill="#ffffff" stroke="#14b8a6" stroke-width="1.8"/>
+        <text x="38" y="68" font-family="Arial" font-size="12" font-weight="800" fill="#115e59">Lactulose stopped → diarrhea</text>
+        <text x="38" y="85" font-family="Arial" font-size="10.5" fill="#0f766e">Fluid and electrolyte loss</text>
+
+        <!-- Diuretics -->
+        <rect x="22" y="104" width="296" height="48" rx="8" fill="#ffffff" stroke="#14b8a6" stroke-width="1.8"/>
+        <text x="38" y="124" font-family="Arial" font-size="12" font-weight="800" fill="#115e59">Furosemide + spironolactone</text>
+        <text x="38" y="141" font-family="Arial" font-size="10.5" fill="#0f766e">Ongoing diuresis → further volume loss</text>
+
+        <!-- Clinical signs -->
+        <rect x="22" y="160" width="296" height="78" rx="8" fill="#ffffff" stroke="#14b8a6" stroke-width="1.8"/>
+        <text x="38" y="180" font-family="Arial" font-size="12" font-weight="800" fill="#115e59">Clinical evidence</text>
+        <text x="38" y="198" font-family="Arial" font-size="10.5" fill="#0f766e">BP 90/60 · neck veins not visible</text>
+        <text x="38" y="214" font-family="Arial" font-size="10.5" fill="#0f766e">No peripheral edema · clear lungs</text>
+        <text x="38" y="230" font-family="Arial" font-size="10.5" fill="#0f766e">Urine SG 1.012 · granular casts</text>
+
+        <!-- arrow -->
+        <line x1="170" y1="246" x2="170" y2="268" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+
+        <!-- consequence -->
+        <rect x="22" y="276" width="296" height="56" rx="9" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.2"/>
+        <text x="170" y="298" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#115e59">↓ Effective circulating volume</text>
+        <text x="170" y="316" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#0f766e">Renal hypoperfusion → prerenal azotemia</text>
+
+        <!-- arrow -->
+        <line x1="170" y1="332" x2="170" y2="354" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- outcome -->
+        <rect x="22" y="362" width="296" height="58" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.5"/>
+        <text x="170" y="384" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#991b1b">AKI · Cr 3.1</text>
+        <text x="170" y="402" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#7f1d1d">BUN 41 · BUN/Cr ratio ~13</text>
+      </g>
+
+      <!-- ============ PANEL 2: DIFFERENTIAL ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#1e293b">AKI Differential in Cirrhosis</text>
+
+        <!-- Prerenal -->
+        <rect x="24" y="52" width="292" height="72" rx="9" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.4"/>
+        <text x="170" y="74" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#166534">Prerenal azotemia</text>
+        <text x="170" y="92" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#15803d">Volume depletion (diarrhea, diuretics)</text>
+        <text x="170" y="108" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="700" fill="#16a34a">Responds to volume resuscitation</text>
+
+        <!-- HRS -->
+        <rect x="24" y="136" width="292" height="72" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="170" y="158" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#78350f">Hepatorenal syndrome</text>
+        <text x="170" y="176" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#92400e">Functional renal vasoconstriction</text>
+        <text x="170" y="192" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="700" fill="#b45309">Diagnosed after failed volume trial</text>
+
+        <!-- ATN -->
+        <rect x="24" y="220" width="292" height="72" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="170" y="242" text-anchor="middle" font-family="Arial" font-size="13" font-weight="800" fill="#991b1b">Acute tubular necrosis</text>
+        <text x="170" y="260" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#7f1d1d">Prolonged ischemia or nephrotoxins</text>
+        <text x="170" y="276" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="700" fill="#b91c1c">Muddy brown casts</text>
+
+        <!-- Others -->
+        <rect x="24" y="304" width="292" height="56" rx="9" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+        <text x="170" y="326" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#3730a3">Other causes</text>
+        <text x="170" y="344" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#4338ca">SBP, obstruction, glomerular disease</text>
+
+        <!-- arrow -->
+        <line x1="170" y1="368" x2="170" y2="390" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+        <rect x="24" y="394" width="292" height="26" rx="7" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+        <text x="170" y="412" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#115e59">First step: volume resuscitation</text>
+      </g>
+
+      <!-- ============ PANEL 3: MANAGEMENT ALGORITHM ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f0fdfa" stroke="#0f766e" stroke-width="3"/>
+        <text x="170" y="32" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#115e59">Initial Management</text>
+
+        <!-- Step 1 -->
+        <rect x="20" y="48" width="300" height="72" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.6"/>
+        <text x="34" y="68" font-family="Arial" font-size="12.5" font-weight="800" fill="#166534">Step 1 · Volume resuscitation</text>
+        <text x="34" y="86" font-family="Arial" font-size="10.5" fill="#15803d">Stop diuretics</text>
+        <text x="34" y="102" font-family="Arial" font-size="10.5" font-weight="800" fill="#16a34a">Give IV isotonic crystalloid</text>
+
+        <!-- arrow -->
+        <line x1="170" y1="120" x2="170" y2="142" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+
+        <!-- Step 2 -->
+        <rect x="20" y="148" width="300" height="72" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="34" y="168" font-family="Arial" font-size="12.5" font-weight="800" fill="#78350f">Step 2 · If no response</text>
+        <text x="34" y="186" font-family="Arial" font-size="10.5" fill="#92400e">Consider HRS</text>
+        <text x="34" y="202" font-family="Arial" font-size="10.5" font-weight="800" fill="#b45309">Albumin + octreotide + midodrine</text>
+
+        <!-- arrow -->
+        <line x1="170" y1="220" x2="170" y2="242" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+
+        <!-- Step 3 -->
+        <rect x="20" y="248" width="300" height="72" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="34" y="268" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">Step 3 · If refractory</text>
+        <text x="34" y="286" font-family="Arial" font-size="10.5" fill="#7f1d1d">Consider RRT</text>
+        <text x="34" y="302" font-family="Arial" font-size="10.5" font-weight="800" fill="#b91c1c">CVVH or intermittent HD</text>
+
+        <!-- note -->
+        <rect x="20" y="330" width="300" height="86" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+        <text x="170" y="350" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#115e59">Do not do large-volume paracentesis</text>
+        <text x="170" y="368" text-anchor="middle" font-family="Arial" font-size="10" fill="#0f766e">Diagnostic paracentesis is appropriate</text>
+        <text x="170" y="384" text-anchor="middle" font-family="Arial" font-size="10" fill="#0f766e">to rule out SBP</text>
+        <text x="170" y="402" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">Large-volume paracentesis worsens HRS risk</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#115e59">
+        Correct Answer: IV Isotonic Crystalloid
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        This patient is volume depleted (diarrhea, diuretics, hypotension, no edema). The first step is volume resuscitation with isotonic crystalloid.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Hyperoncotic albumin + octreotide + midodrine is for HRS <tspan font-weight="800">after</tspan> failed volume resuscitation.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#0f766e" opacity="0.9">Board trap: jumping to HRS treatment or large-volume paracentesis before volume resuscitation.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Management Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Initial step</span><span class="v">IV isotonic crystalloid</span></div>
+        <div class="row"><span class="k">Stop</span><span class="v">Furosemide · spironolactone</span></div>
+        <div class="row"><span class="k">Diagnosis to exclude</span><span class="v">HRS (after volume trial)</span></div>
+        <div class="row"><span class="k">HRS treatment</span><span class="v">Albumin + octreotide + midodrine</span></div>
+        <div class="row"><span class="k">Avoid</span><span class="v">Large-volume paracentesis</span></div>
+        <div class="row"><span class="k">Consider</span><span class="v">Diagnostic paracentesis (SBP)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Volume Depletion</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">💧 Management Algorithm</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the MOST appropriate initial management for her AKI?</p>
+      <ul>
+        <li><strong>A. 1 g/kg hyperoncotic albumin + octreotide + oral midodrine</strong> — this is HRS treatment, appropriate only after failed volume resuscitation.</li>
+        <li><strong>B. IV isotonic crystalloid</strong> — <strong>correct.</strong></li>
+        <li><strong>C. Large-volume paracentesis</strong> — not indicated and may worsen HRS risk.</li>
+        <li><strong>D. CVVH</strong> — not initial management; reserve for refractory cases.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why B wins</h5>
+        <p>This patient is <strong>clinically volume depleted</strong>: lactulose-induced diarrhea, continued diuretics, BP 90/60, neck veins not visible, no peripheral edema. Her AKI is most likely <strong>prerenal azotemia</strong>. The first step is <strong>volume resuscitation with IV isotonic crystalloid</strong>. Only if she fails to respond should you consider HRS and start albumin + octreotide + midodrine.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: VOLUME DEPLETION -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why this patient is volume depleted</p>
+
+      <div class="diff-card teal">
+        <h5>1. Lactulose-induced diarrhea</h5>
+        <p>She stopped lactulose because of diarrhea. Diarrhea causes <strong>fluid and electrolyte loss</strong>, leading to intravascular volume depletion. This is a common and often overlooked cause of AKI in cirrhotic patients.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>2. Continued diuretics</h5>
+        <p>She continued <strong>furosemide and spironolactone</strong> despite diarrhea. Diuretics cause further volume loss and can precipitate prerenal azotemia, especially when combined with GI losses.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>3. Clinical signs of volume depletion</h5>
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li><strong>BP 90/60</strong> — hypotension</li>
+          <li><strong>Neck veins not visualized</strong> — low central venous pressure</li>
+          <li><strong>No peripheral edema</strong> — no volume overload</li>
+          <li><strong>Clear lungs</strong> — no pulmonary edema</li>
+          <li><strong>Urine SG 1.012</strong> — not maximally concentrated, but granular casts suggest tubular injury from hypoperfusion</li>
+        </ul>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>4. Laboratory clues</h5>
+        <p><strong>BUN 41 (baseline 18)</strong> and <strong>Cr 3.1 (baseline 1.2)</strong> — a rise in both suggests prerenal azotemia. The BUN/Cr ratio is ~13, which is not classic for prerenal (usually >20), but in cirrhosis, BUN production is reduced, so the ratio can be misleading. The clinical picture is more important.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. The consequence</h5>
+        <p>Volume depletion → decreased effective circulating volume → renal hypoperfusion → <strong>prerenal azotemia</strong>. If prolonged, it can progress to <strong>acute tubular necrosis</strong> (ATN), suggested by the granular casts. Early volume resuscitation can reverse the prerenal component and prevent progression.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: DIFFERENTIAL -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">AKI in cirrhosis: the main contenders</p>
+
+      <div class="diff-card right">
+        <h5>Prerenal azotemia — most likely here</h5>
+        <p>Volume depletion from diarrhea and diuretics. Responds to volume resuscitation. This is the <strong>first diagnosis to treat</strong>.</p>
+      </div>
+
+      <div class="diff-card">
+        <h5>Hepatorenal syndrome (HRS)</h5>
+        <p>Functional renal vasoconstriction in advanced cirrhosis. Diagnosed <strong>only after</strong> excluding other causes and <strong>failing a volume challenge</strong>. Treatment: albumin + octreotide + midodrine (or terlipressin). Not the initial management here.</p>
+      </div>
+
+      <div class="diff-card">
+        <h5>Acute tubular necrosis (ATN)</h5>
+        <p>Prolonged ischemia or nephrotoxins. Urine microscopy shows <strong>muddy brown casts</strong>. This patient has bile-stained granular casts, which can be seen in both prerenal and ATN. The clinical context (volume depletion) favors prerenal first.</p>
+      </div>
+
+      <div class="diff-card">
+        <h5>Other causes</h5>
+        <p><strong>SBP</strong> (spontaneous bacterial peritonitis) — consider diagnostic paracentesis. <strong>Obstruction</strong> — consider ultrasound. <strong>Glomerular disease</strong> — less likely here.</p>
+      </div>
+
+      <table class="cmp-table" style="margin-top:14px;">
+        <thead>
+          <tr><th>Feature</th><th>Prerenal</th><th>HRS</th><th>ATN</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Volume status</td><td class="hl">Depleted</td><td>Usually euvolemic/overloaded</td><td>Variable</td></tr>
+          <tr><td>Response to fluids</td><td class="hl">Yes</td><td>No</td><td>No</td></tr>
+          <tr><td>Urine sediment</td><td class="hl">Bland or granular casts</td><td>Bland</td><td>Muddy brown casts</td></tr>
+          <tr><td>Treatment</td><td class="hl">IV crystalloid</td><td>Albumin + octreotide + midodrine</td><td>Supportive</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB 4: MANAGEMENT ALGORITHM -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Step-by-step initial management</p>
+
+      <div class="diff-card teal">
+        <h5>Step 1: Stop diuretics and resuscitate with IV isotonic crystalloid</h5>
+        <p>Stop <strong>furosemide and spironolactone</strong>. Give <strong>IV isotonic crystalloid</strong> (0.9% saline or balanced crystalloid) to restore intravascular volume. This is the <strong>most appropriate initial management</strong>.</p>
+      </div>
+
+      <div class="diff-card teal">
+        <h5>Step 2: Reassess response</h5>
+        <p>Monitor urine output, blood pressure, and creatinine. If the patient responds with improved urine output and falling creatinine, the diagnosis was prerenal azotemia, and continue supportive care.</p>
+      </div>
+
+      <div class="diff-card">
+        <h5>Step 3: If no response, consider HRS</h5>
+        <p>If there is no response to adequate volume resuscitation, consider <strong>hepatorenal syndrome</strong>. Start <strong>albumin (1 g/kg) + octreotide + midodrine</strong> (or terlipressin where available).</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>Step 4: If refractory, consider renal replacement therapy</h5>
+        <p><strong>CVVH</strong> or intermittent hemodialysis may be required for refractory AKI, severe hyperkalemia, or volume overload. This is not the initial management.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>What about paracentesis?</h5>
+        <p><strong>Large-volume paracentesis</strong> is <strong>not</strong> indicated and may worsen HRS risk by further reducing intravascular volume. However, a <strong>diagnostic paracentesis</strong> is appropriate to rule out <strong>spontaneous bacterial peritonitis (SBP)</strong>, which can precipitate AKI in cirrhosis.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · JUMPING TO HRS TREATMENT</span>
+        <h5>"Cirrhosis + AKI = HRS → give albumin + octreotide + midodrine"</h5>
+        <p>HRS is a diagnosis of exclusion. It should only be considered <strong>after</strong> other causes (especially volume depletion) have been excluded and a volume challenge has failed. This patient is clearly volume depleted, so HRS treatment is premature.</p>
+        <div class="reframe"><strong>Beat it:</strong> Always resuscitate with volume first. HRS treatment comes after a failed volume trial.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · LARGE-VOLUME PARACENTESIS</span>
+        <h5>"She has ascites — tap it"</h5>
+        <p>Large-volume paracentesis removes fluid from the intravascular space, worsening volume depletion and increasing the risk of HRS. A <strong>diagnostic paracentesis</strong> (small volume) is appropriate to rule out SBP, but large-volume drainage is harmful here.</p>
+        <div class="reframe"><strong>Beat it:</strong> In a volume-depleted cirrhotic patient, large-volume paracentesis is contraindicated. Diagnostic tap is fine.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · CVVH AS INITIAL THERAPY</span>
+        <h5>"She has severe AKI and hyperkalemia — start dialysis"</h5>
+        <p>Renal replacement therapy is reserved for refractory cases, severe hyperkalemia unresponsive to medical therapy, or volume overload. It is <strong>not</strong> the initial management of prerenal azotemia. Volume resuscitation comes first.</p>
+        <div class="reframe"><strong>Beat it:</strong> Try volume resuscitation first. Dialysis is a later step.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · MISREADING THE BUN/CR RATIO</span>
+        <h5>"BUN/Cr ratio is not >20, so it's not prerenal"</h5>
+        <p>In cirrhosis, BUN production is reduced, so the BUN/Cr ratio can be misleading. The clinical picture (diarrhea, diuretics, hypotension, no edema) is more important than the ratio. The ratio here is ~13, but the patient is still volume depleted.</p>
+        <div class="reframe"><strong>Beat it:</strong> Use the clinical context, not just the ratio. In cirrhosis, the ratio is unreliable.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · HYPERONCOTIC ALBUMIN</span>
+        <h5>"Give hyperoncotic albumin because it's a stronger volume expander"</h5>
+        <p>Hyperoncotic albumin (20–25%) is sometimes used in HRS, but for initial volume resuscitation in a volume-depleted patient, <strong>isotonic crystalloid</strong> is the appropriate choice. Hyperoncotic albumin is not the first-line initial fluid here.</p>
+        <div class="reframe"><strong>Beat it:</strong> Start with isotonic crystalloid. Reserve hyperoncotic albumin for HRS treatment.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · IGNORING THE DIARRHEA</span>
+        <h5>The lactulose history is a key clue</h5>
+        <p>The patient stopped lactulose because of diarrhea. That diarrhea is a major cause of volume depletion. If you focus only on the cirrhosis and ascites, you may miss the volume depletion and jump to HRS.</p>
+        <div class="reframe"><strong>Beat it:</strong> Always look for a cause of volume loss. Diarrhea is a common and treatable cause of AKI in cirrhosis.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Recognize volume depletion</strong> from diarrhea and diuretics in a cirrhotic patient.</li>
+          <li><strong>Know that the first step in AKI in cirrhosis is volume resuscitation</strong> with isotonic crystalloid.</li>
+          <li><strong>Know that HRS is a diagnosis of exclusion</strong> made after failed volume resuscitation.</li>
+          <li><strong>Know that large-volume paracentesis is harmful</strong> in volume-depleted patients (diagnostic tap is fine).</li>
+          <li><strong>Know that CVVH is not initial therapy</strong> for prerenal azotemia.</li>
+          <li><strong>Understand that hyperoncotic albumin + octreotide + midodrine</strong> is for HRS, not initial resuscitation.</li>
+          <li><strong>Use clinical context</strong> over BUN/Cr ratio in cirrhosis.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card teal" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about AKI in cirrhosis test whether you can <strong>separate prerenal azotemia from HRS</strong>. The key is the volume status: if the patient is volume depleted, resuscitate first. Only if they fail to respond should you consider HRS-specific therapy. The order of operations matters.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Volume first, HRS second."</strong> Always resuscitate before diagnosing HRS.</li>
+        <li><strong>"Diarrhea + diuretics = dry."</strong> Look for volume losses in cirrhosis.</li>
+        <li><strong>"Large-volume tap = worse HRS."</strong> Diagnostic tap only.</li>
+        <li><strong>"Hyperoncotic albumin is for HRS, not for initial resuscitation."</strong></li>
+        <li><strong>"CVVH is a last resort, not a first step."</strong></li>
+        <li><strong>"BUN/Cr ratio lies in cirrhosis."</strong> Trust the clinical picture.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p>In a cirrhotic patient with AKI, the <strong>first step is always volume resuscitation</strong> if there is any evidence of volume depletion. This patient has diarrhea, continued diuretics, hypotension, and no edema — she is volume depleted. Give <strong>IV isotonic crystalloid</strong>. <strong>HRS is a diagnosis of exclusion</strong> made only after a failed volume challenge; only then consider <strong>albumin + octreotide + midodrine</strong>. Avoid large-volume paracentesis, and reserve RRT for refractory cases.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A cirrhotic patient with diarrhea and continued diuretic use presents with AKI. What is the most appropriate initial management?',
+    opts: [
+      { text: 'IV isotonic crystalloid', correct: true, explain: 'The patient is volume depleted; volume resuscitation is the first step.' },
+      { text: 'Albumin + octreotide + midodrine', correct: false, explain: 'This is HRS treatment, appropriate only after failed volume resuscitation.' },
+      { text: 'Large-volume paracentesis', correct: false, explain: 'This would worsen volume depletion and increase HRS risk.' }
+    ]
+  },
+  {
+    prompt: '2. Why is large-volume paracentesis contraindicated in this patient?',
+    opts: [
+      { text: 'It worsens intravascular volume depletion and increases HRS risk', correct: true, explain: 'Removing large volumes of ascitic fluid further reduces effective circulating volume.' },
+      { text: 'It is always contraindicated in cirrhosis', correct: false, explain: 'It is appropriate in some settings (e.g., refractory ascites), but not in volume depletion.' },
+      { text: 'It causes hyperkalemia', correct: false, explain: 'Paracentesis does not directly cause hyperkalemia.' }
+    ]
+  },
+  {
+    prompt: '3. When should HRS treatment (albumin + octreotide + midodrine) be started?',
+    opts: [
+      { text: 'After failed volume resuscitation and exclusion of other causes', correct: true, explain: 'HRS is a diagnosis of exclusion made after a volume challenge fails.' },
+      { text: 'Immediately upon admission', correct: false, explain: 'Volume resuscitation must come first.' },
+      { text: 'Only after dialysis is started', correct: false, explain: 'HRS treatment is started before RRT in most cases.' }
+    ]
+  },
+  {
+    prompt: '4. Which finding in this patient most strongly suggests volume depletion?',
+    opts: [
+      { text: 'Diarrhea and continued diuretic use', correct: true, explain: 'Both cause volume loss. The clinical signs (hypotension, no edema) support this.' },
+      { text: 'Moderate ascites on ultrasound', correct: false, explain: 'Ascites is common in cirrhosis and does not indicate volume status.' },
+      { text: 'Hyperkalemia', correct: false, explain: 'Hyperkalemia is multifactorial and not specific for volume depletion.' }
+    ]
+  },
+  {
+    prompt: '5. What is the role of diagnostic paracentesis in this patient?',
+    opts: [
+      { text: 'To rule out spontaneous bacterial peritonitis', correct: true, explain: 'SBP can precipitate AKI in cirrhosis. A diagnostic tap is appropriate.' },
+      { text: 'To treat ascites', correct: false, explain: 'Diagnostic tap is for diagnosis, not treatment.' },
+      { text: 'To improve renal function', correct: false, explain: 'Paracentesis does not directly improve renal function.' }
+    ]
+  },
+  {
+    prompt: '6. Why is the BUN/Cr ratio potentially misleading in cirrhosis?',
+    opts: [
+      { text: 'BUN production is reduced in cirrhosis', correct: true, explain: 'Reduced hepatic urea synthesis lowers BUN, making the ratio less reliable.' },
+      { text: 'Creatinine is falsely elevated', correct: false, explain: 'Creatinine is not falsely elevated; BUN is lower.' },
+      { text: 'The ratio is always >20 in prerenal', correct: false, explain: 'It can be lower in cirrhosis despite prerenal azotemia.' }
+    ]
+  },
+  {
+    prompt: '7. Which board trap is most likely to make a test-taker choose HRS treatment initially?',
+    opts: [
+      { text: 'Assuming cirrhosis + AKI automatically means HRS', correct: true, explain: 'HRS is a diagnosis of exclusion; volume depletion must be treated first.' },
+      { text: 'Noticing the diarrhea', correct: false, explain: 'Diarrhea points toward volume depletion, not HRS.' },
+      { text: 'Checking the BUN/Cr ratio', correct: false, explain: 'The ratio is unreliable in cirrhosis.' }
+    ]
+  },
+  {
+    prompt: '8. What is the appropriate initial fluid for volume resuscitation in this patient?',
+    opts: [
+      { text: 'IV isotonic crystalloid', correct: true, explain: 'Isotonic crystalloid is the first-line fluid for volume resuscitation.' },
+      { text: 'Hyperoncotic albumin', correct: false, explain: 'Hyperoncotic albumin is reserved for HRS treatment, not initial resuscitation.' },
+      { text: 'Oral water', correct: false, explain: 'Oral water is insufficient for resuscitation in a hypotensive patient.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

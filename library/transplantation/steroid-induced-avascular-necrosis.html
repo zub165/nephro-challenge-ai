@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steroid-Induced Avascular Necrosis — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b45309; /* Amber/Brown theme for Orthopedics/Rheumatology */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fffbeb; border-color:#fde68a; color:#92400e;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:290px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;
+    touch-action:none;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#fef3c7; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:165px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* COMPARISON TABLE */
+  .cmp-table{width:100%; border-collapse:collapse; font-size:.83rem; margin-top:4px;
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cmp-table th{background:#f1f5f9; text-align:left; padding:10px 12px;
+    font-weight:800; border-bottom:2px solid var(--line); color:#0f172a;}
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line);
+    vertical-align:top; color:#334155; line-height:1.5;}
+  .cmp-table tr:last-child td{border-bottom:none;}
+  .cmp-table td:first-child{font-weight:700; color:#0f172a; width:26%;}
+  .cmp-table .hl{background:#fffbeb;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.amber { border-left-color: var(--accent); background: #fffbeb; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* BOARD TRAP CARDS */
+  .trap-card{background:#fff; border-radius:12px; padding:14px 18px; margin-bottom:12px;
+    border:1px solid var(--line); border-left:5px solid #ef4444; position:relative;
+    box-shadow:0 1px 3px rgba(15,23,42,.05);}
+  .trap-card .trap-label{display:inline-block; background:#fef2f2; color:#991b1b;
+    font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:3px 10px;
+    border-radius:999px; margin-bottom:8px; border:1px solid #fecaca;}
+  .trap-card h5{margin:0 0 8px; font-size:.95rem; font-weight:800; color:#0f172a;}
+  .trap-card p{margin:0 0 8px; font-size:.85rem; color:#475569; line-height:1.55;}
+  .trap-card .reframe{background:#f0fdf4; border-left:3px solid var(--good);
+    padding:8px 12px; border-radius:0 6px 6px 0; font-size:.82rem; color:#166534;
+    margin-top:6px;}
+
+  /* WHAT BOARD WANTS */
+  .board-want{background:linear-gradient(135deg,#fffbeb,#fef3c7);
+    border:1px solid #fcd34d; border-radius:12px; padding:16px 20px; margin-top:14px;}
+  .board-want h4{margin:0 0 10px; font-size:.95rem; font-weight:800; color:#78350f;
+    display:flex; align-items:center; gap:8px;}
+  .board-want ol{margin:0; padding-left:22px; font-size:.85rem; color:#78350f; line-height:1.7;}
+  .board-want ol li{margin-bottom:6px;}
+  .board-want ol li strong{color:#0f172a;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#78350f); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(180,83,9,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fcd34d;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Steroid-Induced Avascular Necrosis (AVN)</h1>
+      <p>Osteonecrosis · Post-transplant complications · The "Double Line Sign"</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>48-year-old woman, 4 years post deceased donor kidney transplant. 2-month history of <strong>progressively severe left thigh and groin pain</strong>, worse with walking. History of FSGS, osteoporosis (on alendronate), HTN. Meds: tacrolimus, mycophenolic acid, <strong>prednisone</strong>, lisinopril. Exam: <strong>pain with internal rotation and abduction of the left hip</strong>. MRI shows a <strong>"double line sign"</strong> on T2 and decreased marrow signal on T1. Which medication most likely increased her risk?</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Hip Pain</span>
+      <span class="lab-chip abn">Post-Transplant</span>
+      <span class="lab-chip abn">Double Line Sign</span>
+      <span class="lab-chip">Prednisone</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+        <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" />
+        </marker>
+        <linearGradient id="boneGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fde68a"/>
+          <stop offset="100%" stop-color="#d97706"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="760" fill="#fdfdfd"/>
+
+      <!-- TITLE -->
+      <text x="600" y="44" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        The Path to Avascular Necrosis
+      </text>
+      <text x="600" y="72" text-anchor="middle" font-family="Arial" font-size="15.5" fill="#64748b">
+        Steroids → ↑ Marrow Fat → ↑ Intraosseous Pressure → Ischemia → Bone Death
+      </text>
+
+      <!-- ============ PANEL 1: THE AVN CASCADE ============ -->
+      <g transform="translate(50, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fffbeb" stroke="#b45309" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#78350f">The AVN Cascade</text>
+
+        <!-- Femoral Head Graphic -->
+        <circle cx="170" cy="110" r="52" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+        <!-- Bone core -->
+        <circle cx="170" cy="110" r="38" fill="url(#boneGrad)"/>
+        <!-- Necrotic wedge -->
+        <path d="M170 72 A38 38 0 0 1 195 135 L170 110 Z" fill="#78350f" opacity="0.8"/>
+        <!-- Subchondral collapse line -->
+        <path d="M148 72 Q170 85 192 72" fill="none" stroke="#b91c1c" stroke-width="3"/>
+        
+        <text x="170" y="180" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#991b1b">Ischemic Bone Death</text>
+        <text x="170" y="196" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7f1d1d">Subchondral collapse</text>
+
+        <line x1="170" y1="206" x2="170" y2="224" stroke="#b45309" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+
+        <!-- Step 1 -->
+        <rect x="22" y="230" width="296" height="46" rx="8" fill="#ffffff" stroke="#fcd34d" stroke-width="1.8"/>
+        <text x="38" y="250" font-family="Arial" font-size="11.5" font-weight="800" fill="#78350f">1. ↓ Blood flow to the bone</text>
+        <text x="38" y="266" font-family="Arial" font-size="10" fill="#92400e">Microvascular occlusion</text>
+
+        <line x1="170" y1="276" x2="170" y2="294" stroke="#b45309" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+
+        <!-- Step 2 -->
+        <rect x="22" y="300" width="296" height="46" rx="8" fill="#ffffff" stroke="#fcd34d" stroke-width="1.8"/>
+        <text x="38" y="320" font-family="Arial" font-size="11.5" font-weight="800" fill="#78350f">2. Ischemia &amp; cell death</text>
+        <text x="38" y="336" font-family="Arial" font-size="10" fill="#92400e">Osteocytes die (avascular necrosis)</text>
+
+        <line x1="170" y1="346" x2="170" y2="364" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Step 3 -->
+        <rect x="22" y="370" width="296" height="46" rx="8" fill="#fecaca" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="38" y="390" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">3. Joint destruction</text>
+        <text x="38" y="406" font-family="Arial" font-size="10" font-weight="700" fill="#b91c1c">Pain, limited ROM, collapse</text>
+      </g>
+
+      <!-- ============ PANEL 2: STEROID MECHANISM ============ -->
+      <g transform="translate(430, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#1e293b">Why Steroids Cause AVN</text>
+
+        <!-- Pill -->
+        <rect x="130" y="42" width="80" height="40" rx="20" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.5"/>
+        <text x="170" y="67" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#991b1b">Steroid</text>
+
+        <line x1="170" y1="82" x2="170" y2="100" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <!-- Effect 1 -->
+        <rect x="22" y="106" width="296" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+        <text x="38" y="126" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">↑ Adipocyte size &amp; number</text>
+        <text x="38" y="142" font-family="Arial" font-size="10" fill="#475569">Fat cells accumulate in the marrow space</text>
+
+        <line x1="170" y1="158" x2="170" y2="176" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <!-- Effect 2 -->
+        <rect x="22" y="182" width="296" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+        <text x="38" y="202" font-family="Arial" font-size="11.5" font-weight="800" fill="#334155">↑ Intraosseous pressure</text>
+        <text x="38" y="218" font-family="Arial" font-size="10" fill="#475569">Fat cells compress the venous sinusoids</text>
+
+        <line x1="170" y1="234" x2="170" y2="252" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed)"/>
+
+        <!-- Effect 3 -->
+        <rect x="22" y="258" width="296" height="58" rx="8" fill="#fecaca" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="38" y="278" font-family="Arial" font-size="11.5" font-weight="800" fill="#991b1b">↓ Blood flow → Ischemia</text>
+        <text x="38" y="296" font-family="Arial" font-size="10" fill="#7f1d1d">Also: fat emboli to subchondral vessels</text>
+
+        <!-- Key points -->
+        <rect x="22" y="328" width="296" height="70" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <text x="170" y="348" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#78350f">High-Risk Features</text>
+        <text x="170" y="366" text-anchor="middle" font-family="Arial" font-size="10" fill="#92400e">• High dose &amp; prolonged use</text>
+        <text x="170" y="382" text-anchor="middle" font-family="Arial" font-size="10" fill="#92400e">• Often bilateral (both hips)</text>
+        <text x="170" y="398" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#b45309">• 10–20% of transplant patients</text>
+      </g>
+
+      <!-- ============ PANEL 3: MEDICATION REVIEW ============ -->
+      <g transform="translate(810, 100)">
+        <rect x="0" y="0" width="340" height="430" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="170" y="30" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#991b1b">Medication Review</text>
+
+        <!-- Prednisone -->
+        <rect x="18" y="44" width="304" height="86" rx="9" fill="#fecaca" stroke="#b91c1c" stroke-width="2.8"/>
+        <text x="32" y="64" font-family="Arial" font-size="12.5" font-weight="800" fill="#991b1b">Prednisone (the culprit)</text>
+        <text x="32" y="82" font-family="Arial" font-size="10" fill="#7f1d1d">Corticosteroid</text>
+        <text x="32" y="98" font-family="Arial" font-size="10" fill="#7f1d1d">↑ Marrow fat, ↑ intraosseous pressure,</text>
+        <text x="32" y="114" font-family="Arial" font-size="10" font-weight="800" fill="#b91c1c">fat emboli → ischemia</text>
+
+        <!-- Alendronate -->
+        <rect x="18" y="138" width="304" height="66" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="32" y="158" font-family="Arial" font-size="12" font-weight="800" fill="#78350f">Alendronate (distractor)</text>
+        <text x="32" y="176" font-family="Arial" font-size="10" fill="#92400e">Causes atypical femur fractures,</text>
+        <text x="32" y="192" font-family="Arial" font-size="10" font-weight="700" fill="#b45309">not typical hip AVN</text>
+
+        <!-- Tacrolimus/MMF -->
+        <rect x="18" y="212" width="304" height="66" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="32" y="232" font-family="Arial" font-size="12" font-weight="800" fill="#166534">Tacrolimus / MMF</text>
+        <text x="32" y="250" font-family="Arial" font-size="10" fill="#15803d">Not classically associated with AVN</text>
+        <text x="32" y="266" font-family="Arial" font-size="10" font-weight="700" fill="#16a34a">Safe in this context</text>
+
+        <!-- Lisinopril -->
+        <rect x="18" y="286" width="304" height="50" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="32" y="306" font-family="Arial" font-size="12" font-weight="800" fill="#334155">Lisinopril</text>
+        <text x="32" y="324" font-family="Arial" font-size="10" fill="#475569">No association with AVN</text>
+
+        <!-- MRI -->
+        <rect x="18" y="344" width="304" height="66" rx="9" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+        <text x="32" y="364" font-family="Arial" font-size="11.5" font-weight="800" fill="#3730a3">MRI: "Double Line Sign"</text>
+        <text x="32" y="382" font-family="Arial" font-size="10" fill="#4338ca">T2: inner bright line (granulation)</text>
+        <text x="32" y="398" font-family="Arial" font-size="10" fill="#4338ca">T1: dark band (sclerosis)</text>
+      </g>
+
+      <!-- BOTTOM SUMMARY -->
+      <rect x="130" y="566" width="940" height="112" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+      <text x="600" y="602" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#78350f">
+        Correct Answer: Prednisone
+      </text>
+      <text x="600" y="630" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Corticosteroids cause AVN by increasing marrow fat, raising intraosseous pressure, and causing microvascular ischemia.
+      </text>
+      <text x="600" y="654" text-anchor="middle" font-family="Arial" font-size="14.5" fill="#334155">
+        Alendronate can cause atypical femur fractures, but not typical hip AVN. The "double line sign" on MRI is diagnostic.
+      </text>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="13" fill="#b45309" opacity="0.9">Board trap: blaming the immunosuppressants (tacrolimus/MMF) instead of the steroid.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">AVN Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v">Avascular Necrosis</span></div>
+        <div class="row"><span class="k">Culprit drug</span><span class="v">Prednisone</span></div>
+        <div class="row"><span class="k">Mechanism</span><span class="v">↑ Marrow fat → ischemia</span></div>
+        <div class="row"><span class="k">MRI sign</span><span class="v">Double line sign</span></div>
+        <div class="row"><span class="k">Alendronate</span><span class="v">Atypical femur fracture</span></div>
+        <div class="row"><span class="k">Risk in transplant</span><span class="v">10–20%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🔬 Pathophysiology</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Medication Review</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">📊 Diagnosis</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Traps</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">🧠 Memory Hook</button>
+    </div>
+
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which medication most likely increased her risk for this condition?</p>
+      <ul>
+        <li><strong>A. Tacrolimus</strong> — an immunosuppressant; not classically associated with AVN.</li>
+        <li><strong>B. Mycophenolic acid</strong> — an immunosuppressant; not associated with AVN.</li>
+        <li><strong>C. Alendronate</strong> — a bisphosphonate that can cause <strong>atypical femur fractures</strong> and osteonecrosis of the jaw, but <strong>not</strong> typical hip AVN.</li>
+        <li><strong>D. Prednisone</strong> — <strong>correct.</strong></li>
+        <li><strong>E. Lisinopril</strong> — an ACE inhibitor; no association with AVN.</li>
+      </ul>
+
+      <div class="diff-card right" style="margin-top:12px;">
+        <h5>Why D wins</h5>
+        <p><strong>Corticosteroids</strong> are a well-recognized and major cause of avascular necrosis (AVN), especially when used at high doses or for prolonged periods. In transplant patients, the combination of steroids and immunosuppression creates a high-risk environment. The mechanism involves increased marrow fat, elevated intraosseous pressure, and microvascular ischemia.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: PATHOPHYSIOLOGY -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">How steroids destroy the femoral head</p>
+
+      <div class="diff-card amber">
+        <h5>1. Increased marrow fat</h5>
+        <p>Corticosteroids cause <strong>hypertrophy and hyperplasia of adipocytes</strong> (fat cells) within the bone marrow. The marrow space is a fixed volume, so the expanding fat cells increase pressure within the bone.</p>
+      </div>
+
+      <div class="diff-card amber">
+        <h5>2. Elevated intraosseous pressure</h5>
+        <p>The swollen fat cells compress the thin-walled venous sinusoids that drain the femoral head. This reduces venous outflow and raises intraosseous pressure, which further impairs arterial inflow.</p>
+      </div>
+
+      <div class="diff-card amber">
+        <h5>3. Microvascular ischemia</h5>
+        <p>The compromised blood supply leads to <strong>ischemia</strong> of the subchondral bone. Additionally, fat emboli can lodge in the microvasculature, further blocking flow. The bone cells die, leading to <strong>avascular necrosis</strong>.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>4. Joint collapse</h5>
+        <p>Without a blood supply, the subchondral bone becomes weak and collapses. This causes severe pain (especially with weight-bearing), limited range of motion, and eventual joint destruction requiring arthroplasty.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Why the hip?</h5>
+        <p>The femoral head has a fragile, tenuous blood supply (the medial circumflex femoral artery). It is particularly vulnerable to any interruption in blood flow, making it the most common site for AVN. The condition is often <strong>bilateral</strong> when caused by systemic factors like steroids.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: MEDICATION REVIEW -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Medications and AVN risk</p>
+
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Medication</th><th>Risk for AVN</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Prednisone (corticosteroids)</td>
+            <td class="hl"><strong>High</strong></td>
+            <td class="hl">↑ Marrow fat, ↑ intraosseous pressure, fat emboli → ischemia</td>
+          </tr>
+          <tr>
+            <td>Alendronate (bisphosphonate)</td>
+            <td>Low (different pathology)</td>
+            <td>Associated with atypical femur fractures and osteonecrosis of the jaw, not typical hip AVN</td>
+          </tr>
+          <tr>
+            <td>Tacrolimus</td>
+            <td>Low</td>
+            <td>Not classically associated with AVN</td>
+          </tr>
+          <tr>
+            <td>Mycophenolic acid</td>
+            <td>Low</td>
+            <td>Not associated with AVN</td>
+          </tr>
+          <tr>
+            <td>Lisinopril</td>
+            <td>None</td>
+            <td>No association</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="diff-card right" style="margin-top:14px;">
+        <h5>The key distinction</h5>
+        <p>While bisphosphonates like alendronate are associated with bone complications, their characteristic side effect is <strong>atypical femur fractures</strong> (transverse fractures in the subtrochanteric region) and <strong>osteonecrosis of the jaw</strong>. They do <strong>not</strong> typically cause AVN of the hip. In a patient on both steroids and a bisphosphonate, the steroid is the far more likely culprit for hip AVN.</p>
+      </div>
+
+      <div class="diff-card amber">
+        <h5>Transplant-specific risk</h5>
+        <p>AVN occurs in <strong>10–20%</strong> of solid organ transplant recipients, primarily due to the use of high-dose corticosteroids. The risk is dose- and duration-dependent, and the condition is often bilateral. Other risk factors in transplant patients include hyperlipidemia (which can cause fat emboli) and the use of calcineurin inhibitors, though the steroid is the dominant driver.</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: DIAGNOSIS -->
+    <div class="inner-content" id="tab4">
+      <p class="tagline">Clinical and radiological clues</p>
+
+      <div class="diff-card amber">
+        <h5>1. Clinical presentation</h5>
+        <p>Patients typically present with <strong>deep, aching pain in the groin, thigh, or buttock</strong>, worsened by weight-bearing and internal rotation. The pain can be insidious and progressive. Physical exam may show limited range of motion and pain with passive movement of the hip.</p>
+      </div>
+
+      <div class="diff-card amber">
+        <h5>2. Plain radiographs</h5>
+        <p>Early AVN may be invisible on X-ray. As the disease progresses, you may see <strong>sclerosis, cysts, crescent sign (subchondral fracture), and eventual femoral head collapse</strong>. However, X-rays are not sensitive for early diagnosis.</p>
+      </div>
+
+      <div class="diff-card amber">
+        <h5>3. MRI: The gold standard</h5>
+        <p>MRI is the most sensitive imaging modality for early AVN. The classic finding is the <strong>"double line sign"</strong> on T2-weighted images: an inner bright line (representing granulation tissue) surrounded by an outer dark line (representing sclerotic bone). On T1, there is a <strong>decreased marrow signal</strong> (dark band).</p>
+      </div>
+
+      <div class="diff-card amber">
+        <h5>4. Staging</h5>
+        <p>The <strong>Ficat classification</strong> is commonly used to stage AVN based on imaging and symptoms, ranging from stage I (normal X-ray, abnormal MRI) to stage IV (severe joint destruction). This helps guide treatment decisions.</p>
+      </div>
+
+      <div class="diff-card right">
+        <h5>5. Treatment</h5>
+        <p>Management depends on the stage. Options include <strong>conservative therapy</strong> (protected weight-bearing, pain control), <strong>core decompression</strong> (to relieve intraosseous pressure and improve blood flow), and <strong>total hip arthroplasty</strong> for advanced disease with joint collapse.</p>
+      </div>
+    </div>
+
+    <!-- TAB 5: BOARD TRAPS -->
+    <div class="inner-content" id="tab5">
+      <p class="tagline">How this question is engineered to catch you</p>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 1 · BLAMING IMMUNOSUPPRESSANTS</span>
+        <h5>“She's on tacrolimus and MMF — maybe they caused it”</h5>
+        <p>Tacrolimus and mycophenolic acid are common transplant medications, but they are <strong>not</strong> classically associated with AVN. The trap is to assume that any drug in a transplant patient's regimen could be the cause, instead of focusing on the steroid.</p>
+        <div class="reframe"><strong>Beat it:</strong> Steroids are the dominant medication risk factor for AVN. Always look for prednisone or other corticosteroids first.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 2 · THE BISPHOSPHONATE DECOY</span>
+        <h5>“She takes alendronate for osteoporosis — maybe it caused the hip problem”</h5>
+        <p>Alendronate can cause bone-related complications, including <strong>atypical femur fractures</strong> and <strong>osteonecrosis of the jaw</strong>. However, it does <strong>not</strong> typically cause AVN of the hip. The trap is to confuse bisphosphonate-related bone side effects with AVN.</p>
+        <div class="reframe"><strong>Beat it:</strong> Know the characteristic side effects of bisphosphonates (atypical fractures, ONJ) and do not confuse them with steroid-induced AVN.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 3 · IGNORING THE MRI SIGN</span>
+        <h5>“The MRI findings are just nonspecific”</h5>
+        <p>The <strong>double line sign</strong> on T2 is highly specific for AVN. It represents the reactive interface between necrotic and viable bone. Missing this sign means missing the diagnosis.</p>
+        <div class="reframe"><strong>Beat it:</strong> The double line sign is a classic board clue for AVN. Learn to recognize it.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 4 · THE "HIP OA" MISREAD</span>
+        <h5>“She has hip pain and limited motion — must be osteoarthritis”</h5>
+        <p>Osteoarthritis typically presents in older adults with gradual onset and pain worse with activity. This patient is younger (48), has progressive severe pain, and her MRI shows AVN. The history of high-dose steroids should immediately point toward AVN, not primary osteoarthritis.</p>
+        <div class="reframe"><strong>Beat it:</strong> In a patient on steroids with new hip pain, always consider AVN before assuming osteoarthritis.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 5 · THE "TRANSPLANT = REJECTION" DISTRACTOR</span>
+        <h5>“Maybe the pain is from transplant rejection or kidney issues”</h5>
+        <p>The patient has a stable creatinine (1.1) and normal calcium (10.2). The pain is localized to the hip and reproduced by specific movements (internal rotation, abduction). The MRI is diagnostic of AVN. The transplant is a red herring that leads you away from the actual musculoskeletal diagnosis.</p>
+        <div class="reframe"><strong>Beat it:</strong> Focus on the localized physical exam findings and the MRI — they point directly to AVN.</div>
+      </div>
+
+      <div class="trap-card">
+        <span class="trap-label">TRAP 6 · THE BILATERAL DISEASE CLUE</span>
+        <h5>“It's only the left hip — so it's not steroid-related”</h5>
+        <p>While the patient presents with unilateral symptoms, steroid-induced AVN is frequently <strong>bilateral</strong>. If you had bilateral imaging, you might find it in the right hip as well. This is a classic clue that the cause is systemic.</p>
+        <div class="reframe"><strong>Beat it:</strong> Remember that steroid-induced AVN often affects both hips, even if symptoms are one-sided.</div>
+      </div>
+
+      <div class="board-want">
+        <h4>🎯 What the Board Actually Wants You to Demonstrate</h4>
+        <ol>
+          <li><strong>Recognize AVN</strong> from the clinical presentation: groin/thigh pain, worse with weight-bearing, limited hip internal rotation.</li>
+          <li><strong>Identify corticosteroids</strong> as the major medication risk factor for AVN.</li>
+          <li><strong>Know the mechanism</strong>: increased marrow fat, elevated intraosseous pressure, and microvascular ischemia.</li>
+          <li><strong>Distinguish AVN from bisphosphonate complications</strong>: alendronate causes atypical femur fractures, not typical hip AVN.</li>
+          <li><strong>Recognize the "double line sign"</strong> on MRI as highly specific for AVN.</li>
+          <li><strong>Know that AVN is often bilateral</strong> in steroid-induced cases.</li>
+          <li><strong>Differentiate from osteoarthritis</strong>: AVN occurs in younger patients and has a more rapid, severe course.</li>
+        </ol>
+      </div>
+
+      <div class="diff-card amber" style="margin-top:14px;">
+        <h5>The meta-lesson</h5>
+        <p>Board questions about medication side effects test whether you can <strong>match the drug to its characteristic pathology</strong>. Steroids cause AVN. Bisphosphonates cause atypical femur fractures and ONJ. Knowing the difference is the key to choosing the right answer.</p>
+      </div>
+    </div>
+
+    <!-- TAB 6: MEMORY HOOK -->
+    <div class="inner-content" id="tab6">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Steroids swell the marrow fat.”</strong> Fat → pressure → ischemia → AVN.</li>
+        <li><strong>“Double line sign on MRI = AVN.”</strong> The inner bright line, outer dark line.</li>
+        <li><strong>“Groin pain + steroid use = AVN until proven otherwise.”</strong></li>
+        <li><strong>“Alendronate = atypical femur fractures, not AVN.”</strong></li>
+        <li><strong>“Tacrolimus and MMF don't cause AVN.”</strong> Blame the steroid.</li>
+        <li><strong>“AVN is often bilateral.”</strong> One hip hurts, but the other may be involved too.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <h3>Key Teaching Point</h3>
+    <p><strong>Avascular necrosis (AVN)</strong> of the femoral head is a serious complication of long-term or high-dose <strong>corticosteroid</strong> therapy. The mechanism involves increased marrow fat, elevated intraosseous pressure, and microvascular ischemia. The MRI finding of a <strong>"double line sign"</strong> is highly specific. While bisphosphonates like alendronate can cause <strong>atypical femur fractures</strong> and osteonecrosis of the jaw, they do not typically cause hip AVN. In a transplant patient with hip pain, the steroid is the most likely culprit.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (8 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A kidney transplant patient on prednisone develops severe hip pain. MRI shows a "double line sign." Which medication is the most likely cause?',
+    opts: [
+      { text: 'Prednisone', correct: true, explain: 'Corticosteroids cause AVN by increasing marrow fat, raising intraosseous pressure, and causing ischemia.' },
+      { text: 'Alendronate', correct: false, explain: 'Alendronate causes atypical femur fractures and osteonecrosis of the jaw, not typical hip AVN.' },
+      { text: 'Tacrolimus', correct: false, explain: 'Tacrolimus is not classically associated with AVN.' }
+    ]
+  },
+  {
+    prompt: '2. What is the mechanism by which corticosteroids cause avascular necrosis?',
+    opts: [
+      { text: 'Increased marrow fat and elevated intraosseous pressure leading to ischemia', correct: true, explain: 'Steroid-induced adipocyte hypertrophy compresses sinusoids, raising pressure and causing ischemia.' },
+      { text: 'Direct destruction of the femoral head cartilage', correct: false, explain: 'The primary insult is ischemic bone death, not primary cartilage destruction.' },
+      { text: 'Calcium deposition in the joint space', correct: false, explain: 'This is not the mechanism of AVN.' }
+    ]
+  },
+  {
+    prompt: '3. Which imaging finding is highly specific for avascular necrosis on MRI?',
+    opts: [
+      { text: 'Double line sign on T2-weighted images', correct: true, explain: 'The inner bright line (granulation) and outer dark line (sclerosis) are classic for AVN.' },
+      { text: 'Joint space narrowing', correct: false, explain: 'This is a later, nonspecific finding seen in osteoarthritis.' },
+      { text: 'Bone marrow edema alone', correct: false, explain: 'Edema can be seen in many conditions; the double line is specific.' }
+    ]
+  },
+  {
+    prompt: '4. Which medication is associated with atypical femur fractures, but NOT typical hip avascular necrosis?',
+    opts: [
+      { text: 'Alendronate', correct: true, explain: 'Bisphosphonates like alendronate can cause atypical femur fractures and ONJ, but not typical AVN.' },
+      { text: 'Prednisone', correct: false, explain: 'Prednisone is a classic cause of AVN.' },
+      { text: 'Tacrolimus', correct: false, explain: 'Tacrolimus is not a classic cause of either.' }
+    ]
+  },
+  {
+    prompt: '5. Why is avascular necrosis often bilateral in steroid-induced cases?',
+    opts: [
+      { text: 'The effect is systemic, affecting both femoral heads', correct: true, explain: 'Steroids cause systemic changes in marrow fat and vascularity, often affecting both hips.' },
+      { text: 'Steroids cause localized trauma', correct: false, explain: 'Steroids do not cause trauma.' },
+      { text: 'It is always bilateral', correct: false, explain: 'It is often bilateral, but not always; it depends on the patient.' }
+    ]
+  },
+  {
+    prompt: '6. Which board trap is most likely to make a test-taker choose alendronate?',
+    opts: [
+      { text: 'Confusing bisphosphonate bone complications with steroid-induced AVN', correct: true, explain: 'Alendronate causes atypical femur fractures, not typical AVN. Knowing the difference is key.' },
+      { text: 'Noticing the history of osteoporosis', correct: false, explain: 'Osteoporosis is a reason for alendronate use, but not a cause of AVN.' },
+      { text: 'Ignoring the MRI', correct: false, explain: 'The MRI shows AVN, which points away from alendronate.' }
+    ]
+  },
+  {
+    prompt: '7. What is the most sensitive imaging modality for early avascular necrosis?',
+    opts: [
+      { text: 'MRI', correct: true, explain: 'MRI can detect AVN before plain radiographs show any changes.' },
+      { text: 'Plain X-ray', correct: false, explain: 'X-rays are often normal in early AVN and only show changes once bone collapse occurs.' },
+      { text: 'CT scan', correct: false, explain: 'CT is better than X-ray for bone detail but less sensitive than MRI for early AVN.' }
+    ]
+  },
+  {
+    prompt: '8. Which patient is at highest risk for corticosteroid-induced avascular necrosis?',
+    opts: [
+      { text: 'A transplant patient on long-term high-dose prednisone', correct: true, explain: 'High-dose, prolonged steroid use is the strongest medication risk factor for AVN.' },
+      { text: 'A patient on alendronate for osteoporosis', correct: false, explain: 'Alendronate does not cause typical hip AVN.' },
+      { text: 'A patient on tacrolimus and mycophenolic acid alone', correct: false, explain: 'These are not the primary drivers of AVN risk.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Not quite', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = '<strong class="' + (isCorrect ? 'correct' : 'wrong') + '">' +
+    (isCorrect ? '✔' : '✘') + ' ' + label + '.</strong> ' + explanation;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC (pointer events = touch + mouse)
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+
+  infoPanel.classList.add('dragging');
+  dragHandle.setPointerCapture(e.pointerId);
+  document.body.style.userSelect = 'none';
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+dragHandle.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  if (!hasDragged) togglePanel();
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+dragHandle.addEventListener('pointercancel', () => {
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

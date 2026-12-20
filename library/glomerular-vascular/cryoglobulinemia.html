@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryoglobulinemia — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0284c7; /* Sky blue theme for Hematology/Rheum */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#f0f9ff; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#0369a1); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(2,132,199,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#e0f2fe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Cryoglobulinemia</h1>
+      <p>Leukocytoclastic Vasculitis and Low C4</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>59-year-old man with leukocytoclastic rash, dysmorphic RBCs, and RBC casts. Elevated LFTs. Negative ANA, ANCA, and hepatitis serologies. Low normal C3 and undetectable C4.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">Rash</span>
+      <span class="lab-chip abn">RBC Casts</span>
+      <span class="lab-chip abn">Elevated LFTs</span>
+      <span class="lab-chip abn">C4 Undetectable</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Cryoglobulinemia
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        The classic cause of leukocytoclastic vasculitis with low C4
+      </text>
+
+      <!-- Left: Pathophysiology -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#1e40af">Immune Complexes</text>
+        
+        <!-- Antibody representation -->
+        <circle cx="100" cy="120" r="20" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
+        <text x="100" y="125" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#1e40af">IgM</text>
+        
+        <circle cx="180" cy="120" r="20" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
+        <text x="180" y="125" text-anchor="middle" font-family="Arial" font-size="14" font-weight="800" fill="#1e40af">IgG</text>
+
+        <text x="150" y="180" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Cryoglobulins precipitate</text>
+        <text x="150" y="200" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">in cold temperatures</text>
+
+        <text x="150" y="280" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#991b1b">Classical Pathway Activation</text>
+      </g>
+
+      <!-- Middle: Complement Consumption -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Complement Profile</text>
+        
+        <!-- C4 Drop -->
+        <path d="M 100 100 L 150 160" stroke="#dc2626" stroke-width="4" marker-end="url(#arrow)"/>
+        <text x="150" y="180" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#dc2626">C4 Level</text>
+        <text x="150" y="210" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#dc2626">Undetectable</text>
+
+        <!-- C3 stays normal -->
+        <path d="M 200 100 L 200 160" stroke="#16a34a" stroke-width="4"/>
+        <text x="200" y="180" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#16a34a">C3 Level</text>
+        <text x="200" y="210" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#16a34a">Low-Normal</text>
+
+        <text x="150" y="280" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Classical pathway consumes C4</text>
+        <text x="150" y="310" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">faster than it can be produced</text>
+      </g>
+
+      <!-- Right: Clinical Findings -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#ecfdf5" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#065f46">Clinical Manifestations</text>
+        
+        <!-- Skin -->
+        <circle cx="50" cy="90" r="8" fill="#16a34a"/>
+        <text x="75" y="95" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Palpable purpura</text>
+        
+        <!-- Kidney -->
+        <circle cx="50" cy="150" r="8" fill="#16a34a"/>
+        <text x="75" y="155" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Glomerulonephritis</text>
+        
+        <!-- Liver -->
+        <circle cx="50" cy="210" r="8" fill="#16a34a"/>
+        <text x="75" y="215" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Elevated LFTs</text>
+        
+        <!-- Joints -->
+        <circle cx="50" cy="270" r="8" fill="#16a34a"/>
+        <text x="75" y="275" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Arthralgias</text>
+      </g>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="640" width="800" height="80" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+      <text x="600" y="675" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0369a1">Correct Answer: Cryoglobulinemia</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Low C4 with normal C3 is the classic hallmark.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Diagnosis Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Diagnosis</span><span class="v" id="iVal1">Cryoglobulinemia</span></div>
+        <div class="row"><span class="k">Complement</span><span class="v" id="iVal2">Low C4, Normal C3</span></div>
+        <div class="row"><span class="k">Rash</span><span class="v" id="iVal3">Leukocytoclastic</span></div>
+        <div class="row"><span class="k">Associated</span><span class="v" id="iVal4">Hepatitis C</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🔬 Features</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+    </div>
+    
+    <!-- TAB 1: THE QUESTION -->
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">Which is the MOST likely diagnosis?</p>
+      <ul>
+        <li><strong>Patient:</strong> 59M with leukocytoclastic rash, dysmorphic RBCs, and RBC casts.</li>
+        <li><strong>Labs:</strong> Elevated AST/ALT/Alk Phos. Negative ANA, ANCA, Hep serologies. Undetectable C4, low normal C3.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Lupus nephritis</li>
+            <li>B. Myeloperoxidase (MPO)-ANCA small vessel vasculitis</li>
+            <li>C. IgA vasculitis (Henoch-Schönlein purpura)</li>
+            <li>D. Cryoglobulinemia</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option D.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 2: DIFFERENTIAL -->
+    <div class="inner-content" id="tab2">
+      <p class="tagline">Why the other options are wrong</p>
+      
+      <div class="diff-card right">
+        <h5>D. Cryoglobulinemia</h5>
+        <p><strong>Correct.</strong> The hallmark of mixed cryoglobulinemia (Type II or III) is the activation of the classical complement pathway, leading to profoundly low C4 levels (often undetectable) with relatively preserved C3. It classically presents with the Meltzer triad (purpura, arthralgias, weakness) and can cause MPGN.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>A. Lupus nephritis</h5>
+        <p>While SLE can cause low C4 and GN, the ANA is negative here, making SLE highly unlikely.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. MPO-ANCA small vessel vasculitis</h5>
+        <p>ANCA vasculitis is "pauci-immune," meaning complement levels are typically normal, and there are no immune deposits on biopsy. The ANCA is also negative.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. IgA vasculitis (Henoch-Schönlein purpura)</h5>
+        <p>IgA vasculitis typically occurs in children, is not associated with low C4, and does not cause elevated LFTs.</p>
+      </div>
+    </div>
+    
+    <!-- TAB 3: FEATURES -->
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Key features of Cryoglobulinemia</p>
+      <ul>
+        <li><strong>Definition:</strong> Immunoglobulins that precipitate at temperatures below 37°C and dissolve upon rewarming.</li>
+        <li><strong>Types:</strong> Type I (monoclonal, associated with multiple myeloma/Waldenström's), Type II (mixed, monoclonal IgM with rheumatoid factor activity against polyclonal IgG; associated with Hep C), Type III (polyclonal, also associated with Hep C).</li>
+        <li><strong>Clinical Triad (Meltzer's Triad):</strong> Purpura, Arthralgias, Weakness.</li>
+        <li><strong>Renal:</strong> Membranoproliferative GN (MPGN) pattern. Presents with hematuria, proteinuria, and hypertension.</li>
+        <li><strong>Labs:</strong> Low C4 (classical pathway activation), normal/low C3, positive rheumatoid factor (RF).</li>
+        <li><strong>Treatment:</strong> Treat the underlying cause (e.g., direct-acting antivirals for Hep C). For severe disease, plasmapheresis, steroids, and rituximab.</li>
+      </ul>
+    </div>
+    
+    <!-- TAB 4: MEMORY HOOK -->
+    <div class="tab-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Cryo eats C4."</strong> The classical pathway consumes C4, leaving C3 relatively spared.</li>
+        <li><strong>"Purpura + Low C4 + Elevated LFTs = Cryoglobulinemia."</strong></li>
+        <li><strong>Look for the Hep C connection.</strong> Even if serologies are negative, it's the classic association.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Cryoglobulinemia</strong> classically presents with a leukocytoclastic rash, glomerulonephritis (often MPGN), and abnormal liver function tests. The hallmark is a very <strong>low C4</strong> level with a normal or low-normal C3, reflecting classical complement pathway consumption by the cryoglobulin immune complexes.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. Which complement profile is most characteristic of cryoglobulinemia?',
+    opts: [
+      { text: 'Low C4, normal or low-normal C3', correct: true, explain: 'The classical pathway is activated by immune complexes, preferentially consuming C4.' },
+      { text: 'Low C3, normal C4', correct: false, explain: 'Seen in alternative pathway activation (e.g., C3G).' },
+      { text: 'Normal C3 and C4', correct: false, explain: 'Seen in pauci-immune ANCA vasculitis.' }
+    ]
+  },
+  {
+    prompt: '2. Which infection is most strongly associated with mixed cryoglobulinemia?',
+    opts: [
+      { text: 'Hepatitis C', correct: true, explain: 'Hep C is the most common cause of mixed cryoglobulinemia (Type II/III).' },
+      { text: 'Hepatitis B', correct: false, explain: 'Associated with PAN and membranous nephropathy.' },
+      { text: 'HIV', correct: false, explain: 'Associated with FSGS or HIVICK.' }
+    ]
+  },
+  {
+    prompt: '3. What is the classic triad of symptoms in cryoglobulinemia?',
+    opts: [
+      { text: 'Purpura, arthralgias, weakness', correct: true, explain: 'This is known as Meltzer\'s triad.' },
+      { text: 'Fever, rash, eosinophilia', correct: false, explain: 'This is the classic triad of DRESS syndrome.' },
+      { text: 'Hematuria, flank pain, hypertension', correct: false, explain: 'Not specific to cryoglobulinemia.' }
+    ]
+  },
+  {
+    prompt: '4. Which renal biopsy pattern is most typical of cryoglobulinemia?',
+    opts: [
+      { text: 'Membranoproliferative GN (MPGN)', correct: true, explain: 'Cryoglobulins deposit in the glomeruli and often cause an MPGN pattern.' },
+      { text: 'Minimal change disease', correct: false, explain: 'Associated with NSAIDs.' },
+      { text: 'Pauci-immune crescentic GN', correct: false, explain: 'Associated with ANCA vasculitis.' }
+    ]
+  },
+  {
+    prompt: '5. A patient with cryoglobulinemia has a positive test for which autoantibody?',
+    opts: [
+      { text: 'Rheumatoid factor', correct: true, explain: 'Type II cryoglobulins have RF activity (IgM anti-IgG).' },
+      { text: 'Anti-dsDNA', correct: false, explain: 'Associated with SLE.' },
+      { text: 'PR3-ANCA', correct: false, explain: 'Associated with granulomatosis with polyangiitis.' }
+    ]
+  },
+  {
+    prompt: '6. Why are C3 levels often normal in cryoglobulinemia while C4 is low?',
+    opts: [
+      { text: 'The classical pathway activates and consumes C4, but the feedback does not heavily deplete C3 as quickly.', correct: true, explain: 'C4 is an early component of the classical pathway; its consumption is very sensitive to immune complex activation.' },
+      { text: 'C3 is produced in higher quantities.', correct: false, explain: 'Not the primary reason.' },
+      { text: 'Cryoglobulins do not activate complement.', correct: false, explain: 'They do activate complement.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>

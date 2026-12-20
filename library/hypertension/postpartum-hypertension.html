@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postpartum Hypertension — Board Review</title>
+<style>
+  /* ============================================================
+     BOARD REVIEW TEMPLATE — Amber theme
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#b45309; /* Amber-700 */
+    --accent-soft:#fef3c7;
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;
+    justify-content:space-between;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55; max-width:720px;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:var(--accent-soft); transition:background .2s ease;
+    touch-action:none;}
+  .info-header:active { cursor:grabbing; }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer; flex-shrink:0;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex;
+    align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* DIFFERENTIAL CARDS */
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px;
+    margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card.note  { border-left-color: var(--accent); background: #fffbeb; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  /* ILLUSTRATION TAB */
+  .illustration-grid { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+  .ill-box { flex: 1; min-width: 280px; border-radius: 16px; padding: 24px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+  .ill-box.red { border: 3px solid #dc2626; background: #fef2f2; }
+  .ill-box.green { border: 3px solid #16a34a; background: #f0fdf4; }
+  .ill-box h3 { margin: 0 0 10px 0; font-size: 1.15rem; }
+  .ill-box.red h3 { color: #991b1b; }
+  .ill-box.green h3 { color: #166534; }
+  .ill-box svg { width: 100%; height: auto; max-height: 160px; margin: 10px 0; }
+  .ill-text { font-size: 0.9rem; line-height: 1.5; }
+  .ill-box.red .ill-text { color: #991b1b; }
+  .ill-box.green .ill-text { color: #166534; }
+  .ill-text strong { display: block; font-weight: 800; margin-bottom: 4px; }
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#78350f); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(180,83,9,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0; line-height:1;}
+  .alert > div:last-child{min-width:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#fde68a;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fecaca; border:2px solid #b91c1c; color:#7f1d1d; font-weight:800;}
+  .opt.correct{border-width:2px;font-weight:800;}
+  .explain .why-wrong{color:#991b1b;font-weight:700;}
+  .explain .why-right{color:#166534;font-weight:700;margin-top:7px;}
+  .opt[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#fbbf24;}
+
+  :root{color-scheme:light;--focus:#2563eb}
+  body.dark{--ink:#e2e8f0;--muted:#a7b5c8;--line:#334155;--bg:#0b1220;color-scheme:dark}
+  body.dark .stage,body.dark .case-strip,body.dark .unified-panel,body.dark .quiz,body.dark .q,body.dark .info-float{background:#172235;color:#e2e8f0}
+  body.dark .case-strip p,body.dark .q p,body.dark .inner-content ul,body.dark .tagline{color:#cbd5e1}
+  body.dark .inner-tab{background:#273449;color:#e2e8f0}
+  body.dark .inner-tab.active{background:var(--accent);color:white}
+  body.dark .opt{background:#233047;color:#e2e8f0}
+  body.dark .info-header{background:#65400d}
+  body.dark .info-header h4,body.dark .info-float .v{color:#fff}
+  body.dark .info-float .k{color:#cbd5e1}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tool-btn{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:600 .8rem inherit;cursor:pointer;color:#0f172a}
+  .quiz-status{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-weight:700;font-size:.88rem}
+  .quiz-status progress{flex:1;min-width:120px;accent-color:var(--accent);height:12px}
+  @media(max-width:600px){.wrap{padding:10px 9px 28px}.stage{padding:5px}.info-float{position:relative;top:auto!important;left:auto!important;right:auto!important;width:100%;max-width:100%;margin-top:8px}.quiz{padding:16px}.unified-panel{padding:14px}.ill-box{min-width:0;width:100%}.alert{padding:15px}.inner-tab{padding:8px 10px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media print{.toolbar,.quiz,.info-float{display:none!important}body{background:#fff}.inner-content{display:block!important;break-inside:avoid}.stage,.unified-panel{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>Postpartum Hypertension</h1>
+      <p>Board Review · Preeclampsia, Lactation &amp; NSAID-Related BP Elevation</p>
+    </div>
+    <div class="toolbar">
+      <span class="badge">Question 179</span>
+      <button class="tool-btn" id="themeToggle" type="button" aria-pressed="false">Dark mode</button>
+      <button class="tool-btn" type="button" onclick="window.print()">Print / PDF</button>
+    </div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>A <strong>40-year-old woman, 3 days postpartum</strong>, is seen for elevated BP. The obstetrician is ready to discharge her and wants outpatient follow-up arranged. She had no known hypertension before pregnancy, had <strong>mild preeclampsia at term</strong>, and delivered via <strong>cesarean section</strong>. Postpartum BPs on days 1–2 ranged <strong>130–160/80–90 mm Hg</strong>.</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">BP 130–160/80–90</span>
+      <span class="lab-chip abn">Day 3 postpartum</span>
+      <span class="lab-chip abn">Mild preeclampsia at term</span>
+      <span class="lab-chip">Cesarean delivery</span>
+      <span class="lab-chip">No prior HTN</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <text x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        Postpartum Hypertension: Don't Just Discharge
+      </text>
+      <text x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        BP peaks in the first 1–2 weeks after delivery — and NSAIDs are often the hidden driver
+      </text>
+
+      <!-- LEFT: THE ANSWER -->
+      <g transform="translate(100, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#166534">1. The Answer</text>
+
+        <rect x="30" y="62" width="240" height="76" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Stop NSAIDs</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Start labetalol 100 mg BID</text>
+        <text x="150" y="130" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Breastfeeding-safe</text>
+
+        <rect x="30" y="150" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="150" y="176" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#166534">Confirm NSAID use</text>
+        <text x="150" y="198" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Often automatic postpartum order</text>
+
+        <rect x="30" y="228" width="240" height="66" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="150" y="254" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Arrange close follow-up</text>
+        <text x="150" y="276" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Not discharge without a plan</text>
+
+        <text x="150" y="326" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Remove the pressor,</text>
+        <text x="150" y="350" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">add a safe agent,</text>
+        <text x="150" y="374" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">and keep watching.</text>
+      </g>
+
+      <!-- MIDDLE: THE TRAPS -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">2. The Traps</text>
+
+        <rect x="30" y="62" width="240" height="60" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="86" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Start lisinopril</text>
+        <text x="150" y="106" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Lactation safety not established</text>
+
+        <rect x="30" y="134" width="240" height="60" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="158" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Start HCTZ</text>
+        <text x="150" y="178" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Safe but may reduce milk supply</text>
+
+        <rect x="30" y="206" width="240" height="60" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="230" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Discharge — it will normalize</text>
+        <text x="150" y="250" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">BP usually RISES over the next week</text>
+
+        <rect x="30" y="278" width="240" height="60" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+        <text x="150" y="302" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Nifedipine XL, follow at 6 wk</text>
+        <text x="150" y="322" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Acceptable drug, but follow-up too loose</text>
+
+        <text x="150" y="360" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Each misses either the NSAID,</text>
+        <text x="150" y="382" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">the lactation, or the timing.</text>
+      </g>
+
+      <!-- RIGHT: WHY IT MATTERS -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#075985">3. Why It Matters</text>
+
+        <rect x="30" y="62" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">BP peaks postpartum</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Highest in the first 1–2 weeks</text>
+
+        <rect x="30" y="142" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="168" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">Risk factors</text>
+        <text x="150" y="190" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Antepartum HTN, older age, NSAIDs</text>
+
+        <rect x="30" y="222" width="240" height="66" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+        <text x="150" y="248" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#075985">Strokes cluster</text>
+        <text x="150" y="270" text-anchor="middle" font-family="Arial" font-size="12" fill="#475569">Postpartum &gt; antepartum</text>
+
+        <text x="150" y="320" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Most pregnancy-related</text>
+        <text x="150" y="344" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">intracerebral hemorrhage</text>
+        <text x="150" y="368" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">occurs after delivery.</text>
+      </g>
+
+      <!-- ANSWER BAR -->
+      <rect x="150" y="640" width="900" height="80" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <text x="600" y="674" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#78350f">Correct Answer: A. Stop NSAIDs and begin labetalol 100 mg BID</text>
+      <text x="600" y="700" text-anchor="middle" font-family="Arial" font-size="15" fill="#475569">Labetalol is breastfeeding-safe; NSAIDs should be stopped in any woman with postpartum hypertension.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Postpartum HTN Summary</h4>
+        <button type="button" class="toggle-btn" id="toggleBtn" aria-expanded="true" onclick="togglePanel(event)">▲ Hide</button>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Timing</span><span class="v">Day 3 postpartum</span></div>
+        <div class="row"><span class="k">Antepartum</span><span class="v">Mild preeclampsia</span></div>
+        <div class="row"><span class="k">Hidden driver</span><span class="v">NSAIDs</span></div>
+        <div class="row"><span class="k">Best drug</span><span class="v">Labetalol 100 mg BID</span></div>
+        <div class="row"><span class="k">Avoid</span><span class="v">Lisinopril (lactation data)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs" role="tablist" aria-label="Teaching topics">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">📋 The Question</button>
+      <button class="inner-tab" onclick="setInnerTab('tab-ill', event)">🖼️ Illustration</button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🗣️ Simple English</button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">⚖️ Differential</button>
+      <button class="inner-tab" onclick="setInnerTab('tab4', event)">🧠 Memory Hook</button>
+      <button class="inner-tab" onclick="setInnerTab('tab5', event)">🎯 Board Focus</button>
+      <button class="inner-tab" onclick="setInnerTab('tab6', event)">📖 Deep Dive</button>
+    </div>
+
+    <div class="inner-content active" id="tab1">
+      <p class="tagline">What is your recommendation to the obstetrician?</p>
+      <ul>
+        <li><strong>Patient:</strong> 40F, 3 days postpartum after cesarean delivery for mild preeclampsia at term. No prior hypertension. Postpartum BPs 130–160/80–90 mm Hg. Obstetrician wants to discharge with outpatient follow-up.</li>
+        <li><strong>Options:</strong>
+          <ul>
+            <li>A. Stop NSAIDs and begin labetalol 100 mg twice per day</li>
+            <li>B. Start lisinopril 10 mg daily</li>
+            <li>C. Start hydrochlorothiazide 12.5 mg daily</li>
+            <li>D. Discharge — BP likely to normalize in the next few days</li>
+            <li>E. Start nifedipine extended release 30 mg and arrange follow-up at 6 weeks postpartum</li>
+          </ul>
+        </li>
+        <li><strong>Correct Answer:</strong> Option A.</li>
+      </ul>
+    </div>
+
+    <!-- ILLUSTRATION TAB -->
+    <div class="inner-content" id="tab-ill">
+      <p class="tagline">The hidden NSAID and the lactation-safe drug</p>
+
+      <div class="illustration-grid">
+
+        <!-- Left Box: the trap -->
+        <div class="ill-box red">
+          <h3>NSAIDs raise BP — and are given by default</h3>
+
+          <svg viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">
+            <text x="150" y="18" text-anchor="middle" font-family="Arial" font-size="13" fill="#475569">Standard peripartum analgesia</text>
+
+            <rect x="30" y="32" width="240" height="62" rx="10" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/>
+            <text x="150" y="56" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Ibuprofen 800 mg TID — automatic order</text>
+            <text x="150" y="78" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#991b1b">Most obstetricians unaware it raises BP</text>
+
+            <line x1="60" y1="112" x2="240" y2="112" stroke="#b91c1c" stroke-width="3"/>
+            <polygon points="240,105 260,112 240,119" fill="#b91c1c"/>
+            <text x="150" y="134" text-anchor="middle" font-family="Arial" font-size="12" fill="#991b1b">Assume she is on one — and confirm with staff</text>
+          </svg>
+
+          <div class="ill-text">
+            <strong>Remove the pressor before adding a drug</strong>
+            NSAIDs should be discontinued in any woman with postpartum hypertension
+          </div>
+        </div>
+
+        <!-- Right Box: the answer -->
+        <div class="ill-box green">
+          <h3>Labetalol — safe while breastfeeding</h3>
+
+          <svg viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">
+            <rect x="30" y="25" width="240" height="70" rx="35" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+
+            <text x="90" y="58" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Alpha</text>
+            <text x="210" y="58" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#166534">Beta</text>
+            <text x="150" y="82" text-anchor="middle" font-family="Arial" font-size="12" fill="#166534">Labetalol 100 mg BID</text>
+
+            <line x1="50" y1="120" x2="220" y2="120" stroke="#15803d" stroke-width="4"/>
+            <polygon points="220,110 245,120 220,130" fill="#15803d"/>
+            <text x="150" y="112" text-anchor="middle" font-family="Arial" font-size="12" fill="#166534">Compatible with lactation</text>
+          </svg>
+
+          <div class="ill-text">
+            <strong>Treat and follow closely</strong>
+            Do not discharge without a treatment plan — BP typically rises over the next week
+          </div>
+        </div>
+
+      </div>
+      <p style="font-size:0.75rem; color:#64748b; margin-top:20px;">Schematic only, not to scale.</p>
+    </div>
+
+    <div class="inner-content" id="tab2">
+      <p class="tagline">The “Stop the NSAID, Start the Labetalol” Rule</p>
+      <ul>
+        <li><strong>The Setup:</strong> A 40-year-old is 3 days postpartum after mild preeclampsia and a cesarean. BPs are 130–160/80–90. The obstetrician is ready to send her home. What do you recommend?</li>
+        <li><strong>The Intuition Trap:</strong> Several reflexes misfire. “She was fine before pregnancy — it will normalize” (it usually gets worse first). “Start lisinopril” (lactation safety is not established). “Start HCTZ” (safe, but may cut milk supply). “Nifedipine XL and follow up in 6 weeks” (reasonable drug, far too loose a follow-up).</li>
+        <li><strong>The Answer:</strong> <strong>Stop NSAIDs and begin labetalol 100 mg twice daily.</strong></li>
+        <li><strong>Why NSAIDs matter:</strong> NSAIDs are the default order for peripartum analgesia — most U.S. hospitals automatically start ibuprofen 800 mg three times daily — and most obstetricians are unaware that NSAIDs can cause elevated BP. Assume she is on one and confirm with hospital staff.</li>
+        <li><strong>Risk factors for postpartum exacerbation:</strong> Antepartum hypertension, older age, and NSAID use.</li>
+        <li><strong>Why not discharge:</strong> In most women, BP is <em>highest</em> in the first 1–2 weeks postpartum — so her BP will likely increase rather than decrease over the next few days.</li>
+        <li><strong>Why labetalol:</strong> It can be taken while breastfeeding.</li>
+        <li><strong>Why not lisinopril:</strong> Captopril enters breast milk in very small amounts, but little information is available on lisinopril during breastfeeding, so it should be avoided.</li>
+        <li><strong>Why not HCTZ:</strong> It does not enter breast milk in clinically significant amounts and is considered safe — but it may be associated with decreased milk production.</li>
+        <li><strong>Why not nifedipine XL with 6-week follow-up:</strong> Nifedipine XL is acceptable in pregnancy and lactation, but she needs closer follow-up to assess treatment response.</li>
+        <li><strong>The Bottom Line:</strong> Most pregnancy-related intracerebral hemorrhages and strokes occur in the <strong>postpartum period</strong> — so treat and follow closely. NSAIDs should be discontinued in any woman with postpartum hypertension.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab3">
+      <p class="tagline">Why the other options are wrong</p>
+
+      <div class="diff-card right">
+        <h5>A. Stop NSAIDs and begin labetalol 100 mg twice per day</h5>
+        <p><strong>Correct.</strong> NSAIDs raise BP and are commonly the hidden driver postpartum; risk factors for postpartum exacerbation include antepartum hypertension, older age, and NSAID use. Labetalol can be taken while breastfeeding, and close follow-up is essential because BP typically peaks in the first 1–2 weeks postpartum.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>B. Start lisinopril 10 mg daily</h5>
+        <p>Incorrect. Although captopril enters breast milk in very small amounts, little information is available regarding the safety of lisinopril during breastfeeding, so this medication should be avoided.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>C. Start hydrochlorothiazide 12.5 mg daily</h5>
+        <p>Incorrect as the best choice. HCTZ does not enter breast milk in clinically significant amounts and is considered safe — but it may be associated with decreased milk production. It also fails to address the NSAID driver.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>D. Discharge patient because BP is likely to normalize in the next few days</h5>
+        <p>Incorrect. In most women, BP is highest in the first 1–2 weeks postpartum, so her BP will likely increase rather than decrease. Discharging without a treatment strategy — especially if she is still on NSAIDs — is not prudent.</p>
+      </div>
+
+      <div class="diff-card wrong">
+        <h5>E. Start nifedipine extended release 30 mg and arrange follow-up at 6 weeks postpartum</h5>
+        <p>Incorrect as the best choice. Nifedipine XL is an acceptable medication for pregnancy and lactation, but the patient should be followed more closely to assess response to treatment. A 6-week interval is too long given that BP peaks in the first 1–2 weeks.</p>
+      </div>
+    </div>
+
+    <div class="inner-content" id="tab4">
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>“Postpartum BP goes up before it comes down.”</strong></li>
+        <li><strong>“Ibuprofen is the hidden pressor.”</strong></li>
+        <li><strong>“Labetalol for the lactating mother.”</strong></li>
+        <li><strong>“Lisinopril: not enough lactation data.”</strong></li>
+        <li><strong>“HCTZ is safe but dries up the milk.”</strong></li>
+        <li><strong>“Six weeks is too long — strokes happen postpartum.”</strong></li>
+        <li><strong>“Never discharge postpartum hypertension without a plan.”</strong></li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab5">
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>NSAIDs and BP:</strong> NSAIDs can cause elevated BP and are the default peripartum analgesic — confirm use and discontinue in any woman with postpartum hypertension.</li>
+        <li><strong>Risk factors for postpartum exacerbation:</strong> Antepartum hypertension, older age, and NSAID use.</li>
+        <li><strong>Timing of peak BP:</strong> In most women, BP is highest in the first 1–2 weeks postpartum — do not assume it will fall on the day of discharge.</li>
+        <li><strong>Lactation-safe agents:</strong> Labetalol is compatible with breastfeeding. Nifedipine XL is also acceptable.</li>
+        <li><strong>Lisinopril caution:</strong> Captopril passes into breast milk in very small amounts, but data on lisinopril are limited — avoid it.</li>
+        <li><strong>HCTZ:</strong> Safe in lactation but may decrease milk production.</li>
+        <li><strong>Follow-up interval:</strong> Close follow-up is needed to assess treatment response — 6 weeks is too long.</li>
+        <li><strong>Why it matters:</strong> Most pregnancy-related intracerebral hemorrhages and strokes occur in the postpartum period, not antepartum.</li>
+        <li><strong>Do not discharge untreated:</strong> Sending a postpartum hypertensive patient home without a treatment strategy, especially while on NSAIDs, risks further BP escalation.</li>
+      </ul>
+    </div>
+
+    <div class="inner-content" id="tab6">
+      <p class="tagline">Detailed Physiology &amp; Management</p>
+
+      <div class="diff-card note">
+        <h5>🧬 Why Postpartum BP Peaks Late</h5>
+        <p>Delivery removes the placental source of anti-angiogenic factors, but maternal endothelial dysfunction and volume shifts persist. Mobilization of extracellular fluid back into the intravascular space in the days after delivery, combined with the resolution of pregnancy-related vasodilation, drives BP upward. The result is a characteristic peak in the first 1–2 weeks postpartum — precisely when many women are already home and no longer being monitored.</p>
+      </div>
+
+      <div class="diff-card note">
+        <h5>📊 NSAIDs and Postpartum Hypertension</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>Mechanism:</strong> NSAIDs inhibit prostaglandin-mediated vasodilation and promote sodium and water retention, both of which raise BP.</li>
+          <li><strong>Practice pattern:</strong> Ibuprofen 800 mg three times daily is an automatic order at most U.S. hospitals; many obstetricians are unaware of the BP effect.</li>
+          <li><strong>Action:</strong> Discontinue NSAIDs in any woman with postpartum hypertension; use alternative analgesia.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>💊 Practical Management Sequence</h5>
+        <ul style="margin-top:5px; font-size:0.85rem;">
+          <li><strong>Step 1:</strong> Confirm whether she is receiving NSAIDs and stop them.</li>
+          <li><strong>Step 2:</strong> Start labetalol 100 mg twice daily, titrating to BP goal.</li>
+          <li><strong>Step 3:</strong> If labetalol is not tolerated, nifedipine XL is an acceptable alternative.</li>
+          <li><strong>Step 4:</strong> Avoid lisinopril because of limited lactation safety data; HCTZ is safe but may reduce milk supply.</li>
+          <li><strong>Step 5:</strong> Arrange close follow-up — within days to a week, not at 6 weeks — to assess response.</li>
+          <li><strong>Step 6:</strong> Counsel on warning symptoms: severe headache, visual changes, epigastric pain, and shortness of breath warrant urgent evaluation for preeclampsia complications.</li>
+        </ul>
+      </div>
+
+      <div class="diff-card note">
+        <h5>⚠️ Interpretation Caveat</h5>
+        <p>Postpartum hypertension after preeclampsia can reflect ongoing endothelial injury rather than simple volume or analgesic effects. Persistent or worsening BP, new neurologic symptoms, or abnormal labs should prompt evaluation for postpartum preeclampsia and its complications, including HELLP syndrome and eclampsia — not just an adjustment of antihypertensive dosing.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>Postpartum BP peaks in the first 1–2 weeks — so do not discharge without a plan.</strong> NSAIDs are the default peripartum analgesic and a hidden driver of elevated BP; <strong>discontinue them in any woman with postpartum hypertension</strong> and start a lactation-safe agent such as <strong>labetalol 100 mg BID</strong>. Avoid lisinopril (limited lactation data); HCTZ is safe but may reduce milk supply. Most pregnancy-related intracerebral hemorrhages and strokes occur postpartum.</p>
+    </div>
+  </div>
+
+  <p style="font-size:.82rem;color:var(--muted);margin:12px 4px">Educational use only. This is not medical advice. Postpartum hypertension after preeclampsia requires close follow-up, attention to NSAID exposure, and vigilance for warning symptoms of postpartum preeclampsia. Antihypertensive selection in lactation should be individualized, and severe or symptomatic hypertension warrants urgent obstetric evaluation.</p>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-status">
+      <span id="quizScore" aria-live="polite">Score: 0 / 6</span>
+      <progress id="quizProgress" value="0" max="6" aria-label="Questions answered"></progress>
+      <button type="button" class="tool-btn" id="resetQuiz">Try again</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. A woman is 3 days postpartum with BPs 130–160/80–90 after mild preeclampsia. What is the BEST recommendation?',
+    opts: [
+      { text: 'Stop NSAIDs and begin labetalol 100 mg BID', correct: true,  explain: 'NSAIDs raise BP and are often the hidden driver; labetalol is safe during breastfeeding.' },
+      { text: 'Discharge — BP will normalize in the next few days', correct: false, explain: 'BP is typically highest in the first 1–2 weeks postpartum, so it will likely rise rather than fall.' },
+      { text: 'Start lisinopril 10 mg daily',                       correct: false, explain: 'Little information is available on lisinopril during breastfeeding, so it should be avoided.' }
+    ]
+  },
+  {
+    prompt: '2. When is BP typically highest in the postpartum period?',
+    opts: [
+      { text: 'In the first 1–2 weeks postpartum', correct: true,  explain: 'In most women, BP peaks in the first 1–2 weeks after delivery — after many are already discharged.' },
+      { text: 'Immediately at delivery',           correct: false, explain: 'The peak typically occurs days later, not at delivery.' },
+      { text: 'At 6 weeks postpartum',             correct: false, explain: 'The peak is earlier, in the first 1–2 weeks.' }
+    ]
+  },
+  {
+    prompt: '3. Which medication is preferred for postpartum hypertension in a breastfeeding woman?',
+    opts: [
+      { text: 'Labetalol',          correct: true,  explain: 'Labetalol can be taken while breastfeeding and is a standard choice.' },
+      { text: 'Lisinopril',         correct: false, explain: 'Lactation safety data for lisinopril are limited; it should be avoided.' },
+      { text: 'Hydrochlorothiazide', correct: false, explain: 'Safe in lactation but may decrease milk production.' }
+    ]
+  },
+  {
+    prompt: '4. Why should NSAIDs be discontinued in a woman with postpartum hypertension?',
+    opts: [
+      { text: 'NSAIDs can cause elevated BP and are commonly used by default postpartum', correct: true,  explain: 'NSAIDs promote sodium retention and vasoconstriction, raising BP, and are the default peripartum analgesic.' },
+      { text: 'NSAIDs cause hyperkalemia in all postpartum women',                        correct: false, explain: 'Hyperkalemia is not the primary concern here; BP elevation is.' },
+      { text: 'NSAIDs are contraindicated after cesarean delivery',                       correct: false, explain: 'They are commonly used after cesarean delivery — the issue is their BP effect.' }
+    ]
+  },
+  {
+    prompt: '5. What is a concern with hydrochlorothiazide during breastfeeding?',
+    opts: [
+      { text: 'It may decrease milk production',       correct: true,  explain: 'HCTZ does not enter breast milk in clinically significant amounts and is considered safe, but it may reduce milk production.' },
+      { text: 'It enters breast milk in large amounts', correct: false, explain: 'It does not enter breast milk in clinically significant amounts.' },
+      { text: 'It causes neonatal hyperkalemia',        correct: false, explain: 'Not the primary lactation concern; decreased milk production is.' }
+    ]
+  },
+  {
+    prompt: '6. Which statement about nifedipine XL in this setting is correct?',
+    opts: [
+      { text: 'It is acceptable in pregnancy and lactation, but the patient needs closer follow-up than 6 weeks', correct: true,  explain: 'Nifedipine XL is acceptable, but follow-up must be close to assess response — 6 weeks is too long.' },
+      { text: 'It is contraindicated during breastfeeding',                                                      correct: false, explain: 'It is an acceptable option during lactation.' },
+      { text: 'It requires no follow-up at all',                                                                 correct: false, explain: 'Close follow-up is essential to assess treatment response.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER QUIZ
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.replaceChildren();
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const p = document.createElement('p');
+    p.innerHTML = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, q, idx);
+      optsDiv.appendChild(btn);
+    });
+
+    qDiv.appendChild(optsDiv);
+
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+
+  document.getElementById('quizProgress').max = quizData.length;
+  updateScore();
+}
+
+function answerWithFeedback(btn, q, idx) {
+  const box = btn.closest('.q');
+  box.classList.add('answered');
+  box.dataset.correct = String(q.opts[idx].correct);
+
+  const buttons = box.querySelectorAll('.opt');
+
+  buttons.forEach((b, i) => {
+    b.classList.toggle('correct', q.opts[i].correct);
+    b.classList.toggle('wrong', i === idx && !q.opts[i].correct);
+    b.setAttribute('aria-pressed', String(i === idx));
+  });
+
+  const isCorrect = q.opts[idx].correct;
+  updateScore();
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  const correctOption = q.opts.find(option => option.correct);
+  explain.replaceChildren();
+  const heading = document.createElement('strong');
+  heading.textContent = isCorrect ? '✓ Correct answer' : '✗ Incorrect answer';
+  heading.className = isCorrect ? 'correct' : 'wrong';
+  explain.appendChild(heading);
+  const why = document.createElement('div');
+  why.className = isCorrect ? 'why-right' : 'why-wrong';
+  why.innerHTML = (isCorrect ? 'Why this is correct: ' : 'Why your answer is wrong: ') + q.opts[idx].explain;
+  explain.appendChild(why);
+  if (!isCorrect) {
+    const right = document.createElement('div');
+    right.className = 'why-right';
+    right.innerHTML = 'Correct answer: ' + correctOption.text + '. ' + correctOption.explain;
+    explain.appendChild(right);
+  }
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function setInnerTab(tabId, event) {
+  document.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.inner-tab').forEach(t=>{t.setAttribute('aria-selected',String(t===event.currentTarget));t.tabIndex=t===event.currentTarget?0:-1});
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+/* ============================================================
+   FLOATING PANEL
+   ============================================================ */
+let panelCollapsed = false;
+function togglePanel(e) {
+  if (e) e.stopPropagation();
+  panelCollapsed = !panelCollapsed;
+  document.getElementById('infoPanel').classList.toggle('collapsed', panelCollapsed);
+  document.getElementById('toggleBtn').textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+  document.getElementById('toggleBtn').setAttribute('aria-expanded',String(!panelCollapsed));
+}
+
+const infoPanel   = document.getElementById('infoPanel');
+const dragHandle  = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false, hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.toggle-btn')) return;
+  e.preventDefault();
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top  = (rect.top  - parentRect.top)  + 'px';
+  infoPanel.classList.add('dragging');
+
+  try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
+});
+
+dragHandle.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  if (!hasDragged) return;
+
+  const parentRect = diagramStage.getBoundingClientRect();
+  let newLeft = e.clientX - offsetX - parentRect.left;
+  let newTop  = e.clientY - offsetY - parentRect.top;
+
+  newLeft = Math.max(0, Math.min(newLeft, parentRect.width  - infoPanel.offsetWidth));
+  newTop  = Math.max(0, Math.min(newTop,  parentRect.height - infoPanel.offsetHeight));
+
+  infoPanel.style.left = newLeft + 'px';
+  infoPanel.style.top  = newTop  + 'px';
+});
+
+function endDrag(e) {
+  if (!isDragging) return;
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+}
+dragHandle.addEventListener('pointerup', endDrag);
+dragHandle.addEventListener('pointercancel', endDrag);
+
+function updateScore(){
+  const answered=[...document.querySelectorAll('.q.answered')];
+  const correct=answered.filter(q=>q.dataset.correct==='true').length;
+  document.getElementById('quizScore').textContent=`Score: ${correct} / ${quizData.length} · Answered: ${answered.length}`;
+  document.getElementById('quizProgress').value=answered.length;
+}
+document.getElementById('resetQuiz').addEventListener('click',()=>{renderQuiz();updateScore()});
+document.getElementById('themeToggle').addEventListener('click',e=>{
+ const dark=document.body.classList.toggle('dark');
+ e.currentTarget.textContent=dark?'Light mode':'Dark mode';
+ e.currentTarget.setAttribute('aria-pressed',String(dark));
+});
+window.addEventListener('resize',()=>{
+ if(window.innerWidth<=600){infoPanel.style.left='';infoPanel.style.top='';infoPanel.style.right=''}
+ else if(infoPanel.style.left){
+  infoPanel.style.left=Math.max(0,Math.min(parseFloat(infoPanel.style.left)||0,diagramStage.clientWidth-infoPanel.offsetWidth))+'px';
+  infoPanel.style.top=Math.max(0,Math.min(parseFloat(infoPanel.style.top)||0,diagramStage.clientHeight-infoPanel.offsetHeight))+'px';
+ }
+});
+// Keyboard-accessible tab navigation
+const tabs=[...document.querySelectorAll('.inner-tab')];
+tabs.forEach((tab,i)=>{
+ tab.setAttribute('role','tab');tab.setAttribute('tabindex',i===0?'0':'-1');
+ tab.setAttribute('aria-selected',String(i===0));
+ tab.addEventListener('keydown',e=>{
+  if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+  tabs[n].click();tabs[n].focus();
+ });
+});
+renderQuiz();
+</script>
+</body>
+</html>

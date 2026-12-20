@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kidney Injury in Hodgkin's Disease — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template (fixed quiz)
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0d9488; --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none; touch-action:none;
+    background:#ccfbf1; transition:background .2s ease; outline-offset:2px;}
+  .info-header:active { cursor:grabbing; }
+  .info-header:focus-visible{ outline:2px solid var(--accent); }
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent);
+    margin-top:14px; transition:border-top-color .3s ease;}
+
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit;
+    display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  .diff-card { background: #f8fafc; border-left: 4px solid #cbd5e1; padding: 12px 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+  .diff-card.wrong { border-left-color: var(--bad); }
+  .diff-card.right { border-left-color: var(--good); background: #f0fdf4; }
+  .diff-card h5 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+  .diff-card p { margin: 0; font-size: 0.85rem; color: #475569; }
+
+  .alert{background:linear-gradient(135deg,var(--accent),#115e59); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(13,148,136,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#99f6e4;}
+
+  /* ---------- QUIZ (fixed container-based) ---------- */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz-head{display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .quiz-head h3{margin:0; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .reset-btn{background:#f8fafc; border:1px solid var(--line); color:var(--muted);
+    font:inherit; font-size:.78rem; font-weight:700; padding:6px 12px;
+    border-radius:8px; cursor:pointer;}
+  .reset-btn:hover{background:#e2e8f0; color:var(--ink);}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q > p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+
+  .opts{display:flex; flex-direction:column; gap:8px;}
+
+  .opt-container {
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.15s ease;
+    background: #fff;
+  }
+  .opt-container:hover { border-color: #94a3b8; }
+
+  .opt {
+    border: none;
+    background: transparent !important;
+    padding: 12px 14px;
+    font-size: .82rem;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--ink);
+    font-family: inherit;
+    text-align: left;
+    width: 100%;
+    display: block;
+    outline: none;
+  }
+
+  .opt-container.correct {
+    border-color: var(--good) !important;
+    background: #f0fdf4 !important;
+  }
+  .opt-container.correct .opt { color: #166534 !important; }
+
+  .opt-container.wrong {
+    border-color: var(--bad) !important;
+    background: #fef2f2 !important;
+  }
+  .opt-container.wrong .opt { color: #991b1b !important; }
+
+  .opt-explain {
+    display: none;
+    padding: 12px 14px;
+    font-size: .78rem;
+    color: #334155;
+    line-height: 1.55;
+    border-top: 1px solid var(--line);
+    background: transparent;
+  }
+  .opt-explain.show { display: block; animation: fade .25s ease; }
+
+  .opt-container.correct .opt-explain { border-top-color: #bbf7d0; }
+  .opt-container.wrong  .opt-explain { border-top-color: #fecaca; }
+
+  .opt-explain strong.correct { color: #166534; }
+  .opt-explain strong.wrong   { color: #991b1b; }
+
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top" id="hdr"></header>
+
+  <div class="case-strip" id="caseStrip"></div>
+
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" id="diagramSvg" preserveAspectRatio="xMidYMid meet"
+         xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle" tabindex="0" role="button"
+           aria-expanded="true" aria-controls="infoBody"
+           title="Drag to move · Click to collapse">
+        <h4 id="infoTitle"></h4>
+        <span class="toggle-btn" id="toggleBtn">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody"></div>
+    </div>
+  </section>
+
+  <div class="unified-panel">
+    <div class="inner-tabs" id="tabBar" role="tablist"></div>
+    <div id="tabPanels"></div>
+  </div>
+
+  <div id="alertMount"></div>
+
+  <section class="quiz">
+    <div class="quiz-head">
+      <h3 id="quizTitle"></h3>
+      <button class="reset-btn" id="resetQuiz" type="button">↺ Reset answers</button>
+    </div>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer" id="footer"></footer>
+
+</div>
+
+<script>
+/* ============================================================================
+   ██  CONFIG — EDIT EVERYTHING HERE  ██
+   ============================================================================ */
+const CONFIG = {
+
+  header: {
+    title:    'Kidney Injury in Hodgkin\'s Disease',
+    subtitle: 'Massive bilateral renomegaly on CT',
+    badge:    'Educational Gift'
+  },
+
+  vignette: {
+    title: 'Clinical Vignette',
+    text:  `45-year-old man with a history of treatment for Hodgkin's disease 3 years ago presents with elevated serum creatinine. He feels well. He has been taking naproxen for back and knee pain and describes decreased urine stream and dribbling with voiding. BP 140/80. BUN 31 mg/dL, creatinine 2.7 mg/dL (baseline 1.2). Electrolytes, Ca, PO4 normal. Urinalysis: 1+ protein, no casts or formed elements. Renal ultrasound and CT abdomen obtained.
+    <div style="margin-top:12px; text-align:center;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="360" style="max-width:100%; border-radius:12px; background:#1e293b;">
+        <rect width="400" height="220" fill="#1e293b"/>
+        <ellipse cx="200" cy="180" rx="30" ry="20" fill="#94a3b8"/>
+        <circle cx="200" cy="140" r="12" fill="#ef4444"/>
+        <ellipse cx="100" cy="100" rx="70" ry="80" fill="#cbd5e1" stroke="#f8fafc" stroke-width="2"/>
+        <ellipse cx="300" cy="100" rx="70" ry="80" fill="#cbd5e1" stroke="#f8fafc" stroke-width="2"/>
+        <text x="200" y="30" text-anchor="middle" fill="#f8fafc" font-size="16" font-family="Arial">CT: Markedly enlarged kidneys</text>
+      </svg>
+      <p style="font-size:0.75rem; color:#64748b; margin-top:4px;">Illustration of CT findings — massive bilateral renomegaly</p>
+    </div>`
+  },
+  chips: [
+    { text: 'Hodgkin\'s disease', abn: false },
+    { text: 'AKI (Cr 2.7)',        abn: true  },
+    { text: 'Naproxen use',        abn: false },
+    { text: 'Massive kidneys',     abn: true  },
+    { text: 'Bland urine',         abn: false }
+  ],
+
+  diagram: {
+    title:    'Kidney Injury in Hodgkin\'s Disease',
+    subtitle: 'Massive bilateral renomegaly suggests lymphomatous infiltration',
+    columns: [
+      {
+        tone: 'good',
+        title: '1. Correct Diagnosis',
+        boxes: [ { lines: ['Lymphomatous', 'Infiltration'] } ],
+        notes: ['History of Hodgkin\'s disease.', 'CT shows massive kidneys.', 'Bland urinalysis supports', 'infiltrative process.'],
+        highlight: 'Answer: C'
+      },
+      {
+        tone: 'bad',
+        title: '2. Why Not Obstruction?',
+        boxes: [ { lines: ['No Hydronephrosis'] } ],
+        notes: ['Voiding symptoms present,', 'but CT shows no', 'hydronephrosis.', 'Massive renomegaly', 'argues against simple', 'obstruction.'],
+        highlight: null
+      },
+      {
+        tone: 'bad',
+        title: '3. Why Not AIN or Glomerulopathy?',
+        boxes: [ { lines: ['AIN: No fever, rash,', 'eosinophilia, casts'] },
+                 { lines: ['Membranous: No', 'nephrotic proteinuria'] } ],
+        notes: ['Urinalysis is bland', '(1+ protein, no casts).'],
+        highlight: null
+      }
+    ],
+    banner: {
+      title: 'Correct Answer: C — Lymphomatous infiltration of the kidneys',
+      sub:   'Massive bilateral renomegaly without hydronephrosis in a patient with Hodgkin\'s disease is highly suggestive of renal lymphoma.'
+    }
+  },
+
+  panel: {
+    title: 'Case Summary',
+    rows: [
+      { k: 'Best answer',   v: 'C — Lymphomatous infiltration' },
+      { k: 'Key imaging',   v: 'Massive bilateral renomegaly' },
+      { k: 'Urinalysis',    v: 'Bland (1+ protein, no casts)' },
+      { k: 'History',       v: 'Hodgkin\'s disease (3 years ago)' },
+      { k: 'Alternative',   v: 'Obstruction, AIN, GN less likely' }
+    ]
+  },
+
+  tabs: [
+    { label: '📋 The Question', html: `
+      <p class="tagline">Which is the MOST likely cause of the patient's kidney injury?</p>
+      <ul>
+        <li><strong>Patient:</strong> 45M with prior Hodgkin's disease, now with AKI (Cr 1.2 → 2.7).</li>
+        <li><strong>Medications:</strong> Naproxen for musculoskeletal pain.</li>
+        <li><strong>Urinalysis:</strong> 1+ protein, no casts, no formed elements.</li>
+        <li><strong>Imaging:</strong> CT shows massively enlarged kidneys without hydronephrosis.</li>
+        <li><strong>Correct Answer:</strong> Option C — <strong>Lymphomatous infiltration of the kidneys</strong>.</li>
+      </ul>` },
+
+    { label: '🗣️ Simple English', html: `
+      <p class="tagline">"Big kidneys + Hodgkin's = Think Lymphoma"</p>
+      <ul>
+        <li><strong>The clue:</strong> The CT scan shows huge kidneys on both sides. This is not typical for obstruction, which would cause hydronephrosis (dilated collecting system), not massive renomegaly.</li>
+        <li><strong>The history:</strong> The patient had Hodgkin's disease treated 3 years ago. Relapse can involve the kidneys, leading to infiltration and AKI.</li>
+        <li><strong>The urine:</strong> It is relatively bland. If this were glomerular disease (like membranous), you would expect heavy proteinuria. If it were acute interstitial nephritis, you might see white cells, casts, or eosinophils.</li>
+        <li><strong>The bottom line:</strong> In a patient with prior lymphoma and massive kidneys on CT, suspect <strong>lymphomatous infiltration</strong>.</li>
+      </ul>` },
+
+    { label: '⚖️ Differential', html: `
+      <p class="tagline">Why the other options are less likely</p>
+      <div class="diff-card right">
+        <h5>C. Lymphomatous infiltration of the kidneys</h5>
+        <p><strong>Correct.</strong> Massive bilateral renomegaly without hydronephrosis in a patient with a history of Hodgkin's disease is highly suggestive of lymphomatous infiltration.</p>
+      </div>
+      <div class="diff-card wrong">
+        <h5>A. Obstructive uropathy</h5>
+        <p>Incorrect. The CT does not show hydronephrosis. While the patient has voiding symptoms (possible BPH), the massive kidney size and absence of hydronephrosis argue against obstruction as the primary cause.</p>
+      </div>
+      <div class="diff-card wrong">
+        <h5>B. Acute interstitial nephritis due to naproxen</h5>
+        <p>Incorrect. AIN can cause AKI, but it does not produce massive renomegaly. Patients often have fever, rash, eosinophilia, or abnormal urine sediment (WBC casts, sterile pyuria), which are absent here.</p>
+      </div>
+      <div class="diff-card wrong">
+        <h5>D. Membranous glomerulopathy secondary to neoplasm</h5>
+        <p>Incorrect. Membranous nephropathy typically causes nephrotic-range proteinuria, which is not present (only 1+ protein).</p>
+      </div>
+      <div class="diff-card wrong">
+        <h5>E. Renal vein thrombosis</h5>
+        <p>Incorrect. Usually associated with nephrotic syndrome, flank pain, and imaging evidence of a clot. The patient is not nephrotic, and CT does not show thrombosis.</p>
+      </div>` },
+
+    { label: '🧠 Memory Hook', html: `
+      <p class="tagline">How to remember this</p>
+      <ul>
+        <li><strong>"Big kidneys + prior lymphoma = think infiltration."</strong></li>
+        <li><strong>"No hydronephrosis? Not obstruction."</strong></li>
+        <li><strong>"Bland urine makes glomerular disease unlikely."</strong></li>
+        <li><strong>"Hodgkin's can come back in the kidneys."</strong></li>
+      </ul>` },
+
+    { label: '🎯 Board Focus', html: `
+      <p class="tagline">What the Board is Looking For</p>
+      <ul>
+        <li><strong>Renal lymphoma:</strong> Can cause bilateral renal enlargement and AKI. Often seen in non-Hodgkin's lymphoma, but Hodgkin's disease can also involve the kidneys.</li>
+        <li><strong>Imaging clue:</strong> Massive renomegaly without hydronephrosis is a hallmark of infiltrative disease (lymphoma, leukemia, amyloidosis).</li>
+        <li><strong>Urinalysis:</strong> Bland sediment helps exclude glomerular and interstitial disease.</li>
+        <li><strong>Alternative diagnoses:</strong> Obstruction (would show hydronephrosis), AIN (would have systemic signs or abnormal sediment), membranous (would have heavy proteinuria).</li>
+      </ul>` },
+
+    { label: '📖 Deep Dive', html: `
+      <p class="tagline">Renal Involvement in Lymphoma</p>
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🧬 Pathophysiology</h5>
+        <p>Lymphoma can infiltrate the kidneys either by hematogenous spread or by direct extension from retroperitoneal lymph nodes. Infiltration leads to enlargement of the kidneys and can cause acute kidney injury through tubular compression, ischemia, or obstruction (if bilateral).</p>
+      </div>
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>🩺 Clinical Presentation</h5>
+        <p>Patients may be asymptomatic or present with AKI, flank pain, or hematuria. Urinalysis is often bland, though proteinuria can occur. CT shows bilateral renal enlargement, sometimes with multiple masses or diffuse infiltration.</p>
+      </div>
+      <div class="diff-card right" style="border-left-color: var(--accent); background: #f0f9ff;">
+        <h5>💊 Management</h5>
+        <p>Treatment is directed at the underlying lymphoma (chemotherapy, radiation). Relief of obstruction, if present, may be necessary. Prognosis depends on the type and stage of lymphoma.</p>
+      </div>` }
+  ],
+
+  alert: {
+    icon: '💡',
+    title: 'Key Teaching Point',
+    html: '<strong>Massive bilateral renomegaly without hydronephrosis</strong> in a patient with a history of Hodgkin\'s disease is highly suggestive of <strong>lymphomatous infiltration</strong>. A bland urinalysis helps exclude glomerular or interstitial disease.'
+  },
+
+  quizTitle: '✅ Quick Check (6 Questions)',
+
+  quiz: [
+    {
+      prompt: '1. What is the most likely cause of AKI in this patient?',
+      opts: [
+        { text: 'Lymphomatous infiltration of the kidneys', correct: true,  explain: 'Massive bilateral renomegaly without hydronephrosis in a patient with prior Hodgkin\'s disease is classic for lymphomatous infiltration.' },
+        { text: 'Obstructive uropathy',                     correct: false, explain: 'CT shows no hydronephrosis, making obstruction unlikely.' },
+        { text: 'Acute interstitial nephritis',             correct: false, explain: 'AIN does not cause massive renomegaly and often has abnormal urine sediment.' }
+      ]
+    },
+    {
+      prompt: '2. Which imaging finding is most characteristic of lymphomatous infiltration?',
+      opts: [
+        { text: 'Massive bilateral renomegaly without hydronephrosis', correct: true,  explain: 'This is the hallmark of infiltrative renal disease such as lymphoma.' },
+        { text: 'Hydronephrosis',                                       correct: false, explain: 'Hydronephrosis suggests obstruction, not infiltration.' },
+        { text: 'Renal vein thrombosis',                                correct: false, explain: 'Would show a clot in the renal vein on imaging.' }
+      ]
+    },
+    {
+      prompt: '3. Why is acute interstitial nephritis (AIN) less likely in this patient?',
+      opts: [
+        { text: 'The urinalysis is bland and there is massive renomegaly', correct: true,  explain: 'AIN typically causes abnormal sediment (WBC casts, sterile pyuria) and does not cause massive kidney enlargement.' },
+        { text: 'Naproxen never causes AIN',                               correct: false, explain: 'NSAIDs can cause AIN, but the clinical picture here is different.' },
+        { text: 'AIN always presents with nephrotic syndrome',             correct: false, explain: 'AIN does not cause nephrotic syndrome.' }
+      ]
+    },
+    {
+      prompt: '4. Which finding would most strongly suggest membranous glomerulopathy?',
+      opts: [
+        { text: 'Nephrotic-range proteinuria', correct: true,  explain: 'Membranous nephropathy typically presents with heavy proteinuria, which is absent here.' },
+        { text: 'Massive bilateral renomegaly', correct: false, explain: 'This is more typical of infiltration.' },
+        { text: 'Hydronephrosis',               correct: false, explain: 'Suggests obstruction.' }
+      ]
+    },
+    {
+      prompt: '5. What is the primary mechanism of AKI in renal lymphoma?',
+      opts: [
+        { text: 'Tubular compression and ischemia from infiltration', correct: true,  explain: 'Lymphomatous infiltration compresses tubules and can cause ischemia, leading to AKI.' },
+        { text: 'Acute tubular necrosis from nephrotoxins',           correct: false, explain: 'While possible, the primary mechanism here is infiltration.' },
+        { text: 'Glomerular immune complex deposition',               correct: false, explain: 'Not the main mechanism in lymphomatous infiltration.' }
+      ]
+    },
+    {
+      prompt: '6. Which of the following is TRUE regarding renal involvement in Hodgkin\'s disease?',
+      opts: [
+        { text: 'It can occur as a relapse and present with AKI and renomegaly', correct: true,  explain: 'Hodgkin\'s disease can relapse in the kidneys, causing infiltration and AKI.' },
+        { text: 'It never involves the kidneys',                                 correct: false, explain: 'Renal involvement can occur, though less common than in non-Hodgkin\'s lymphoma.' },
+        { text: 'It always causes nephrotic syndrome',                           correct: false, explain: 'Renal lymphoma typically causes a bland urinalysis, not nephrotic syndrome.' }
+      ]
+    }
+  ],
+
+  footer: '<strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice'
+};
+
+/* ============================================================================
+   RENDERERS — no need to edit below this line
+   ============================================================================ */
+const C = CONFIG;
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+/* ---------- header ---------- */
+document.getElementById('hdr').innerHTML =
+  `<div><h1>${C.header.title}</h1><p>${C.header.subtitle}</p></div>
+   <div class="badge">${C.header.badge}</div>`;
+
+/* ---------- case strip ---------- */
+document.getElementById('caseStrip').innerHTML =
+  `<div style="flex:1; min-width:300px;"><h2>${C.vignette.title}</h2><div>${C.vignette.text}</div></div>
+   <div class="labs">${C.chips.map(c =>
+     `<span class="lab-chip${c.abn ? ' abn' : ''}">${c.text}</span>`).join('')}</div>`;
+
+/* ---------- floating info panel ---------- */
+document.getElementById('infoTitle').textContent = C.panel.title;
+document.getElementById('infoBody').innerHTML = C.panel.rows.map(r =>
+  `<div class="row"><span class="k">${r.k}</span><span class="v">${r.v}</span></div>`).join('');
+
+/* ---------- teaching tabs ---------- */
+(function renderTabs() {
+  const bar = document.getElementById('tabBar');
+  const panels = document.getElementById('tabPanels');
+
+  C.tabs.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'inner-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = t.label;
+    btn.id = 'tab-' + i;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(i === 0));
+    btn.setAttribute('aria-controls', 'panel-' + i);
+    btn.addEventListener('click', () => selectTab(i));
+    bar.appendChild(btn);
+
+    const panel = document.createElement('div');
+    panel.className = 'inner-content' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + i;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', 'tab-' + i);
+    panel.innerHTML = t.html;
+    panels.appendChild(panel);
+  });
+
+  function selectTab(idx) {
+    bar.querySelectorAll('.inner-tab').forEach((b, i) => {
+      b.classList.toggle('active', i === idx);
+      b.setAttribute('aria-selected', String(i === idx));
+    });
+    panels.querySelectorAll('.inner-content').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+    });
+  }
+  window.selectTab = selectTab;
+})();
+
+/* ---------- alert ---------- */
+document.getElementById('alertMount').innerHTML =
+  `<div class="alert">
+     <div class="icon">${C.alert.icon}</div>
+     <div class="txt"><h3>${C.alert.title}</h3><p>${C.alert.html}</p></div>
+   </div>`;
+
+/* ---------- quiz (container-based, fixed) ---------- */
+document.getElementById('quizTitle').innerHTML = C.quizTitle;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+
+  C.quiz.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+
+    const prompt = document.createElement('p');
+    prompt.textContent = q.prompt;
+    qDiv.appendChild(prompt);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+
+    q.opts.forEach((opt, optIndex) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'opt-container';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+
+      const exp = document.createElement('div');
+      exp.className = 'opt-explain';
+
+      btn.addEventListener('click', function () {
+        if (qDiv.dataset.answered === '1') return;
+        qDiv.dataset.answered = '1';
+
+        const containers = qDiv.querySelectorAll('.opt-container');
+        const exps       = qDiv.querySelectorAll('.opt-explain');
+        const correctIdx = q.opts.findIndex(o => o.correct === true);
+
+        containers.forEach(c => {
+          c.querySelector('.opt').style.cursor = 'default';
+        });
+
+        if (optIndex === correctIdx) {
+          containers[optIndex].classList.add('correct');
+          exps[optIndex].className = 'opt-explain show';
+          exps[optIndex].innerHTML =
+            '<strong class="correct">✔ Correct!</strong> ' + opt.explain;
+        } else {
+          containers[optIndex].classList.add('wrong');
+          exps[optIndex].className = 'opt-explain show';
+          exps[optIndex].innerHTML =
+            '<strong class="wrong">✘ Incorrect.</strong> ' + opt.explain;
+
+          containers[correctIdx].classList.add('correct');
+          exps[correctIdx].className = 'opt-explain show';
+          exps[correctIdx].innerHTML =
+            '<strong class="correct">✔ Correct answer.</strong> ' +
+            q.opts[correctIdx].explain;
+        }
+      });
+
+      wrap.appendChild(btn);
+      wrap.appendChild(exp);
+      optsDiv.appendChild(wrap);
+    });
+
+    qDiv.appendChild(optsDiv);
+    container.appendChild(qDiv);
+  });
+}
+
+document.getElementById('resetQuiz').addEventListener('click', renderQuiz);
+renderQuiz();
+
+/* ---------- footer ---------- */
+document.getElementById('footer').innerHTML = C.footer;
+
+/* ---------- diagram (auto-layout SVG) ---------- */
+const TONES = {
+  good: { fill: '#dcfce7', stroke: '#16a34a', ink: '#166534' },
+  bad:  { fill: '#fef2f2', stroke: '#dc2626', ink: '#991b1b' },
+  info: { fill: '#e0f2fe', stroke: '#0284c7', ink: '#075985' }
+};
+const BODY_INK = '#475569';
+
+function svg(tag, attrs = {}, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+function renderDiagram(D) {
+  const root = document.getElementById('diagramSvg');
+  root.innerHTML = '';
+  if (!D || !D.columns || !D.columns.length) return;
+
+  const W = 1200, MARGIN = 100, GAP = 50, COL_Y = 150;
+  const n = D.columns.length;
+  const colW = (W - MARGIN * 2 - GAP * (n - 1)) / n;
+
+  const layouts = D.columns.map(col => {
+    const items = [];
+    let y = 70;
+
+    (col.boxes || []).forEach(b => {
+      const lines = b.lines || [];
+      const hgt = 40 + (lines.length - 1) * 22;
+      items.push({ kind: 'box', y, hgt, lines });
+      y += hgt + 15;
+    });
+
+    if (col.notes && col.notes.length) {
+      y += 10;
+      col.notes.forEach(t => { items.push({ kind: 'text', y, text: t }); y += 25; });
+    }
+
+    if (col.highlight) {
+      y += 18;
+      items.push({ kind: 'highlight', y, text: col.highlight });
+      y += 8;
+    }
+    return { items, bottom: y };
+  });
+
+  const colH = Math.max(400, ...layouts.map(l => l.bottom + 15));
+
+  root.appendChild(svg('text', { x: W / 2, y: 50, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 24, 'font-weight': 800, fill: '#0f172a' }, D.title));
+  root.appendChild(svg('text', { x: W / 2, y: 80, 'text-anchor': 'middle',
+    'font-family': 'Arial', 'font-size': 16, fill: '#64748b' }, D.subtitle));
+
+  D.columns.forEach((col, i) => {
+    const x = MARGIN + i * (colW + GAP);
+    const tone = TONES[col.tone] || TONES.info;
+    const g = svg('g', { transform: `translate(${x},${COL_Y})` });
+
+    g.appendChild(svg('rect', { x: 0, y: 0, width: colW, height: colH, rx: 16,
+      fill: tone.fill, stroke: tone.stroke, 'stroke-width': 3 }));
+    g.appendChild(svg('text', { x: colW / 2, y: 40, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: tone.ink }, col.title));
+
+    layouts[i].items.forEach(it => {
+      if (it.kind === 'box') {
+        g.appendChild(svg('rect', { x: 20, y: it.y, width: colW - 40, height: it.hgt,
+          rx: 6, fill: '#fff', stroke: tone.stroke, 'stroke-width': 2 }));
+        it.lines.forEach((ln, j) => {
+          const bold = j === 0;
+          g.appendChild(svg('text', {
+            x: colW / 2, y: it.y + 26 + j * 22, 'text-anchor': 'middle',
+            'font-family': 'Arial', 'font-size': bold ? 14 : 12,
+            'font-weight': bold ? 700 : 400,
+            fill: bold ? tone.ink : BODY_INK
+          }, ln));
+        });
+      } else if (it.kind === 'text') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, fill: BODY_INK }, it.text));
+      } else if (it.kind === 'highlight') {
+        g.appendChild(svg('text', { x: colW / 2, y: it.y, 'text-anchor': 'middle',
+          'font-family': 'Arial', 'font-size': 14, 'font-weight': 800,
+          fill: col.highlightColor || '#16a34a' }, it.text));
+      }
+    });
+
+    root.appendChild(g);
+  });
+
+  let H = COL_Y + colH + 20;
+  if (D.banner) {
+    const bH = 80;
+    const bW = Math.min(800, W - 200);
+    const bY = COL_Y + colH + 50;
+    root.appendChild(svg('rect', { x: (W - bW) / 2, y: bY, width: bW, height: bH,
+      rx: 12, fill: '#ccfbf1', stroke: '#0d9488', 'stroke-width': 2 }));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 35, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 20, 'font-weight': 800, fill: '#115e59' }, D.banner.title));
+    root.appendChild(svg('text', { x: W / 2, y: bY + 60, 'text-anchor': 'middle',
+      'font-family': 'Arial', 'font-size': 16, fill: BODY_INK }, D.banner.sub));
+    H = bY + bH + 40;
+  }
+
+  root.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+renderDiagram(C.diagram);
+
+/* ============================================================================
+   DRAGGABLE PANEL — pointer events (mouse + touch + pen), no drift
+   ============================================================================ */
+(function initDrag() {
+  const panel  = document.getElementById('infoPanel');
+  const handle = document.getElementById('dragHandle');
+  const toggle = document.getElementById('toggleBtn');
+  const stage  = document.getElementById('diagramStage');
+
+  let dragging = false, moved = false;
+  let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+  function setToggleLabel() {
+    const collapsed = panel.classList.contains('collapsed');
+    toggle.textContent = collapsed ? '▼ Show' : '▲ Hide';
+    handle.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function togglePanel() {
+    panel.classList.toggle('collapsed');
+    setToggleLabel();
+  }
+
+  toggle.addEventListener('click', e => { e.stopPropagation(); togglePanel(); });
+
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('.toggle-btn')) return;
+
+    const sr = stage.getBoundingClientRect();
+    const pr = panel.getBoundingClientRect();
+    startLeft = pr.left - (sr.left + stage.clientLeft);
+    startTop  = pr.top  - (sr.top  + stage.clientTop);
+
+    panel.style.right = 'auto';
+    panel.style.left  = startLeft + 'px';
+    panel.style.top   = startTop + 'px';
+
+    startX = e.clientX; startY = e.clientY;
+    dragging = true; moved = false;
+
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+    handle.focus({ preventScroll: true });
+  });
+
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!moved && Math.hypot(dx, dy) > 3) moved = true;
+    if (!moved) return;
+
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+
+    panel.style.left = Math.min(maxL, Math.max(0, startLeft + dx)) + 'px';
+    panel.style.top  = Math.min(maxT, Math.max(0, startTop  + dy)) + 'px';
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    if (!moved) togglePanel();
+  }
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', () => {
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  });
+
+  handle.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePanel();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (panel.style.left === '') return;
+    const maxL = Math.max(0, stage.clientWidth  - panel.offsetWidth);
+    const maxT = Math.max(0, stage.clientHeight - panel.offsetHeight);
+    panel.style.left = Math.min(parseFloat(panel.style.left), maxL) + 'px';
+    panel.style.top  = Math.min(parseFloat(panel.style.top),  maxT) + 'px';
+  });
+
+  setToggleLabel();
+})();
+</script>
+</body>
+</html>

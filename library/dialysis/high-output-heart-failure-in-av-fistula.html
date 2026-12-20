@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>High-Output Heart Failure in AV Fistula — Board Review</title>
+<style>
+  /* ============================================================
+     REUSABLE STYLES — Single Case Template
+     ============================================================ */
+  :root{ --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#0284c7; /* Sky blue theme for cardiology/nephrology crossover */
+    --good:#16a34a; --bad:#ef4444; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 18px 40px;}
+
+  /* HEADER */
+  header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    justify-content:space-between; margin-bottom:14px;}
+  header.top h1{margin:0; font-size:1.35rem; font-weight:800;}
+  header.top p{margin:2px 0 0; font-size:.82rem; color:var(--muted);}
+  .badge{background:#0f172a; color:#fff; font-size:.72rem; padding:7px 14px;
+    border-radius:999px; letter-spacing:.06em; font-weight:700;}
+
+  /* CASE STRIP */
+  .case-strip{background:#fff; border-radius:14px; padding:16px 20px;
+    border:1px solid var(--line); border-left:5px solid var(--accent);
+    box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;}
+  .case-strip h2{margin:0 0 4px; font-size:1rem; font-weight:800;}
+  .case-strip p{margin:0; font-size:.85rem; color:#334155; line-height:1.55;}
+  .labs{display:flex; gap:8px; flex-wrap:wrap;}
+  .lab-chip{background:#f1f5f9; border-radius:9px; padding:6px 12px;
+    font-size:.75rem; font-weight:700; color:#1e293b; border:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace;}
+  .lab-chip.abn{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+
+  /* DIAGRAM STAGE */
+  .stage{background:#fff; border-radius:16px; padding:12px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); position:relative;}
+  svg.diagram{width:100%; height:auto; display:block;}
+
+  /* FLOATING INFO PANEL (DRAGGABLE) */
+  .info-float{position:absolute; top:80px; right:20px;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(6px);
+    border-radius:12px; padding:0; border:1px solid var(--accent);
+    box-shadow:0 4px 16px rgba(15,23,42,.1); width:280px;
+    max-width:calc(100% - 40px); transition:box-shadow .2s ease;
+    overflow:hidden; z-index:10; display:flex; flex-direction:column;}
+  
+  .info-float.dragging { box-shadow: 0 12px 28px rgba(15,23,42,.2); }
+
+  .info-header{display:flex; justify-content:space-between; align-items:center;
+    padding:12px 14px; cursor:grab; user-select:none;
+    background:#f0f9ff; transition:background .2s ease;}
+  .info-header:active { cursor:grabbing; }
+  
+  .info-header h4{margin:0; font-size:.85rem; font-weight:800;
+    color:#0f172a; display:flex; align-items:center; gap:6px;}
+  .info-header .toggle-btn{font-size:.72rem; color:var(--muted);
+    background:rgba(0,0,0,.06); padding:3px 8px; border-radius:999px; font-weight:700;
+    cursor:pointer;}
+  
+  .info-body{padding:12px 14px 14px; max-height:500px;
+    transition:max-height .3s cubic-bezier(.4,0,.2,1), padding .3s ease; overflow:hidden;}
+  .info-float.collapsed .info-body{max-height:0; padding-top:0; padding-bottom:0;}
+  
+  .info-float .row{display:flex; justify-content:space-between;
+    padding:8px 0; font-size:.78rem; border-bottom:1px solid var(--line);}
+  .info-float .row:last-child{border:none;}
+  .info-float .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .info-float .v{font-weight:800; color:#0f172a; text-align:right;
+    word-break:break-word; max-width:155px; line-height:1.35;}
+
+  /* UNIFIED TEACHING PANEL */
+  .unified-panel{background:#fff; border-radius:14px; padding:20px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line); border-top:4px solid var(--accent); 
+    margin-top:14px; transition:border-top-color .3s ease;}
+  
+  .inner-tabs{display:flex; gap:8px; margin-bottom:16px; 
+    border-bottom:1px solid var(--line); padding-bottom:12px; flex-wrap:wrap;}
+  
+  .inner-tab{background:#f8fafc; border:1px solid transparent; padding:8px 16px;
+    border-radius:8px; font-size:.85rem; font-weight:700; color:var(--muted);
+    cursor:pointer; transition:all .2s ease; font-family:inherit; display:flex; align-items:center; gap:6px;}
+  .inner-tab:hover{background:#e2e8f0;}
+  
+  .inner-tab.active {background:var(--accent); color:#fff;}
+
+  .inner-content{display:none; animation:fade .25s ease;}
+  .inner-content.active{display:block;}
+  .inner-content ul{margin:0; padding-left:20px; font-size:.9rem; color:#334155; line-height:1.65;}
+  .inner-content li{margin-bottom:8px;}
+  .inner-content li strong{color:#0f172a;}
+  .inner-content p.tagline{font-size:.85rem; color:var(--muted); margin:0 0 12px;}
+
+  /* ALERT */
+  .alert{background:linear-gradient(135deg,var(--accent),#0369a1); color:#fff;
+    border-radius:14px; padding:20px 24px; margin-top:14px;
+    box-shadow:0 4px 16px rgba(2,132,199,.3); display:flex; gap:16px; align-items:center;}
+  .alert .icon{font-size:2.4rem; flex-shrink:0;}
+  .alert h3{margin:0 0 4px; font-size:1.05rem; font-weight:800;}
+  .alert p{margin:0; font-size:.88rem; line-height:1.55; opacity:.95;}
+  .alert strong{color:#e0f2fe;}
+
+  /* QUIZ */
+  .quiz{background:#fff; border-radius:16px; padding:22px 24px; margin-top:14px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.05);
+    border:1px solid var(--line);}
+  .quiz h3{margin:0 0 16px; font-size:1rem; font-weight:800;
+    display:flex; align-items:center; gap:8px;}
+  .quiz-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:900px){.quiz-grid{grid-template-columns:1fr;}}
+  .q{background:#f8fafc; border-radius:11px; padding:16px 18px; border:1px solid var(--line);}
+  .q p{margin:0 0 12px; font-weight:700; font-size:.88rem; line-height:1.5;}
+  .opts{display:flex; flex-direction:column; gap:6px; margin-bottom:8px;}
+  .opt{border:1.5px solid var(--line); background:#fff; padding:9px 14px;
+    border-radius:8px; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+    font-weight:600; color:var(--ink); font-family:inherit; text-align:left;}
+  .opt:hover{border-color:#94a3b8;}
+  .opt.correct{background:#dcfce7; border-color:var(--good); color:#166534;}
+  .opt.wrong{background:#fee2e2; border-color:var(--bad); color:#991b1b;}
+
+  /* EXPLANATION BOXES */
+  .explain{display:none; background:#fff; border-left:4px solid #94a3b8;
+    padding:10px 14px; border-radius:0 8px 8px 0; font-size:.78rem;
+    color:#334155; line-height:1.55; margin-top:6px;}
+  .explain.show{display:block; animation:fade .25s ease;}
+  .explain.correct-explain{border-left-color:var(--good); background:#f0fdf4;}
+  .explain.wrong-explain{border-left-color:var(--bad); background:#fef2f2;}
+  .explain strong.correct{color:#166534;}
+  .explain strong.wrong{color:#991b1b;}
+  @keyframes fade{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+
+  /* FOOTER */
+  .footer{margin-top:16px; padding:16px 22px; background:#0f172a;
+    border-radius:14px; color:#94a3b8; text-align:center; font-size:.78rem; line-height:1.6;}
+  .footer strong{color:#60a5fa;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="top">
+    <div>
+      <h1>High-Output Heart Failure</h1>
+      <p>Complications of a High-Flow Arteriovenous Fistula</p>
+    </div>
+    <div class="badge">Educational Gift</div>
+  </header>
+
+  <!-- CASE STRIP -->
+  <div class="case-strip">
+    <div>
+      <h2>Clinical Vignette</h2>
+      <p>58-year-old man on hemodialysis for 4 years with a left brachiocephalic AVF. Develops exertional dyspnea, orthopnea, and edema despite achieving dry weight. High cardiac output (10.2 L/min), high fistula flow (3.0 L/min), normal EF (62%).</p>
+    </div>
+    <div class="labs">
+      <span class="lab-chip abn">CO 10.2 L/min</span>
+      <span class="lab-chip abn">Qa 3.0 L/min</span>
+      <span class="lab-chip abn">PCWP 22 mmHg</span>
+      <span class="lab-chip">Normal EF (62%)</span>
+    </div>
+  </div>
+
+  <!-- DIAGRAM STAGE -->
+  <section class="stage" id="diagramStage">
+    <svg class="diagram" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+        </marker>
+        <marker id="arrowRed" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626" />
+        </marker>
+      </defs>
+
+      <rect width="1200" height="780" fill="#fdfdfd"/>
+
+      <!-- DYNAMIC TITLE -->
+      <text id="svg-title" x="600" y="50" text-anchor="middle" font-family="Arial" font-size="24" font-weight="800" fill="#0f172a">
+        High-Output Heart Failure from AV Fistula
+      </text>
+      <text id="svg-subtitle" x="600" y="80" text-anchor="middle" font-family="Arial" font-size="16" fill="#64748b">
+        The fistula acts as a low-resistance shunt
+      </text>
+
+      <!-- Left: Heart -->
+      <g transform="translate(150, 150)">
+        <rect x="0" y="0" width="250" height="400" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+        <text x="125" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#334155">Heart</text>
+        
+        <!-- Heart Icon -->
+        <path d="M 125 120 C 125 100 80 100 80 140 C 80 180 125 220 125 220 C 125 220 170 180 170 140 C 170 100 125 100 125 120 Z" fill="#fecaca" stroke="#dc2626" stroke-width="3"/>
+        
+        <text x="125" y="270" text-anchor="middle" font-family="Arial" font-size="18" font-weight="800" fill="#dc2626">High Output</text>
+        <text x="125" y="300" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#475569">CO: 10.2 L/min</text>
+        <text x="125" y="330" text-anchor="middle" font-family="Arial" font-size="14" fill="#64748b">(Normal EF: 62%)</text>
+      </g>
+
+      <!-- Middle: AV Fistula -->
+      <g transform="translate(450, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#f0f9ff" stroke="#0284c7" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0369a1">AV Fistula</text>
+        
+        <!-- Artery -->
+        <rect x="50" y="100" width="60" height="200" rx="10" fill="#fca5a5" stroke="#dc2626" stroke-width="2"/>
+        <text x="80" y="330" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#991b1b">Artery</text>
+        
+        <!-- Vein -->
+        <rect x="190" y="100" width="60" height="200" rx="10" fill="#93c5fd" stroke="#2563eb" stroke-width="2"/>
+        <text x="220" y="330" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#1e40af">Vein</text>
+
+        <!-- Fistula Connection -->
+        <path d="M 110 200 L 190 200" stroke="#8b5cf6" stroke-width="8"/>
+        <text x="150" y="240" text-anchor="middle" font-family="Arial" font-size="16" font-weight="800" fill="#6d28d9">Shunt</text>
+        
+        <text x="150" y="290" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#0284c7">Qa: 3.0 L/min</text>
+      </g>
+
+      <!-- Right: Consequences -->
+      <g transform="translate(800, 150)">
+        <rect x="0" y="0" width="300" height="400" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+        <text x="150" y="40" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#991b1b">Consequences</text>
+        
+        <circle cx="50" cy="100" r="10" fill="#dc2626"/>
+        <text x="70" y="105" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Increased Venous Return</text>
+        
+        <circle cx="50" cy="160" r="10" fill="#dc2626"/>
+        <text x="70" y="165" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Volume Overload</text>
+        
+        <circle cx="50" cy="220" r="10" fill="#dc2626"/>
+        <text x="70" y="225" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Elevated PCWP (22)</text>
+
+        <circle cx="50" cy="280" r="10" fill="#dc2626"/>
+        <text x="70" y="285" font-family="Arial" font-size="16" font-weight="700" fill="#475569">Pulmonary Edema</text>
+      </g>
+
+      <!-- Arrows -->
+      <line x1="400" y1="350" x2="450" y2="350" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+      <line x1="750" y1="350" x2="800" y2="350" stroke="#64748b" stroke-width="4" marker-end="url(#arrow)"/>
+
+      <!-- Bottom Summary -->
+      <rect x="200" y="600" width="800" height="100" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+      <text x="600" y="640" text-anchor="middle" font-family="Arial" font-size="20" font-weight="800" fill="#0369a1">Intervention: Surgical Flow Reduction (Banding)</text>
+      <text x="600" y="670" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Reduces the shunt size to alleviate cardiac strain while preserving the fistula.</text>
+    </svg>
+
+    <!-- DRAGGABLE FLOATING INFO PANEL -->
+    <div class="info-float" id="infoPanel">
+      <div class="info-header" id="dragHandle">
+        <h4 id="infoTitle">Hemodynamic Summary</h4>
+        <span class="toggle-btn" id="toggleBtn" onclick="togglePanel(event)">▲ Hide</span>
+      </div>
+      <div class="info-body" id="infoBody">
+        <div class="row"><span class="k">Cardiac Output</span><span class="v" id="iVal1">10.2 L/min</span></div>
+        <div class="row"><span class="k">Fistula Flow</span><span class="v" id="iVal2">3.0 L/min</span></div>
+        <div class="row"><span class="k">Ejection Fraction</span><span class="v" id="iVal3">62% (Normal)</span></div>
+        <div class="row"><span class="k">Treatment</span><span class="v" id="iVal4">Banding / Flow Reduction</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED TEACHING PANEL -->
+  <div class="unified-panel" id="unifiedPanel">
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="setInnerTab('tab1', event)">🧬 <span id="innerTabLabel1">Mechanism</span></button>
+      <button class="inner-tab" onclick="setInnerTab('tab2', event)">🎯 <span id="innerTabLabel2">Board Focus</span></button>
+      <button class="inner-tab" onclick="setInnerTab('tab3', event)">🧠 <span id="innerTabLabel3">Memory Hook</span></button>
+    </div>
+    
+    <div class="inner-content active" id="tab1">
+      <p class="tagline" id="panel1-tagline">How an AV fistula causes heart failure</p>
+      <ul id="panel1-list">
+        <li>An AV fistula creates a low-resistance shunt from the high-pressure arterial system to the low-pressure venous system.</li>
+        <li>This diverts a large volume of blood (fistula flow, Qa) back to the heart, increasing venous return and preload.</li>
+        <li>Over time, if the fistula flow is excessively high (e.g., > 1.5 - 2.0 L/min), the heart compensates by increasing cardiac output.</li>
+        <li>Eventually, the heart cannot keep up with the volume overload, leading to high-output heart failure (dyspnea, edema, elevated PCWP) despite a normal ejection fraction.</li>
+      </ul>
+    </div>
+    
+    <div class="inner-content" id="tab2">
+      <p class="tagline" id="panel2-tagline">What the board is testing</p>
+      <ul id="panel2-list">
+        <li>Do you recognize that normal EF does not rule out heart failure? (This is high-output HF).</li>
+        <li>Can you identify the root cause? (The high-flow AV fistula).</li>
+        <li>Do you know the treatment? (<strong>Surgical flow reduction/banding</strong> to decrease the shunt while preserving the access).</li>
+        <li>Do you know that increasing ultrafiltration (A) won't fix the hemodynamic shunt?</li>
+      </ul>
+    </div>
+    
+    <div class="inner-content" id="tab3">
+      <p class="tagline" id="panel3-tagline">How to remember this</p>
+      <ul id="tab3-list">
+        <li><strong>“Huge fistula = Huge cardiac output = Heart failure.”</strong></li>
+        <li>If a patient has heart failure symptoms but a normal EF and a large fistula, think high-output heart failure.</li>
+        <li>The treatment is <strong>calibrated banding</strong> (shrinking the fistula) or ligation if banding fails.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="alertBox">
+    <div class="icon">💡</div>
+    <div>
+      <h3>Key Teaching Point</h3>
+      <p><strong>High-output heart failure</strong> can occur in dialysis patients with high-flow AV fistulas, even with a normal ejection fraction. The treatment is <strong>surgical flow reduction (banding)</strong> to decrease the left-to-right shunt while trying to preserve the dialysis access.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <section class="quiz">
+    <h3>✅ Quick Check (6 Questions)</h3>
+    <div class="quiz-grid" id="quizContainer"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>A Gift by Dr. Malik</strong> · Educational use only · Not medical advice
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   QUIZ DATA
+   ============================================================ */
+const quizData = [
+  {
+    prompt: '1. What is the most appropriate intervention for high-output heart failure caused by a high-flow AV fistula?',
+    opts: [
+      { text: 'Surgical flow reduction (calibrated banding)', correct: true, explain: 'Banding reduces the fistula flow and cardiac workload while attempting to preserve the access.' },
+      { text: 'Increase ultrafiltration', correct: false, explain: 'The patient is already at their dry weight; the problem is the shunt, not volume overload from non-compliance.' },
+      { text: 'Pulmonary vasodilators', correct: false, explain: 'This does not address the underlying left-to-right shunt.' }
+    ]
+  },
+  {
+    prompt: '2. A patient has heart failure symptoms, a normal ejection fraction, and a high-flow AV fistula. What is the diagnosis?',
+    opts: [
+      { text: 'High-output heart failure', correct: true, explain: 'The high-flow fistula causes excessive venous return, leading to volume overload and heart failure despite a normal EF.' },
+      { text: 'Heart failure with reduced ejection fraction', correct: false, explain: 'The EF is normal (62%).' },
+      { text: 'Pulmonary arterial hypertension', correct: false, explain: 'While pulmonary pressures may be elevated, the primary issue is the high-output state from the fistula.' }
+    ]
+  },
+  {
+    prompt: '3. In this patient, the cardiac output is 10.2 L/min and fistula flow is 3.0 L/min. What does this indicate?',
+    opts: [
+      { text: 'The fistula is responsible for a significant portion of the cardiac output.', correct: true, explain: '3.0 L/min is a very high fistula flow, placing a major volume load on the heart.' },
+      { text: 'The fistula is normal.', correct: false, explain: 'A flow of 3.0 L/min is excessively high and can cause cardiac complications.' },
+      { text: 'The cardiac output is normal.', correct: false, explain: 'Normal cardiac output is roughly 5-6 L/min. 10.2 L/min is very high.' }
+    ]
+  },
+  {
+    prompt: '4. Why does increasing ultrafiltration not fix this patient\'s symptoms?',
+    opts: [
+      { text: 'The fluid overload is driven by the massive venous return from the fistula, not by excess fluid intake.', correct: true, explain: 'The underlying issue is the hemodynamic shunt, which ultrafiltration cannot correct.' },
+      { text: 'Ultrafiltration is contraindicated in heart failure.', correct: false, explain: 'Ultrafiltration is used in heart failure, but it won\'t fix the shunt.' },
+      { text: 'The patient is not at their target weight.', correct: false, explain: 'The case states the patient achieved target weight.' }
+    ]
+  },
+  {
+    prompt: '5. What is a potential consequence of doing nothing (observation only) in this patient?',
+    opts: [
+      { text: 'Progressive heart failure and death', correct: true, explain: 'Uncorrected high-output heart failure can lead to severe cardiac dysfunction and death.' },
+      { text: 'Spontaneous resolution of the fistula', correct: false, explain: 'Fistulas do not spontaneously close.' },
+      { text: 'Improvement in dialysis adequacy', correct: false, explain: 'The heart failure would likely worsen dialysis tolerance.' }
+    ]
+  },
+  {
+    prompt: '6. Which of the following is NOT a typical cause of high-output heart failure?',
+    opts: [
+      { text: 'Severe aortic stenosis', correct: true, explain: 'Aortic stenosis causes pressure overload and low-output failure, not high-output failure.' },
+      { text: 'Large arteriovenous fistula', correct: false, explain: 'This is a classic cause of high-output heart failure.' },
+      { text: 'Severe anemia', correct: false, explain: 'Severe anemia causes a compensatory high-output state.' }
+    ]
+  }
+];
+
+/* ============================================================
+   RENDER FUNCTIONS
+   ============================================================ */
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = ''; 
+
+  quizData.forEach((q) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'q';
+    
+    const p = document.createElement('p');
+    p.textContent = q.prompt;
+    qDiv.appendChild(p);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    
+    q.opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt.text;
+      btn.onclick = () => answerWithFeedback(btn, opt.correct, opt.correct ? 'Correct' : 'Wrong', opt.explain);
+      optsDiv.appendChild(btn);
+    });
+    
+    qDiv.appendChild(optsDiv);
+    const explainDiv = document.createElement('div');
+    explainDiv.className = 'explain';
+    qDiv.appendChild(explainDiv);
+
+    container.appendChild(qDiv);
+  });
+}
+
+// Inner Tabs Logic
+function setInnerTab(tabId, event) {
+  const tabs = document.querySelectorAll('.inner-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  document.querySelectorAll('.inner-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Toggle Panel View
+let panelCollapsed = false;
+function togglePanel(e) {
+  if(e) e.stopPropagation(); 
+  panelCollapsed = !panelCollapsed;
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('collapsed', panelCollapsed);
+  btn.textContent = panelCollapsed ? '▼ Show' : '▲ Hide';
+}
+
+// Quiz Feedback
+function answerWithFeedback(btn, isCorrect, label, explanation) {
+  const box = btn.closest('.q');
+  box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct','wrong'));
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const explain = box.querySelector('.explain');
+  explain.className = 'explain show ' + (isCorrect ? 'correct-explain' : 'wrong-explain');
+  explain.innerHTML = `<strong class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'} ${label}.</strong> ${explanation}`;
+}
+
+/* ============================================================
+   DRAGGABLE FLOATING PANEL LOGIC
+   ============================================================ */
+const infoPanel = document.getElementById('infoPanel');
+const dragHandle = document.getElementById('dragHandle');
+const diagramStage = document.getElementById('diagramStage');
+
+let isDragging = false;
+let hasDragged = false;
+let startX, startY, offsetX, offsetY;
+
+dragHandle.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.toggle-btn')) return; 
+
+  isDragging = true;
+  hasDragged = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  
+  const rect = infoPanel.getBoundingClientRect();
+  const parentRect = diagramStage.getBoundingClientRect();
+  
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+  
+  infoPanel.style.right = 'auto';
+  infoPanel.style.left = (rect.left - parentRect.left) + 'px';
+  infoPanel.style.top = (rect.top - parentRect.top) + 'px';
+  
+  infoPanel.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  
+  if (Math.abs(e.clientX - startX) > 3 || Math.abs(e.clientY - startY) > 3) {
+    hasDragged = true;
+  }
+  
+  if (hasDragged) {
+    const parentRect = diagramStage.getBoundingClientRect();
+    let newLeft = e.clientX - offsetX - parentRect.left;
+    let newTop = e.clientY - offsetY - parentRect.top;
+    
+    newLeft = Math.max(0, Math.min(newLeft, parentRect.width - infoPanel.offsetWidth));
+    newTop = Math.max(0, Math.min(newTop, parentRect.height - infoPanel.offsetHeight));
+    
+    infoPanel.style.left = newLeft + 'px';
+    infoPanel.style.top = newTop + 'px';
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging && !hasDragged) {
+    togglePanel(); 
+  }
+  isDragging = false;
+  infoPanel.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+// Initialize
+renderQuiz();
+</script>
+</body>
+</html>
